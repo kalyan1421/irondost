@@ -289,7 +289,7 @@ void main() {
         final router = await openHome(
           tester,
           orders: [
-            testOrder(id: 'late', pickupDate: '2026-11-04', pickupLabel: '11:00–16:00'),
+            testOrder(id: 'late', pickupDate: '2026-10-01', pickupLabel: '11:00–16:00'),
           ],
         );
         expect(find.text('Missed pickup'), findsOneWidget);

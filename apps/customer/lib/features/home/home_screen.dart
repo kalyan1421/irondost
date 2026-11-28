@@ -51,6 +51,8 @@ class HomeScreen extends ConsumerWidget {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: scrolledHeaderColor(context, scrolled),
+            // The fill and hairline come from scrolledHeaderColor/Shape; no extra Material lift on top.
+            scrolledUnderElevation: 0,
             shape: scrolledHeaderShape(context, scrolled),
             toolbarHeight: 64,
             leadingWidth: 46 + IdSpace.s5 + IdSpace.s3,

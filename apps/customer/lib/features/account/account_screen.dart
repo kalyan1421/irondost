@@ -39,6 +39,8 @@ class AccountScreen extends ConsumerWidget {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: scrolledHeaderColor(context, scrolled),
+            // The fill and hairline come from scrolledHeaderColor/Shape; no extra Material lift on top.
+            scrolledUnderElevation: 0,
             shape: scrolledHeaderShape(context, scrolled),
             centerTitle: false,
             toolbarHeight: 72,
