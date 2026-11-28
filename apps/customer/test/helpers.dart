@@ -218,7 +218,7 @@ CatalogItemDto testItem(String id, String name, int paise, {String categoryId = 
       isActive: isActive,
     );
 
-CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> items, {num sortOrder = 0, bool isActive = true}) =>
+CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> items, {num sortOrder = 0, bool isActive = true, num turnaroundHours = 20}) =>
     CatalogCategoryDto(
       id: id,
       name: name,
@@ -226,7 +226,7 @@ CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> ite
       imageUrl: null,
       sortOrder: sortOrder,
       isActive: isActive,
-      turnaroundHours: 20,
+      turnaroundHours: turnaroundHours,
       customTurnaroundHours: null,
       items: items,
     );
@@ -435,11 +435,33 @@ class FakeScheduleRepository implements ScheduleRepository {
     ];
   }
 
+  /// Turnaround per category id; a basket's is its slowest, 20 hours when none is known.
+  final categoryHours = <String, int>{};
+  final deliveryCategories = <List<String>>[];
+
+  /// The turnaround [orderDeliverySlots] uses, as an order's snapshot.
+  int orderHours = 20;
+  final orderDeliveryAsked = <(String, SlotKey)>[];
+
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot) async {
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) async {
     deliveryAsked.add((date: pickupDate, slot: pickupSlot));
+    deliveryCategories.add(categoryIds);
     if (deliveryFailure != null) throw deliveryFailure!;
-    final earliest = testSlot(pickupDate, pickupSlot).endsAt.add(const Duration(hours: 20));
+    final hours = [for (final id in categoryIds) ?categoryHours[id]].fold(20, (a, b) => a > b ? a : b);
+    return _after(pickupDate, pickupSlot, hours);
+  }
+
+  @override
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) async {
+    deliveryAsked.add((date: pickupDate, slot: pickupSlot));
+    orderDeliveryAsked.add((orderId, (date: pickupDate, slot: pickupSlot)));
+    if (deliveryFailure != null) throw deliveryFailure!;
+    return _after(pickupDate, pickupSlot, orderHours);
+  }
+
+  List<SlotOptionDto> _after(String pickupDate, TimeSlot pickupSlot, int hours) {
+    final earliest = testSlot(pickupDate, pickupSlot).endsAt.add(Duration(hours: hours));
     return [
       for (final d in days.where((d) => d.compareTo(pickupDate) >= 0))
         for (final s in _order) testSlot(d, s, available: !testSlot(d, s).startsAt.isBefore(earliest)),

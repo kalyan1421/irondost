@@ -15,6 +15,7 @@ import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/review_row.dart';
 import '../startup/startup.dart';
 import '../support/support.dart';
+import '../catalogue/catalogue.dart';
 import 'schedule.dart';
 
 /// "Pickup time": the day and window for collection, and the earliest delivery after ironing
@@ -47,6 +48,9 @@ class ScheduleScreen extends ConsumerWidget {
                 schedule: s,
                 picks: ref.read(scheduleChoiceProvider.notifier),
                 onChangeDelivery: () => showDeliverySheet(context),
+                afterDelivery: [
+                  if (turnaroundNote(ref.watch(servicesProvider).value ?? const []) case final note?) _Caption(note),
+                ],
               ),
       ),
       bottomNavigationBar: _Footer(enabled: s?.isComplete ?? false),
@@ -329,12 +333,7 @@ class _DeliveryCard extends ConsumerWidget {
                 child: Text("Couldn't load delivery times.", style: t.body),
               ),
               TextButton(
-                onPressed: () => ref.invalidate(
-                  deliverySlotsProvider((
-                    date: schedule.pickup!.date,
-                    slot: schedule.pickup!.slot,
-                  )),
-                ),
+                onPressed: () => ref.invalidate(deliverySlotsProvider(schedule.deliveryQuery!)),
                 child: const Text('Try again'),
               ),
             ],
@@ -379,24 +378,30 @@ class _DeliveryCard extends ConsumerWidget {
   }
 }
 
-/// "Delivery time": any open window after the earliest the ironing allows. For a booking by default; to change an
-/// order's time, pass that order's [source] and [picks].
+/// "Delivery time": any open window after the earliest the services allow. For a booking by default (the basket's
+/// slowest service); to change an order's time, pass that order's [source], [picks] and [turnaroundHours].
 Future<void> showDeliverySheet(
   BuildContext context, {
   ProviderListenable<AsyncValue<Schedule>>? source,
   SchedulePicks? picks,
+  int? turnaroundHours,
 }) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _DeliverySheet(source: source, picks: picks),
+      builder: (_) => _DeliverySheet(source: source, picks: picks, turnaroundHours: turnaroundHours),
     );
 
+/// Under "Delivery time": why the earlier windows are closed.
+String deliverySheetNote(int hours, {required bool order}) =>
+    "${order ? 'This order' : 'Your basket'} takes ${aboutHours(hours)}, so earlier windows aren't available.";
+
 class _DeliverySheet extends ConsumerStatefulWidget {
-  const _DeliverySheet({this.source, this.picks});
+  const _DeliverySheet({this.source, this.picks, this.turnaroundHours});
   final ProviderListenable<AsyncValue<Schedule>>? source;
   final SchedulePicks? picks;
+  final int? turnaroundHours;
 
   @override
   ConsumerState<_DeliverySheet> createState() => _DeliverySheetState();
@@ -416,7 +421,10 @@ class _DeliverySheetState extends ConsumerState<_DeliverySheet> {
     final date = dates.contains(_date)
         ? _date!
         : (schedule?.delivery?.date ?? (dates.isEmpty ? '' : dates.first));
-    final hours = ref.read(startupProvider).value?.config.minTurnaroundHours;
+    final booking = widget.source == null;
+    final hours = (booking ? ref.read(basketTurnaroundHoursProvider) : widget.turnaroundHours) ??
+        ref.read(startupProvider).value?.config.minTurnaroundHours.toInt() ??
+        20;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -435,7 +443,7 @@ class _DeliverySheetState extends ConsumerState<_DeliverySheet> {
               child: Text('Delivery time', style: t.titleLg),
             ),
             Text(
-              "Ironing takes about ${hours ?? 20} hours, so earlier windows aren't available.",
+              deliverySheetNote(hours, order: !booking),
               style: t.bodyLg.copyWith(color: c.textMuted),
             ),
             const SizedBox(height: IdSpace.s4),

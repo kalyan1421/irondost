@@ -43,3 +43,6 @@ List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
 
 /// "per piece", "per pair", "per set", "per kg".
 String unitLabel(ItemUnit unit) => unitRateLabel(unit);
+
+/// "Back in about 48 h": how long a service takes, for its header in the price list.
+String backInLabel(CatalogCategoryDto category) => 'Back in about ${category.turnaroundHours.toInt()} h';

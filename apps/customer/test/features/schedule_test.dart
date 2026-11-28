@@ -8,7 +8,7 @@ import '../helpers.dart';
 void main() {
   Future<(ProviderContainer, FakeScheduleRepository)> open({FakeScheduleRepository? repo}) async {
     final fake = repo ?? FakeScheduleRepository();
-    final container = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake)]);
+    final container = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake), ...await basketOverrides()]);
     addTearDown(container.dispose);
     // Keep it alive like the screen does.
     container.listen(scheduleProvider, (_, _) {});

@@ -587,7 +587,12 @@ class _Slow implements ScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() => pickup;
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot) => inner.deliverySlots(pickupDate, pickupSlot);
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) =>
+      inner.deliverySlots(pickupDate, pickupSlot, categoryIds: categoryIds);
+
+  @override
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) =>
+      inner.orderDeliverySlots(orderId, pickupDate, pickupSlot);
 }
 
 /// The API lists no pickup windows.
@@ -596,5 +601,8 @@ class _Empty extends FakeScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() async => [];
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot) async => [];
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) async => [];
+
+  @override
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) async => [];
 }

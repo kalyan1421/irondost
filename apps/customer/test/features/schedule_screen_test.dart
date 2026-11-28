@@ -35,6 +35,7 @@ void main() {
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(fake),
           startupProvider.overrideWith((ref) async => const Startup(config: config, installedVersion: '2.0.0')),
+          ...await basketOverrides(),
         ],
       ),
     );
@@ -108,7 +109,7 @@ void main() {
     await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     expect(find.text('Delivery time'), findsOneWidget);
-    expect(find.textContaining('Ironing takes about 20 hours'), findsOneWidget);
+    expect(find.text("Your basket takes about 20 hours, so earlier windows aren't available."), findsOneWidget);
     expect(find.bySemanticsLabel('Morning, 7 – 11 AM · Too soon'), findsOneWidget);
 
     await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Tue')));
