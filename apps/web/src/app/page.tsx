@@ -45,6 +45,7 @@ const faqs = [
     q: "When will my clothes come back?",
     a: "Usually the next day. You choose the delivery window when you book, and dry cleaning can take longer: ask us if you need it for a date.",
   },
+  { q: "Is pickup free?", a: "Yes, pickup and drop is free on orders of ₹200 or more. Orders below ₹200 pay a ₹30 pickup charge, and the app shows it before you confirm." },
   { q: "How do I pay?", a: "Online with UPI, cards or netbanking, or in cash when your clothes are delivered. You choose at checkout." },
   { q: "Can I cancel?", a: "Yes, in the app until your clothes are picked up. After pickup, call us and we'll help." },
   {
@@ -70,6 +71,15 @@ const jsonLd = {
   telephone: site.phone.tel,
   email: site.email,
   areaServed,
+  foundingDate: "2026-11-01",
+  paymentAccepted: "UPI, credit card, debit card, cash",
+  // Business hours (10:00-21:00, every day). Pickup windows are separate and are not listed here.
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: "10:00",
+    closes: "21:00",
+  },
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Services",
@@ -79,7 +89,8 @@ const jsonLd = {
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Dry cleaning", url: `${site.url}/prices` } },
     ],
   },
-  sameAs: [site.playStoreUrl, site.appStoreUrl].filter(Boolean),
+  // TODO: add the Google Business Profile maps URL here once it is known (no public share URL yet).
+  sameAs: [site.playStoreUrl, site.appStoreUrl, site.instagramUrl, site.youtubeUrl].filter(Boolean),
   parentOrganization: { "@type": "Organization", name: site.company },
 };
 

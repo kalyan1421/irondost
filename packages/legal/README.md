@@ -1,7 +1,7 @@
 # @laundry/legal
 
 The text of IronDost's Terms of service, Privacy policy and Cancellation and refunds, in one file: `legal.json`.
-It was drafted from the old Cloud Ironing Factory app's policies and **needs review by whoever is responsible for the
+It was drafted from the previous app's policies and **needs review by whoever is responsible for the
 business before release** (company name, governing law and courts, refund timelines, what is collected).
 
 Two places read it, so edit only the JSON:

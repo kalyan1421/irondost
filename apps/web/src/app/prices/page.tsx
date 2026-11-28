@@ -61,7 +61,7 @@ export default function PricesPage() {
         Laundry, washed and ironed, costs {rupees(now(washShirt) ?? 0)} a shirt. Shirt ironing alone is {rupees(now(shirt) ?? 0)} a piece
         {shirt?.offer ? ` on the current offer (${rupees(shirt.price)} regular)` : ""}, saree ironing {rupees(now(saree) ?? 0)}, and suit dry
         cleaning {rupees(now(suit) ?? 0)}. You see every price and the total in the app
-        before you confirm, and we pick up from your door.
+        before you confirm. Pickup and drop is free on orders of ₹200 or more; below ₹200 there is a ₹30 pickup charge.
       </p>
 
       {priceList.map((c) => (

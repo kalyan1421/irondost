@@ -4,7 +4,7 @@
 
 IronDost is a doorstep ironing and laundry service: customers book a pickup, a delivery partner collects the clothes, the workshop processes them, and a partner delivers them back.
 
-This repository replaces the Firebase-based "Cloud Ironing Factory" apps with a new stack. The brand name and order prefix are configured in the API with `APP_NAME=IronDost` and `ORDER_NUMBER_PREFIX=ID`.
+This repository replaces the previous Firebase-based apps with a new stack. The brand name and order prefix are configured in the API with `APP_NAME=IronDost` and `ORDER_NUMBER_PREFIX=ID`.
 
 | Part | Stack | Status |
 |---|---|---|
