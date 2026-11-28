@@ -29,8 +29,9 @@ List<(String, String)> receiptTotals(OrderDto o) => [
 String receiptFileName(OrderDto o) => 'IronDost-receipt-${o.orderNumber}.pdf';
 
 /// An A5 receipt for [order]: logo, order number, items, discount, travel charge, total, paid and due. English only, set
-/// in the app's own Figtree (it has the ₹ sign; the PDF's built-in fonts do not).
-Future<Uint8List> buildReceiptPdf(OrderDto order, {AssetBundle? bundle}) async {
+/// in the app's own Figtree (it has the ₹ sign; the PDF's built-in fonts do not). A long order continues on another page.
+/// [compress] off leaves the PDF readable as text, for tests.
+Future<Uint8List> buildReceiptPdf(OrderDto order, {AssetBundle? bundle, @visibleForTesting bool compress = true}) async {
   final assets = bundle ?? rootBundle;
   final regular = pw.Font.ttf(await assets.load('assets/fonts/Figtree-400.ttf'));
   final bold = pw.Font.ttf(await assets.load('assets/fonts/Figtree-700.ttf'));
@@ -54,14 +55,24 @@ Future<Uint8List> buildReceiptPdf(OrderDto order, {AssetBundle? bundle}) async {
   ];
   final address = order.deliveryAddress;
 
-  final doc = pw.Document(title: 'IronDost receipt ${order.orderNumber}', author: 'IronDost', theme: pw.ThemeData.withFont(base: regular, bold: bold));
+  final doc = pw.Document(compress: compress, title: 'IronDost receipt ${order.orderNumber}', author: 'IronDost', theme: pw.ThemeData.withFont(base: regular, bold: bold));
   doc.addPage(
-    pw.Page(
+    // MultiPage: a long order flows onto another page; a single Page silently clips what does not fit.
+    pw.MultiPage(
       pageFormat: PdfPageFormat.a5,
       margin: const pw.EdgeInsets.all(28),
-      build: (_) => pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      footer: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
+          pw.SizedBox(height: 6),
+          pw.Divider(color: line, height: 1),
+          pw.SizedBox(height: 6),
+          pw.Text('Thank you for choosing IronDost. Questions about this order? Quote ${order.orderNumber}.', style: small),
+          pw.Text('irondost.in', style: small),
+        ],
+      ),
+      build: (_) => [
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
@@ -100,13 +111,7 @@ Future<Uint8List> buildReceiptPdf(OrderDto order, {AssetBundle? bundle}) async {
           pw.Divider(color: line, height: 1),
           pw.SizedBox(height: 6),
           for (final (k, v) in receiptTotals(order)) pair(k, v, style: k == 'Total' || k == 'Due' ? strong : null),
-          pw.Spacer(),
-          pw.Divider(color: line, height: 1),
-          pw.SizedBox(height: 6),
-          pw.Text('Thank you for choosing IronDost. Questions about this order? Quote ${order.orderNumber}.', style: small),
-          pw.Text('irondost.in', style: small),
         ],
-      ),
     ),
   );
   return doc.save();

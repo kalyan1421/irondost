@@ -52,6 +52,23 @@ void main() {
     expect(receiptFileName(paid), 'IronDost-receipt-ID001046.pdf');
   });
 
+  test('a long order continues on a second page, totals and all', () async {
+    // 20 lines: more than one A5 page holds.
+    final json = jsonDecode(jsonEncode(paid.toJson())) as Map<String, Object?>;
+    json['items'] = [
+      for (var i = 1; i <= 20; i++)
+        {'id': 'i$i', 'catalogItemId': 'item-$i', 'name': 'Item number $i', 'unit': 'PIECE', 'unitPricePaise': 1500, 'quantity': 1, 'lineTotalPaise': 1500},
+    ];
+    final long = OrderDto.fromJson(json);
+    final pdf = latin1.decode(await buildReceiptPdf(long, compress: false));
+
+    expect(RegExp(r'/Type\s*/Page(?![s\w])').allMatches(pdf).length, greaterThanOrEqualTo(2));
+    final text = pdfStrings(pdf);
+    expect(text, contains('Total'));
+    expect(text, contains('number'));
+    expect(text, contains('irondost.in'));
+  });
+
   testWidgets('Share receipt on the bill hands the PDF to the share sheet', (tester) async {
     tester.view
       ..physicalSize = const Size(390 * 3, 1600 * 3)
@@ -78,4 +95,25 @@ void main() {
     expect(sharer.shared.single.$2, 'IronDost-receipt-ID001046.pdf');
     expect(ascii.decode(sharer.shared.single.$1.sublist(0, 5)), '%PDF-');
   });
+}
+
+/// The words an uncompressed PDF from the `pdf` package draws. Its TrueType text is written word by word as `[<hex>]TJ` CIDs, mapped back
+/// to characters by each font's ToUnicode table; a CID string is kept when one font's table decodes all of it.
+Set<String> pdfStrings(String pdf) {
+  final tables = [
+    for (final block in RegExp(r'beginbfchar\n([\s\S]*?)endbfchar').allMatches(pdf))
+      {
+        for (final m in RegExp(r'<([0-9A-F]{4})> <([0-9A-F]{4})>').allMatches(block.group(1)!))
+          int.parse(m.group(1)!, radix: 16): int.parse(m.group(2)!, radix: 16),
+      },
+  ];
+  final out = <String>{};
+  for (final m in RegExp(r'\[<([0-9a-f]+)>\]\s*TJ').allMatches(pdf)) {
+    final hex = m.group(1)!;
+    final cids = [for (var i = 0; i + 4 <= hex.length; i += 4) int.parse(hex.substring(i, i + 4), radix: 16)];
+    for (final t in tables) {
+      if (cids.every(t.containsKey)) out.add(String.fromCharCodes(cids.map((c) => t[c]!)));
+    }
+  }
+  return out;
 }
