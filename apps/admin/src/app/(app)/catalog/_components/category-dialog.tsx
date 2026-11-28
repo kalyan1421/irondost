@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -51,10 +52,16 @@ export function CategoryDialog({
   const [sortOrder, setSortOrder] = useState(String(category?.sortOrder ?? nextSortOrder));
   const [isActive, setIsActive] = useState(category?.isActive ?? true);
   const [imageUrl, setImageUrl] = useState(category?.imageUrl ?? "");
+  const [turnaround, setTurnaround] = useState(category?.customTurnaroundHours != null ? String(category.customTurnaroundHours) : "");
   const [submitted, setSubmitted] = useState(false);
+  const settings = useQuery({ queryKey: ["settings"], queryFn: () => unwrap(api.GET("/v1/admin/settings")) });
+  const defaultHours = settings.data?.minTurnaroundHours;
 
   const trimmed = name.trim();
   const sort = wholeNumber(sortOrder);
+  // Empty = follow the business-wide minimum turnaround.
+  const hours = turnaround.trim() === "" ? null : wholeNumber(turnaround);
+  const hoursOk = turnaround.trim() === "" || (hours !== null && hours >= 1 && hours <= 168);
   const errors = {
     name: trimmed.length < 2 || trimmed.length > 60 ? "Enter a name of 2 to 60 characters." : null,
     slug:
@@ -62,6 +69,7 @@ export function CategoryDialog({
         ? "Use 2 to 60 lowercase letters or digits, with hyphens between words."
         : null,
     sortOrder: sort === null ? "Enter a whole number, 0 or more." : null,
+    turnaround: hoursOk ? null : "Enter whole hours from 1 to 168, or leave it empty.",
     imageUrl: imageUrl.trim() && !isImageUrl(imageUrl.trim()) ? "Upload an image, or paste a link that starts with https://" : null,
   };
   const valid = Object.values(errors).every((e) => !e);
@@ -69,7 +77,7 @@ export function CategoryDialog({
 
   const save = useApiMutation(
     () => {
-      const body = { name: trimmed, slug, sortOrder: sort ?? 0, isActive, imageUrl: imageUrl.trim() || null };
+      const body = { name: trimmed, slug, sortOrder: sort ?? 0, isActive, imageUrl: imageUrl.trim() || null, turnaroundHours: hours };
       const call = category
         ? api.PATCH("/v1/admin/catalog/categories/{id}", { params: { path: { id: category.id } }, body })
         : api.POST("/v1/admin/catalog/categories", { body });
@@ -142,6 +150,23 @@ export function CategoryDialog({
           >
             {(p) => (
               <Input {...p} className="tabular w-28" inputMode="numeric" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
+            )}
+          </FormField>
+          <FormField
+            id="category-turnaround"
+            label="Turnaround (hours)"
+            hint={`Hours from pickup to the earliest delivery. A basket follows its slowest service. Leave empty to use the business default${defaultHours ? ` (${defaultHours} h)` : ""}.`}
+            error={show("turnaround", turnaround)}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                className="tabular w-28"
+                inputMode="numeric"
+                value={turnaround}
+                placeholder={defaultHours ? String(defaultHours) : "e.g. 48"}
+                onChange={(e) => setTurnaround(e.target.value)}
+              />
             )}
           </FormField>
           <FormField id="category-image" label="Image (optional)" error={show("imageUrl", imageUrl)}>

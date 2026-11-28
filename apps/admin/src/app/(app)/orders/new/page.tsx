@@ -21,7 +21,7 @@ import { useDebounced } from "@/hooks/use-debounced";
 import { AddressStep } from "./_components/address-step";
 import { AreaNotice, areaBlocker, areaState } from "./_components/area-notice";
 import { CustomerStep } from "./_components/customer-step";
-import { ItemsStep } from "./_components/items-step";
+import { ItemsStep, useActiveCatalog } from "./_components/items-step";
 import { OrderSummary, promoMessage } from "./_components/order-summary";
 import { CARE_NOTE_MAX, INSTRUCTIONS_MAX, PaymentStep } from "./_components/payment-step";
 import { CAPACITY_REASON_MIN, isBookable, isFullChoice, ScheduleStep, type SlotChoice } from "./_components/schedule-step";
@@ -167,16 +167,33 @@ function NewOrderForm() {
   const quoteUpdating = Boolean(customerId) && lines.length > 0 && !quoteCurrent && !quote.isError;
 
   // ── Schedule ──
+  // Delivery follows the slowest service in the basket (ironing 20 h, laundry 48 h, dry cleaning 72 h).
+  const catalog = useActiveCatalog();
+  const basket = useMemo(() => {
+    const ids = new Set(lines.map((l) => l.catalogItemId));
+    const cats = (catalog.data ?? []).filter((c) => c.items.some((i) => ids.has(i.id)));
+    return {
+      categoryIds: cats.map((c) => c.id).sort().join(","),
+      turnaroundHours: cats.length > 0 ? Math.max(...cats.map((c) => c.turnaroundHours)) : null,
+    };
+  }, [lines, catalog.data]);
   const pickupSlots = useQuery({
     queryKey: ["schedule", "pickup-slots", SLOT_DAYS],
     queryFn: () => unwrap(api.GET("/v1/schedule/pickup-slots", { params: { query: { days: SLOT_DAYS } } })),
   });
   const deliverySlots = useQuery({
-    queryKey: ["schedule", "delivery-slots", SLOT_DAYS, pickup?.date, pickup?.slot],
+    queryKey: ["schedule", "delivery-slots", SLOT_DAYS, pickup?.date, pickup?.slot, basket.categoryIds],
     queryFn: () =>
       unwrap(
         api.GET("/v1/schedule/delivery-slots", {
-          params: { query: { days: SLOT_DAYS, pickupDate: pickup?.date ?? "", pickupSlot: pickup?.slot ?? "MORNING" } },
+          params: {
+            query: {
+              days: SLOT_DAYS,
+              pickupDate: pickup?.date ?? "",
+              pickupSlot: pickup?.slot ?? "MORNING",
+              ...(basket.categoryIds ? { categoryIds: basket.categoryIds } : {}),
+            },
+          },
         }),
       ),
     enabled: Boolean(pickup),
@@ -339,6 +356,7 @@ function NewOrderForm() {
               <ScheduleStep
                 pickupSlots={pickupSlots}
                 deliverySlots={deliverySlots}
+                turnaroundHours={basket.turnaroundHours}
                 pickup={pickup}
                 delivery={delivery}
                 onPickup={(s) => {

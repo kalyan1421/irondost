@@ -1,11 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Phone } from "lucide-react";
+import { AlertTriangle, ArrowLeft, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ErrorState, Field, PageBody, PageHeader } from "@/components/page";
 import { StatusBadge } from "@/components/status";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, unwrap } from "@/lib/api/client";
@@ -150,6 +151,20 @@ function ScheduleCard({ order }: { order: Order }) {
         ) : (
           <AddressBlock title="Delivery" when={`${calendarDate(order.deliveryDate)}, ${order.deliverySlotLabel}`} address={order.deliveryAddress} />
         )}
+        {order.turnaroundHours != null ? (
+          <Field label="Turnaround" className="sm:col-span-2">
+            <span className="tabular">{order.turnaroundHours} h</span>
+            <span className="text-muted-foreground"> from pickup, set by the slowest service when booked</span>
+          </Field>
+        ) : null}
+        {order.deliveryTooSoon ? (
+          <Alert className="sm:col-span-2">
+            <AlertTriangle />
+            <AlertDescription>
+              After the item changes, the booked delivery is sooner than the {order.turnaroundHours ?? ""} h turnaround allows. Move the delivery if the workshop needs more time.
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {order.instructions ? (
           <Field label="Instructions" className="sm:col-span-2">
             <span className="whitespace-pre-line">{order.instructions}</span>
