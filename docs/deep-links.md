@@ -11,7 +11,7 @@ fall back to the website when it is not. The website serves the verification fil
 | iOS bundle id | `com.irondost.customer` |
 | Apple team id | `AQLMTLP6PD` |
 | iOS app id for the AASA file | `AQLMTLP6PD.com.irondost.customer` |
-| Domains | `irondost.in`, `www.irondost.in` |
+| Domain declared to Android and iOS | `irondost.in` only. `www.irondost.in` answers 301 to the apex, and neither platform follows redirects for verification (on Android 7–11 one failing host fails every host), so it is not declared. A `www` link opens the website, which redirects; inside the app `lib/app/links.dart` still accepts both hosts. |
 
 ## Paths the app opens
 
@@ -46,17 +46,15 @@ ignores every host except `irondost.in`. A link that arrives before sign-in (or 
   "target": {
     "namespace": "android_app",
     "package_name": "com.irondost.customer",
-    "sha256_cert_fingerprints": ["TODO_OWNER_PLAY_APP_SIGNING_SHA256"]
+    "sha256_cert_fingerprints": ["98:D6:0D:20:6C:BC:43:56:64:5D:75:F1:DF:DA:A7:47:BE:83:E9:90:26:F5:F3:5B:EE:46:EE:4E:06:79:7B:F3"]
   }
 }]
 ```
 
-> **TODO (owner):** open Play Console → IronDost → Test and release → **App integrity → App signing**, copy the
-> **App signing key certificate → SHA-256 certificate fingerprint** (`AB:CD:…`), and put it in place of the placeholder
-> in `apps/web` (the website currently has `REPLACE_ME_PLAY_CONSOLE_APP_SIGNING_SHA256`). Use the *app signing* key,
-> not the upload key: Play re-signs the app, so only that fingerprint matches installed copies. For local debug builds
-> you can add the debug keystore's SHA-256 as a second entry (`keytool -list -v -keystore ~/.android/debug.keystore`).
-> Serve it directly on `www.irondost.in` too: Android does not follow redirects for this file.
+The fingerprint is the **Play App Signing** key's SHA-256 (Play Console → App integrity → App signing, also recorded in
+`docs/play-store-release-flow.md`), set in `apps/web/public/.well-known/assetlinks.json`. Use the *app signing* key,
+not the upload key: Play re-signs the app, so only that fingerprint matches installed copies. For local debug builds
+you can add the debug keystore's SHA-256 as a second entry (`keytool -list -v -keystore ~/.android/debug.keystore`).
 
 Check after deploy:
 
@@ -84,7 +82,7 @@ adb shell pm get-app-links com.irondost.customer
 }
 ```
 
-Served as `application/json`, no redirect, on both hosts.
+Served as `application/json`, no redirect, on `irondost.in` (the only declared host).
 
 > **TODO (owner):** in the Apple Developer portal → Identifiers → `com.irondost.customer`, turn on **Associated
 > Domains**, then let Xcode regenerate the provisioning profiles (or re-download them in CI). The entitlement is already
