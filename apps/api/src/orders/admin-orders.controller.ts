@@ -140,11 +140,13 @@ export class AdminOrdersController {
    */
   @Put(':id/intake')
   async recordIntake(
-    @CurrentUser() _actor: User,
-    @Param('id', ParseUUIDPipe) _id: string,
-    @Body() _dto: RecordIntakeDto,
+    @CurrentUser() actor: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RecordIntakeDto,
   ): Promise<OrderDto> {
-    throw AppError.notImplemented('Intake receipt');
+    const order = await this.orders.recordIntake(id, dto, actor);
+    this.audit.log(actor.id, 'order.intake_recorded', 'order', id, { count: dto.count, photos: dto.photoKeys.length });
+    return toOrderDto(order, 'ADMIN');
   }
 
   @Post(':id/items/quote')

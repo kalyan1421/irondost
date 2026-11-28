@@ -20,6 +20,7 @@ import {
   type OrderStatusChangedEvent,
   type OrderUpdatedEvent,
   type OrderWindows,
+  type IntakeRecordedEvent,
 } from '../events.js';
 import { Prisma, type Address, type BusinessSettings, type Order, type User } from '../generated/prisma/client.js';
 import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, Role, type TimeSlot } from '../generated/prisma/enums.js';
@@ -30,7 +31,8 @@ import { turnaroundForItems } from '../scheduling/turnaround.js';
 import { checkServiceArea } from '../settings/service-area.js';
 import { staffAreaOverrideReason } from './staff-area.js';
 import { SettingsService } from '../settings/settings.service.js';
-import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RescheduleOrderDto } from './order.dto.js';
+import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RecordIntakeDto, RescheduleOrderDto } from './order.dto.js';
+import { INTAKE_STATUSES } from './intake.js';
 import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER, setCarePhotoBaseUrl } from './care-note.js';
 import { canTransition, FINAL_STATUSES, ITEMS_EDITABLE, type ActorKind } from './order-state.js';
 import { keptTravelPaise, refundDueOrderIds } from './refund-due.js';
@@ -816,6 +818,58 @@ export class OrdersService implements OnModuleInit {
         driverIds: closed.map((c) => c.driverId),
       } satisfies OffersClosedEvent);
     }
+    return order;
+  }
+
+  // ───────────── Intake receipt ─────────────
+
+  /**
+   * What staff counted at pickup: pieces, a note and up to 5 photos uploaded with POST /v1/admin/uploads/intake-photos.
+   * Allowed from PICKUP_ASSIGNED to PROCESSING. Saving again replaces the count, note and photos (removed photos are
+   * dropped). A count that differs from the booked items is not a price change: that stays the item-edit flow.
+   */
+  async recordIntake(orderId: string, dto: RecordIntakeDto, actor: User): Promise<OrderWithRelations> {
+    const keys = [...new Set(dto.photoKeys)];
+    const note = dto.note?.trim() || null;
+    const now = this.clock.now();
+    const { order, first } = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+      const before = await tx.order.findUnique({ where: { id: orderId } });
+      if (!before) throw AppError.notFound('Order');
+      if (!INTAKE_STATUSES.includes(before.status)) {
+        throw AppError.conflict('INTAKE_NOT_ALLOWED', 'The pickup count can be recorded from pickup assignment until processing');
+      }
+      // Each photo must be an intake upload that is free or already on this order.
+      const photos = await tx.orderIntakePhoto.findMany({
+        where: { key: { in: keys }, OR: [{ orderId: null }, { orderId }] },
+        select: { id: true },
+      });
+      if (photos.length !== keys.length) {
+        throw AppError.badRequest('INVALID_PHOTO', 'Use photos uploaded for the pickup count that are not on another order.');
+      }
+      await tx.orderIntakePhoto.deleteMany({ where: { orderId, key: { notIn: keys } } });
+      if (keys.length) await tx.orderIntakePhoto.updateMany({ where: { key: { in: keys } }, data: { orderId } });
+      await tx.order.update({
+        where: { id: orderId },
+        data: { intakeCount: dto.count, intakeNote: note, intakeAt: now, intakeById: actor.id },
+      });
+      const pieces = `${dto.count} piece${dto.count === 1 ? '' : 's'}`;
+      const photoText = keys.length ? `, ${keys.length} photo${keys.length === 1 ? '' : 's'}` : '';
+      await tx.orderEvent.create({
+        data: {
+          orderId,
+          fromStatus: before.status,
+          toStatus: before.status,
+          actorId: actor.id,
+          actorRole: actor.role,
+          note: `${before.intakeAt ? 'Pickup count corrected' : 'Counted at pickup'}: ${pieces}${photoText}${note ? `. ${note}` : ''}`,
+        },
+      });
+      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } } });
+      return { order, first: before.intakeAt === null };
+    });
+    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, first } satisfies IntakeRecordedEvent);
+    this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
     return order;
   }
 
