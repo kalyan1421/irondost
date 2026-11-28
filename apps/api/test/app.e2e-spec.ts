@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,12 +10,14 @@ import { inject } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
-import { addDays, istDate, slotStart } from '../src/common/time.js';
+import { addDays, istDate, slotEnd, slotStart, toDbDate } from '../src/common/time.js';
 import { TimeSlot } from '../src/generated/prisma/enums.js';
 import { JobScheduler } from '../src/jobs/job-scheduler.js';
 import { RazorpayGateway } from '../src/payments/razorpay.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { CampaignsService } from '../src/campaigns/campaigns.service.js';
+import { ReferralsService } from '../src/referrals/referrals.service.js';
+import { SettingsService } from '../src/settings/settings.service.js';
 import { FakeFirebase, FakeMessaging, FakeRazorpay, MemoryScheduler, waitFor } from './support.js';
 
 const PHONES = {
@@ -73,7 +75,9 @@ describe('Laundry API (e2e)', () => {
       .compile();
     app = moduleRef.createNestApplication({ rawBody: true, logger: false });
     configureApp(app);
-    await app.init();
+    // One server on a fixed loopback address for the whole run. Letting supertest open a new ephemeral port for every
+    // request made the suite flaky on a busy machine (stray resets and 404s from whatever else answered).
+    await app.listen(0, '127.0.0.1');
     prisma = app.get(PrismaService);
     http = request(app.getHttpServer());
 
@@ -3401,6 +3405,382 @@ describe('Laundry API (e2e)', () => {
       const busy = await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } });
       await campaigns.reorderNudge({ orderId: order1Id, customerId: busy.id, deliveredAt: new Date('2000-01-01').toISOString() });
       expect(await prisma.notification.count({ where: { userId: busy.id, type: 'reorder' } })).toBe(0);
+    });
+  });
+
+  describe('release 2.2: turnaround, referral, rating, intake, settings, insights', () => {
+    const superAdmin = bearer(PHONES.superAdmin);
+    const admin = bearer(PHONES.admin);
+    let seq = 0;
+    let ironId: string;
+    let laundryId: string;
+    let ironItem: string;
+    let laundryItem: string;
+
+    async function customer(name: string, opts: { phone?: string | null; contactPhone?: string; device?: string } = {}) {
+      seq += 1;
+      const digits = `98030${String(seq).padStart(5, '0')}`;
+      const user = await prisma.user.create({
+        data: {
+          firebaseUid: `dev-91${digits}`,
+          phone: opts.phone === undefined ? `+91${digits}` : opts.phone,
+          contactPhone: opts.contactPhone ?? null,
+          name,
+          role: 'CUSTOMER',
+        },
+      });
+      const address = await prisma.address.create({
+        data: { userId: user.id, houseNo: '1', street: 'Main Road', area: 'Madhapur', city: 'Hyderabad', state: 'Telangana', pincode: '500081', isPrimary: true },
+      });
+      if (opts.device) await prisma.device.create({ data: { userId: user.id, fcmToken: opts.device, platform: 'ANDROID', app: 'CUSTOMER' } });
+      return { id: user.id, auth: bearer(digits), phone: user.phone, addressId: address.id };
+    }
+
+    const basket = (catalogItemId: string, quantity: number) => [{ catalogItemId, quantity }];
+    const booking = (addressId: string, items: { catalogItemId: string; quantity: number }[], extra: object = {}) => ({
+      items,
+      pickupDate: tomorrow,
+      pickupSlot: 'MORNING',
+      deliveryDate: addDays(tomorrow, 4),
+      deliverySlot: 'EVENING',
+      pickupAddressId: addressId,
+      paymentMethod: 'COD',
+      ...extra,
+    });
+
+    /** Moves an order straight to OUT_FOR_DELIVERY (the lifecycle is covered above), then staff mark it delivered. */
+    async function deliver(orderId: string) {
+      await prisma.order.update({ where: { id: orderId }, data: { status: 'OUT_FOR_DELIVERY', pickupDriverId: driver1Id, deliveryDriverId: driver2Id } });
+      await http.post(`/v1/admin/orders/${orderId}/status`).set(admin).send({ status: 'DELIVERED' }).expect(200);
+    }
+
+    beforeAll(async () => {
+      await prisma.businessSettings.update({
+        where: { id: 1 },
+        data: { minOrderPaise: 0, deliveryFeePaise: 0, minTurnaroundHours: 20, servicePincodes: [], serviceCenterLatitude: null, serviceCenterLongitude: null, serviceRadiusKm: null, pickupCapacityPerSlot: null },
+      });
+      await app.get(SettingsService).getFresh();
+      firebase.messaging = fcm;
+      const iron = await http.post('/v1/admin/catalog/categories').set(superAdmin).send({ name: 'Iron 2.2', slug: 'iron-22', turnaroundHours: 20 }).expect(201);
+      const laundry = await http.post('/v1/admin/catalog/categories').set(superAdmin).send({ name: 'Laundry 2.2', slug: 'laundry-22', turnaroundHours: 72 }).expect(201);
+      ironId = iron.body.id;
+      laundryId = laundry.body.id;
+      expect(laundry.body).toMatchObject({ turnaroundHours: 72, customTurnaroundHours: 72 });
+      ironItem = (await http.post('/v1/admin/catalog/items').set(superAdmin).send({ categoryId: ironId, name: 'Shirt 2.2', pricePaise: 5000 }).expect(201)).body.id;
+      laundryItem = (await http.post('/v1/admin/catalog/items').set(superAdmin).send({ categoryId: laundryId, name: 'Wash 2.2', pricePaise: 10000 }).expect(201)).body.id;
+    });
+
+    afterAll(() => {
+      firebase.messaging = null;
+    });
+
+    describe('turnaround per service', () => {
+      const firstOpen = (body: { date: string; slot: string; available: boolean }[]) => body.find((o) => o.available);
+
+      it('opens delivery windows after the slowest service in the basket', async () => {
+        const slots = (categoryIds?: string) =>
+          http.get('/v1/schedule/delivery-slots').query({ pickupDate: tomorrow, pickupSlot: 'MORNING', days: 5, ...(categoryIds ? { categoryIds } : {}) }).expect(200);
+        // Pickup 07:00: +20 h is 03:00 next day (next morning); +72 h is three days later, 07:00.
+        expect(firstOpen((await slots(ironId)).body)).toMatchObject({ date: addDays(tomorrow, 1), slot: 'MORNING' });
+        expect(firstOpen((await slots(`${ironId},${laundryId}`)).body)).toMatchObject({ date: addDays(tomorrow, 3), slot: 'MORNING' });
+        expect(firstOpen((await slots(randomUUID())).body)).toMatchObject({ date: addDays(tomorrow, 1), slot: 'MORNING' });
+        expect(firstOpen((await slots()).body)).toMatchObject({ date: addDays(tomorrow, 1), slot: 'MORNING' });
+        const catalog = (await http.get('/v1/catalog').expect(200)).body as { id: string; turnaroundHours: number }[];
+        expect(catalog.find((c) => c.id === laundryId)?.turnaroundHours).toBe(72);
+      });
+
+      it('books under the slowest service and reschedules under the order’s own turnaround', async () => {
+        const c = await customer('Mixed basket');
+        const items = [...basket(ironItem, 2), ...basket(laundryItem, 1)];
+        const early = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, items, { deliveryDate: addDays(tomorrow, 2) })).expect(400);
+        expect(early.body.code).toBe('DELIVERY_TOO_SOON');
+        const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, items)).expect(201);
+        expect(placed.body.turnaroundHours).toBe(72);
+
+        const moved = await http
+          .get(`/v1/orders/${placed.body.id}/delivery-slots`)
+          .set(c.auth)
+          .query({ pickupDate: addDays(tomorrow, 1), pickupSlot: 'NOON', days: 6 })
+          .expect(200);
+        expect(firstOpen(moved.body)).toMatchObject({ date: addDays(tomorrow, 4), slot: 'NOON' });
+        const refused = await http
+          .post(`/v1/orders/${placed.body.id}/reschedule`)
+          .set(c.auth)
+          .send({ pickupDate: addDays(tomorrow, 1), pickupSlot: 'NOON', deliveryDate: addDays(tomorrow, 3), deliverySlot: 'EVENING' })
+          .expect(400);
+        expect(refused.body.code).toBe('DELIVERY_TOO_SOON');
+        const other = await customer('Someone else');
+        await http.get(`/v1/orders/${placed.body.id}/delivery-slots`).set(other.auth).query({ pickupDate: tomorrow, pickupSlot: 'NOON' }).expect(404);
+      });
+    });
+
+    describe('referral', () => {
+      let referrer: Awaited<ReturnType<typeof customer>>;
+      let friend: Awaited<ReturnType<typeof customer>>;
+      let code: string;
+      let firstOrderId: string;
+      let rewardCode: string;
+
+      it('gives each customer one invite code with a share link', async () => {
+        referrer = await customer('Ravi Kumar', { device: 'tok-referrer' });
+        const mine = await http.get('/v1/me/referral').set(referrer.auth).expect(200);
+        code = mine.body.code;
+        expect(code).toMatch(/^RAVI[A-Z2-9]{4}$/);
+        expect(mine.body).toMatchObject({
+          shareUrl: `https://irondost.in/r/${code}`,
+          friendDiscountPaise: 5000,
+          friendMinOrderPaise: 20000,
+          rewardPaise: 5000,
+          joined: 0,
+          rewarded: 0,
+          rewards: [],
+        });
+        expect(mine.body.shareText).toContain(code);
+        expect((await http.get('/v1/me/referral').set(referrer.auth).expect(200)).body.code).toBe(code);
+        await http.get('/v1/me/referral').set(admin).expect(403);
+      });
+
+      it('quotes ₹50 off a first order of ₹200 or more, and reports unusable codes without blocking', async () => {
+        friend = await customer('Friend');
+        const quote = (who: { auth: { Authorization: string } }, body: object) => http.post('/v1/orders/quote').set(who.auth).send(body).expect(200);
+
+        const ok = await quote(friend, { items: basket(laundryItem, 3), referralCode: code.toLowerCase() });
+        expect(ok.body).toMatchObject({ subtotalPaise: 30000, discountPaise: 5000, totalPaise: 25000, referralApplied: true, referralError: null, canPlaceOrder: true });
+
+        const small = await quote(friend, { items: basket(laundryItem, 1), referralCode: code });
+        expect(small.body).toMatchObject({ discountPaise: 0, referralApplied: false, referralError: null, promoShortfallPaise: 10000 });
+
+        expect((await quote(friend, { items: basket(laundryItem, 3), referralCode: 'NOPE1234' })).body).toMatchObject({ referralError: 'REFERRAL_NOT_FOUND', canPlaceOrder: true, discountPaise: 0 });
+        expect((await quote(referrer, { items: basket(laundryItem, 3), referralCode: code })).body.referralError).toBe('REFERRAL_SELF');
+        const sameNumber = await customer('Same number', { phone: null, contactPhone: referrer.phone! });
+        expect((await quote(sameNumber, { items: basket(laundryItem, 3), referralCode: code })).body.referralError).toBe('REFERRAL_SELF');
+        const noPhone = await customer('No phone yet', { phone: null });
+        expect((await quote(noPhone, { items: basket(laundryItem, 3), referralCode: code })).body.referralError).toBe('REFERRAL_PHONE_USED');
+
+        // The system discount cannot be typed as a promo code.
+        expect((await quote(friend, { items: basket(laundryItem, 3), promoCode: 'REFERRAL' })).body.promoError).toBe('PROMO_NOT_FOUND');
+      });
+
+      it('records the referral with the first order; cancelling it frees the friend to use a code again', async () => {
+        const first = await http.post('/v1/orders').set(friend.auth).send(booking(friend.addressId, basket(laundryItem, 3), { referralCode: code })).expect(201);
+        expect(first.body).toMatchObject({ discountPaise: 5000, referralCode: code, promoCode: 'REFERRAL' });
+        expect(await prisma.referral.findUnique({ where: { referredId: friend.id } })).toMatchObject({ status: 'PENDING', firstOrderId: first.body.id, referrerId: referrer.id });
+
+        await http.post(`/v1/orders/${first.body.id}/cancel`).set(friend.auth).send({}).expect(200);
+        expect(await prisma.referral.count({ where: { referredId: friend.id } })).toBe(0);
+
+        const again = await http.post('/v1/orders').set(friend.auth).send(booking(friend.addressId, basket(laundryItem, 3), { referralCode: code })).expect(201);
+        firstOrderId = again.body.id;
+        expect(again.body.discountPaise).toBe(5000);
+
+        const later = await http.post('/v1/orders/quote').set(friend.auth).send({ items: basket(laundryItem, 3), referralCode: code }).expect(200);
+        expect(later.body).toMatchObject({ referralError: 'REFERRAL_NOT_FIRST_ORDER', referralApplied: false });
+        // Another account on the same number cannot be referred again.
+        const twin = await customer('Twin', { phone: null, contactPhone: friend.phone! });
+        expect((await http.post('/v1/orders/quote').set(twin.auth).send({ items: basket(laundryItem, 3), referralCode: code }).expect(200)).body.referralError).toBe('REFERRAL_PHONE_USED');
+        expect((await prisma.referral.findUniqueOrThrow({ where: { referredId: friend.id } })).referredPhoneHash).toBe(createHash('sha256').update(friend.phone!).digest('hex'));
+      });
+
+      it('rewards the referrer once, with a code only they can see and use', async () => {
+        await deliver(firstOrderId);
+        await waitFor(async () => (await prisma.promotion.count({ where: { ownerId: referrer.id } })) === 1);
+        await app.get(ReferralsService).rewardForDeliveredOrder(firstOrderId);
+        expect(await prisma.promotion.count({ where: { ownerId: referrer.id } })).toBe(1);
+
+        const mine = await http.get('/v1/me/referral').set(referrer.auth).expect(200);
+        expect(mine.body).toMatchObject({ joined: 1, rewarded: 1 });
+        rewardCode = mine.body.rewards[0].code;
+        expect(mine.body.rewards[0]).toMatchObject({ discountPaise: 5000, usedAt: null });
+        expect(rewardCode).toMatch(/^THANKS-[A-Z2-9]{4}$/);
+        await waitFor(() => fcm.sent.some((p) => p.tokens.includes('tok-referrer') && p.body.includes(rewardCode)));
+        expect(fcm.sent.find((p) => p.tokens.includes('tok-referrer'))).toMatchObject({ title: '₹50 off your next order', data: { type: 'referral_reward', link: '/offers' } });
+
+        const codes = (res: { body: { code: string }[] }) => res.body.map((p) => p.code);
+        const anonymous = codes(await http.get('/v1/promotions').expect(200));
+        expect(anonymous).not.toContain('REFERRAL');
+        expect(anonymous).not.toContain(rewardCode);
+        expect(codes(await http.get('/v1/promotions').set(referrer.auth).expect(200))).toContain(rewardCode);
+        expect(codes(await http.get('/v1/promotions').set(friend.auth).expect(200))).not.toContain(rewardCode);
+        expect(codes(await http.get('/v1/promotions').set({ Authorization: 'Bearer garbage' }).expect(200))).not.toContain(rewardCode);
+
+        expect((await http.post('/v1/orders/quote').set(friend.auth).send({ items: basket(laundryItem, 1), promoCode: rewardCode }).expect(200)).body.promoError).toBe('PROMO_NOT_FOUND');
+        expect((await http.post('/v1/orders/quote').set(referrer.auth).send({ items: basket(laundryItem, 1), promoCode: rewardCode }).expect(200)).body).toMatchObject({ discountPaise: 5000, promoError: null });
+      });
+
+      it('shows staff the referrals and who referred a customer, and lets them void one', async () => {
+        const list = await http.get('/v1/admin/referrals').set(admin).query({ status: 'REWARDED' }).expect(200);
+        const row = list.body.items.find((r: { friend: { id: string } }) => r.friend.id === friend.id);
+        expect(row).toMatchObject({ code, status: 'REWARDED', rewardCode, referrer: { id: referrer.id, name: 'Ravi Kumar' }, firstOrder: { id: firstOrderId, status: 'DELIVERED' } });
+
+        const detail = await http.get(`/v1/admin/customers/${friend.id}`).set(admin).expect(200);
+        expect(detail.body.referredBy).toMatchObject({ referrerId: referrer.id, code, status: 'REWARDED' });
+        expect(detail.body.isTest).toBe(false);
+
+        const voided = await http.post(`/v1/admin/referrals/${row.id}/void`).set(admin).expect(200);
+        expect(voided.body.status).toBe('VOID');
+        expect(await prisma.promotion.findUniqueOrThrow({ where: { code: rewardCode } })).toMatchObject({ isActive: false });
+        await http.get('/v1/admin/referrals').set(bearer(PHONES.customer)).expect(403);
+      });
+    });
+
+    describe('order rating', () => {
+      it('lets the customer rate a delivered order and staff see it', async () => {
+        const c = await customer('Rater', { device: 'tok-rater' });
+        const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(ironItem, 4))).expect(201);
+        const early = await http.put(`/v1/orders/${placed.body.id}/rating`).set(c.auth).send({ stars: 5 }).expect(409);
+        expect(early.body.code).toBe('ORDER_NOT_DELIVERED');
+
+        await deliver(placed.body.id);
+        await waitFor(() => fcm.sent.some((p) => p.tokens.includes('tok-rater') && p.data?.status === 'DELIVERED'));
+        expect(fcm.sent.find((p) => p.tokens.includes('tok-rater') && p.data?.status === 'DELIVERED')).toMatchObject({
+          body: expect.stringContaining('How did we do?'),
+          data: { link: `/orders/${placed.body.id}?rate=1` },
+        });
+        expect((await http.get(`/v1/orders/${placed.body.id}`).set(c.auth).expect(200)).body).toMatchObject({ rating: null, canRate: true });
+
+        await http.put(`/v1/orders/${placed.body.id}/rating`).set(c.auth).send({ stars: 0 }).expect(400);
+        const other = await customer('Not the owner');
+        await http.put(`/v1/orders/${placed.body.id}/rating`).set(other.auth).send({ stars: 1 }).expect(404);
+
+        const first = await http.put(`/v1/orders/${placed.body.id}/rating`).set(c.auth).send({ stars: 5, comment: 'Great' }).expect(200);
+        expect(first.body).toMatchObject({ stars: 5, comment: 'Great' });
+        await http.put(`/v1/orders/${placed.body.id}/rating`).set(c.auth).send({ stars: 2, comment: 'Collar not pressed' }).expect(200);
+        expect(await prisma.orderRating.count({ where: { orderId: placed.body.id } })).toBe(1);
+        expect((await http.get(`/v1/orders/${placed.body.id}`).set(c.auth).expect(200)).body.rating).toMatchObject({ stars: 2, comment: 'Collar not pressed' });
+
+        const low = await http.get('/v1/admin/ratings').set(admin).query({ maxStars: 3, driverId: driver2Id }).expect(200);
+        expect(low.body.items[0]).toMatchObject({ orderId: placed.body.id, stars: 2, deliveryDriver: { id: driver2Id }, pickupDriver: { id: driver1Id } });
+        expect(low.body.averageStars).toBeGreaterThan(0);
+        expect((await http.get(`/v1/admin/orders/${placed.body.id}`).set(admin).expect(200)).body.rating.stars).toBe(2);
+
+        await prisma.order.update({ where: { id: placed.body.id }, data: { deliveredAt: new Date(Date.now() - 15 * 86_400_000) } });
+        expect((await http.put(`/v1/orders/${placed.body.id}/rating`).set(c.auth).send({ stars: 4 }).expect(409)).body.code).toBe('RATING_CLOSED');
+      });
+    });
+
+    describe('intake receipt', () => {
+      it('records the pickup count with photos and tells the customer once', async () => {
+        const c = await customer('Counted', { device: 'tok-counted' });
+        const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(ironItem, 12))).expect(201);
+        const path = `/v1/admin/orders/${placed.body.id}/intake`;
+        expect((await http.put(path).set(admin).send({ count: 14, photoKeys: [] }).expect(409)).body.code).toBe('INTAKE_NOT_ALLOWED');
+        await prisma.order.update({ where: { id: placed.body.id }, data: { status: 'PICKED_UP', pickupDriverId: driver1Id } });
+
+        const image = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#aa3344' } }).jpeg().toBuffer();
+        const up = await http.post('/v1/admin/uploads/intake-photos').set(admin).attach('file', image, 'pile.jpg').expect(201);
+        expect(up.body.key).toMatch(/^intake\/[0-9a-f-]{36}\.webp$/);
+        await http.post('/v1/admin/uploads/intake-photos').set(bearer(PHONES.customer)).attach('file', image, 'pile.jpg').expect(403);
+        await http.post('/v1/admin/uploads/intake-photos').set(admin).attach('file', Buffer.from('nope'), 'x.jpg').expect(400);
+
+        const saved = await http.put(path).set(admin).send({ count: 14, note: ' 1 torn pocket ', photoKeys: [up.body.key] }).expect(200);
+        expect(saved.body.intake).toMatchObject({ count: 14, note: '1 torn pocket', photoUrls: [up.body.url], recordedBy: { name: 'Ops' } });
+        const seen = await http.get(`/v1/orders/${placed.body.id}`).set(c.auth).expect(200);
+        expect(seen.body.intake).toMatchObject({ count: 14, photoUrls: [up.body.url] });
+        expect(seen.body.intake.recordedBy).toBeUndefined();
+        await waitFor(() => fcm.sent.some((p) => p.tokens.includes('tok-counted') && p.title === 'We counted 14 pieces at pickup'));
+
+        const corrected = await http.put(path).set(admin).send({ count: 15, photoKeys: [] }).expect(200);
+        expect(corrected.body.intake).toMatchObject({ count: 15, note: null, photoUrls: [] });
+        expect(await prisma.orderIntakePhoto.count({ where: { key: up.body.key } })).toBe(0);
+        expect(await prisma.notification.count({ where: { userId: c.id, type: 'intake_recorded' } })).toBe(1);
+        expect(corrected.body.events.at(-1).note).toBe('Pickup count corrected: 15 pieces');
+
+        const other = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(ironItem, 1))).expect(201);
+        await prisma.order.update({ where: { id: other.body.id }, data: { status: 'PICKUP_ASSIGNED', pickupDriverId: driver1Id } });
+        const second = await http.post('/v1/admin/uploads/intake-photos').set(admin).attach('file', image, 'b.jpg').expect(201);
+        await http.put(path).set(admin).send({ count: 15, photoKeys: [second.body.key] }).expect(200);
+        const stolen = await http.put(`/v1/admin/orders/${other.body.id}/intake`).set(admin).send({ count: 1, photoKeys: [second.body.key] }).expect(400);
+        expect(stolen.body.code).toBe('INVALID_PHOTO');
+        await http.put(path).set(admin).send({ count: 1, photoKeys: ['a', 'b', 'c', 'd', 'e', 'f'] }).expect(400);
+      });
+    });
+
+    describe('notification settings', () => {
+      it('turns offers off for campaigns but not for order updates', async () => {
+        const c = await customer('Quiet please', { device: 'tok-quiet-please' });
+        expect((await http.get('/v1/me/notification-settings').set(c.auth).expect(200)).body).toEqual({ offers: true, orderUpdates: true });
+        const before = (await http.post('/v1/admin/campaigns/audience-count').set(admin).send({ audience: 'ALL' }).expect(200)).body;
+        expect((await http.put('/v1/me/notification-settings').set(c.auth).send({ offers: false }).expect(200)).body).toEqual({ offers: false, orderUpdates: true });
+        expect((await http.get('/v1/me').set(c.auth).expect(200)).body.offersPush).toBe(false);
+        const after = (await http.post('/v1/admin/campaigns/audience-count').set(admin).send({ audience: 'ALL' }).expect(200)).body;
+        expect(after).toEqual({ customers: before.customers - 1, reachable: before.reachable - 1 });
+        await http.put('/v1/me/notification-settings').set(c.auth).send({ offers: 'no' }).expect(400);
+        await http.get('/v1/me/notification-settings').set(admin).expect(403);
+      });
+    });
+
+    describe('insights', () => {
+      it('measures customers, on-time legs, localities, the funnel and ratings, leaving out test accounts', async () => {
+        const a = await customer('Regular');
+        const t = await customer('Staff test');
+        const o1 = (await http.post('/v1/orders').set(a.auth).send(booking(a.addressId, basket(ironItem, 4))).expect(201)).body;
+        const o2 = (await http.post('/v1/orders').set(a.auth).send(booking(a.addressId, basket(ironItem, 6))).expect(201)).body;
+        const ot = (await http.post('/v1/orders').set(t.auth).send(booking(t.addressId, basket(ironItem, 2))).expect(201)).body;
+        const marked = await http.patch(`/v1/admin/customers/${t.id}`).set(admin).send({ isTest: true }).expect(200);
+        expect(marked.body.isTest).toBe(true);
+
+        // Move everything into January 2025, where nothing else in this suite lives.
+        await prisma.user.update({ where: { id: a.id }, data: { createdAt: new Date('2025-01-10T06:00:00Z') } });
+        await prisma.user.update({ where: { id: t.id }, data: { createdAt: new Date('2025-01-10T06:00:00Z') } });
+        await prisma.order.update({
+          where: { id: o1.id },
+          data: {
+            createdAt: new Date('2025-01-11T02:00:00Z'),
+            status: 'DELIVERED',
+            pickupDate: toDbDate('2025-01-11'),
+            pickupSlot: 'MORNING',
+            pickedUpAt: slotEnd('2025-01-11', TimeSlot.MORNING), // exactly at the end of the window: on time
+            deliveryDate: toDbDate('2025-01-13'),
+            deliverySlot: 'EVENING',
+            deliveredAt: new Date(slotEnd('2025-01-13', TimeSlot.EVENING).getTime() + 60_000), // a minute late
+            pickupDriverId: driver1Id,
+            deliveryDriverId: driver2Id,
+          },
+        });
+        await prisma.order.update({ where: { id: o2.id }, data: { createdAt: new Date('2025-01-15T02:00:00Z') } });
+        await prisma.order.update({
+          where: { id: ot.id },
+          data: { createdAt: new Date('2025-01-12T02:00:00Z'), status: 'DELIVERED', pickedUpAt: new Date('2025-01-12T20:00:00Z'), deliveredAt: new Date('2025-01-14T20:00:00Z') },
+        });
+        await prisma.orderRating.create({
+          data: { orderId: o1.id, customerId: a.id, stars: 2, comment: 'Late', pickupDriverId: driver1Id, deliveryDriverId: driver2Id, createdAt: new Date('2025-01-14T06:00:00Z') },
+        });
+        await prisma.orderRating.create({ data: { orderId: ot.id, customerId: t.id, stars: 1, createdAt: new Date('2025-01-14T06:00:00Z') } });
+
+        const res = await http.get('/v1/admin/insights').set(admin).query({ from: '2025-01-10', to: '2025-01-20' }).expect(200);
+        expect(res.body.customers).toEqual({
+          newCustomers: 1,
+          activeCustomers: 1,
+          repeatCustomers: 1,
+          repeatRate: 1,
+          medianDaysBetweenOrders: 4,
+          lapsed: expect.objectContaining({ days90: expect.any(Number) }),
+        });
+        expect(res.body.onTime.pickup).toEqual({ total: 1, onTime: 1, rate: 1 });
+        expect(res.body.onTime.delivery).toEqual({ total: 1, onTime: 0, rate: 0 });
+        expect(res.body.onTime.partners).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ driverId: driver1Id, pickup: { total: 1, onTime: 1, rate: 1 } }),
+            expect.objectContaining({ driverId: driver2Id, delivery: { total: 1, onTime: 0, rate: 0 } }),
+          ]),
+        );
+        expect(res.body.localities).toEqual([{ pincode: '500081', area: 'Madhapur', orders: 2, revenuePaise: o1.totalPaise + o2.totalPaise, averageBasketPaise: (o1.totalPaise + o2.totalPaise) / 2 }]);
+        expect(res.body.funnel).toEqual({ signedUp: 1, savedAddress: 1, placedOrder: 1, delivered: 1, secondOrder: 1 });
+        expect(res.body.ratings).toMatchObject({ count: 1, averageStars: 2, distribution: [0, 1, 0, 0, 0] });
+        expect(res.body.ratings.low).toEqual([expect.objectContaining({ orderId: o1.id, stars: 2, comment: 'Late', customerName: 'Regular' })]);
+        expect(res.body.ratings.partners).toEqual(expect.arrayContaining([expect.objectContaining({ driverId: driver1Id, count: 1, averageStars: 2 })]));
+
+        const lapsed = await http.get('/v1/admin/insights/lapsed').set(admin).query({ days: 90, pageSize: 100 }).expect(200);
+        const ids = lapsed.body.items.map((i: { id: string }) => i.id);
+        expect(ids).toContain(a.id);
+        expect(ids).not.toContain(t.id);
+        expect(lapsed.body.items.find((i: { id: string }) => i.id === a.id)).toMatchObject({ orderCount: 2, lastOrderNumber: o2.orderNumber, lastOrderPincode: '500081', phone: a.phone });
+
+        expect((await http.get('/v1/admin/insights').set(admin).query({ from: '2025-01-20', to: '2025-01-10' }).expect(400)).body.code).toBe('INVALID_RANGE');
+        expect((await http.get('/v1/admin/insights').set(admin).query({ from: '2025-01-01', to: '2025-07-01' }).expect(400)).body.code).toBe('RANGE_TOO_LONG');
+        await http.get('/v1/admin/insights/lapsed').set(admin).query({ days: 45 }).expect(400);
+        await http.get('/v1/admin/insights').set(bearer(PHONES.customer)).query({ from: '2025-01-10', to: '2025-01-20' }).expect(403);
+      });
     });
   });
 });

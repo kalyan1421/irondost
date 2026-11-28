@@ -75,11 +75,13 @@ export class ReferralsService {
     private readonly audit: AuditService,
   ) {}
 
-  /** The seeded REFERRAL promotion while it is switched on and in date; null means referrals are off. */
+  /**
+   * The seeded REFERRAL promotion while it is switched on and not past its end; null means referrals are off. Its start is
+   * not checked: it was seeded "now" by the migration, which only marks when referrals arrived.
+   */
   async friendPromotion(): Promise<Promotion | null> {
-    const now = this.clock.now();
     const p = await this.prisma.promotion.findUnique({ where: { code: REFERRAL_PROMO_CODE } });
-    return p && p.kind === PromotionKind.REFERRAL_FRIEND && p.isActive && p.validFrom <= now && now < p.validTo ? p : null;
+    return p && p.kind === PromotionKind.REFERRAL_FRIEND && p.isActive && this.clock.now() < p.validTo ? p : null;
   }
 
   // ───────────── The customer's own code ─────────────
