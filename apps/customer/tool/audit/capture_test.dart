@@ -418,6 +418,104 @@ void main() {
         textScale: s,
       );
     },
+    // A pickup whose window passed with nobody coming (the real ID001001 case): missed, not "running late".
+    'Order detail missed': (b, s) async {
+      final order = testOrder(
+        id: 'm1',
+        number: 'ID001001',
+        pickupDate: '2026-11-04',
+        pickupLabel: '11:00–16:00',
+        deliveryDate: '2026-11-05',
+        method: PaymentMethod.online,
+        paymentStatus: PaymentStatus.paid,
+        totalPaise: 13000,
+        paidPaise: 13000,
+        dispatchFailedAt: DateTime.utc(2026, 11, 2, 19, 35),
+        canReschedule: true,
+      );
+      return auditRouter(
+        at(Routes.order('m1'), OrderDetailScreen(orderId: 'm1', initial: order)),
+        overrides: [
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()..orders['m1'] = order),
+          ...await basketOverrides(),
+        ],
+        brightness: b,
+        textScale: s,
+      );
+    },
+    // Still inside the window, no partner yet: the late notice, and the stage with only its action.
+    'Order detail late': (b, s) async {
+      final order = testOrder(
+        id: 'l1',
+        pickupDate: today,
+        pickupLabel: '22:00–23:59',
+        deliveryDate: today,
+        deliveryLabel: '22:00–23:59',
+        dispatchFailedAt: now.toUtc().subtract(const Duration(hours: 1)),
+        canReschedule: true,
+      );
+      return auditRouter(
+        at(Routes.order('l1'), OrderDetailScreen(orderId: 'l1', initial: order)),
+        overrides: [
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()..orders['l1'] = order),
+          ...await basketOverrides(),
+        ],
+        brightness: b,
+        textScale: s,
+      );
+    },
+    'Orders missed': (b, s) async => auditRouter(
+      testRouter({Routes.orders: () => const OrdersScreen()}, initial: Routes.orders),
+      overrides: [
+        orderRepositoryProvider.overrideWithValue(
+          FakeOrderRepository()
+            ..listed.addAll([
+              testOrder(
+                id: 'm1',
+                number: 'ID001001',
+                pickupDate: '2026-11-04',
+                pickupLabel: '11:00–16:00',
+                deliveryDate: '2026-11-05',
+                method: PaymentMethod.online,
+                paymentStatus: PaymentStatus.paid,
+                totalPaise: 13000,
+                paidPaise: 13000,
+                canReschedule: true,
+              ),
+              testOrder(
+                id: 'a1',
+                number: 'ID001046',
+                method: PaymentMethod.online,
+                paymentStatus: PaymentStatus.paid,
+                paidPaise: 24800,
+                pickupDate: today,
+                pickupLabel: '22:00–23:59',
+              ),
+            ]),
+        ),
+        sessionProvider.overrideWith(SignedInSession.new),
+      ],
+      brightness: b,
+      textScale: s,
+    ),
+    'Order bill missed': (b, s) async {
+      final order = testOrder(
+        id: 'm1',
+        number: 'ID001001',
+        pickupDate: '2026-11-04',
+        pickupLabel: '11:00–16:00',
+        method: PaymentMethod.online,
+        paymentStatus: PaymentStatus.paid,
+        totalPaise: 24800,
+        paidPaise: 24800,
+      );
+      return auditRouter(
+        at('/bill', OrderBillScreen(orderId: 'm1', initial: order)),
+        overrides: [orderRepositoryProvider.overrideWithValue(FakeOrderRepository()..orders['m1'] = order)],
+        brightness: b,
+        textScale: s,
+      );
+    },
     // Changing an order's time: the booked order, the picker, the confirmation and the two ways it can fail to open.
     'Order detail (change pickup)': (b, s) async => auditRouter(
       at(Routes.order('r1'), OrderDetailScreen(orderId: 'r1', initial: reschedulable())),

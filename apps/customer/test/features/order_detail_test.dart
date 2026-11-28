@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Pickup running late'), findsOneWidget);
       expect(find.text('Window today, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'), findsOneWidget);
       expect(
-        find.textContaining("will call you if we can't make it by 8 PM"),
+        find.textContaining("will call you if we can't make it by 8\u00A0PM today"),
         findsOneWidget,
       );
       expect(find.text('Call us'), findsOneWidget);
@@ -804,7 +804,7 @@ void main() {
         expect(find.text('Free'), findsOneWidget);
         expect(find.text('Total'), findsOneWidget);
         expect(find.text('Paid in cash'), findsOneWidget);
-        expect(find.text('Due'), findsOneWidget);
+        expect(find.text('Due'), findsNothing, reason: 'nothing is owed, so no "Due ₹0"');
         expect(
           find.text('Picked up Thu 1 Oct · Delivered Sat 3 Oct'),
           findsOneWidget,

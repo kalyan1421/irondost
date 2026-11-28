@@ -1,4 +1,5 @@
 import '../data/api/export.dart';
+import 'order_missed.dart';
 import 'order_status.dart';
 import 'order_text.dart';
 import 'slots.dart';
@@ -14,10 +15,12 @@ class TimelineStep {
 }
 
 /// The five customer-facing steps for an order that is still moving: Booked, Picked up, Cleaning,
-/// Out for delivery, Delivered. Cancelled orders have no timeline.
-List<TimelineStep> buildTimeline(OrderDto o, {String? today}) {
+/// Out for delivery, Delivered. Cancelled orders have no timeline. Once the pickup window has passed with nothing
+/// collected ([pickupMissed]), Booked says so and the later steps drop their now-meaningless estimates.
+List<TimelineStep> buildTimeline(OrderDto o, {String? today, DateTime? clock}) {
   final step = o.status.timelineStep;
-  final now = today ?? istToday();
+  final now = today ?? istToday(clock);
+  final missed = pickupMissed(o, now: clock);
   DateTime? when(OrderStatus s) => o.events?.where((e) => e.toStatus == s).map((e) => e.createdAt).firstOrNull;
   String time(DateTime t) => istDateTimeLabel(t);
 
@@ -32,6 +35,7 @@ List<TimelineStep> buildTimeline(OrderDto o, {String? today}) {
       'Booked',
       state(1),
       switch (o.status) {
+        _ when missed => 'Pickup missed on ${missedPickupDay(o)}',
         OrderStatus.pending => o.dispatchFailedAt != null ? 'Looking for a partner since ${time(o.createdAt)}' : 'Finding a partner near you',
         OrderStatus.pickupAssigned => 'Partner assigned',
         _ => time(o.createdAt),
@@ -42,7 +46,9 @@ List<TimelineStep> buildTimeline(OrderDto o, {String? today}) {
       state(2),
       step >= 2
           ? [if (o.pickedUpAt != null) time(o.pickedUpAt!), '${piecesLabel(o)} counted'].join(' · ')
-          : '${dayLong(o.pickupDate, today: now)}, ${windowFromLabel(o.pickupSlotLabel)}',
+          : missed
+              ? null
+              : '${dayLong(o.pickupDate, today: now)}, ${windowFromLabel(o.pickupSlotLabel)}',
     ),
     // Washing, ironing or dry cleaning. Leaving it (ready for delivery) is the owner's hand check of every piece.
     TimelineStep(
@@ -66,7 +72,11 @@ List<TimelineStep> buildTimeline(OrderDto o, {String? today}) {
     TimelineStep(
       'Delivered',
       state(5),
-      step == 5 && o.deliveredAt != null ? time(o.deliveredAt!) : '${dayLong(o.deliveryDate, today: now)}, ${windowFromLabel(o.deliverySlotLabel)}',
+      step == 5 && o.deliveredAt != null
+          ? time(o.deliveredAt!)
+          : missed
+              ? null
+              : '${dayLong(o.deliveryDate, today: now)}, ${windowFromLabel(o.deliverySlotLabel)}',
     ),
   ];
 }
@@ -84,7 +94,8 @@ enum StageAction {
 }
 
 /// One line on what is happening to the order right now, in the customer's words.
-String nowLine(OrderDto o) => switch (o.status) {
+String nowLine(OrderDto o, {DateTime? now}) => switch (o.status) {
+      _ when pickupMissed(o, now: now) => 'We missed your pickup on ${missedPickupDay(o)}',
       OrderStatus.pending => o.dispatchFailedAt != null
           ? "We're still finding a partner for your pickup"
           : "We're lining up a partner to collect your clothes",

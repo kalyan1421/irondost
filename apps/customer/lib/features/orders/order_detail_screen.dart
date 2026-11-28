@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/routes.dart';
 import '../../core/money.dart';
+import '../../core/order_missed.dart';
 import '../../core/order_status.dart';
 import '../../core/order_text.dart';
 import '../../core/text_wrap.dart';
@@ -59,8 +60,47 @@ class OrderDetailScreen extends ConsumerWidget {
     final finished =
         order.status == OrderStatus.delivered ||
         order.status == OrderStatus.cancelled;
-    final delayed =
+    // A missed pickup (the window has passed) is its own state: it replaces "running late" everywhere on the page.
+    final missed = pickupMissed(order);
+    final delayed = !missed &&
         order.status == OrderStatus.pending && order.dispatchFailedAt != null;
+    // Nothing to inspect or report until the clothes are with us.
+    final beforePickup = order.status == OrderStatus.pending ||
+        order.status == OrderStatus.pickupAssigned;
+
+    final sections = <Widget>[
+      if (order.adjustments?.isNotEmpty ?? false) PriceApprovalCard(order: order),
+      if (missed) _MissedHero(order: order) else _Hero(order: order, delayed: delayed),
+      if (order.status == OrderStatus.cancelled)
+        ..._cancelledBody(context, order)
+      else if (order.status == OrderStatus.delivered)
+        ..._deliveredBody(context, ref, order)
+      else
+        ..._activeBody(context, ref, order, delayed: delayed, missed: missed),
+      if (hasCareNote(order)) OrderCareNote(order: order),
+      IdListGroup(children: [
+        // A missed pickup offers a new time in the hero; the row would say it twice.
+        if (order.canReschedule && !missed)
+          IdListRow(
+            icon: LucideIcons.calendarClock,
+            label: 'Change pickup time',
+            value: changesLeft(order.reschedulesRemaining),
+            onTap: () => context.push(Routes.reschedule(order.id), extra: order),
+          ),
+        IdListRow(
+          icon: LucideIcons.messageCircle,
+          label: 'Chat on WhatsApp',
+          onTap: () {
+            final support = Support.of(ref);
+            Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber);
+          },
+        ),
+        if (!beforePickup && order.status != OrderStatus.cancelled)
+          IdListRow(icon: LucideIcons.messageSquare, label: 'Report a problem', onTap: () => context.push(Routes.report(order.id))),
+        if (!beforePickup)
+          IdListRow(icon: LucideIcons.messagesSquare, label: 'Reports for this order', onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
+      ]),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -102,40 +142,12 @@ class OrderDetailScreen extends ConsumerWidget {
             IdSpace.s5,
             IdSpace.s6,
           ),
+          // One even gap between sections; a section with nothing to show leaves no gap behind.
           children: [
-            PriceApprovalCard(order: order),
-            _Hero(order: order, delayed: delayed),
-            const SizedBox(height: IdSpace.s4),
-            if (order.status == OrderStatus.cancelled)
-              ..._cancelledBody(context, order)
-            else if (order.status == OrderStatus.delivered)
-              ..._deliveredBody(context, ref, order)
-            else
-              ..._activeBody(context, ref, order, delayed: delayed),
-            if (hasCareNote(order)) ...[
-              const SizedBox(height: IdSpace.s4),
-              OrderCareNote(order: order),
+            for (final (i, section) in sections.indexed) ...[
+              if (i > 0) const SizedBox(height: IdSpace.s4),
+              section,
             ],
-            const SizedBox(height: IdSpace.s4),
-            IdListGroup(children: [
-              if (order.canReschedule)
-                IdListRow(
-                  icon: LucideIcons.calendarClock,
-                  label: 'Change pickup time',
-                  value: changesLeft(order.reschedulesRemaining),
-                  onTap: () => context.push(Routes.reschedule(order.id), extra: order),
-                ),
-              IdListRow(
-                icon: LucideIcons.messageCircle,
-                label: 'Chat on WhatsApp',
-                onTap: () {
-                  final support = Support.of(ref);
-                  Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber);
-                },
-              ),
-              if (order.status != OrderStatus.cancelled) IdListRow(icon: LucideIcons.messageSquare, label: 'Report a problem', onTap: () => context.push(Routes.report(order.id))),
-              IdListRow(icon: LucideIcons.messagesSquare, label: 'Reports for this order', onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
-            ]),
           ],
         ),
       ),
@@ -145,6 +157,7 @@ class OrderDetailScreen extends ConsumerWidget {
         order,
         finished: finished,
         delayed: delayed,
+        missed: missed,
       ),
     );
   }
@@ -155,7 +168,10 @@ class OrderDetailScreen extends ConsumerWidget {
     OrderDto order, {
     required bool finished,
     required bool delayed,
+    required bool missed,
   }) {
+    // A missed pickup's choices (new time, cancel, support) are all in its hero.
+    if (missed) return null;
     if (finished) {
       return _Footer(
         actions: [
@@ -218,27 +234,22 @@ class OrderDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     OrderDto order, {
     required bool delayed,
+    required bool missed,
   }) {
     final partner = partnerFor(order);
     return [
-      if (delayed) ...[
-        _DelayedNotice(order: order),
-        const SizedBox(height: IdSpace.s4),
-      ],
-      OrderStages(order: order),
-      if (partner != null) ...[
-        const SizedBox(height: IdSpace.s4),
+      if (delayed) _DelayedNotice(order: order),
+      // The notice or the missed hero already says what is going on, so the current stage keeps only its action.
+      OrderStages(order: order, actionOnly: delayed || missed),
+      if (partner != null)
         _PartnerRow(
           person: partner,
           role: partnerRole(order),
           caption: partnerCaption(order),
-        ),
-      ] else if (!delayed && order.status == OrderStatus.pending) ...[
+        )
+      else if (!delayed && !missed && order.status == OrderStatus.pending)
         // Only while no one has been assigned yet. Later with no partner on record there is nothing to wait for.
-        const SizedBox(height: IdSpace.s4),
         const _PartnerPending(),
-      ],
-      const SizedBox(height: IdSpace.s4),
       _BillRow(order: order),
     ];
   }
@@ -254,7 +265,6 @@ class OrderDetailScreen extends ConsumerWidget {
     final paymentColor = paid ? c.success : c.warning;
     return [
       DeliveredStage(order: order),
-      const SizedBox(height: IdSpace.s4),
       IdCard(
         child: Column(
           children: [
@@ -310,7 +320,6 @@ class OrderDetailScreen extends ConsumerWidget {
           ],
         ),
       ),
-      const SizedBox(height: IdSpace.s4),
       IdListGroup(
         children: [
           IdListRow(
@@ -335,23 +344,16 @@ class OrderDetailScreen extends ConsumerWidget {
     // sentence does; with rows it only speaks up for money that no refund accounts for.
     final notice = !paid ? null : hasRecords ? refundGapNote(order) : refundSummary(order);
     return [
-      if (notice != null && notice.isNotEmpty) ...[
+      if (notice != null && notice.isNotEmpty)
         _Notice(icon: LucideIcons.refreshCw, tone: _NoticeTone.info, text: notice),
-        const SizedBox(height: IdSpace.s4),
-      ],
-      if (paid && hasRecords) ...[
-        RefundList(order: order),
-        const SizedBox(height: IdSpace.s4),
-      ],
+      if (paid && hasRecords) RefundList(order: order),
       // Only when money was actually kept: an unpaid order was not charged, whatever staff recorded.
-      if (keptTravelPaise(order) > 0) ...[
+      if (keptTravelPaise(order) > 0)
         _Notice(
           icon: LucideIcons.info,
           tone: _NoticeTone.info,
           text: keepLastWordsTogether('Travel charge kept: partner had already travelled'),
         ),
-        const SizedBox(height: IdSpace.s4),
-      ],
       IdCard(
         child: Column(
           children: [
@@ -788,7 +790,8 @@ class _Notice extends StatelessWidget {
   }
 }
 
-/// "All our partners nearby are busy…" with a way to call or cancel.
+/// "All our partners nearby are busy…" with one way to call and one to cancel. Moving the time stays in the list
+/// row below, so it is offered once. Only while the window is still open: after it, the page shows [_MissedHero].
 class _DelayedNotice extends ConsumerWidget {
   const _DelayedNotice({required this.order});
   final OrderDto order;
@@ -798,26 +801,126 @@ class _DelayedNotice extends ConsumerWidget {
     final support = Support.of(ref);
     final window = windowFromLabel(order.pickupSlotLabel);
     final end = window.split(' – ').last;
+    // The deadline carries its day ("by 4 PM today", "by 4 PM on Wed 4 Nov"), so it never reads as a later day's 4 PM.
+    final day = dayPhrase(order.pickupDate, today: istToday());
+    final by = day == 'today' || day == 'tomorrow' ? '$end $day' : '$end on $day';
     return _Notice(
       icon: LucideIcons.clock,
       tone: _NoticeTone.warning,
-      text:
-          "All our partners nearby are busy. We're still trying and will call you if we can't make it by $end.",
+      text: keepWindowTogether(
+        "All our partners nearby are busy. We're still trying and will call you if we can't make it by $by.",
+      ),
       actions: [
         IdButton.outline(
           label: 'Call us',
           onPressed: () => Support.dial(support.phone, context: context, fallback: support),
         ),
-        if (order.canReschedule)
-          IdButton.text(
-            label: 'Change time',
-            onPressed: () => context.push(Routes.reschedule(order.id), extra: order),
-          ),
         IdButton.text(
           label: 'Cancel order',
           onPressed: () => cancelOrder(context, order),
         ),
       ],
+    );
+  }
+}
+
+/// The pickup window passed and nobody came: an amber hero that says so, with the date, and the ways forward. A new time
+/// first, then cancelling (with the refund when it was paid), then talking to us.
+class _MissedHero extends ConsumerWidget {
+  const _MissedHero({required this.order});
+  final OrderDto order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final t = context.text;
+    final support = Support.of(ref);
+    final paid = order.paidPaise > 0;
+    return Container(
+      padding: const EdgeInsets.all(IdSpace.s5),
+      decoration: BoxDecoration(
+        color: c.warningSoft,
+        borderRadius: BorderRadius.circular(IdRadius.xl),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Container(
+                    width: IdSize.touchTarget,
+                    height: IdSize.touchTarget,
+                    decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
+                    child: Icon(LucideIcons.circleAlert, size: IdSize.iconLg, color: c.warning),
+                  ),
+                ),
+                const SizedBox(width: IdSpace.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(keepLastWordsTogether('We missed your pickup'), style: t.headline.copyWith(color: c.text)),
+                      ),
+                      Text(
+                        keepWindowTogether('on ${missedPickupDay(order)}, ${windowFromLabel(order.pickupSlotLabel)}'),
+                        style: t.title.copyWith(color: c.text),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: IdSpace.s3),
+          Text(
+            order.canReschedule
+                ? "Sorry, no partner reached you in time. Pick a new time and we'll come then."
+                : "Sorry, no partner reached you in time. Message or call us and we'll sort it out.",
+            style: t.body.copyWith(color: c.text),
+          ),
+          const SizedBox(height: IdSpace.s4),
+          if (order.canReschedule) ...[
+            IdButton(
+              label: 'Pick a new time',
+              icon: LucideIcons.calendarClock,
+              expand: true,
+              onPressed: () => context.push(Routes.reschedule(order.id), extra: order),
+            ),
+            const SizedBox(height: IdSpace.s2),
+          ],
+          if (canCancel(order)) ...[
+            IdButton.outline(
+              label: paid ? 'Cancel and refund ${rupees(order.paidPaise)}' : 'Cancel order',
+              expand: true,
+              onPressed: () => cancelOrder(context, order),
+            ),
+            const SizedBox(height: IdSpace.s2),
+          ],
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: IdSpace.s2,
+            children: [
+              IdButton.text(
+                label: 'WhatsApp us',
+                icon: LucideIcons.messageCircle,
+                onPressed: () => Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber),
+              ),
+              IdButton.text(
+                label: 'Call us',
+                icon: LucideIcons.phone,
+                onPressed: () => Support.dial(support.phone, context: context, fallback: support),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
