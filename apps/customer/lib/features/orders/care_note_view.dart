@@ -32,7 +32,7 @@ class OrderCareNote extends StatelessWidget {
               spacing: IdSpace.s2,
               runSpacing: IdSpace.s2,
               children: [
-                for (final (i, url) in photos.indexed) _Thumbnail(url: url, label: 'Photo ${i + 1} of ${photos.length}'),
+                for (final (i, url) in photos.indexed) PhotoThumbnail(url: url, label: 'Photo ${i + 1} of ${photos.length}'),
               ],
             ),
           ],
@@ -42,8 +42,9 @@ class OrderCareNote extends StatelessWidget {
   }
 }
 
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.url, required this.label});
+/// An 88 dp photo that opens full screen (pinch to zoom) when tapped.
+class PhotoThumbnail extends StatelessWidget {
+  const PhotoThumbnail({super.key, required this.url, required this.label});
 
   final String url;
   final String label;

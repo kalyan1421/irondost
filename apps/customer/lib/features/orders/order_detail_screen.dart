@@ -22,20 +22,34 @@ import '../basket/basket.dart';
 import '../support/support.dart';
 import 'cancel_order.dart';
 import 'care_note_view.dart';
+import 'intake_receipt.dart';
 import 'order_repository.dart';
 import 'order_stage.dart';
 import 'pay_due.dart';
 import 'refund_list.dart';
 import 'reschedule_order.dart';
 import 'price_approval.dart';
+import 'rating_card.dart';
 
 /// One order: where it is, who has it, what is owed, and what to do next. Shows [initial] (from the
-/// list) at once, then the order as the API has it now.
+/// list) at once, then the order as the API has it now. [rate] (or `?rate=1` on the link, from the delivered push) scrolls
+/// to the rating card.
 class OrderDetailScreen extends ConsumerWidget {
-  const OrderDetailScreen({super.key, required this.orderId, this.initial});
+  const OrderDetailScreen({super.key, required this.orderId, this.initial, this.rate = false});
 
   final String orderId;
   final OrderDto? initial;
+  final bool rate;
+
+  /// [rate], or `?rate=1` on the location that opened this page.
+  bool _wantsRating(BuildContext context) {
+    if (rate) return true;
+    try {
+      return GoRouter.maybeOf(context)?.state.uri.queryParameters['rate'] == '1';
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,7 +88,7 @@ class OrderDetailScreen extends ConsumerWidget {
       if (order.status == OrderStatus.cancelled)
         ..._cancelledBody(context, order)
       else if (order.status == OrderStatus.delivered)
-        ..._deliveredBody(context, ref, order)
+        ..._deliveredBody(context, ref, order, focusRating: _wantsRating(context))
       else
         ..._activeBody(context, ref, order, delayed: delayed, missed: missed),
       if (hasCareNote(order)) OrderCareNote(order: order),
@@ -241,6 +255,7 @@ class OrderDetailScreen extends ConsumerWidget {
       if (delayed) _DelayedNotice(order: order),
       // The notice or the missed hero already says what is going on, so the current stage keeps only its action.
       OrderStages(order: order, actionOnly: delayed || missed),
+      if (order.intake case final intake?) IntakeReceipt(intake: intake),
       if (partner != null)
         _PartnerRow(
           person: partner,
@@ -257,13 +272,15 @@ class OrderDetailScreen extends ConsumerWidget {
   List<Widget> _deliveredBody(
     BuildContext context,
     WidgetRef ref,
-    OrderDto order,
-  ) {
+    OrderDto order, {
+    bool focusRating = false,
+  }) {
     final c = context.colors;
     final t = context.text;
     final paid = order.paymentStatus == PaymentStatus.paid;
     final paymentColor = paid ? c.success : c.warning;
     return [
+      if (showRatingCard(order)) RatingCard(order: order, focus: focusRating),
       DeliveredStage(order: order),
       IdCard(
         child: Column(
@@ -317,9 +334,14 @@ class OrderDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            if (order.rating case final rating?) ...[
+              const SizedBox(height: 10),
+              RatedLine(rating: rating),
+            ],
           ],
         ),
       ),
+      if (order.intake case final intake?) IntakeReceipt(intake: intake),
       IdListGroup(
         children: [
           IdListRow(
