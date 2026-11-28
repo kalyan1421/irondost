@@ -31,6 +31,7 @@ target 'Runner' do
   use_frameworks!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  # The NotificationService extension (rich push, docs/deep-links.md) needs no pods: it uses no Firebase SDK.
   target 'RunnerTests' do
     inherit! :search_paths
   end

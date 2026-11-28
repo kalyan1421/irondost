@@ -120,19 +120,36 @@ Admin campaign pushes carry FCM `data = { type: 'campaign', campaignId, link, im
 same `link` and `imageUrl`. Tapping either opens `link` (an in-app path or an `https://` page); the inbox shows the image.
 
 Android shows the image in the system notification with no app code. **iOS needs a Notification Service Extension**
-to download and attach the image; until it is added, iOS shows the text only. It is left as a follow-up because it means
-a new Xcode target, its own bundle id (`com.irondost.customer.NotificationService`), App ID and provisioning profile,
-which have to be created in Xcode and the developer portal by the owner:
+to download and attach the image; until it is added, iOS shows the text only (not a release blocker).
 
-1. Xcode → File → New → Target → *Notification Service Extension*, name `NotificationService`, embed in Runner, deployment
-   target equal to Runner's.
-2. In `ios/Podfile` add:
-   ```ruby
-   target 'NotificationService' do
-     use_frameworks!
-     pod 'Firebase/Messaging'
-   end
-   ```
-3. Replace the body of `didReceive(_:withContentHandler:)` with
-   `Messaging.serviceExtension().populateNotificationContent(bestAttemptContent!, withContentHandler: contentHandler)`.
-4. Create the App ID and profiles for the extension, and add it to the iOS release workflow's signing.
+The code is ready in `apps/customer/ios/NotificationService/` (`NotificationService.swift`, `Info.plist`). It reads
+`fcm_options.image`, falling back to the data field `imageUrl`, downloads https images only, and attaches them; when iOS
+cuts the extension off (about 30 s) it shows the text. It uses no Firebase SDK, so **no Podfile target is needed**: the
+app gets Firebase through Swift Package Manager, and adding `pod 'Firebase/Messaging'` for the extension would pull a
+second copy of Firebase through CocoaPods. The target is not in `Runner.xcodeproj` yet, because a target without its
+App ID and profiles would break signed release builds.
+
+### Owner steps (Rich push)
+
+1. **Apple Developer portal → Identifiers → +** App ID `com.irondost.customer.NotificationService` (team `AQLMTLP6PD`).
+   No capabilities needed.
+2. **Profiles:** create an App Store distribution profile (and a development one) for that App ID. With automatic
+   signing in Xcode this happens on the first archive.
+3. **Xcode** (`apps/customer/ios/Runner.xcworkspace`) → File → New → Target → *Notification Service Extension*:
+   product name `NotificationService`, language Swift, embed in `Runner`. When Xcode asks to activate the scheme, choose
+   Cancel (keep Runner).
+4. Xcode creates `ios/NotificationService/` with its own template files. Delete its `NotificationService.swift` and
+   `Info.plist` from disk only if Xcode created new ones beside ours, so the target uses the two committed files
+   (target → Build Settings → *Info.plist File* = `NotificationService/Info.plist`).
+5. Target **NotificationService** → General: *Minimum Deployments* iOS 15.0 (same as Runner); Signing & Capabilities:
+   team `AQLMTLP6PD`, bundle id `com.irondost.customer.NotificationService`.
+6. Build Settings of the extension: *Marketing Version* `$(FLUTTER_BUILD_NAME)` and *Current Project Version*
+   `$(FLUTTER_BUILD_NUMBER)` are already read by its `Info.plist`; add `Flutter/Release.xcconfig` (Release, Profile) and
+   `Flutter/Debug.xcconfig` (Debug) as the target's base configurations so those variables are set. App Store Connect
+   rejects an extension whose version differs from the app's.
+7. Build Phases of **Runner**: make sure *Embed Foundation Extensions* (Xcode adds it) runs **before** *Thin Binary*,
+   or `flutter build ipa` fails with a build cycle error.
+8. CI/release signing: add the extension's profile wherever the Runner profile is listed (export options
+   `provisioningProfiles`, or the CI secrets for manual signing).
+9. Test: send a campaign push with an image from the admin to an iPhone with the app in the background; the
+   notification shows the image (long-press to expand).
