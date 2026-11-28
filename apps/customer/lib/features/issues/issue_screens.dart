@@ -22,8 +22,12 @@ import '../orders/order_repository.dart';
 import 'issues.dart';
 
 class ReportProblemScreen extends ConsumerStatefulWidget {
-  const ReportProblemScreen({super.key, required this.orderId});
+  const ReportProblemScreen({super.key, required this.orderId, this.initialCategory, this.initialText});
   final String orderId;
+
+  /// Fills a form with no draft (from `?category=QUALITY&text=…`, as after a low rating). An `IssueCategory` JSON value.
+  final String? initialCategory;
+  final String? initialText;
   @override
   ConsumerState<ReportProblemScreen> createState() => _ReportProblemState();
 }
@@ -62,6 +66,12 @@ class _ReportProblemState extends ConsumerState<ReportProblemScreen> {
         await prefs.remove('issue.recoveredPhotos');
       }
     } catch (_) { /* A damaged optional local draft must not block reporting. */ }
+    // A draft the customer already started wins over the prefill.
+    if (submitted == null && category == null && description.text.isEmpty) {
+      category = issueCategories.keys.where((c) => c.json == widget.initialCategory).firstOrNull;
+      final text = widget.initialText?.trim() ?? '';
+      if (text.isNotEmpty) description.text = text.length > 2000 ? text.substring(0, 2000) : text;
+    }
     if (mounted) setState(() {});
   }
   Future<void> persist() => prefs.setString(draftKey, jsonEncode({'description': description.text, 'category': category?.json,

@@ -20,6 +20,7 @@ import '../catalogue/item_row.dart';
 import 'basket.dart';
 import 'promo_sheet.dart';
 import 'quote.dart';
+import '../referral/referral.dart';
 import 'quote_bill.dart';
 
 /// The basket: items by service with steppers, an optional promo code, and the server's bill.
@@ -67,7 +68,7 @@ class BasketScreen extends ConsumerWidget {
                 if (failed)
                   _QuoteFailure(onRetry: () => ref.invalidate(quoteProvider))
                 else ...[
-                  QuoteBill(quote: q, loading: loading, pieces: basket.count),
+                  QuoteBill(quote: q, loading: loading, pieces: basket.count, referralCode: ref.watch(referralCodeProvider)),
                   if (q?.freeTravelShortfallPaise case final more?) ...[
                     const SizedBox(height: IdSpace.s3),
                     _FreeTravelHint(shortfallPaise: more, loading: loading),

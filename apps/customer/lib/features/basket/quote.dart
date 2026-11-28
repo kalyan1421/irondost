@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
 import '../../data/api_client.dart';
+import '../referral/referral.dart';
 import 'basket.dart';
 
 /// The server's price for a basket. The API is the only source of truth for totals, discounts and
 /// delivery fees; the app never adds them up itself.
 abstract class QuoteRepository {
-  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode);
+  /// [referralCode] is a friend's code from an invite link: ₹50 off a first order. An unusable one never fails the
+  /// quote; the quote says why in `referralError`.
+  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode});
 }
 
 class ApiQuoteRepository implements QuoteRepository {
@@ -16,9 +19,11 @@ class ApiQuoteRepository implements QuoteRepository {
   final IronDostApi _api;
 
   @override
-  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode) async {
+  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode}) async {
     try {
-      return await _api.orders.ordersControllerQuote(body: QuoteRequestDto(items: items, promoCode: promoCode));
+      return await _api.orders.ordersControllerQuote(
+        body: QuoteRequestDto(items: items, promoCode: promoCode, referralCode: referralCode),
+      );
     } on DioException catch (e) {
       throw ApiFailure.from(e);
     }
@@ -32,10 +37,11 @@ const quoteDebounce = Duration(milliseconds: 300);
 
 /// The quote for what is in the basket now; null while the basket is empty.
 ///
-/// A change to the basket restarts it. While it reloads the screen keeps showing the previous
+/// A change to the basket (or a friend's code arriving) restarts it. While it reloads the screen keeps showing the previous
 /// quote, dimmed. If the API says an item is gone, the item leaves the basket and the quote reruns.
 final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
   final basket = ref.watch(basketProvider);
+  final referralCode = ref.watch(referralCodeProvider);
   if (basket.isEmpty) return null;
 
   var superseded = false;
@@ -44,7 +50,7 @@ final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
   if (superseded) return null;
 
   try {
-    return await ref.read(quoteRepositoryProvider).quote(basket.items, basket.promoCode);
+    return await ref.read(quoteRepositoryProvider).quote(basket.items, basket.promoCode, referralCode: referralCode);
   } on ApiFailure catch (e) {
     final gone = e.details?['catalogItemIds'];
     if (e.code == 'ITEM_UNAVAILABLE' && gone is List) {

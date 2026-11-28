@@ -138,9 +138,20 @@ class AccountScreen extends ConsumerWidget {
                     onTap: () => context.push(Routes.notifications),
                   ),
                   IdListRow(
+                    icon: LucideIcons.bellRing,
+                    label: 'Notification settings',
+                    onTap: () => context.push(Routes.notificationSettings),
+                  ),
+                  IdListRow(
                     icon: LucideIcons.badgePercent,
                     label: 'Offers and codes',
                     onTap: () => context.push(Routes.offers),
+                  ),
+                  IdListRow(
+                    icon: LucideIcons.gift,
+                    label: 'Invite friends',
+                    value: 'Give ₹50, get ₹50',
+                    onTap: () => context.push(Routes.invite),
                   ),
                   IdListRow(
                     icon: LucideIcons.messageSquare,
