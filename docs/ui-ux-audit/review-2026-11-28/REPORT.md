@@ -85,3 +85,33 @@ a flat header or by sitting behind a sticky footer. Both repeat on many screens 
 3. **1.4 Help padding and 2.1–2.3 header and back consistency.** Small, high-visibility consistency wins.
 
 Nothing in this report has been implemented yet; each phase waits for approval.
+
+## Result after the fixes (re-checked on the iPhone, 28 November 2026)
+
+Fixed in three parallel work streams, merged on `claude/determined-kalam-a325dc`. `flutter analyze` is clean, and
+769 tests pass. Each finding below was checked again on the phone with live data; the after-fix captures are in `phone-after/`.
+
+| Finding | Status | Seen on the phone |
+|---|---|---|
+| 1.1 Missed pickup | Fixed | Home card "Missed pickup · Pick a new time"; Orders card in warning colour; detail hero with Pick a new time, Cancel and refund ₹130, WhatsApp, Call |
+| 1.2 Content under headers | Fixed | Headers fill with the page colour and show a hairline once content scrolls (Home, Checkout, Order detail); catalogue chips pinned |
+| 1.3 Cards behind footers | Fixed | Basket bill fully above the Total bar; search results are plain rows |
+| 1.4 Help padding | Fixed | Contact and FAQ rows line up with the list rows below |
+| 1.5 Pickup time on a dead day | Fixed | Opens on Sun 29, Morning selected, with "Today's pickups have closed." |
+| Section gaps on Home | Fixed | Each section owns its gap (24); no doubled or empty gaps |
+| 2.1–2.3 Header band, back icons, Saved addresses tab bar | Fixed | No two-tone bands; chevron back everywhere; Saved addresses is full screen |
+| 2.4 Order card | Fixed | Status and number on one line; "6 items · Bedsheet, Dupatta +4"; 5 segments |
+| 2.5 Basket rows | Fixed | One row per item |
+| 2.6 Late-pickup repetition | Fixed | Notice has Call us + Cancel order; the panel shows only its action |
+| 2.7 Home hierarchy and tiles | Fixed | One title style; one tile layout (new tile copy, to be reviewed by the owner) |
+| 2.8 Help row value | Fixed | Value removed |
+| 2.9 Notifications | Fixed | One card per day group; Mark all read off the edge |
+| 2.10 Catalogue chips and old price | Fixed | Fade on the right edge; "₹15 · was ₹20" |
+| 2.11 Bill | Fixed | No "Due ₹0"; missed header when missed |
+| 2.12 OTP | Fixed (checked in fixtures) | Space before Change; back button in the header band |
+| 3.1 First-pickup checklist | Fixed (checked in tests; this account has an order) | No strike-through; hidden outside the area; collapses at 3 of 4 |
+| 3.3 Report before pickup | Fixed | Only WhatsApp before pickup |
+| 3.6 Stage pictures | Fixed | Done steps small, current step 56 pt, future steps none |
+| Dark-mode progress segments | Fixed | Empty segments use the border token |
+| 3.2 Banner copy, 3.4 support email | Owner | Edit the banner in admin; set the support number 79934 34932 and an email in settings |
+| 3.5 Dark mode on the phone | Open | Phone is in light mode; fixtures are fine |
