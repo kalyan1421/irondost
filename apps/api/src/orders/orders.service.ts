@@ -55,6 +55,9 @@ export const ORDER_INCLUDE = {
   payments: { where: { status: 'CAPTURED' }, orderBy: { createdAt: 'asc' } },
   refunds: { orderBy: { createdAt: 'asc' }, include: { createdBy: { select: { id: true, name: true } } } },
   carePhotos: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  rating: true,
+  intakePhotos: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  intakeBy: { select: { id: true, name: true } },
 } as const satisfies Prisma.OrderInclude;
 
 /**

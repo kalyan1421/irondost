@@ -32,7 +32,7 @@ const CUSTOMER_COPY: Partial<Record<OrderStatus, (n: string) => { title: string;
     body: `Order ${n} has been checked by hand and is ready. We will deliver it in your slot.`,
   }),
   [OrderStatus.OUT_FOR_DELIVERY]: (n) => ({ title: 'Out for delivery', body: `Order ${n} is on its way.` }),
-  [OrderStatus.DELIVERED]: (n) => ({ title: 'Delivered', body: `Order ${n} has been delivered. Thank you!` }),
+  [OrderStatus.DELIVERED]: (n) => ({ title: 'Delivered', body: `Order ${n} delivered. How did we do? Tap to rate.` }),
   [OrderStatus.CANCELLED]: (n) => ({ title: 'Order cancelled', body: `Order ${n} was cancelled.` }),
 };
 
@@ -138,7 +138,9 @@ export class NotificationsListener {
       const internal = e.to === OrderStatus.READY_FOR_DELIVERY && e.from !== OrderStatus.PROCESSING;
       if (copy && !internal && e.actorRole !== Role.CUSTOMER) {
         const { title, body } = copy(e.orderNumber);
-        await this.inboxAndPush([e.customerId], 'order_status', title, body, { orderId: e.orderId, status: e.to }, ClientApp.CUSTOMER);
+        // The delivered push opens the order with the rating card in view.
+        const link: Record<string, string> = e.to === OrderStatus.DELIVERED ? { link: `/orders/${e.orderId}?rate=1` } : {};
+        await this.inboxAndPush([e.customerId], 'order_status', title, body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
       }
       if (e.to === OrderStatus.CANCELLED) {
         const drivers = [e.pickupDriverId, e.deliveryDriverId].filter((d): d is string => d !== null);
