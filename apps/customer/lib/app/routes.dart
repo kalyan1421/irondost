@@ -3,7 +3,16 @@ abstract final class Routes {
   static const issueDetail = '/reports/:issueId';
   static String issue(String id) => '/reports/$id';
   static const reportProblem = '/order/:id/report';
-  static String report(String id) => '/order/$id/report';
+
+  /// Reporting a problem with an order. [category] (an `IssueCategory` JSON value such as `QUALITY`) and [text] fill
+  /// the form when it has no draft, as after a low rating.
+  static String report(String id, {String? category, String? text}) {
+    final query = {
+      if (category != null && category.isNotEmpty) 'category': category,
+      if (text != null && text.isNotEmpty) 'text': text,
+    };
+    return Uri(path: '/order/$id/report', queryParameters: query.isEmpty ? null : query).toString();
+  }
   static const launch = '/launch';
   static const unavailable = '/unavailable';
   static const update = '/update';

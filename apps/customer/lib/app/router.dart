@@ -118,7 +118,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.help, builder: (_, _) => const HelpScreen()),
       GoRoute(path: Routes.issues, builder: (_, state) => IssuesScreen(orderId: state.uri.queryParameters['orderId'])),
       GoRoute(path: Routes.issueDetail, builder: (_, state) => IssueDetailScreen(id: state.pathParameters['issueId']!)),
-      GoRoute(path: Routes.reportProblem, builder: (_, state) => ReportProblemScreen(orderId: state.pathParameters['id']!)),
+      GoRoute(
+        path: Routes.reportProblem,
+        builder: (_, state) => ReportProblemScreen(
+          orderId: state.pathParameters['id']!,
+          initialCategory: state.uri.queryParameters['category'],
+          initialText: state.uri.queryParameters['text'],
+        ),
+      ),
       GoRoute(
         path: Routes.legalDoc,
         redirect: (_, state) => LegalDoc.fromSlug(state.pathParameters['doc']) == null ? Routes.help : null,

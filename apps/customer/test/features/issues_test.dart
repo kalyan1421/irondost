@@ -66,6 +66,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a prefilled report (after a low rating) starts with the category and text', (tester) async {
+    final repo = Reports();
+    final overrides = await basketOverrides();
+    await tester.pumpWidget(themed(const ReportProblemScreen(orderId: 'o-1', initialCategory: 'QUALITY', initialText: 'Rated 2★: still creased'),
+      overrides: [...overrides, orderRepositoryProvider.overrideWithValue(FakeOrderRepository()), issueRepositoryProvider.overrideWithValue(repo)]));
+    await tester.pumpAndSettle();
+    expect(find.text('Rated 2★: still creased'), findsOneWidget);
+    expect(find.text('Cleaning or ironing quality'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Send report'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Send report'));
+    await tester.pumpAndSettle();
+    expect(repo.submitted?.category, IssueCategory.quality);
+    expect(repo.submitted?.description, 'Rated 2★: still creased');
+  });
+
+  testWidgets('a draft the customer started wins over the prefill', (tester) async {
+    final overrides = await basketOverrides(saved: {'issue.draft.o-1': jsonEncode({'category': 'DAMAGED', 'description': 'A button came off.', 'photos': [], 'pending': []})});
+    await tester.pumpWidget(themed(const ReportProblemScreen(orderId: 'o-1', initialCategory: 'QUALITY', initialText: 'Rated 2★'),
+      overrides: [...overrides, orderRepositoryProvider.overrideWithValue(FakeOrderRepository()), issueRepositoryProvider.overrideWithValue(Reports())]));
+    await tester.pumpAndSettle();
+    expect(find.text('A button came off.'), findsOneWidget);
+    expect(find.text('Rated 2★'), findsNothing);
+  });
+
   testWidgets('a new report asks for a problem type and a description before it sends anything', (tester) async {
     final repo = Reports();
     final overrides = await basketOverrides();
