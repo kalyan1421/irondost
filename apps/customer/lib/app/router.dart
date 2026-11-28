@@ -114,6 +114,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => OrderConfirmedScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?),
       ),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const EditProfileScreen()),
+      GoRoute(path: Routes.addresses, builder: (_, _) => const AddressesScreen()),
       GoRoute(path: Routes.help, builder: (_, _) => const HelpScreen()),
       GoRoute(path: Routes.issues, builder: (_, state) => IssuesScreen(orderId: state.uri.queryParameters['orderId'])),
       GoRoute(path: Routes.issueDetail, builder: (_, state) => IssueDetailScreen(id: state.pathParameters['issueId']!)),
@@ -157,11 +158,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [GoRoute(path: Routes.basket, builder: (_, _) => const BasketScreen())]),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.account,
-                builder: (_, _) => const AccountScreen(),
-                routes: [GoRoute(path: 'addresses', builder: (_, _) => const AddressesScreen())],
-              ),
+              GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
             ],
           ),
         ],

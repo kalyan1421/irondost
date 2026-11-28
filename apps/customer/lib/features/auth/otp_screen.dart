@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../app/routes.dart';
 import '../../app/env.dart';
 import '../../core/phone.dart';
 import '../../design/theme.dart';
@@ -52,7 +53,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   void _changeNumber() {
     ref.read(loginProvider.notifier).reset();
-    context.pop();
+    context.canPop() ? context.pop() : context.go(Routes.login);
   }
 
   @override
@@ -77,7 +78,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     if (state.locked) {
       return Scaffold(
         backgroundColor: c.surface,
-        appBar: AppBar(),
+        appBar: AppBar(
+          backgroundColor: appBarFill(c.surface),
+          leading: BackButton(onPressed: _changeNumber),
+        ),
         body: StateView(
           icon: LucideIcons.lock,
           tone: StateTone.warning,
@@ -108,7 +112,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: AppBar(),
+      appBar: AppBar(
+        backgroundColor: appBarFill(c.surface),
+        leading: BackButton(onPressed: _changeNumber),
+      ),
       body: SafeArea(
         top: false,
         child: Column(
@@ -129,6 +136,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   const SizedBox(height: IdSpace.s2),
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
+                    // A word space between the number's full stop and "Change".
+                    spacing: IdSpace.s1,
                     children: [
                       Text(
                         'Sent by SMS to ${IndianPhone.format(state.phone, withCode: true)}.',

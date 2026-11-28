@@ -23,7 +23,8 @@ abstract final class Routes {
   static const addressPin = '/address/pin';
   static const addressDetails = '/address/details';
   static const addressSearch = '/address/search';
-  static const addresses = '/account/addresses';
+  /// Saved addresses: full screen above the tabs, like the other Profile pages.
+  static const addresses = '/addresses';
 
   /// Booking: choose items (`?service=<category slug>` picks the tab), search, then the basket.
   static const book = '/book';

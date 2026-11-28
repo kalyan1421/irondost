@@ -25,13 +25,12 @@ class AddressesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
-          tooltip: 'Back',
-          onPressed: context.pop,
+        // Opened from Profile, or on its own after an address is saved (the stack then holds only this page).
+        leading: BackButton(
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(Routes.account),
         ),
         title: const Text('Saved addresses'),
-        shape: Border(bottom: BorderSide(color: c.border)),
       ),
       body: addresses.when(
         loading: () => const Center(child: CircularProgressIndicator()),

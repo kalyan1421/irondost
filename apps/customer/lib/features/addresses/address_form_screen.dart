@@ -303,13 +303,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
-          tooltip: 'Back',
-          onPressed: context.pop,
-        ),
+        backgroundColor: appBarFill(c.bg),
+        leading: BackButton(onPressed: context.pop),
         title: Text(_editing ? 'Edit address' : 'Address details'),
-        shape: Border(bottom: BorderSide(color: c.border)),
       ),
       body: Column(
         children: [

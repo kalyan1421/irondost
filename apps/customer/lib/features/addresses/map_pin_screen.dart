@@ -101,6 +101,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
       return Scaffold(
         backgroundColor: c.surface,
         appBar: AppBar(
+          backgroundColor: appBarFill(c.surface),
           title: const Text('Pickup address'),
           automaticallyImplyLeading: !_onboarding,
         ),
@@ -154,11 +155,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                             color: c.surface,
                             shape: const CircleBorder(),
                             elevation: 3,
-                            child: IconButton(
-                              icon: const Icon(LucideIcons.arrowLeft),
-                              tooltip: 'Back',
-                              onPressed: context.pop,
-                            ),
+                            child: BackButton(onPressed: context.pop),
                           )
                         else
                           const SizedBox(width: IdSpace.s2),

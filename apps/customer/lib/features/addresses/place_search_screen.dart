@@ -83,11 +83,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
               ),
               child: Row(
                 children: [
-                  IconButton(
-                    icon: const Icon(LucideIcons.arrowLeft),
-                    tooltip: 'Back',
-                    onPressed: context.pop,
-                  ),
+                  BackButton(onPressed: context.pop),
                   Expanded(
                     child: TextField(
                       controller: _query,

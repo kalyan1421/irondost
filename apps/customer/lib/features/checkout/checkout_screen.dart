@@ -9,6 +9,7 @@ import '../../core/phone.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/alert_sheet.dart';
 import '../../design/widgets/choice_card.dart';
 import '../../design/widgets/id_button.dart';
@@ -219,12 +220,7 @@ class CheckoutScreen extends ConsumerWidget {
       appBar: appBar,
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(
-          IdSpace.s5,
-          IdSpace.s5,
-          IdSpace.s5,
-          IdSpace.s6,
-        ),
+        padding: FooterInset.padding(context),
         children: [
           Semantics(
             header: true,

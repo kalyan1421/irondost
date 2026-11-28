@@ -9,6 +9,7 @@ import '../../core/money.dart';
 import '../../core/text_wrap.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/item_stepper.dart';
 import '../../design/widgets/screen_backdrop.dart';
@@ -38,7 +39,7 @@ class BasketScreen extends ConsumerWidget {
       child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: backdropAppBarFill(context),
         automaticallyImplyLeading: false,
         leading: Navigator.canPop(context) ? const BackButton() : null,
         centerTitle: false,
@@ -49,12 +50,8 @@ class BasketScreen extends ConsumerWidget {
       body: basket.isEmpty
           ? const _EmptyBasket()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                IdSpace.s5,
-                IdSpace.s5,
-                IdSpace.s5,
-                IdSpace.s6,
-              ),
+              key: const Key('basket-list'),
+              padding: FooterInset.padding(context),
               children: [
                 _Items(basket: basket, quote: q),
                 const SizedBox(height: IdSpace.s4),
@@ -248,27 +245,82 @@ class _BasketRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = context.text;
-    return Padding(padding: const EdgeInsets.symmetric(vertical: IdSpace.s4), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ServiceArtTile(ServiceArt.match(line.name), size: 52),
-        const SizedBox(width: IdSpace.s3),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(line.name, style: t.title), Text('${rupees(line.unitPaise)} ${unitRateLabel(line.unit)}', style: t.caption.copyWith(color: c.textMuted))])),
-        const SizedBox(width: IdSpace.s3),
-        // Not Flexible: next to the Expanded name it would take half the row and start mid-screen.
-        Text(rupees(line.unitPaise * line.quantity), textAlign: TextAlign.end, style: t.label.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-      ]),
-      const SizedBox(height: IdSpace.s2),
-      // The pill stepper sits under the line total, at the row's right edge, as in the design.
-      Align(alignment: Alignment.centerRight, child: ItemStepper(name: line.name, quantity: line.quantity, showAddWhenEmpty: false, canAdd: line.quantity < BasketController.maxPerItem,
-        onAdd: () => addToBasket(context, ref, line.id),
-        onRemove: () {
-          final basket = ref.read(basketProvider.notifier)..remove(line.id);
-          if (line.quantity == 1) {
-            ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text('Removed ${line.name}'), action: SnackBarAction(label: 'Undo', onPressed: () => basket.add(line.id))));
+    // Name, rate and line total stacked on the left; the stepper on the right, in one row (as in the catalogue).
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(line.name, style: t.title),
+        Text(
+          '${rupees(line.unitPaise)} ${unitRateLabel(line.unit)}',
+          style: t.caption.copyWith(color: c.textMuted),
+        ),
+        const SizedBox(height: IdSpace.s1),
+        Text(
+          rupees(line.unitPaise * line.quantity),
+          style: t.label.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+    final stepper = ItemStepper(
+      name: line.name,
+      quantity: line.quantity,
+      showAddWhenEmpty: false,
+      canAdd: line.quantity < BasketController.maxPerItem,
+      onAdd: () => addToBasket(context, ref, line.id),
+      onRemove: () {
+        final basket = ref.read(basketProvider.notifier)..remove(line.id);
+        if (line.quantity == 1) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text('Removed ${line.name}'),
+                action: SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () => basket.add(line.id),
+                ),
+              ),
+            );
+        }
+      },
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: IdSpace.s4),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // With large text or a narrow screen the stepper no longer fits beside the name: it goes below, at the right.
+          if (box.maxWidth < 300 ||
+              MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ServiceArtTile(ServiceArt.match(line.name), size: 52),
+                    const SizedBox(width: IdSpace.s3),
+                    Expanded(child: details),
+                  ],
+                ),
+                const SizedBox(height: IdSpace.s2),
+                Align(alignment: Alignment.centerRight, child: stepper),
+              ],
+            );
           }
+          return Row(
+            children: [
+              ServiceArtTile(ServiceArt.match(line.name), size: 52),
+              const SizedBox(width: IdSpace.s3),
+              Expanded(child: details),
+              const SizedBox(width: IdSpace.s3),
+              stepper,
+            ],
+          );
         },
-      )),
-    ]));
+      ),
+    );
   }
 }
 
