@@ -23,7 +23,8 @@ import {
   type IntakeRecordedEvent,
 } from '../events.js';
 import { Prisma, type Address, type BusinessSettings, type Order, type User } from '../generated/prisma/client.js';
-import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, Role, type TimeSlot } from '../generated/prisma/enums.js';
+import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, PromotionKind, ReferralStatus, Role, type TimeSlot } from '../generated/prisma/enums.js';
+import { ReferralsService, type ReferralCheck } from '../referrals/referrals.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { reservePickupWindow } from '../scheduling/pickup-capacity.js';
 import { checkDelivery, checkPickup, deliveryOptions, SCHEDULE_ERROR_MESSAGES, type SlotOption } from '../scheduling/schedule-rules.js';
@@ -144,6 +145,7 @@ export class OrdersService implements OnModuleInit {
     private readonly clock: Clock,
     @Inject(APP_ENV) private readonly env: Env,
     @Optional() private readonly jobs?: JobScheduler,
+    @Optional() private readonly referrals?: ReferralsService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -156,9 +158,10 @@ export class OrdersService implements OnModuleInit {
 
   // ───────────── Pricing ─────────────
 
-  async quote(customerId: string, items: OrderLineInput[], promoCode?: string): Promise<QuoteDto> {
-    await this.activeCustomer(customerId);
-    const { quote, promoError } = await this.buildQuote(customerId, items, promoCode);
+  async quote(customerId: string, items: OrderLineInput[], promoCode?: string, referralCode?: string): Promise<QuoteDto> {
+    const customer = await this.activeCustomer(customerId);
+    const referral = await this.checkReferral(customer, referralCode);
+    const { quote, promoError, referralApplied } = await this.buildQuote(customerId, items, promoCode, undefined, referral.match?.promotion);
     return {
       lines: quote.lines,
       subtotalPaise: quote.subtotalPaise,
@@ -171,9 +174,15 @@ export class OrdersService implements OnModuleInit {
       promoShortfallPaise: quote.promoShortfallPaise,
       minOrderShortfallPaise: quote.minOrderShortfallPaise,
       canPlaceOrder: quote.minOrderShortfallPaise === null && (!promoCode || promoError === null),
-      referralApplied: false,
-      referralError: null,
+      referralApplied,
+      referralError: referral.error,
     };
+  }
+
+  /** A friend's referral code, checked for this customer. No code (or referrals not wired, in unit tests) = nothing to apply. */
+  private async checkReferral(customer: User, referralCode?: string): Promise<ReferralCheck> {
+    if (!referralCode || !this.referrals) return { match: null, error: null };
+    return this.referrals.check(customer, referralCode);
   }
 
   private async pricingLines(items: OrderLineInput[]): Promise<PricingLine[]> {
@@ -205,7 +214,9 @@ export class OrdersService implements OnModuleInit {
     promoCode?: string,
     /** The settings the caller already read, so a booking's quote and its frozen travel rule come from the same read. */
     known?: BusinessSettings,
-  ): Promise<{ quote: Quote; promoError: PromoError | null }> {
+    /** The friend's first-order discount from a usable referral code. A typed promo code replaces it (one discount per order). */
+    referralPromotion?: PricingPromotion | null,
+  ): Promise<{ quote: Quote; promoError: PromoError | null; referralApplied: boolean }> {
     const [lines, settings] = await Promise.all([this.pricingLines(items), known ?? this.settings.get()]);
 
     let promotion: PricingPromotion | null = null;
@@ -213,7 +224,8 @@ export class OrdersService implements OnModuleInit {
     if (promoCode) {
       const now = this.clock.now();
       const p = await this.prisma.promotion.findUnique({ where: { code: promoCode } });
-      if (!p) promoError = 'PROMO_NOT_FOUND';
+      // The system referral discount cannot be typed, and a referrer's personal reward code works only for its owner.
+      if (!p || p.kind === PromotionKind.REFERRAL_FRIEND || (p.ownerId !== null && p.ownerId !== customerId)) promoError = 'PROMO_NOT_FOUND';
       else if (!p.isActive || now < p.validFrom || now >= p.validTo) promoError = 'PROMO_EXPIRED';
       else if (p.perCustomerLimit != null) {
         const used = await this.prisma.order.count({
@@ -229,9 +241,11 @@ export class OrdersService implements OnModuleInit {
       if (p && !promoError) promotion = p;
     }
 
-    const quote = computeQuote(lines, settings, promotion);
+    const useReferral = !promoCode && referralPromotion ? referralPromotion : null;
+    const quote = computeQuote(lines, settings, promotion ?? useReferral);
     if (promotion && !quote.appliedPromotion) promoError = 'PROMO_MIN_ORDER';
-    return { quote, promoError };
+    const referralApplied = useReferral !== null && quote.appliedPromotion?.id === useReferral.id;
+    return { quote, promoError, referralApplied };
   }
 
   private async activeCustomer(customerId: string): Promise<User> {
@@ -298,7 +312,10 @@ export class OrdersService implements OnModuleInit {
     // Only staff can book into a full window, and only with a reason.
     const capacityOverrideReason = source === OrderSource.ADMIN ? overrides.capacityOverrideReason?.trim() || null : null;
 
-    const { quote, promoError } = await this.buildQuote(customerId, dto.items, dto.promoCode, settings);
+    // A usable friend's code gives the first-order discount (unless a typed promo code replaces it) and is recorded either way.
+    // An unusable one is simply dropped: it never blocks the order.
+    const referral = await this.checkReferral(customer, dto.referralCode);
+    const { quote, promoError } = await this.buildQuote(customerId, dto.items, dto.promoCode, settings, referral.match?.promotion);
     if (dto.promoCode && promoError) {
       throw AppError.badRequest('PROMO_INVALID', 'This promo code cannot be applied', { promoError });
     }
@@ -339,6 +356,7 @@ export class OrdersService implements OnModuleInit {
           instructions: dto.instructions?.trim() || null,
           careNote,
           turnaroundHours,
+          referralCode: referral.match?.code ?? null,
           subtotalPaise: quote.subtotalPaise,
           discountPaise: quote.discountPaise,
           deliveryFeePaise: quote.deliveryFeePaise,
@@ -375,6 +393,7 @@ export class OrdersService implements OnModuleInit {
         },
         include: ORDER_INCLUDE,
       });
+      if (referral.match && this.referrals) await this.referrals.recordInTx(tx, customerId, created.id, referral.match);
       if (!carePhotoIds.length) return created;
       // Each photo goes to one order: the guard fails when another order of this customer took it after it was checked above.
       const { count } = await tx.orderCarePhoto.updateMany({
@@ -764,6 +783,8 @@ export class OrdersService implements OnModuleInit {
         await tx.orderAdjustment.findFirst({ where: { orderId, status: 'PENDING_CUSTOMER' } })) {
         throw AppError.conflict('APPROVAL_PENDING', 'The customer must decide the proposed total before this step.');
       }
+      // A cancelled first order frees the friend to use a code on a later first order.
+      if (to === OrderStatus.CANCELLED) await tx.referral.deleteMany({ where: { firstOrderId: orderId, status: ReferralStatus.PENDING } });
       if (to === OrderStatus.CANCELLED) await tx.orderAdjustment.updateMany({ where: { orderId, status: 'PENDING_CUSTOMER' }, data: { status: 'EXPIRED', decidedAt: now } });
       await tx.orderEvent.create({
         data: {
@@ -1053,6 +1074,7 @@ export function placeRequestHash(dto: PlaceOrderDto): string {
     // Only present when used, so the fingerprint of a request without a care note is the same as before care notes existed.
     ...(careNoteOf(dto) ? { careNote: careNoteOf(dto) } : {}),
     ...(dto.carePhotoUrls?.length ? { carePhotoUrls: dto.carePhotoUrls } : {}),
+    ...(dto.referralCode ? { referralCode: dto.referralCode } : {}),
   };
   return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
 }

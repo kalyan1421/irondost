@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { AppError } from '../common/errors.js';
 import type { Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ALLOW_UNREGISTERED, IS_PUBLIC, ROLES, type AuthedRequest } from './decorators.js';
+import { ALLOW_UNREGISTERED, IS_PUBLIC, OPTIONAL_AUTH, ROLES, type AuthedRequest } from './decorators.js';
 import { TokenVerifier } from './token-verifier.js';
 
 /**
@@ -21,7 +21,10 @@ export class AuthGuard implements CanActivate {
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     if (ctx.getType() !== 'http') return true;
     const targets = [ctx.getHandler(), ctx.getClass()];
-    if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, targets)) return true;
+    if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, targets)) {
+      if (this.reflector.getAllAndOverride<boolean>(OPTIONAL_AUTH, targets)) await this.identifyIfPossible(ctx.switchToHttp().getRequest<AuthedRequest>());
+      return true;
+    }
 
     const req = ctx.switchToHttp().getRequest<AuthedRequest>();
     const header = req.headers.authorization ?? '';
@@ -45,5 +48,18 @@ export class AuthGuard implements CanActivate {
       throw AppError.forbidden('FORBIDDEN_ROLE', 'You do not have access to this resource');
     }
     return true;
+  }
+
+  /** For @OptionalAuth(): a valid token of an active user sets req.user; anything else leaves the caller anonymous. */
+  private async identifyIfPossible(req: AuthedRequest): Promise<void> {
+    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+    if (scheme !== 'Bearer' || !token) return;
+    try {
+      const identity = await this.verifier.verify(token);
+      const user = await this.prisma.user.findUnique({ where: { firebaseUid: identity.uid } });
+      if (user && user.isActive && !user.deletedAt) req.user = user;
+    } catch {
+      // An expired or bad token on a public route is the same as no token.
+    }
   }
 }
