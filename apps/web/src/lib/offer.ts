@@ -5,7 +5,7 @@
  */
 export const launchOffer = {
   /** Release 2.2 first-order offer: FLAT ₹50, minimum order ₹200, once per customer (Admin → Promotions). */
-  headline: "₹50 off your first order above ₹200",
+  headline: "₹50 off your first order of ₹200 or more",
   /** The code people type at checkout. PLACEHOLDER until the owner creates the promo and confirms its code. */
   code: "FIRST50",
   /** For example "your first 2 orders". null = not shown. */

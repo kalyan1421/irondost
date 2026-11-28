@@ -129,7 +129,7 @@ files are committed by WP1 only; other packages never hand-edit `lib/data/api` o
 - Admin data only: promo e.g. `FIRST50`, FLAT ₹50, min ₹200, `perCustomerLimit` 1. "First order only" is not enforced by
   the FLAT type; it is per-customer once. (Enforcing truly-first needs `firstOrderOnly` — not in 2.2.)
 - App copy: there is no `WELCOME20` in app code (only in archived designs). Check Home/Offers/first-pickup copy and
-  store listing text for "20%" mentions and change to "₹50 off your first order above ₹200".
+  store listing text for "20%" mentions and change to "₹50 off your first order of ₹200 or more".
 
 ### C. Order rating
 - **API.** `PUT /v1/orders/:id/rating` (customer, own order, status DELIVERED, within 14 days; upsert) body `{ stars: 1..5, comment?: string ≤500 }` → `OrderRatingDto { stars, comment, createdAt }`. `OrderDto.rating: OrderRatingDto|null`. Admin: `GET /v1/admin/ratings?from&to&maxStars&driverId&page`; rating shown in admin `OrderDto`. Files: `apps/api/src/ratings/` (module, controller, service, dto).

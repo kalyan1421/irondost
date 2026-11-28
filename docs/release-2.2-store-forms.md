@@ -47,7 +47,7 @@ linked; Photos or Videos and Other User Content linked; Device ID with both purp
 - **Support email (decided: irondost5@gmail.com).** The website (`apps/web/src/lib/site.ts`), the privacy policy and
   the app's offline fallback use it. Set the same `supportEmail`, plus `supportPhone` `+917993434932`, in Admin →
   Business settings.
-- **First-order promo code.** The website `/get` and `/offers` pages show "₹50 off your first order above ₹200" with
+- **First-order promo code.** The website `/get` and `/offers` pages show "₹50 off your first order of ₹200 or more" with
   code **FIRST50** (`apps/web/src/lib/offer.ts`). The offer is confirmed (₹50 off orders of ₹200 or more, once per
   customer); create it in Admin → Promotions as FLAT ₹50, minimum ₹200, limit 1, with code FIRST50 or tell us the
   code you chose. No "20% off" or `WELCOME20` copy was found in the app, website or store
