@@ -152,6 +152,7 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
                   context,
                   source: rescheduleScheduleProvider(start),
                   picks: ref.read(rescheduleChoiceProvider(start).notifier),
+                  turnaroundHours: order.turnaroundHours?.toInt(),
                 ),
                 before: [_Current(order: order, today: sch.today)],
                 afterDelivery: [if (sch.pickup != null) _DeliveryNote(schedule: sch, start: start)],

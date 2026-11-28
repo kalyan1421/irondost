@@ -13,6 +13,7 @@ import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../orders/order_repository.dart';
+import '../orders/receipt_pdf.dart';
 
 /// Receipt facts always come from a fresh server-confirmed order and its captured payments.
 class PaymentReceiptScreen extends ConsumerWidget {
@@ -65,7 +66,11 @@ class PaymentReceiptScreen extends ConsumerWidget {
             ])),
           ],
         ])),
-        Padding(padding: const EdgeInsets.all(IdSpace.s5), child: backButton),
+        Padding(padding: const EdgeInsets.all(IdSpace.s5), child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ShareReceiptButton(order: order),
+          const SizedBox(height: IdSpace.s2),
+          backButton,
+        ])),
       ]));
     }
     return Scaffold(appBar: AppBar(leading: BackButton(onPressed: back), title: const Text('Payment receipt')), body: body);

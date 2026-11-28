@@ -101,47 +101,47 @@ void main() {
     expect(review.requested, 0);
   });
 
-  test('the first delivery is logged; the store rating waits for the second', () async {
+  test('a delivery is logged but does not ask for a store rating by itself', () async {
     final c = await start([]);
     await deliver(c, delivered('1'));
-    expect(analytics.names, [Funnel.orderDelivered]);
-    expect(review.requested, 0);
-
     await deliver(c, delivered('2'));
     expect(analytics.names, [Funnel.orderDelivered, Funnel.orderDelivered]);
-    expect(issues.asked, ['2']);
+    expect(review.requested, 0);
+  });
+
+  test('asking (after a 4–5★ rating) happens once ever', () async {
+    final c = await start([delivered('1')]);
+    final milestones = c.read(orderMilestonesServiceProvider);
+    await milestones.maybeAskForReview(delivered('1'));
+    await milestones.maybeAskForReview(delivered('2'));
+    expect(issues.asked, ['1']);
     expect(review.requested, 1);
   });
 
-  test('asks once ever, however many deliveries follow', () async {
-    final c = await start([delivered('1')]);
-    await deliver(c, delivered('2'));
-    await deliver(c, delivered('3'));
-    expect(review.requested, 1);
-  });
-
-  test('not while the delivered order has an open report, and it can ask after a later one', () async {
-    final c = await start([delivered('1')]);
+  test('not while the order has an open report, and it can ask after a later one', () async {
+    final c = await start([]);
+    final milestones = c.read(orderMilestonesServiceProvider);
     issues.open.add('2');
-    await deliver(c, delivered('2'));
+    await milestones.maybeAskForReview(delivered('2'));
     expect(review.requested, 0);
 
-    await deliver(c, delivered('3'));
+    await milestones.maybeAskForReview(delivered('3'));
     expect(review.requested, 1);
   });
 
   test('the flag survives a restart', () async {
     final c = await start([delivered('1')], saved: {'review.asked.v1': true, 'milestones.delivered.v1': ['1']});
-    await deliver(c, delivered('2'));
+    await c.read(orderMilestonesServiceProvider).maybeAskForReview(delivered('2'));
     expect(review.requested, 0);
   });
 
-  test('where the store has no rating sheet nothing is marked, so a later delivery can still ask', () async {
+  test('where the store has no rating sheet nothing is marked, so a later rating can still ask', () async {
     final c = await start([delivered('1')]);
+    final milestones = c.read(orderMilestonesServiceProvider);
     review.available = false;
-    await deliver(c, delivered('2'));
+    await milestones.maybeAskForReview(delivered('2'));
     review.available = true;
-    await deliver(c, delivered('3'));
+    await milestones.maybeAskForReview(delivered('3'));
     expect(review.requested, 1);
   });
 }

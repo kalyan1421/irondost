@@ -198,6 +198,16 @@ class _Items extends StatelessWidget {
           body: 'Your partner confirms it at pickup.',
         ),
         const SizedBox(height: IdSpace.s4),
+        Padding(
+          padding: const EdgeInsets.only(bottom: IdSpace.s2),
+          child: Row(
+            children: [
+              ExcludeSemantics(child: Icon(LucideIcons.clock, size: IdSize.iconSm, color: context.colors.textMuted)),
+              const SizedBox(width: IdSpace.s1),
+              Expanded(child: Text(backInLabel(category), style: context.text.caption.copyWith(color: context.colors.textMuted))),
+            ],
+          ),
+        ),
         IdCard(
           padding: const EdgeInsets.symmetric(horizontal: IdSpace.s4),
           child: Column(

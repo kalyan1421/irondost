@@ -15,6 +15,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
 import 'care_note_view.dart';
 import 'order_repository.dart';
+import 'receipt_pdf.dart';
 import 'refund_list.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
@@ -132,6 +133,8 @@ class OrderBillScreen extends ConsumerWidget {
                   const SizedBox(height: IdSpace.s5),
                   RefundList(order: order),
                 ],
+                const SizedBox(height: IdSpace.s5),
+                ShareReceiptButton(order: order),
               ],
             ),
     );

@@ -73,6 +73,7 @@ void main() {
           overrides: [
             scheduleRepositoryProvider.overrideWithValue(repo),
             startupProvider.overrideWith((ref) async => const Startup(config: config, installedVersion: '2.0.0')),
+            ...await basketOverrides(),
           ],
         ),
       );
@@ -190,7 +191,7 @@ void main() {
 
     test('the window the order already holds is never Full for its own customer, even when the API counts it as full', () async {
       final fake = FakeScheduleRepository(full: {(date: mon, slot: TimeSlot.morning), (date: '2026-10-06', slot: TimeSlot.morning)});
-      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake)]);
+      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake), ...await basketOverrides()]);
       addTearDown(c.dispose);
       c.listen(rescheduleScheduleProvider(start), (_, _) {});
       final s = await settled(c);
@@ -208,7 +209,7 @@ void main() {
 
     test('a booking in progress sees the same window as Full', () async {
       final fake = FakeScheduleRepository(full: {(date: mon, slot: TimeSlot.morning)});
-      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake)]);
+      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake), ...await basketOverrides()]);
       addTearDown(c.dispose);
       c.listen(scheduleProvider, (_, _) {});
       c.read(scheduleChoiceProvider.notifier).pickDate(mon);
