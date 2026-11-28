@@ -5,7 +5,15 @@ import { normalizeIndianPhone } from '../common/phone.js';
 import type { User } from '../generated/prisma/client.js';
 import { OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { toDriverProfileDto, toUserDto, type MeDto, type RegisterDeviceDto, type UpdateMeDto } from './user.dto.js';
+import {
+  toDriverProfileDto,
+  toUserDto,
+  type MeDto,
+  type NotificationSettingsDto,
+  type RegisterDeviceDto,
+  type UpdateMeDto,
+  type UpdateNotificationSettingsDto,
+} from './user.dto.js';
 
 const TERMINAL: OrderStatus[] = [OrderStatus.DELIVERED, OrderStatus.CANCELLED];
 
@@ -59,6 +67,16 @@ export class UsersService {
   }
 
   /** Registers (or moves) an FCM token to this user. */
+  notificationSettings(user: Pick<User, 'offersPush'>): NotificationSettingsDto {
+    return { offers: user.offersPush, orderUpdates: true };
+  }
+
+  /** Offers and news pushes on or off. Order, payment, problem-report and referral-reward pushes are always sent. */
+  async updateNotificationSettings(user: User, dto: UpdateNotificationSettingsDto): Promise<NotificationSettingsDto> {
+    const updated = await this.prisma.user.update({ where: { id: user.id }, data: { offersPush: dto.offers }, select: { offersPush: true } });
+    return this.notificationSettings(updated);
+  }
+
   async registerDevice(user: User, dto: RegisterDeviceDto): Promise<void> {
     await this.prisma.device.upsert({
       where: { fcmToken: dto.fcmToken },

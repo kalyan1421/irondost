@@ -9,9 +9,12 @@ export interface AudienceSpec {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The customers a campaign is meant for, whether or not they can receive a push. */
+/**
+ * The customers a campaign is meant for, whether or not they can receive a push. Customers who turned off
+ * "Offers and news" (users.offers_push) are never in it.
+ */
 export function audienceWhere(spec: AudienceSpec, now: Date): Prisma.UserWhereInput {
-  const base: Prisma.UserWhereInput = { role: Role.CUSTOMER, isActive: true, deletedAt: null };
+  const base: Prisma.UserWhereInput = { role: Role.CUSTOMER, isActive: true, deletedAt: null, offersPush: true };
   switch (spec.audience) {
     case CampaignAudience.ALL:
       return base;

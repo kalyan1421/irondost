@@ -3,7 +3,7 @@ import { CampaignAudience, ClientApp, Role } from '../generated/prisma/enums.js'
 import { audienceWhere, isCampaignLink, reachableWhere } from './audience.js';
 
 const now = new Date('2026-11-28T12:00:00Z');
-const base = { role: Role.CUSTOMER, isActive: true, deletedAt: null };
+const base = { role: Role.CUSTOMER, isActive: true, deletedAt: null, offersPush: true };
 
 describe('audienceWhere', () => {
   it('targets every active customer for ALL', () => {
@@ -26,6 +26,10 @@ describe('audienceWhere', () => {
 
   it('targets customers with no orders for NEVER_ORDERED', () => {
     expect(audienceWhere({ audience: CampaignAudience.NEVER_ORDERED }, now)).toEqual({ ...base, orders: { none: {} } });
+  });
+
+  it.each(Object.values(CampaignAudience))('leaves out customers who turned offers off (%s)', (audience) => {
+    expect(audienceWhere({ audience, pincodes: ['500074'], inactiveDays: 30 }, now)).toMatchObject({ offersPush: true });
   });
 
   it('narrows to customer-app devices when reachable', () => {
