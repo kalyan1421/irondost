@@ -3,7 +3,9 @@
 import {
   BadgePercent,
   BellOff,
+  ChartNoAxesCombined,
   ChevronsUpDown,
+  Gift,
   GalleryHorizontalEnd,
   IndianRupee,
   LayoutDashboard,
@@ -62,6 +64,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
     label: "Operations",
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/insights", label: "Insights", icon: ChartNoAxesCombined },
       { href: "/orders", label: "Orders", icon: PackageSearch },
       { href: "/payments", label: "Payments", icon: IndianRupee },
       { href: "/customers", label: "Customers", icon: Users },
@@ -76,6 +79,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/catalog", label: "Services & prices", icon: Shirt },
       { href: "/promotions", label: "Promotions", icon: BadgePercent },
+      { href: "/referrals", label: "Referrals", icon: Gift },
       { href: "/banners", label: "Banners", icon: GalleryHorizontalEnd },
       { href: "/campaigns", label: "Notification centre", icon: Megaphone },
     ],
