@@ -22,10 +22,11 @@ import {
   type OrderWindows,
 } from '../events.js';
 import { Prisma, type Address, type BusinessSettings, type Order, type User } from '../generated/prisma/client.js';
-import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, Role } from '../generated/prisma/enums.js';
+import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, Role, type TimeSlot } from '../generated/prisma/enums.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { reservePickupWindow } from '../scheduling/pickup-capacity.js';
-import { checkDelivery, checkPickup, SCHEDULE_ERROR_MESSAGES } from '../scheduling/schedule-rules.js';
+import { checkDelivery, checkPickup, deliveryOptions, SCHEDULE_ERROR_MESSAGES, type SlotOption } from '../scheduling/schedule-rules.js';
+import { turnaroundForItems } from '../scheduling/turnaround.js';
 import { checkServiceArea } from '../settings/service-area.js';
 import { staffAreaOverrideReason } from './staff-area.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -264,9 +265,11 @@ export class OrdersService implements OnModuleInit {
     const carePhotoIds = await this.ownCarePhotos(customerId, source, dto.carePhotoUrls ?? []);
 
     const settings = await this.settings.get();
+    // Delivery follows the slowest service in the basket (ironing 20 h, laundry 48 h, dry cleaning 72 h, as staff set them).
+    const turnaroundHours = await turnaroundForItems(this.prisma, dto.items.map((i) => i.catalogItemId), settings.minTurnaroundHours);
     const scheduleError =
       checkPickup(dto.pickupDate, dto.pickupSlot, this.clock.now(), settings) ??
-      checkDelivery(dto.pickupDate, dto.pickupSlot, dto.deliveryDate, dto.deliverySlot, settings);
+      checkDelivery(dto.pickupDate, dto.pickupSlot, dto.deliveryDate, dto.deliverySlot, settings, turnaroundHours);
     if (scheduleError) throw AppError.badRequest(scheduleError, SCHEDULE_ERROR_MESSAGES[scheduleError]);
 
     const pickup = await this.addresses.get(customerId, dto.pickupAddressId);
@@ -330,6 +333,7 @@ export class OrdersService implements OnModuleInit {
           deliveryLongitude: delivery.longitude,
           instructions: dto.instructions?.trim() || null,
           careNote,
+          turnaroundHours,
           subtotalPaise: quote.subtotalPaise,
           discountPaise: quote.discountPaise,
           deliveryFeePaise: quote.deliveryFeePaise,
@@ -533,7 +537,7 @@ export class OrdersService implements OnModuleInit {
         return { order, replayed: true as const, previous, next };
       }
 
-      const failure = rescheduleError(order, previous, next, now, settings);
+      const failure = rescheduleError(order, previous, next, now, settings, order.turnaroundHours ?? settings.minTurnaroundHours);
       if (failure) throw rescheduleFailure(failure);
 
       const movesPickup = pickupChanged(previous, next);
@@ -605,6 +609,14 @@ export class OrdersService implements OnModuleInit {
       } satisfies OffersClosedEvent);
     }
     return { order: done.order, replayed: false, previous: done.previous, next: done.next };
+  }
+
+  /** Delivery windows for moving one of the customer's orders: they follow the new pickup by the order's own turnaround. */
+  async deliverySlotsForOrder(customerId: string, orderId: string, pickupDate: string, pickupSlot: TimeSlot, days: number): Promise<SlotOption[]> {
+    const order = await this.prisma.order.findFirst({ where: { id: orderId, customerId }, select: { turnaroundHours: true } });
+    if (!order) throw AppError.notFound('Order');
+    const settings = await this.settings.get();
+    return deliveryOptions(pickupDate, pickupSlot, settings, days, order.turnaroundHours ?? settings.minTurnaroundHours);
   }
 
   async getById(id: string): Promise<OrderWithRelations> {
@@ -839,9 +851,16 @@ export class OrdersService implements OnModuleInit {
       lines: priced.lines, requiresApproval: priced.totalPaise > order.totalPaise };
   }
 
-  private async writeItemLines(tx: Tx, order: Pick<Order, 'id' | 'status'>, lines: PricingLine[], actor: TransitionActor, note: string) {
+  private async writeItemLines(tx: Tx, order: Pick<Order, 'id' | 'status' | 'turnaroundHours'>, lines: PricingLine[], actor: TransitionActor, note: string) {
     await tx.orderItem.deleteMany({ where: { orderId: order.id } });
     await tx.orderItem.createMany({ data: lines.map((l) => ({ orderId: order.id, ...l, lineTotalPaise: l.unitPricePaise * l.quantity })) });
+    // The turnaround follows the new items. Orders booked before 2.2 keep the global rule. The booked delivery is not moved:
+    // if it is now too soon, staff see deliveryTooSoon on the order and move it themselves.
+    if (order.turnaroundHours != null) {
+      const settings = await this.settings.get();
+      const turnaroundHours = await turnaroundForItems(tx, lines.map((l) => l.catalogItemId), settings.minTurnaroundHours);
+      if (turnaroundHours !== order.turnaroundHours) await tx.order.update({ where: { id: order.id }, data: { turnaroundHours } });
+    }
     await tx.orderEvent.create({ data: { orderId: order.id, fromStatus: order.status, toStatus: order.status, actorId: actor.id, actorRole: actor.role, note } });
   }
 

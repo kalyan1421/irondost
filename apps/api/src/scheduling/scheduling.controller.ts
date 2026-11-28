@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { fullPickupWindows } from './pickup-capacity.js';
 import { deliveryOptions, pickupOptions, SLOT_UNAVAILABLE_REASONS, type SlotUnavailableReason } from './schedule-rules.js';
+import { turnaroundForCategories } from './turnaround.js';
 
 export class SlotOptionDto {
   @ApiProperty({ example: '2026-10-05' }) date!: string;
@@ -84,6 +85,8 @@ export class SchedulingController {
 
   @Get('delivery-slots')
   async deliverySlots(@Query() q: DeliverySlotsQuery): Promise<SlotOptionDto[]> {
-    return deliveryOptions(q.pickupDate, q.pickupSlot, await this.settings.get(), q.days);
+    const settings = await this.settings.get();
+    const hours = await turnaroundForCategories(this.prisma, q.categoryIds ?? [], settings.minTurnaroundHours);
+    return deliveryOptions(q.pickupDate, q.pickupSlot, settings, q.days, hours);
   }
 }
