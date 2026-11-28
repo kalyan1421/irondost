@@ -3679,6 +3679,9 @@ describe('Laundry API (e2e)', () => {
         expect(seen.body.intake.recordedBy).toBeUndefined();
         await waitFor(() => fcm.sent.some((p) => p.tokens.includes('tok-counted') && p.title === 'We counted 14 pieces at pickup'));
 
+        // Re-saving with the photos already on this order (the admin reads their keys back from the URLs) keeps them.
+        const kept = await http.put(path).set(admin).send({ count: 14, note: '1 torn pocket', photoKeys: [up.body.key] }).expect(200);
+        expect(kept.body.intake.photoUrls).toEqual([up.body.url]);
         const corrected = await http.put(path).set(admin).send({ count: 15, photoKeys: [] }).expect(200);
         expect(corrected.body.intake).toMatchObject({ count: 15, note: null, photoUrls: [] });
         expect(await prisma.orderIntakePhoto.count({ where: { key: up.body.key } })).toBe(0);
