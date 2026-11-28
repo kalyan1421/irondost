@@ -184,7 +184,7 @@ void main() {
   testWidgets('no windows at all offers a call', (tester) async {
     await pump(tester, repo: _Empty());
     expect(find.text('No pickup times open right now'), findsOneWidget);
-    expect(find.textContaining('Call +91 90632 90012'), findsOneWidget);
+    expect(find.textContaining('Call +91 79934 34932'), findsOneWidget);
   });
 }
 
