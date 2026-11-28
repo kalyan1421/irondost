@@ -45,9 +45,13 @@ class NotificationSettingsController extends AsyncNotifier<NotificationSettingsD
     if (current == null || current.offers == offers) return true;
     state = AsyncData(NotificationSettingsDto(offers: offers, orderUpdates: current.orderUpdates));
     try {
-      state = AsyncData(await ref.read(notificationSettingsRepositoryProvider).setOffers(offers));
+      final saved = await ref.read(notificationSettingsRepositoryProvider).setOffers(offers);
+      // The customer may have left the screen while it saved: the provider is gone, and so is the state to set.
+      if (!ref.mounted) return true;
+      state = AsyncData(saved);
       return true;
     } on ApiFailure {
+      if (!ref.mounted) return false;
       state = AsyncData(current);
       return false;
     }

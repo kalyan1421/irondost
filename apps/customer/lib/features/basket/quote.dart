@@ -50,7 +50,12 @@ final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
   if (superseded) return null;
 
   try {
-    return await ref.read(quoteRepositoryProvider).quote(basket.items, basket.promoCode, referralCode: referralCode);
+    final quote = await ref.read(quoteRepositoryProvider).quote(basket.items, basket.promoCode, referralCode: referralCode);
+    // A code that can never apply is dropped after this quote; the bill says why once (see referralRejectionProvider).
+    if (referralCode != null && !superseded && isFinalReferralError(quote.referralError)) {
+      ref.read(referralCodeProvider.notifier).reject(referralCode, quote.referralError!);
+    }
+    return quote;
   } on ApiFailure catch (e) {
     final gone = e.details?['catalogItemIds'];
     if (e.code == 'ITEM_UNAVAILABLE' && gone is List) {

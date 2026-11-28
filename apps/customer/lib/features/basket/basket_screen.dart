@@ -68,7 +68,7 @@ class BasketScreen extends ConsumerWidget {
                 if (failed)
                   _QuoteFailure(onRetry: () => ref.invalidate(quoteProvider))
                 else ...[
-                  QuoteBill(quote: q, loading: loading, pieces: basket.count, referralCode: ref.watch(referralCodeProvider)),
+                  QuoteBill(quote: q, loading: loading, pieces: basket.count, referralCode: ref.watch(referralCodeProvider), referralRejection: ref.watch(referralRejectionProvider)),
                   if (q?.freeTravelShortfallPaise case final more?) ...[
                     const SizedBox(height: IdSpace.s3),
                     _FreeTravelHint(shortfallPaise: more, loading: loading),

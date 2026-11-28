@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/analytics/analytics.dart';
+import '../features/auth/session.dart';
 import '../features/referral/referral.dart';
 import 'routes.dart';
 
@@ -204,6 +205,11 @@ final deepLinkListenerProvider = Provider<void>((ref) {
     final route = ref.read(linkOpenerProvider).targetFor(uri.toString());
     if (route != null) ref.read(pendingLinkProvider.notifier).open(route);
   }
+
+  // Another account signing in on this phone must not inherit a friend's code.
+  ref.listen(sessionProvider, (previous, next) {
+    if (previous?.value is SignedIn && next.value is SignedOut) ref.read(referralCodeProvider.notifier).clear();
+  });
 
   LinkSource source;
   try {
