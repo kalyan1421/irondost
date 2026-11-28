@@ -28,11 +28,11 @@ interface Photo {
 }
 
 /**
- * Saved photos come back as URLs only. Keys look like `intake/2026/12/<uuid>.webp` and the URL ends with the key,
- * so the key is read back from it to keep those photos when the count is saved again.
+ * Saved photos come back as URLs only. Keys look like `intake/<uuid>.webp` and the URL ends with the key, so the key
+ * is read back from it to keep those photos when the count is saved again (the API deletes photos left out).
  */
 function keyFromUrl(url: string): string | null {
-  const m = /([a-z][a-z0-9-]*\/\d{4}\/\d{2}\/[^/?#]+)(?:[?#].*)?$/.exec(url);
+  const m = /(intake\/[^/?#]+)(?:[?#].*)?$/.exec(url);
   return m ? m[1] : null;
 }
 
@@ -131,7 +131,8 @@ function IntakeForm({
 
   const canMarkPickedUp = order.status === "PICKUP_ASSIGNED" && order.allowedNextStatuses.includes("PICKED_UP");
   const unreadable = photos.filter((p) => !p.key).length;
-  const room = MAX_INTAKE_PHOTOS - photos.length;
+  // Uploads in flight hold a place too, so a second pick while uploading cannot go over the limit.
+  const room = MAX_INTAKE_PHOTOS - photos.length - uploading;
   const valid = count >= 1 && count <= MAX_COUNT && note.length <= NOTE_MAX;
 
   const save = useApiMutation(
@@ -289,7 +290,7 @@ function IntakeForm({
                 capture="environment"
                 multiple
                 className="sr-only"
-                disabled={save.isPending}
+                disabled={save.isPending || uploading > 0}
                 onChange={(e) => void addFiles(e.target.files)}
               />
             </label>
