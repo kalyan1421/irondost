@@ -49,8 +49,8 @@ linked; Photos or Videos and Other User Content linked; Device ID with both purp
   Business settings.
 - **First-order promo code.** The website `/get` and `/offers` pages show "₹50 off your first order of ₹200 or more" with
   code **FIRST50** (`apps/web/src/lib/offer.ts`). The offer is confirmed (₹50 off orders of ₹200 or more, once per
-  customer); create it in Admin → Promotions as FLAT ₹50, minimum ₹200, limit 1, with code FIRST50 or tell us the
-  code you chose. No "20% off" or `WELCOME20` copy was found in the app, website or store
+  customer); create it in Admin → Promotions as **FIRST50**: FLAT ₹50, minimum ₹200, limit 1 per customer, no end
+  date. No "20% off" or `WELCOME20` copy was found in the app, website or store
   listing text; the store screenshots were not changed.
 - **Privacy policy.** Read and approve the new text (What we collect, How we use it, Who else handles it, Your choices,
   Contact). It mentions the "offer notifications" switch in Account, which ships with 2.2.
