@@ -4,9 +4,9 @@ Plan: [plan.md](plan.md). Website checks for every web task: `pnpm --filter @lau
 
 ## Owner inputs (blocking)
 
-- [ ] Answer the scroll-craft questions and pick draft A or B (`docs/marketing/website-redesign-drafts.md`)
+- [ ] Answer the scroll-craft questions and pick draft A or B (`IronDost/04 Website/Redesign drafts/website-redesign-drafts.md` (client folder))
 - [ ] Confirm prices (shirt ₹15 offer / ₹20, saree ₹50, suit ₹350 …) or send the real list
-- [ ] Fill the Google Business Profile missing-information list (`docs/marketing/seo/gmb-profile-pack.md`)
+- [ ] Fill the Google Business Profile missing-information list (`IronDost/05 Google Business Profile/gmb-profile-pack.md` (client folder))
 - [ ] Buy irondost.shop (or drop it)
 - [ ] Add the DNS records at Hostinger (task 1 and 3), or share access
 - [ ] Add a payment method in Zernio (or decide to post manually)
@@ -92,7 +92,7 @@ Plan: [plan.md](plan.md). Website checks for every web task: `pnpm --filter @lau
 ## Phase 4: Local and social
 
 ### Task 13: Google Business Profile (S)
-- [ ] Create or claim with `docs/marketing/seo/gmb-profile-pack.md`; video verification; services, areas, photos, first post
+- [ ] Create or claim with `IronDost/05 Google Business Profile/gmb-profile-pack.md` (client folder); video verification; services, areas, photos, first post
 - **Depends on:** owner's missing information, real photos
 
 ### Task 14: Organization schema with sameAs (XS)
@@ -112,7 +112,7 @@ Plan: [plan.md](plan.md). Website checks for every web task: `pnpm --filter @lau
 - **Depends on:** owner payment method
 
 ### Task 18: Schedule 20 to 30 November posts (S)
-- [ ] From `docs/marketing/irondost-november-19-30-plan.md`; reels also as YouTube Shorts; owner approves each caption before scheduling; price posts only after task 15's confirmation
+- [ ] From `IronDost/03 Marketing/Plans/irondost-november-19-30-plan.md` (client folder); reels also as YouTube Shorts; owner approves each caption before scheduling; price posts only after task 15's confirmation
 - **Depends on:** 17
 
 ### Checkpoint: Complete

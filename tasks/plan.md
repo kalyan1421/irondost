@@ -19,8 +19,8 @@ The redesign comes before the domain switch, so irondost.in launches with the ne
 | Admin | Live at https://irondost-admin.vercel.app. `admin.irondost.in` is attached to the Vercel project and waits for DNS |
 | Domains | irondost.in and irondost.com are registered at Hostinger and parked. irondost.shop is **not registered** |
 | Website code | Store links fixed, phone 79934 34932, 5 guides, robots.txt, llms.txt, llms-full.txt. Builds clean. Not deployed, not committed |
-| Redesign | Two drafts being built (see `docs/marketing/website-redesign-drafts.md` when ready) |
-| SEO and GBP | Audit, local SEO and the GBP pack in `docs/marketing/seo/` |
+| Redesign | Two drafts being built (see `IronDost/04 Website/Redesign drafts/website-redesign-drafts.md` (client folder) when ready) |
+| SEO and GBP | Audit, local SEO and the GBP pack in `IronDost/02 Research/SEO/` and `IronDost/05 Google Business Profile/` (client folder) |
 | Zernio | Blocked: needs a payment method before any more accounts can be connected |
 
 ## Architecture decisions
