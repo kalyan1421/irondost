@@ -145,7 +145,7 @@ files are committed by WP1 only; other packages never hand-edit `lib/data/api` o
 - **Play Data safety changes.** Add *App info and performance → Crash logs* and *Diagnostics* (collected, not shared, purpose analytics, required). Confirm *App activity → App interactions* and *Device or other IDs* (Analytics, from 2.1.0) are declared. *Photos* unchanged (customer report/care photos already declared; intake photos are taken by staff). Apple App Privacy: add Crash Data, Performance Data (not linked).
 
 ### E. Support contact
-- Admin → Business settings: `supportPhone` `+917993434932`, `supportEmail` (owner picks, e.g. support@irondost.in). Both fields already exist.
+- Admin → Business settings: `supportPhone` `+917993434932`, `supportEmail` irondost5@gmail.com (owner decision). Both fields already exist.
 - App `lib/features/support/support.dart`: `fallbackPhone = '+917993434932'`, add `fallbackEmail`; nothing else hardcodes a number.
 - Web `apps/web/src/lib/site.ts`: phone already correct; replace the personal `email` with the support address. Same email in `packages/legal/legal.json` contact.
 

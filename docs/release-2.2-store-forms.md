@@ -44,12 +44,13 @@ linked; Photos or Videos and Other User Content linked; Device ID with both purp
 
 ## Other owner checks for 2.2 (from this work package)
 
-- **Support email.** The website (`apps/web/src/lib/site.ts`), the privacy policy and the app's offline fallback now
-  say **support@irondost.in**. Confirm that mailbox exists and someone reads it (or tell us the right address), and
-  set the same `supportEmail`, plus `supportPhone` `+917993434932`, in Admin → Business settings.
+- **Support email (decided: irondost5@gmail.com).** The website (`apps/web/src/lib/site.ts`), the privacy policy and
+  the app's offline fallback use it. Set the same `supportEmail`, plus `supportPhone` `+917993434932`, in Admin →
+  Business settings.
 - **First-order promo code.** The website `/get` and `/offers` pages show "₹50 off your first order above ₹200" with
-  code **FIRST50** (`apps/web/src/lib/offer.ts`). Create that promo in Admin → Promotions (FLAT ₹50, minimum ₹200, once
-  per customer) or tell us the code you chose. No "20% off" or `WELCOME20` copy was found in the app, website or store
+  code **FIRST50** (`apps/web/src/lib/offer.ts`). The offer is confirmed (₹50 off orders of ₹200 or more, once per
+  customer); create it in Admin → Promotions as FLAT ₹50, minimum ₹200, limit 1, with code FIRST50 or tell us the
+  code you chose. No "20% off" or `WELCOME20` copy was found in the app, website or store
   listing text; the store screenshots were not changed.
 - **Privacy policy.** Read and approve the new text (What we collect, How we use it, Who else handles it, Your choices,
   Contact). It mentions the "offer notifications" switch in Account, which ships with 2.2.

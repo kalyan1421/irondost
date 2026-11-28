@@ -19,7 +19,7 @@ class Support {
   /// Used until the app config arrives (Admin → Business settings is the source of truth). Once it has, a blank
   /// support email in the settings means no email option.
   static const fallbackPhone = '+917993434932';
-  static const fallbackEmail = 'support@irondost.in';
+  static const fallbackEmail = 'irondost5@gmail.com';
   static Support of(WidgetRef ref) {
     final config = ref.read(startupProvider).value?.config;
     if (config == null) return const Support(phone: fallbackPhone, email: fallbackEmail);
