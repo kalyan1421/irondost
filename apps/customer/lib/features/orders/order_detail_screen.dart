@@ -866,11 +866,11 @@ class _MissedHero extends ConsumerWidget {
                     children: [
                       Semantics(
                         header: true,
-                        child: Text(keepLastWordsTogether('We missed your pickup'), style: t.headline.copyWith(color: c.text)),
+                        child: Text(keepLastWordsTogether('We missed your pickup'), style: t.titleLg.copyWith(color: c.text)),
                       ),
                       Text(
                         keepWindowTogether('on ${missedPickupDay(order)}, ${windowFromLabel(order.pickupSlotLabel)}'),
-                        style: t.title.copyWith(color: c.text),
+                        style: t.body.copyWith(color: c.textMuted),
                       ),
                     ],
                   ),

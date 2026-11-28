@@ -114,6 +114,8 @@ String nowLine(OrderDto o, {DateTime? now}) => switch (o.status) {
 /// before pickup, then reporting a problem after delivery.
 StageAction? stageAction(OrderDto o) {
   if (o.adjustments?.any((a) => a.status == AdjustmentStatus.pendingCustomer) ?? false) return StageAction.approvePrice;
+  // A missed pickup's next step is a new time (in the hero), not a care note.
+  if (pickupMissed(o)) return null;
   if (o.status == OrderStatus.pending || o.status == OrderStatus.pickupAssigned) return StageAction.careNote;
   if (o.status == OrderStatus.delivered) return StageAction.reportIssue;
   return null;
