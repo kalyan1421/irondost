@@ -37,6 +37,8 @@ void main() {
     test('in-app paths a campaign can point at', () {
       expect(app('/offers')!.route, Routes.offers);
       expect(app('/orders/o-9')!.route, Routes.order('o-9'));
+      expect(app('/orders/o-9?rate=1')!.route, '${Routes.order('o-9')}?rate=1');
+      expect(app('https://irondost.in/o/o-9?rate=1')!.route, '${Routes.order('o-9')}?rate=1');
       expect(app('/orders')!.route, Routes.orders);
       expect(app('/catalogue')!.route, Routes.book);
       expect(app('/catalogue?service=dry-cleaning')!.route, '${Routes.book}?service=dry-cleaning');

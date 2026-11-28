@@ -89,7 +89,8 @@ AppLink? appLinkFor(Uri uri) {
     case 'o' || 'order' || 'orders':
       final orderId = id(1);
       if (orderId == null) return const AppLink(Routes.orders);
-      return AppLink(Routes.order(orderId));
+      // Keep `?rate=1` (the "delivered, tap to rate" push) so order detail scrolls to the rating card.
+      return AppLink(q['rate'] == '1' ? '${Routes.order(orderId)}?rate=1' : Routes.order(orderId));
     case 'offers':
       return const AppLink(Routes.offers);
     case 'catalogue' || 'book' || 'prices':
