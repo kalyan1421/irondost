@@ -22,7 +22,8 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-start gap-x-4 gap-y-3 border-b bg-background/80 px-4 py-4 backdrop-blur md:px-6">
       <SidebarTrigger className="-ml-1 mt-0.5 md:hidden" />
-      <div className="min-w-0 flex-1">
+      {/* A minimum width so wide actions wrap below the title on a phone instead of squeezing it. */}
+      <div className="min-w-0 flex-1 basis-52">
         {back}
         <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
         {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
