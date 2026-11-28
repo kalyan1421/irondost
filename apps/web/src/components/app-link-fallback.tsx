@@ -41,10 +41,10 @@ export function ReferralFallback() {
               {copied ? "Copied" : "Copy code"}
             </button>
           </div>
-          <p className="mt-3 leading-relaxed">Install the app, then enter this code at checkout for ₹50 off your first order above ₹200.</p>
+          <p className="mt-3 leading-relaxed">Install the app, then enter this code at checkout for ₹50 off your first order of ₹200 or more.</p>
         </div>
       ) : (
-        <p className="mt-6 text-lg leading-relaxed">Install the app, then enter your friend&apos;s referral code at checkout for ₹50 off your first order above ₹200.</p>
+        <p className="mt-6 text-lg leading-relaxed">Install the app, then enter your friend&apos;s referral code at checkout for ₹50 off your first order of ₹200 or more.</p>
       )}
       <div className="mt-8">
         <SmartStoreButtons src="ref" campaign={code.toLowerCase() || undefined} />
