@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/money.dart';
+import '../../core/order_missed.dart';
 import '../../core/order_status.dart';
 import '../../core/order_text.dart';
 import '../../core/slots.dart';
@@ -11,7 +12,8 @@ import 'service_art.dart';
 import 'surfaces.dart';
 
 /// An order in the list. Active orders show pickup and delivery windows and a Track (or Pay now)
-/// action; finished ones show what happened to the money and a Details action.
+/// action; finished ones show what happened to the money and a Details action. A pickup whose window passed with
+/// nothing collected reads "Missed pickup" and offers "Pick a new time".
 class OrderCard extends StatelessWidget {
   const OrderCard({
     super.key,
@@ -19,6 +21,7 @@ class OrderCard extends StatelessWidget {
     required this.onOpen,
     this.onPay,
     this.onRepeat,
+    this.onReschedule,
   });
 
   final OrderDto order;
@@ -32,6 +35,9 @@ class OrderCard extends StatelessWidget {
   /// "Book again", offered on finished orders: puts the same items in a new basket.
   final VoidCallback? onRepeat;
 
+  /// "Pick a new time", offered when the pickup was missed and the order can still be moved.
+  final VoidCallback? onReschedule;
+
   bool get _finished =>
       order.status == OrderStatus.delivered ||
       order.status == OrderStatus.cancelled;
@@ -40,13 +46,16 @@ class OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final due = !_finished && canPayNow(order);
+    final missed = pickupMissed(order);
+    final reschedule = missed && order.canReschedule && onReschedule != null;
+    final due = !_finished && !missed && canPayNow(order);
     final today = istToday();
 
     final summary = _finished
-        ? '${order.status == OrderStatus.cancelled ? 'Cancelled${order.pickedUpAt == null ? ' before pickup' : ''}' : itemsSummary(order)}'
+        ? '${order.status == OrderStatus.cancelled ? 'Cancelled${order.pickedUpAt == null ? ' before pickup' : ''}' : itemsBrief(order)}'
               ' · ${istDayLabel((order.status == OrderStatus.cancelled ? order.cancelledAt : order.deliveredAt) ?? order.updatedAt)}'
-        : itemsSummary(order);
+        : itemsBrief(order);
+    final statusLabel = orderStatusLabel(order);
 
     final amountAndNote = Wrap(
       spacing: IdSpace.s2,
@@ -73,7 +82,7 @@ class OrderCard extends StatelessWidget {
       ],
     );
     final details = TextButton(
-      onPressed: due && onPay != null ? onPay : onOpen,
+      onPressed: reschedule ? onReschedule : (due && onPay != null ? onPay : onOpen),
       style: TextButton.styleFrom(
         padding: const EdgeInsets.only(left: IdSpace.s3),
       ),
@@ -81,9 +90,11 @@ class OrderCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            due && onPay != null
+            reschedule
+                ? 'Pick a new time'
+                : due && onPay != null
                 ? 'Pay now'
-                : (_finished ? 'Details' : 'Track'),
+                : (_finished || missed ? 'Details' : 'Track'),
           ),
           const SizedBox(width: 2),
           const Icon(LucideIcons.chevronRight, size: IdSize.iconSm),
@@ -94,7 +105,7 @@ class OrderCard extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          '${order.orderNumber}, ${order.status.customerLabel}, ${rupees(order.totalPaise)}',
+          '${order.orderNumber}, $statusLabel, ${rupees(order.totalPaise)}',
       child: IdCard(
         onTap: onOpen,
         child: Column(
@@ -110,23 +121,50 @@ class OrderCard extends StatelessWidget {
                   size: 44,
                 ),
                 const SizedBox(width: IdSpace.s3),
+                // Status and number share a baseline: the number is a muted reference on the right, not a second title.
+                // At large text sizes the number moves under the status rather than squeezing it.
                 Expanded(
-                  child: Text(order.status.customerLabel, style: t.titleLg),
-                ),
-                const SizedBox(width: IdSpace.s2),
-                Flexible(
-                  child: Text(
-                    order.orderNumber,
-                    style: t.orderId.copyWith(color: c.textMuted),
+                  child: Builder(
+                    builder: (context) {
+                      final status = Text(
+                        statusLabel,
+                        // A missed pickup is in the warning colour; the words say it too, so colour is not the only signal.
+                        style: t.titleLg.copyWith(color: missed ? c.warning : null),
+                      );
+                      final number = Text(
+                        order.orderNumber,
+                        style: t.orderId.copyWith(color: c.textMuted),
+                      );
+                      if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [status, number],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Expanded(child: status),
+                          const SizedBox(width: IdSpace.s2),
+                          number,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: IdSpace.s1),
-            Text(summary, style: t.body.copyWith(color: c.textMuted)),
+            const SizedBox(height: IdSpace.s2),
+            Text(
+              summary,
+              style: t.body.copyWith(color: c.textMuted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             if (!_finished) ...[
               const SizedBox(height: IdSpace.s3),
-              _ProgressSteps(order.status),
+              _ProgressSteps(order.status, missed: missed),
             ],
             if (!_finished) ...[
               const SizedBox(height: IdSpace.s3),
@@ -134,18 +172,22 @@ class OrderCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: IdSpace.s3),
                 child: Builder(
                   builder: (context) {
+                    // The hours stay together: "11 AM – 4 PM" never splits as "11 AM – 4 / PM".
                     final pickup = order.pickedUpAt != null
                         ? _Kv('Picked up', istDayLabel(order.pickedUpAt!))
                         : _Kv(
-                            'Pickup',
-                            '${dayLong(order.pickupDate, today: today)}, ${windowFromLabel(order.pickupSlotLabel)}',
+                            missed ? 'Pickup missed' : 'Pickup',
+                            keepWindowTogether('${dayLong(order.pickupDate, today: today)}, ${windowFromLabel(order.pickupSlotLabel)}'),
                           );
-                    final delivery = _Kv(
-                      deliveryEstimateMissed(order)
-                          ? 'Delivery estimate missed'
-                          : 'Delivery',
-                      '${dayLong(order.deliveryDate, today: today)}, ${windowFromLabel(order.deliverySlotLabel)}',
-                    );
+                    // A missed pickup's delivery date is no longer an estimate: it follows the new pickup.
+                    final delivery = missed
+                        ? const _Kv('Delivery', 'After the new pickup')
+                        : _Kv(
+                            deliveryEstimateMissed(order)
+                                ? 'Delivery estimate missed'
+                                : 'Delivery',
+                            keepWindowTogether('${dayLong(order.deliveryDate, today: today)}, ${windowFromLabel(order.deliverySlotLabel)}'),
+                          );
                     // Side by side until large text leaves each half too narrow to read, then one above the other.
                     return MediaQuery.textScalerOf(context).scale(1) > 1.3
                         ? Column(
@@ -263,34 +305,30 @@ class _PaymentChip extends StatelessWidget {
   }
 }
 
-/// Four short bars under an active order: picked up, cleaning, on the way, delivered. Filled up to where the order is.
+/// Five short bars under an active order, one per step of the order's timeline (Booked, Picked up, Cleaning, Out for
+/// delivery, Delivered), filled up to where the order is. A missed pickup's first bar is amber.
 class _ProgressSteps extends StatelessWidget {
-  const _ProgressSteps(this.status);
+  const _ProgressSteps(this.status, {required this.missed});
 
   final OrderStatus status;
+  final bool missed;
 
-  int get _done => switch (status) {
-    OrderStatus.pending || OrderStatus.pickupAssigned => 1,
-    OrderStatus.pickedUp || OrderStatus.processing => 2,
-    OrderStatus.readyForDelivery || OrderStatus.deliveryAssigned => 3,
-    OrderStatus.outForDelivery => 3,
-    OrderStatus.delivered => 4,
-    _ => 0,
-  };
+  static const _steps = 5;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final done = status.timelineStep;
     return ExcludeSemantics(
       child: Row(
         children: [
-          for (var i = 0; i < 4; i++) ...[
+          for (var i = 0; i < _steps; i++) ...[
             if (i > 0) const SizedBox(width: 6),
             Expanded(
               child: Container(
                 height: 6,
                 decoration: BoxDecoration(
-                  color: i < _done ? c.primary : c.mist,
+                  color: i < done ? (missed ? c.warning : c.primary) : c.mist,
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),

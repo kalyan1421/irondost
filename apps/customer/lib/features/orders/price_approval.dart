@@ -42,7 +42,8 @@ class PriceApprovalCard extends StatelessWidget {
       AdjustmentStatus.expired => 'Price request expired',
       _ => 'Price request',
     };
-    return Padding(padding: const EdgeInsets.only(bottom: IdSpace.s4), child: IdCard(child: Column(
+    // No outer spacing: the order page puts one even gap between its sections.
+    return IdCard(child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(header: true, child: Text(title, style: context.text.title)),
         Text('${rupees(request.oldTotalPaise)} → ${rupees(request.newTotalPaise)}', style: context.text.bodyLg),
@@ -50,7 +51,7 @@ class PriceApprovalCard extends StatelessWidget {
           ? 'The approved bill now applies.' : 'Your original bill stands.', style: context.text.body),
         IdButton.outline(label: 'Review price change', onPressed: () => showPriceApproval(context, order)),
       ],
-    )));
+    ));
   }
 }
 

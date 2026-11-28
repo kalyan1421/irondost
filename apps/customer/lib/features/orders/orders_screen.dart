@@ -184,6 +184,7 @@ class _OrdersState extends ConsumerState<_Orders> {
                     context.push(Routes.order(order.id), extra: order),
                 onPay: () => showPayDueSheet(context, order),
                 onRepeat: () => bookAgain(context, ref, order),
+                onReschedule: () => context.push(Routes.reschedule(order.id), extra: order),
               );
             },
           );

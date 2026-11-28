@@ -1,4 +1,10 @@
 import '../data/api/export.dart';
+import 'order_status.dart';
+import 'slots.dart';
+
+/// The clock that order wording reads ("missed", "late"). The app uses the phone's clock; tests pin it
+/// (see `test/flutter_test_config.dart`) so fixture orders booked for a fixed day stay current.
+DateTime Function() orderClock = DateTime.now;
 
 /// The end of the order's pickup window, as an instant. The window label is IST, e.g. `11:00–16:00`.
 /// Null when the label cannot be read.
@@ -17,5 +23,27 @@ DateTime? pickupWindowEnd(OrderDto o) {
 bool pickupMissed(OrderDto o, {DateTime? now}) {
   if (o.status != OrderStatus.pending && o.status != OrderStatus.pickupAssigned) return false;
   final end = pickupWindowEnd(o);
-  return end != null && (now ?? DateTime.now()).toUtc().isAfter(end);
+  return end != null && (now ?? orderClock()).toUtc().isAfter(end);
 }
+
+/// "Wed 4 Nov": the day of the pickup that was missed.
+String missedPickupDay(OrderDto o) => dayLong(o.pickupDate);
+
+/// The order's status in the customer's words, with a missed pickup named as such: "Missed pickup", else
+/// [OrderStatusCopy.customerLabel] ("Booked", "Being cleaned"…).
+String orderStatusLabel(OrderDto o, {DateTime? now}) => pickupMissed(o, now: now) ? 'Missed pickup' : o.status.customerLabel;
+
+/// The tone for [orderStatusLabel]: a missed pickup is a warning, everything else keeps its status tone.
+StatusTone orderStatusTone(OrderDto o, {DateTime? now}) => pickupMissed(o, now: now) ? StatusTone.warning : o.status.tone;
+
+/// The headline for an active order on a summary card (Home): "Missed pickup · pick a new time" once the pickup window
+/// has passed with nothing collected, else the status ("Booked", "Out for delivery"…).
+String activeOrderHeadline(OrderDto o, {DateTime? now}) {
+  if (!pickupMissed(o, now: now)) return o.status.customerLabel;
+  return o.canReschedule ? 'Missed pickup · pick a new time' : 'Missed pickup · contact us';
+}
+
+/// The action on an active order's summary card: "Pick a new time" for a missed pickup that can be moved
+/// (open `Routes.reschedule`), else "Track" (open the order).
+String activeOrderActionLabel(OrderDto o, {DateTime? now}) =>
+    pickupMissed(o, now: now) && o.canReschedule ? 'Pick a new time' : 'Track';

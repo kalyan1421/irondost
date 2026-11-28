@@ -69,7 +69,7 @@ void main() {
       expect(find.text('ID001046'), findsOneWidget);
       expect(find.text('Booked'), findsOneWidget);
       expect(
-        find.text('Today, 4 – 8 PM'),
+        find.text('Today, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'),
         findsOneWidget,
         reason: 'the pickup window of the new order',
       );

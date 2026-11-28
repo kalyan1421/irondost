@@ -8,6 +8,15 @@ String itemsSummary(OrderDto order) =>
     [for (final i in order.items) i.unit == ItemUnit.piece ? '${i.name} ×${i.quantity.toInt()}' : '${i.name} · ${quantitySummary([(i.unit, i.quantity)])}']
         .join(' · ');
 
+/// "6 items · Bedsheet, Dupatta +4": the count, then the first two things by name, for a one-line summary on a card.
+/// Sizes in brackets ("Bedsheet (single)") are left to the bill.
+String itemsBrief(OrderDto order) {
+  final names = [for (final i in order.items) i.name.replaceAll(RegExp(r'\s*\(.*?\)'), '').trim()];
+  if (names.isEmpty) return piecesLabel(order);
+  final more = names.length - 2;
+  return '${piecesLabel(order)} · ${names.take(2).join(', ')}${more > 0 ? ' +$more' : ''}';
+}
+
 int pieceCount(OrderDto order) =>
     order.items.fold<num>(0, (a, i) => a + i.quantity).toInt();
 

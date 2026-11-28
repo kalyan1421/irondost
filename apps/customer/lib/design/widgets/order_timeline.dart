@@ -6,8 +6,9 @@ import '../theme.dart';
 import 'service_art.dart';
 
 /// The vertical progress list on an order: done steps filled with a tick, the current one ringed,
-/// later ones hollow, joined by a line that fills as steps complete. With [art], each step carries its picture, in full
-/// colour once reached and faded before; [now] (what is happening and what to do) sits under the current step.
+/// later ones hollow, joined by a line that fills as steps complete. With [art], reached steps carry their picture: small
+/// for done steps, large for the current one; steps still to come have none. [now] (what is happening and what to do)
+/// sits under the current step.
 class OrderTimeline extends StatelessWidget {
   const OrderTimeline({super.key, required this.steps, this.art, this.now});
 
@@ -20,6 +21,10 @@ class OrderTimeline extends StatelessWidget {
 
   /// The pictures for Booked, Picked up, Cleaning, Out for delivery, Delivered.
   static const stageArt = [ServiceArt.pickupBag, ServiceArt.laundry, ServiceArt.ironing, ServiceArt.washFold, ServiceArt.shirt];
+
+  /// Picture sizes: a done step's is a small reminder, the current step's carries the stage.
+  static const doneArtSize = 32.0;
+  static const currentArtSize = IdSize.thumb;
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +78,20 @@ class OrderTimeline extends StatelessWidget {
                   ),
                   if (art != null && i < art!.length) ...[
                     const SizedBox(width: IdSpace.s2),
-                    Opacity(
-                      key: ValueKey('stage-art-$i-${step.state.name}'),
-                      opacity: step.state == ProgressState.future ? 0.3 : 1,
-                      child: ServiceArtImage(art![i], size: i == current ? 56 : 40),
+                    // Every row keeps the picture column, so the step text has one right edge whether or not a picture
+                    // shows. Steps still to come have no picture: a faded preview read as noise.
+                    SizedBox(
+                      width: currentArtSize,
+                      child: step.state == ProgressState.future
+                          ? null
+                          : Align(
+                              alignment: Alignment.topCenter,
+                              child: ServiceArtImage(
+                                art![i],
+                                key: ValueKey('stage-art-$i-${step.state.name}'),
+                                size: step.state == ProgressState.current ? currentArtSize : doneArtSize,
+                              ),
+                            ),
                     ),
                   ],
                 ],

@@ -15,20 +15,29 @@ import '../support/support.dart';
 import 'care_note_view.dart';
 import 'price_approval.dart';
 
-/// The illustrated progress of an order that is still moving: each stage's picture fills in as it is reached, and the
-/// current one says what is happening now and offers what the customer can do about it.
+/// The illustrated progress of an order that is still moving: reached stages show their picture, and the current one
+/// says what is happening now and offers what the customer can do about it.
+///
+/// With [actionOnly] (a late or missed pickup, whose notice or hero above already says what is going on) the current
+/// stage carries just its action, not a second sentence repeating the notice.
 class OrderStages extends StatelessWidget {
-  const OrderStages({super.key, required this.order});
+  const OrderStages({super.key, required this.order, this.actionOnly = false});
   final OrderDto order;
+  final bool actionOnly;
 
   @override
-  Widget build(BuildContext context) => IdCard(
-        child: OrderTimeline(
-          steps: buildTimeline(order),
-          art: OrderTimeline.stageArt,
-          now: OrderNow(order: order),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final action = stageAction(order);
+    return IdCard(
+      child: OrderTimeline(
+        steps: buildTimeline(order),
+        art: OrderTimeline.stageArt,
+        now: actionOnly
+            ? (action == null ? null : Align(alignment: Alignment.centerLeft, child: StageActionButton(order: order, action: action)))
+            : OrderNow(order: order),
+      ),
+    );
+  }
 }
 
 /// "Now": one line on what is happening, and the action that fits.
@@ -101,7 +110,7 @@ class DeliveredStage extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ServiceArtImage(OrderTimeline.stageArt.last, size: 56),
+            ServiceArtImage(OrderTimeline.stageArt.last, size: OrderTimeline.currentArtSize),
             const SizedBox(width: IdSpace.s3),
             Expanded(child: OrderNow(order: order)),
           ],

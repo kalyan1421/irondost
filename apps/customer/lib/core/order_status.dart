@@ -1,7 +1,7 @@
 import '../data/api/export.dart';
 
 /// Chip tones from the design system's "Order status" page.
-enum StatusTone { info, accent, success, neutral }
+enum StatusTone { info, accent, success, warning, neutral }
 
 /// Customer-facing words for each API status. Internal dispatch steps are never mentioned.
 extension OrderStatusCopy on OrderStatus {

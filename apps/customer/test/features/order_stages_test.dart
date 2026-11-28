@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/core/order_timeline.dart';
 import 'package:irondost_customer/data/api_client.dart';
+import 'package:irondost_customer/design/widgets/order_timeline.dart';
 import 'package:irondost_customer/design/widgets/service_art.dart';
 import 'package:irondost_customer/features/orders/order_detail_screen.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
@@ -78,19 +79,29 @@ void main() {
       return router;
     }
 
-    double opacityOf(WidgetTester tester, int step, String state) =>
-        tester.widget<Opacity>(find.byKey(ValueKey('stage-art-$step-$state'))).opacity;
+    double? artSize(WidgetTester tester, int step, String state) {
+      final found = find.byKey(ValueKey('stage-art-$step-$state'));
+      return found.evaluate().isEmpty ? null : tester.widget<ServiceArtImage>(found).size;
+    }
 
-    testWidgets('pictures fill in as stages are reached; the current one says what is happening', (tester) async {
+    testWidgets('reached stages show their picture, small when done and large when current; later ones have none', (tester) async {
       await pump(tester, testOrder(status: OrderStatus.processing, pickedUpAt: DateTime.utc(2026, 10, 1, 12)));
-      expect(opacityOf(tester, 0, 'done'), 1);
-      expect(opacityOf(tester, 1, 'done'), 1);
-      expect(opacityOf(tester, 2, 'current'), 1);
-      expect(opacityOf(tester, 3, 'future'), lessThan(1));
-      expect(opacityOf(tester, 4, 'future'), lessThan(1));
+      expect(artSize(tester, 0, 'done'), OrderTimeline.doneArtSize);
+      expect(artSize(tester, 1, 'done'), OrderTimeline.doneArtSize);
+      expect(artSize(tester, 2, 'current'), OrderTimeline.currentArtSize);
+      expect(artSize(tester, 3, 'future'), isNull);
+      expect(artSize(tester, 4, 'future'), isNull);
+      expect(find.byType(Opacity), findsNothing, reason: 'no faded previews');
       final art = tester.widgetList<ServiceArtImage>(find.byType(ServiceArtImage)).map((a) => a.art).toList();
-      expect(art, [ServiceArt.pickupBag, ServiceArt.laundry, ServiceArt.ironing, ServiceArt.washFold, ServiceArt.shirt]);
+      expect(art, [ServiceArt.pickupBag, ServiceArt.laundry, ServiceArt.ironing]);
       expect(find.text('Your clothes are being washed, ironed and cared for'), findsOneWidget);
+    });
+
+    testWidgets('a late pickup: the stage keeps only its action, the notice says what is going on', (tester) async {
+      await pump(tester, testOrder(dispatchFailedAt: DateTime.utc(2026, 10, 3, 3)));
+      expect(find.text("We're still finding a partner for your pickup"), findsNothing);
+      expect(find.textContaining('All our partners nearby are busy'), findsOneWidget);
+      expect(find.text('Add a care note'), findsOneWidget);
     });
 
     testWidgets('before pickup: add a care note, sent on WhatsApp with the order number', (tester) async {

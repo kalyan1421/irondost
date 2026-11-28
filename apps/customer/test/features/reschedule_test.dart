@@ -126,12 +126,13 @@ void main() {
       expect(find.text('Report a problem', skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('a late pickup offers it next to Call us and Cancel', (tester) async {
+    testWidgets('a late pickup keeps it in the row, not repeated in the notice', (tester) async {
       await pump(tester, booked(dispatchFailedAt: DateTime.utc(2026, 10, 3, 9)));
       expect(find.textContaining('All our partners nearby are busy'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, 'Change time'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Change time'));
-      await tester.pumpAndSettle();
+      expect(find.text('Change time'), findsNothing);
+      expect(find.text('Call us'), findsOneWidget);
+      expect(find.text('Cancel order'), findsOneWidget);
+      await openScreen(tester);
       expect(find.text('Booked for'), findsOneWidget);
     });
 

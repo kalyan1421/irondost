@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/routes.dart';
 import '../../core/money.dart';
+import '../../core/order_missed.dart';
 import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../core/text_wrap.dart';
@@ -151,6 +152,9 @@ class _Head extends StatelessWidget {
         'Picked up ${istDayLabel(order.pickedUpAt!)}',
       if (order.deliveredAt != null)
         'Delivered ${istDayLabel(order.deliveredAt!)}'
+      else if (pickupMissed(order))
+        // The booked delivery date means nothing once the pickup was missed.
+        'Pickup missed on ${missedPickupDay(order)}'
       else
         'Delivery ${dayLong(order.deliveryDate)}',
     ].join(' · ');
@@ -299,8 +303,11 @@ class _Bill extends StatelessWidget {
                   const SizedBox(height: 10),
                   row('Refund pending', rupees(pendingRefundPaise(order))),
                 ],
-                const SizedBox(height: 10),
-                row('Due', rupees(order.amountDuePaise)),
+                // "Due ₹0" on a settled bill reads as a debt; only show what is actually owed.
+                if (order.amountDuePaise > 0) ...[
+                  const SizedBox(height: 10),
+                  row('Due', rupees(order.amountDuePaise)),
+                ],
               ],
             ),
           ),
