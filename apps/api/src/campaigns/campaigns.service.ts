@@ -17,7 +17,6 @@ const REORDER_QUEUE = 'reorder-nudge';
 /** Customers are written to and pushed in batches this big, so a large audience never sits in memory at once. */
 const BATCH = 500;
 /** A campaign still SENDING this long after it started was interrupted (the API restarted mid-send). */
-const STUCK_AFTER_MS = 15 * 60 * 1000;
 /** The "time for another pickup?" reminder goes out this long after a delivery, unless they have ordered since. */
 export const REORDER_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -66,10 +65,10 @@ export class CampaignsService implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     this.jobs.register<SendJob>(SEND_QUEUE, (data) => this.send(data.campaignId));
     this.jobs.register<ReorderJob>(REORDER_QUEUE, (data) => this.reorderNudge(data));
-    const now = this.clock.now();
-    // A restart mid-send must not send twice: mark it failed and let staff decide.
+    // The API runs as one instance, so a campaign still SENDING at boot was cut off by the restart. It must not send
+    // twice: mark it failed and let staff decide.
     await this.prisma.campaign.updateMany({
-      where: { status: CampaignStatus.SENDING, startedAt: { lt: new Date(now.getTime() - STUCK_AFTER_MS) } },
+      where: { status: CampaignStatus.SENDING },
       data: { status: CampaignStatus.FAILED, error: 'Sending was interrupted by a restart. Check the counts before sending again.' },
     });
     // Jobs with the same id are ignored, so re-queuing every scheduled campaign on boot cannot double-send.

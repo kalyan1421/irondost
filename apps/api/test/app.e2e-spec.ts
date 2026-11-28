@@ -3558,12 +3558,12 @@ describe('Laundry API (e2e)', () => {
         expect((await quote(noPhone, { items: basket(laundryItem, 3), referralCode: code })).body.referralError).toBe('REFERRAL_PHONE_USED');
 
         // The system discount cannot be typed as a promo code.
-        expect((await quote(friend, { items: basket(laundryItem, 3), promoCode: 'REFERRAL' })).body.promoError).toBe('PROMO_NOT_FOUND');
+        expect((await quote(friend, { items: basket(laundryItem, 3), promoCode: 'REFERRAL-FRIEND' })).body.promoError).toBe('PROMO_NOT_FOUND');
       });
 
       it('records the referral with the first order; cancelling it frees the friend to use a code again', async () => {
         const first = await http.post('/v1/orders').set(friend.auth).send(booking(friend.addressId, basket(laundryItem, 3), { referralCode: code })).expect(201);
-        expect(first.body).toMatchObject({ discountPaise: 5000, referralCode: code, promoCode: 'REFERRAL' });
+        expect(first.body).toMatchObject({ discountPaise: 5000, referralCode: code, promoCode: 'REFERRAL-FRIEND' });
         expect(await prisma.referral.findUnique({ where: { referredId: friend.id } })).toMatchObject({ status: 'PENDING', firstOrderId: first.body.id, referrerId: referrer.id });
 
         await http.post(`/v1/orders/${first.body.id}/cancel`).set(friend.auth).send({}).expect(200);
@@ -3597,7 +3597,7 @@ describe('Laundry API (e2e)', () => {
 
         const codes = (res: { body: { code: string }[] }) => res.body.map((p) => p.code);
         const anonymous = codes(await http.get('/v1/promotions').expect(200));
-        expect(anonymous).not.toContain('REFERRAL');
+        expect(anonymous).not.toContain('REFERRAL-FRIEND');
         expect(anonymous).not.toContain(rewardCode);
         expect(codes(await http.get('/v1/promotions').set(referrer.auth).expect(200))).toContain(rewardCode);
         expect(codes(await http.get('/v1/promotions').set(friend.auth).expect(200))).not.toContain(rewardCode);

@@ -24,7 +24,8 @@ import {
 } from '../events.js';
 import { Prisma, type Address, type BusinessSettings, type Order, type User } from '../generated/prisma/client.js';
 import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, PromotionKind, ReferralStatus, Role, type TimeSlot } from '../generated/prisma/enums.js';
-import { ReferralsService, type ReferralCheck } from '../referrals/referrals.service.js';
+import { ReferralsService, type ReferralCheck, type ReferralMatch } from '../referrals/referrals.service.js';
+import type { ReferralError } from '../referrals/referral-codes.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { reservePickupWindow } from '../scheduling/pickup-capacity.js';
 import { checkDelivery, checkPickup, deliveryOptions, SCHEDULE_ERROR_MESSAGES, type SlotOption } from '../scheduling/schedule-rules.js';
@@ -332,6 +333,18 @@ export class OrdersService implements OnModuleInit {
       const place = await reservePickupWindow(tx, dto.pickupDate, dto.pickupSlot, settings.pickupCapacityPerSlot, {
         allowFull: capacityOverrideReason !== null,
       });
+      // The referral is checked again inside the transaction, before this order exists: another first order (or another
+      // account on the same number) may have used a code since the quote. When the discount depended on it, the order is
+      // refused (rolled back) so the customer sees the new total; recordInTx's unique rows settle two exact races.
+      const referralDiscounted = referral.match !== null && quote.appliedPromotion?.id === referral.match.promotion.id;
+      let stillReferred: ReferralMatch | null = null;
+      let stillError: ReferralError | null = null;
+      if (referral.match && this.referrals) {
+        const again = await this.referrals.check(customer, referral.match.code, tx);
+        stillReferred = again.match;
+        stillError = again.error;
+        if (!stillReferred && referralDiscounted) throw referralChanged(stillError);
+      }
       const [{ nextval }] = await tx.$queryRaw<{ nextval: bigint }[]>`SELECT nextval('order_number_seq')`;
       const orderNumber = `${this.env.ORDER_NUMBER_PREFIX}${String(nextval).padStart(6, '0')}`;
       const created = await tx.order.create({
@@ -393,7 +406,15 @@ export class OrdersService implements OnModuleInit {
         },
         include: ORDER_INCLUDE,
       });
-      if (referral.match && this.referrals) await this.referrals.recordInTx(tx, customerId, created.id, referral.match);
+      if (referral.match && this.referrals) {
+        const recorded = stillReferred !== null && (await this.referrals.recordInTx(tx, customerId, created.id, stillReferred));
+        if (!recorded && referralDiscounted) throw referralChanged(stillError);
+        if (!recorded) {
+          // Only the attribution is lost (a typed promo code paid for this order); the order stands without it.
+          await tx.order.update({ where: { id: created.id }, data: { referralCode: null } });
+          created.referralCode = null;
+        }
+      }
       if (!carePhotoIds.length) return created;
       // Each photo goes to one order: the guard fails when another order of this customer took it after it was checked above.
       const { count } = await tx.orderCarePhoto.updateMany({
@@ -1035,6 +1056,13 @@ export class OrdersService implements OnModuleInit {
     for (const request of due) await this.expireAdjustment(request.id);
   }
 
+}
+
+/** The friend's code stopped being usable between the quote and placing; the app quotes again and shows the new total. */
+function referralChanged(error: ReferralError | null): AppError {
+  return AppError.conflict('REFERRAL_CHANGED', "Your friend's code can no longer be used on this order. Check the new total and try again.", {
+    referralError: error ?? 'REFERRAL_NOT_FIRST_ORDER',
+  });
 }
 
 /** Rules about the order's state are conflicts (409); a time that is not allowed is a bad request, as when booking. */

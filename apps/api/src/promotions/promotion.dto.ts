@@ -101,6 +101,14 @@ export class CreatePromotionDto {
 
 export class UpdatePromotionDto extends PartialType(CreatePromotionDto) {}
 
+export class AdminPromotionsQuery {
+  @ApiPropertyOptional({ default: false, description: 'Include referrers’ personal reward codes (newest 500)' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => value === true || value === 'true')
+  @IsBoolean()
+  includeRewards?: boolean;
+}
+
 export class PromotionDto {
   @ApiProperty() id!: string;
   @ApiProperty() code!: string;

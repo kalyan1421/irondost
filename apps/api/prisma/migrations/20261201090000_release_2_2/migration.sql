@@ -168,12 +168,13 @@ ALTER TABLE "promotions" ADD CONSTRAINT "promotions_owner_kind_check"
   CHECK (("kind" = 'REFERRAL_REWARD') = ("owner_id" IS NOT NULL));
 
 -- ── Seed: the system promotion a friend's referral code applies (₹50 off a first order of ₹200 or more). ──
--- Not listed in Offers (kind REFERRAL_FRIEND). Staff may edit the amount or minimum in admin; the code stays REFERRAL.
+-- Not listed in Offers (kind REFERRAL_FRIEND). Its code has a hyphen, which admin-made codes cannot (A–Z0–9 only), so it
+-- never collides with or takes over a promotion staff created. Staff may switch it off in admin.
 INSERT INTO "promotions" (
   "id", "code", "title", "description", "discount_type", "discount_value", "min_order_paise",
   "per_customer_limit", "valid_from", "valid_to", "is_active", "kind", "created_at", "updated_at"
 ) VALUES (
-  gen_random_uuid(), 'REFERRAL', 'Friend''s referral: ₹50 off', '₹50 off your first order of ₹200 or more, through a friend''s code.',
+  gen_random_uuid(), 'REFERRAL-FRIEND', 'Friend''s referral: ₹50 off', '₹50 off your first order of ₹200 or more, through a friend''s code.',
   'FLAT', 5000, 20000, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '10 years', true, 'REFERRAL_FRIEND',
   CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-) ON CONFLICT ("code") DO UPDATE SET "kind" = 'REFERRAL_FRIEND';
+) ON CONFLICT ("code") DO NOTHING;

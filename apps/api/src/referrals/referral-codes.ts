@@ -3,8 +3,11 @@ import { createHash } from 'node:crypto';
 /** A referral code as typed or carried in a link: letters, digits, "-" or "_", up to 32 characters (sent uppercase). */
 export const REFERRAL_CODE_PATTERN = /^[A-Z0-9_-]{1,32}$/;
 
-/** The system promotion (seeded in the 2.2 migration) a friend's referral code applies. */
-export const REFERRAL_PROMO_CODE = 'REFERRAL';
+/**
+ * The system promotion (seeded in the 2.2 migration) a friend's referral code applies. The hyphen keeps it out of reach of
+ * admin-made codes (A–Z and 0–9 only).
+ */
+export const REFERRAL_PROMO_CODE = 'REFERRAL-FRIEND';
 
 /** Why a referral code sent with a quote or order was not used. None of them blocks the order. */
 export const REFERRAL_ERRORS = [
