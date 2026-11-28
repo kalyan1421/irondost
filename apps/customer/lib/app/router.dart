@@ -31,8 +31,10 @@ import '../features/push/notification_permission_screen.dart';
 import '../features/orders/order_detail_screen.dart';
 import '../features/payment/payment_receipt_screen.dart';
 import '../features/payment/payment_screen.dart';
+import '../features/referral/invite_screen.dart';
 import '../features/schedule/schedule_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/offers/offers_screen.dart';
 import '../features/orders/orders_screen.dart';
@@ -133,6 +135,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.notificationPermission, builder: (_, _) => const NotificationPermissionScreen()),
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: Routes.notificationSettings, builder: (_, _) => const NotificationSettingsScreen()),
+      GoRoute(path: Routes.invite, builder: (_, _) => const InviteScreen()),
       GoRoute(
         path: Routes.orderDetail,
         builder: (_, state) => OrderDetailScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?),

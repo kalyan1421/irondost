@@ -5,6 +5,7 @@ import '../../core/money.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
+import '../referral/referral.dart';
 
 /// The server's bill for a basket: items, discount, travel charge and what to pay. Dimmed while a new
 /// quote loads, a skeleton before the first one.
@@ -14,11 +15,15 @@ class QuoteBill extends StatelessWidget {
     required this.quote,
     required this.loading,
     required this.pieces,
+    this.referralCode,
   });
 
   final QuoteDto? quote;
   final bool loading;
   final int pieces;
+
+  /// The friend's code sent with the quote, if any: the bill says whether it applied.
+  final String? referralCode;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +102,7 @@ class QuoteBill extends StatelessWidget {
               if (q.discountPaise > 0) ...[
                 const SizedBox(height: 10),
                 row(
-                  q.promoCode ?? 'Discount',
+                  q.referralApplied ? "Friend's code applied" : (q.promoCode ?? 'Discount'),
                   '−${rupees(q.discountPaise)}',
                   color: c.success,
                   weight: FontWeight.w600,
@@ -126,10 +131,29 @@ class QuoteBill extends StatelessWidget {
                   ],
                 ),
               ),
+              if (referralNote(q, referralCode) case final note?) ...[
+                const SizedBox(height: IdSpace.s3),
+                Semantics(
+                  liveRegion: true,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(note, style: t.caption.copyWith(color: c.textMuted)),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// A line under the bill about the friend's code when it did not take ₹50 off: why not, or what it needs. Null when
+/// no code was sent, it applied, or a promo code is used instead.
+String? referralNote(QuoteDto q, String? referralCode) {
+  if (referralCode == null || q.referralApplied) return null;
+  if (referralErrorText(q.referralError) case final error?) return error;
+  if (q.promoCode != null) return null;
+  return "Your friend's code takes ₹50 off when your first order is ₹200 or more.";
 }

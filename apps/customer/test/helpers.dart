@@ -269,8 +269,11 @@ Future<List<Override>> basketOverrides({
 /// Prices baskets from [testCatalog] the way the API does: promo codes, a minimum order and a delivery fee.
 ///
 /// Codes: `WELCOME20` 20% off (min ₹100), `EXPIRED`, `USEDUP`, `BIG` (min ₹500). Anything else is not found.
+/// Friend's codes: `FRIEND1` ₹50 off from ₹200 (unless a promo code applies), `MINE` is the customer's own, `LATE`
+/// comes after a first order. Anything else is not found.
 class FakeQuoteRepository implements QuoteRepository {
   final calls = <(List<OrderLineInput>, String?)>[];
+  final referralCodes = <String?>[];
   int minOrderPaise = 0;
 
   /// The flat travel charge, and the items total (before any coupon) from which it is free; null = always charged.
@@ -279,8 +282,9 @@ class FakeQuoteRepository implements QuoteRepository {
   ApiFailure? failure;
 
   @override
-  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode) async {
+  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode}) async {
     calls.add((items, promoCode));
+    referralCodes.add(referralCode);
     if (failure != null) throw failure!;
     final prices = {for (final c in testCatalog()) for (final i in c.items) i.id: i};
     final lines = [
@@ -320,6 +324,20 @@ class FakeQuoteRepository implements QuoteRepository {
         discount = promoCode == 'WELCOME20' ? subtotal ~/ 5 : subtotal ~/ 10;
       }
     }
+    var referralApplied = false;
+    QuoteDtoReferralError? referralError;
+    if (referralCode != null) {
+      referralError = switch (referralCode) {
+        'FRIEND1' => null,
+        'MINE' => QuoteDtoReferralError.referralSelf,
+        'LATE' => QuoteDtoReferralError.referralNotFirstOrder,
+        _ => QuoteDtoReferralError.referralNotFound,
+      };
+      if (referralError == null && applied == null && subtotal >= 20000) {
+        referralApplied = true;
+        discount = 5000;
+      }
+    }
     final shortfall = subtotal < minOrderPaise ? minOrderPaise - subtotal : null;
     final free = freeTravelFromPaise != null && subtotal >= freeTravelFromPaise!;
     final travel = free ? 0 : deliveryFeePaise;
@@ -335,8 +353,8 @@ class FakeQuoteRepository implements QuoteRepository {
       promoShortfallPaise: promoShortfall,
       minOrderShortfallPaise: shortfall,
       canPlaceOrder: shortfall == null && (promoCode == null || error == null),
-      referralApplied: false,
-      referralError: null,
+      referralApplied: referralApplied,
+      referralError: referralError,
     );
   }
 }

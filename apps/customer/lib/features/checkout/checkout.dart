@@ -8,6 +8,7 @@ import '../../data/api_client.dart';
 import '../basket/basket.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
+import '../referral/referral.dart';
 import '../schedule/schedule.dart';
 import 'care_note.dart';
 
@@ -112,6 +113,7 @@ class CheckoutController extends Notifier<CheckoutState> {
       carePhotoUrls: care.photos.isEmpty ? null : [...care.photos],
       items: basket.items,
       promoCode: basket.promoCode,
+      referralCode: ref.read(referralCodeProvider),
       pickupDate: schedule.pickup!.date,
       pickupSlot: schedule.pickup!.slot,
       deliveryDate: schedule.delivery!.date,
@@ -166,6 +168,8 @@ class CheckoutController extends Notifier<CheckoutState> {
     ref.read(scheduleChoiceProvider.notifier).clear();
     ref.invalidate(ordersListProvider(Scope.active));
     ref.read(careNoteProvider.notifier).clear();
+    // Sent with this order (used or not), so it is done with: a later order is not a first order.
+    ref.read(referralCodeProvider.notifier).clear();
     _signature = null;
     _key = null;
     state = CheckoutState(method: state.method);

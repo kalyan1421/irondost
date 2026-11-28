@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/analytics/analytics.dart';
-import '../features/basket/basket.dart';
+import '../features/referral/referral.dart';
 import 'routes.dart';
+
+export '../features/referral/referral.dart' show ReferralCode, referralCodeProvider;
 
 /// The website's hosts. Links to them open in the app (Android App Links, iOS Universal Links).
 const linkHosts = {'irondost.in', 'www.irondost.in'};
@@ -98,7 +100,13 @@ AppLink? appLinkFor(Uri uri) {
     case 'home':
       return const AppLink(Routes.home);
     case 'account':
-      return const AppLink(Routes.account);
+      return switch (id(1)) {
+        'notifications' => const AppLink(Routes.notificationSettings),
+        'invite' => const AppLink(Routes.invite),
+        _ => const AppLink(Routes.account),
+      };
+    case 'invite':
+      return const AppLink(Routes.invite);
     case 'notifications':
       return const AppLink(Routes.notifications);
     case 'help' || 'support':
@@ -114,31 +122,6 @@ AppLink? appLinkFor(Uri uri) {
 bool isTabRoute(String route) {
   final path = route.split('?').first;
   return path == Routes.home || path == Routes.orders || path == Routes.basket || path == Routes.account;
-}
-
-// ── Referral ───────────────────────────────────────────────────────────────
-
-const _referralKey = 'referral.code.v1';
-
-/// The referral code from the last irondost.in/r/<code> link, kept for checkout to send once the API takes one.
-final referralCodeProvider = NotifierProvider<ReferralCode, String?>(ReferralCode.new);
-
-class ReferralCode extends Notifier<String?> {
-  @override
-  String? build() => ref.read(sharedPreferencesProvider).getString(_referralKey);
-
-  void save(String code) {
-    final clean = code.trim().toUpperCase();
-    if (clean.isEmpty || clean.length > 32 || !RegExp(r'^[A-Z0-9_-]+$').hasMatch(clean)) return;
-    state = clean;
-    unawaited(ref.read(sharedPreferencesProvider).setString(_referralKey, clean));
-  }
-
-  /// After checkout has used it.
-  void clear() {
-    state = null;
-    unawaited(ref.read(sharedPreferencesProvider).remove(_referralKey));
-  }
 }
 
 /// Turns links (from a notification, the inbox or the website) into somewhere to go, keeping what they carried: the

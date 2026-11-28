@@ -25,6 +25,7 @@ import '../basket/basket.dart';
 import '../basket/quote.dart';
 import '../basket/quote_bill.dart';
 import '../payment/payment_flow.dart';
+import '../referral/referral.dart';
 import '../schedule/schedule.dart';
 import 'care_note.dart';
 import 'care_note_section.dart';
@@ -229,7 +230,7 @@ class CheckoutScreen extends ConsumerWidget {
           if (quote.hasError && !quoting)
             _QuoteFailure(onRetry: () => ref.invalidate(quoteProvider))
           else
-            QuoteBill(quote: q, loading: quoting, pieces: basket.count),
+            QuoteBill(quote: q, loading: quoting, pieces: basket.count, referralCode: ref.watch(referralCodeProvider)),
           Text(
             'Your partner confirms the final count at pickup.',
             style: context.text.caption.copyWith(

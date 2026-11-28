@@ -73,6 +73,12 @@ abstract final class Routes {
   /// The inbox, opened from the bell on Home.
   static const notifications = '/notifications';
 
+  /// Invite friends: the customer's referral code, Share and Copy.
+  static const invite = '/account/invite';
+
+  /// Which pushes the customer gets: offers can be turned off, order updates can't.
+  static const notificationSettings = '/account/notifications';
+
   /// Account: edit profile, help, policies.
   static const editProfile = '/profile/edit';
   static const help = '/help';
