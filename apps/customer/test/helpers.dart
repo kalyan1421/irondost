@@ -483,6 +483,10 @@ OrderDto testOrder({
 
   /// Off unless a test asks: most screens do not care, and the "Change pickup time" row would change their layout.
   bool canReschedule = false,
+  OrderRatingDto? rating,
+  bool canRate = false,
+  OrderIntakeDto? intake,
+  int? turnaroundHours,
 }) =>
     OrderDto(
       id: id,
@@ -536,10 +540,10 @@ OrderDto testOrder({
       reschedulesRemaining: (2 - rescheduleCount).clamp(0, 2),
       canReschedule: canReschedule,
       referralCode: null,
-      turnaroundHours: null,
-      rating: null,
-      canRate: false,
-      intake: null,
+      turnaroundHours: turnaroundHours,
+      rating: rating,
+      canRate: canRate,
+      intake: intake,
       events: events,
       createdAt: DateTime.utc(2026, 10, 3, 12),
       updatedAt: DateTime.utc(2026, 10, 3, 12),

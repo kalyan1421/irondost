@@ -41,8 +41,8 @@ List<OrderDto> deliveredOrders(OrderList list) => [
 bool hasOpenIssue(Iterable<IssueDto> issues) =>
     issues.any((i) => i.status == IssueStatus.open || i.status == IssueStatus.acknowledged);
 
-/// What happens when a delivery is first seen on this phone: `order_delivered` is logged, and after the customer's
-/// second delivered order (with no open report about it) the store's rating sheet is asked for, once ever.
+/// What happens when a delivery is first seen on this phone: `order_delivered` is logged. The store's rating sheet is
+/// asked for elsewhere: after the customer rates an order 4 or 5 stars (see `RatingCard`).
 ///
 /// Orders already delivered when the app first looks are only remembered, so updating the app logs nothing old.
 /// Watched from the tabs.
@@ -76,10 +76,10 @@ class OrderMilestones {
     for (final o in fresh) {
       analytics.log(Funnel.orderDelivered, {'order_number': o.orderNumber, 'value': o.totalPaise / 100, 'currency': 'INR'});
     }
-    if (delivered.length >= 2) await maybeAskForReview(fresh.first);
   }
 
-  /// The rating sheet, at most once per install, and never while [order] has an open report.
+  /// The rating sheet, at most once per install, and never while [order] has an open report. Called after a 4–5★
+  /// rating of [order].
   Future<void> maybeAskForReview(OrderDto order) async {
     final prefs = _ref.read(sharedPreferencesProvider);
     if (_asking || (prefs.getBool(_reviewAskedKey) ?? false)) return;
