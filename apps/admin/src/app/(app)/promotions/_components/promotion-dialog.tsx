@@ -44,6 +44,7 @@ export function PromotionDialog({ promotion, onClose }: { promotion?: Promotion;
   const [minOrder, setMinOrder] = useState(promotion && promotion.minOrderPaise > 0 ? paiseToInput(promotion.minOrderPaise) : "");
   const [maxDiscount, setMaxDiscount] = useState(paiseToInput(promotion?.maxDiscountPaise));
   const [limit, setLimit] = useState(promotion?.perCustomerLimit != null ? String(promotion.perCustomerLimit) : "");
+  const [cap, setCap] = useState(promotion?.maxRedemptions != null ? String(promotion.maxRedemptions) : "");
   const [validFrom, setValidFrom] = useState(initial.from);
   const [validTo, setValidTo] = useState(initial.to);
   const [imageUrl, setImageUrl] = useState(promotion?.imageUrl ?? "");
@@ -58,6 +59,7 @@ export function PromotionDialog({ promotion, onClose }: { promotion?: Promotion;
   const minOrderPaise = minOrder.trim() ? toPaise(minOrder) : 0;
   const maxDiscountPaise = percent && maxDiscount.trim() ? toPaise(maxDiscount) : null;
   const perCustomerLimit = limit.trim() ? wholeNumber(limit) : null;
+  const maxRedemptions = cap.trim() ? wholeNumber(cap) : null;
   const fromIso = fromIstInput(validFrom);
   const toIso = fromIstInput(validTo);
 
@@ -81,6 +83,10 @@ export function PromotionDialog({ promotion, onClose }: { promotion?: Promotion;
       limit.trim() && (perCustomerLimit === null || perCustomerLimit < 1)
         ? "Enter a whole number, 1 or more, or leave it empty for no limit."
         : null,
+    cap:
+      cap.trim() && (maxRedemptions === null || maxRedemptions < 1)
+        ? "Enter a whole number, 1 or more, or leave it empty for no cap."
+        : null,
     validFrom: fromIso ? null : "Choose the start date and time.",
     validTo: !toIso ? "Choose the end date and time." : fromIso && toIso <= fromIso ? "The end must be after the start." : null,
     imageUrl: trimmedImage && !isImageUrl(trimmedImage) ? "Upload an image, or paste a link that starts with https://" : null,
@@ -94,6 +100,7 @@ export function PromotionDialog({ promotion, onClose }: { promotion?: Promotion;
           `Customers get ${discountLabel({ discountType: type, discountValue, maxDiscountPaise: maxDiscountPaise || null })}`,
           minOrderPaise ? `on orders of ${rupees(minOrderPaise)} or more` : "on any order",
           perCustomerLimit ? (perCustomerLimit === 1 ? "once per customer" : `up to ${perCustomerLimit} times per customer`) : null,
+          maxRedemptions ? `for the first ${maxRedemptions} orders only` : null,
         ]
           .filter(Boolean)
           .join(", ") + "."
@@ -109,6 +116,7 @@ export function PromotionDialog({ promotion, onClose }: { promotion?: Promotion;
         minOrderPaise: minOrderPaise ?? 0,
         maxDiscountPaise,
         perCustomerLimit,
+        maxRedemptions,
         validFrom: fromIso ?? "",
         validTo: toIso ?? "",
         isActive,
@@ -143,7 +151,7 @@ export function PromotionDialog({ promotion, onClose }: { promotion?: Promotion;
     if (valid) save.mutate(undefined);
   }
 
-  const fingerprint = JSON.stringify({ code, title, description, type, value, minOrder, maxDiscount, limit, validFrom, validTo, imageUrl, isActive });
+  const fingerprint = JSON.stringify({ code, title, description, type, value, minOrder, maxDiscount, limit, cap, validFrom, validTo, imageUrl, isActive });
   const [initialFields] = useState(fingerprint);
   const close = useGuardedClose(fingerprint !== initialFields, save.isPending, onClose);
 
@@ -229,6 +237,18 @@ export function PromotionDialog({ promotion, onClose }: { promotion?: Promotion;
               error={show("limit", limit)}
             >
               {(p) => <Input {...p} className="tabular" inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value)} />}
+            </FormField>
+            <FormField
+              id="promo-cap"
+              label="Total uses, all customers (optional)"
+              hint={
+                promotion
+                  ? `Used ${promotion.redemptions} times so far. For "first 200 homes", enter 200. Leave empty for no cap.`
+                  : 'For "first 200 homes", enter 200. Leave empty for no cap.'
+              }
+              error={show("cap", cap)}
+            >
+              {(p) => <Input {...p} className="tabular" inputMode="numeric" value={cap} onChange={(e) => setCap(e.target.value)} />}
             </FormField>
           </div>
 

@@ -110,6 +110,9 @@ function PromotionRow({ promotion: p, now, onEdit }: { promotion: Promotion; now
         ) : (
           <span className="text-muted-foreground">Unlimited</span>
         )}
+        <div className="text-xs text-muted-foreground">
+          {p.maxRedemptions ? `${p.redemptions} of ${p.maxRedemptions} used` : `${p.redemptions} used`}
+        </div>
       </TableCell>
       <TableCell className="whitespace-nowrap">
         <div className="text-sm">{dateTime(p.validFrom)}</div>
