@@ -1056,7 +1056,7 @@
             }
           }
         },
-        "summary": "Promotions currently running, for the home screen. Codes are validated when quoting an order.",
+        "summary": "Promotions currently running, for the home screen and Offers. Codes are validated when quoting an order. The referral\ndiscount is never listed; a signed-in customer also sees their own unused referral reward codes (nobody else does).",
         "tags": [
           "promotions"
         ]
@@ -2595,6 +2595,126 @@
         ]
       }
     },
+    "/v1/me/referral": {
+      "get": {
+        "operationId": "MyReferralController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReferralDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The customer's invite code (created on first call), share link and text, and the reward codes earned so far.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/admin/referrals": {
+      "get": {
+        "operationId": "AdminReferralsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ReferralStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReferralPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Referrals, newest first.",
+        "tags": [
+          "admin · referrals"
+        ]
+      }
+    },
+    "/v1/admin/referrals/{id}/void": {
+      "post": {
+        "operationId": "AdminReferralsController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReferralDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancels a referral: no reward is issued, and an unused reward code is switched off.",
+        "tags": [
+          "admin · referrals"
+        ]
+      }
+    },
     "/v1/orders/{id}/issues": {
       "post": {
         "operationId": "CustomerIssuesController_create",
@@ -3123,7 +3243,7 @@
             "bearer": []
           }
         ],
-        "summary": "A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an\norder with PUT /v1/admin/orders/:id/intake. Unattached photos are removed after a day.",
+        "summary": "A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an\norder with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.",
         "tags": [
           "admin · uploads"
         ]
@@ -4442,126 +4562,6 @@
         "summary": "Stops a scheduled campaign before it starts sending.",
         "tags": [
           "admin · campaigns"
-        ]
-      }
-    },
-    "/v1/me/referral": {
-      "get": {
-        "operationId": "MyReferralController_mine",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MyReferralDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The customer's invite code (created on first call), share link and text, and the reward codes earned so far.",
-        "tags": [
-          "me"
-        ]
-      }
-    },
-    "/v1/admin/referrals": {
-      "get": {
-        "operationId": "AdminReferralsController_list",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "pageSize",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/ReferralStatus"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminReferralPageDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Referrals, newest first.",
-        "tags": [
-          "admin · referrals"
-        ]
-      }
-    },
-    "/v1/admin/referrals/{id}/void": {
-      "post": {
-        "operationId": "AdminReferralsController_void",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminReferralDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cancels a referral: no reward is issued, and an unused reward code is switched off.",
-        "tags": [
-          "admin · referrals"
         ]
       }
     },
@@ -8746,6 +8746,233 @@
           "note"
         ]
       },
+      "ReferralRewardDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "THANKS-7K2Q"
+          },
+          "discountPaise": {
+            "type": "number"
+          },
+          "validTo": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When an order used it; null while it is still available."
+          }
+        },
+        "required": [
+          "code",
+          "discountPaise",
+          "validTo",
+          "usedAt"
+        ]
+      },
+      "MyReferralDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "RAVI7K2Q"
+          },
+          "shareUrl": {
+            "type": "string",
+            "example": "https://irondost.in/r/RAVI7K2Q"
+          },
+          "shareText": {
+            "type": "string",
+            "description": "Ready-made message for the share sheet (includes the link)."
+          },
+          "friendDiscountPaise": {
+            "type": "number",
+            "description": "What the friend gets off their first order, in paise.",
+            "example": 5000
+          },
+          "friendMinOrderPaise": {
+            "type": "number",
+            "description": "The friend's first order must be at least this much (items total), in paise.",
+            "example": 20000
+          },
+          "rewardPaise": {
+            "type": "number",
+            "description": "What the customer earns per friend, in paise.",
+            "example": 5000
+          },
+          "joined": {
+            "type": "number",
+            "description": "Friends who placed a first order with the code (not voided)."
+          },
+          "rewarded": {
+            "type": "number",
+            "description": "Friends whose first order was delivered, so a reward code was issued."
+          },
+          "rewards": {
+            "description": "Reward codes issued to the customer, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferralRewardDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "shareUrl",
+          "shareText",
+          "friendDiscountPaise",
+          "friendMinOrderPaise",
+          "rewardPaise",
+          "joined",
+          "rewarded",
+          "rewards"
+        ]
+      },
+      "ReferralStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "QUALIFIED",
+          "REWARDED",
+          "VOID"
+        ]
+      },
+      "ReferralPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone"
+        ]
+      },
+      "ReferralOrderRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "totalPaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "totalPaise"
+        ]
+      },
+      "AdminReferralDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralStatus"
+              }
+            ]
+          },
+          "referrer": {
+            "$ref": "#/components/schemas/ReferralPersonDto"
+          },
+          "friend": {
+            "$ref": "#/components/schemas/ReferralPersonDto"
+          },
+          "firstOrder": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralOrderRefDto"
+              }
+            ]
+          },
+          "rewardCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "The referrer's reward code, once issued."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "rewardedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "status",
+          "referrer",
+          "friend",
+          "firstOrder",
+          "rewardCode",
+          "createdAt",
+          "rewardedAt"
+        ]
+      },
+      "AdminReferralPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReferralDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
       "IssueCategory": {
         "type": "string",
         "enum": [
@@ -10033,233 +10260,6 @@
           "audience",
           "title",
           "body"
-        ]
-      },
-      "ReferralRewardDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "example": "THANKS-7K2Q"
-          },
-          "discountPaise": {
-            "type": "number"
-          },
-          "validTo": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "usedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true,
-            "description": "When an order used it; null while it is still available."
-          }
-        },
-        "required": [
-          "code",
-          "discountPaise",
-          "validTo",
-          "usedAt"
-        ]
-      },
-      "MyReferralDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "example": "RAVI7K2Q"
-          },
-          "shareUrl": {
-            "type": "string",
-            "example": "https://irondost.in/r/RAVI7K2Q"
-          },
-          "shareText": {
-            "type": "string",
-            "description": "Ready-made message for the share sheet (includes the link)."
-          },
-          "friendDiscountPaise": {
-            "type": "number",
-            "description": "What the friend gets off their first order, in paise.",
-            "example": 5000
-          },
-          "friendMinOrderPaise": {
-            "type": "number",
-            "description": "The friend's first order must be at least this much (items total), in paise.",
-            "example": 20000
-          },
-          "rewardPaise": {
-            "type": "number",
-            "description": "What the customer earns per friend, in paise.",
-            "example": 5000
-          },
-          "joined": {
-            "type": "number",
-            "description": "Friends who placed a first order with the code (not voided)."
-          },
-          "rewarded": {
-            "type": "number",
-            "description": "Friends whose first order was delivered, so a reward code was issued."
-          },
-          "rewards": {
-            "description": "Reward codes issued to the customer, newest first.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReferralRewardDto"
-            }
-          }
-        },
-        "required": [
-          "code",
-          "shareUrl",
-          "shareText",
-          "friendDiscountPaise",
-          "friendMinOrderPaise",
-          "rewardPaise",
-          "joined",
-          "rewarded",
-          "rewards"
-        ]
-      },
-      "ReferralStatus": {
-        "type": "string",
-        "enum": [
-          "PENDING",
-          "QUALIFIED",
-          "REWARDED",
-          "VOID"
-        ]
-      },
-      "ReferralPersonDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "phone": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "phone"
-        ]
-      },
-      "ReferralOrderRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "orderNumber": {
-            "type": "string"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OrderStatus"
-              }
-            ]
-          },
-          "totalPaise": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "orderNumber",
-          "status",
-          "totalPaise"
-        ]
-      },
-      "AdminReferralDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ReferralStatus"
-              }
-            ]
-          },
-          "referrer": {
-            "$ref": "#/components/schemas/ReferralPersonDto"
-          },
-          "friend": {
-            "$ref": "#/components/schemas/ReferralPersonDto"
-          },
-          "firstOrder": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ReferralOrderRefDto"
-              }
-            ]
-          },
-          "rewardCode": {
-            "type": "string",
-            "nullable": true,
-            "description": "The referrer's reward code, once issued."
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "rewardedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "code",
-          "status",
-          "referrer",
-          "friend",
-          "firstOrder",
-          "rewardCode",
-          "createdAt",
-          "rewardedAt"
-        ]
-      },
-      "AdminReferralPageDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AdminReferralDto"
-            }
-          },
-          "page": {
-            "type": "number"
-          },
-          "pageSize": {
-            "type": "number"
-          },
-          "total": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
         ]
       },
       "RateOrderDto": {
