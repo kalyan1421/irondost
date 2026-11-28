@@ -33,3 +33,30 @@ export async function uploadImage(file: File, purpose: ImagePurpose): Promise<Im
   if (!res.ok) throw ApiError.from(res.status, body);
   return body as ImageUpload;
 }
+
+export type IntakePhotoUpload = components["schemas"]["IntakePhotoUploadDto"];
+
+/**
+ * Uploads one photo of the clothes counted at pickup. The API cleans it and
+ * stores it as WebP; send the returned key in PUT /v1/admin/orders/:id/intake.
+ */
+export async function uploadIntakePhoto(file: File): Promise<IntakePhotoUpload> {
+  const form = new FormData();
+  form.append("file", file);
+  const token = await getToken();
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/v1/admin/uploads/intake-photos`, {
+      method: "POST",
+      body: form,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK", "Cannot reach the server. Check your connection.");
+  }
+  const body: unknown = await res.json().catch(() => null);
+  if (res.status === 413) throw new ApiError(413, "TOO_LARGE", "That photo is larger than 8 MB.");
+  if (!res.ok) throw ApiError.from(res.status, body);
+  return body as IntakePhotoUpload;
+}

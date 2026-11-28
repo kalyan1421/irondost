@@ -13,10 +13,12 @@ import { api, unwrap } from "@/lib/api/client";
 import type { Order, OrderAddress } from "@/lib/api/types";
 import { calendarDate, dateTime, phone, telHref } from "@/lib/format";
 import { CareNoteCard } from "./_components/care-note-card";
+import { IntakeCard } from "./_components/intake-card";
 import { ItemsCard } from "./_components/items-card";
 import { OrderActions } from "./_components/order-actions";
 import { PartnersCard } from "./_components/partners-card";
 import { PaymentsCard } from "./_components/payments-card";
+import { RatingCard } from "./_components/rating-card";
 import { RefundDueBanner } from "./_components/refunds";
 import { Timeline } from "./_components/timeline";
 
@@ -55,6 +57,8 @@ export default function OrderDetailPage() {
   }
 
   const o = order.data;
+  // At the door the count comes first; later it sits with the other order details.
+  const intakeFirst = o.status === "PICKUP_ASSIGNED" || o.status === "PICKED_UP";
   return (
     <>
       <PageHeader
@@ -72,12 +76,15 @@ export default function OrderDetailPage() {
         <RefundDueBanner order={o} />
         <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="flex min-w-0 flex-col gap-6">
+            {intakeFirst ? <IntakeCard order={o} /> : null}
             <ItemsCard order={o} />
             <CareNoteCard order={o} />
+            {intakeFirst ? null : <IntakeCard order={o} />}
             <ScheduleCard order={o} />
             <Timeline order={o} />
           </div>
           <div className="flex min-w-0 flex-col gap-6">
+            <RatingCard order={o} />
             <CustomerCard order={o} />
             <PartnersCard order={o} />
             <PaymentsCard order={o} />
