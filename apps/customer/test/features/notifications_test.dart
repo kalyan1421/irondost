@@ -11,6 +11,8 @@ import 'package:irondost_customer/features/notifications/notifications.dart';
 import 'package:irondost_customer/features/notifications/notifications_screen.dart';
 import 'package:irondost_customer/features/support/support.dart';
 
+import 'package:irondost_customer/design/theme.dart';
+import 'package:irondost_customer/design/widgets/surfaces.dart';
 import '../helpers.dart';
 
 void main() {
@@ -139,6 +141,21 @@ void main() {
       expect(find.text('Payment received'), findsOneWidget);
       expect(find.text('We have your clothes'), findsOneWidget);
       expect(find.text('Mark all read'), findsOneWidget);
+    });
+
+    testWidgets('one card per day group with dividers between rows, and Mark all read off the edge', (tester) async {
+      await pump(tester, (r) {
+        r.inbox.addAll([
+          testNotification('n1', title: 'Partner on the way', createdAt: now),
+          testNotification('n2', title: 'Payment received', createdAt: now),
+          testNotification('n3', title: 'We have your clothes', createdAt: now.subtract(const Duration(days: 3))),
+        ]);
+      });
+      expect(find.byType(IdListGroup), findsNWidgets(2), reason: 'Today and Earlier');
+      expect(find.byType(IdCard), findsNWidgets(2), reason: 'not a card per notification as well');
+      expect(find.descendant(of: find.byType(IdListGroup).first, matching: find.byType(Divider)), findsOneWidget);
+      final edge = tester.getTopRight(find.byType(AppBar)).dx;
+      expect(edge - tester.getTopRight(find.widgetWithText(TextButton, 'Mark all read')).dx, greaterThanOrEqualTo(IdSpace.s4));
     });
 
     testWidgets('tapping one marks it read and opens its order', (tester) async {

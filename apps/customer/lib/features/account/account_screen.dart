@@ -13,6 +13,7 @@ import '../../design/widgets/surfaces.dart';
 import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
 import '../notifications/notifications.dart';
+import '../shell/scroll_header.dart';
 import '../startup/startup.dart';
 import 'delete_account.dart';
 import 'legal_content.dart';
@@ -33,143 +34,163 @@ class AccountScreen extends ConsumerWidget {
     final unread = ref.watch(unreadCountProvider);
 
     return ScreenBackdrop(
-      child: Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        centerTitle: false,
-        toolbarHeight: 72,
-        titleSpacing: IdSpace.s5,
-        title: Semantics(
-          header: true,
-          child: Text('Profile', style: t.display.copyWith(fontSize: 32, height: 1.2)),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(IdSpace.s5),
-        children: [
-          if (profile != null)
-            IdCard(
-              padding: const EdgeInsets.symmetric(
-                horizontal: IdSpace.s5,
-                vertical: 14,
+      child: ScrollHeaderScope(
+        builder: (context, scrolled) => Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: scrolledHeaderColor(context, scrolled),
+            shape: scrolledHeaderShape(context, scrolled),
+            centerTitle: false,
+            toolbarHeight: 72,
+            titleSpacing: IdSpace.s5,
+            title: Semantics(
+              header: true,
+              child: Text(
+                'Profile',
+                style: t.display.copyWith(fontSize: 32, height: 1.2),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [c.royal, c.sky],
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        profile.initials,
-                        textScaler: TextScaler.noScaling,
-                        style: t.title.copyWith(color: Colors.white),
-                      ),
-                    ),
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(IdSpace.s5),
+            children: [
+              if (profile != null)
+                IdCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: IdSpace.s5,
+                    vertical: 14,
                   ),
-                  const SizedBox(width: IdSpace.s3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(profile.name ?? '', style: t.title),
-                        if (profile.phone != null)
-                          Text(
-                            IndianPhone.display(profile.phone!),
-                            style: t.body.copyWith(color: c.textMuted),
-                          )
-                        else
-                          Text(
-                            profile.email ?? 'No mobile number yet',
-                            style: t.body.copyWith(color: c.textMuted),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [c.royal, c.sky],
                           ),
-                      ],
-                    ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: ExcludeSemantics(
+                          child: Text(
+                            profile.initials,
+                            textScaler: TextScaler.noScaling,
+                            style: t.title.copyWith(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: IdSpace.s3),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(profile.name ?? '', style: t.title),
+                            if (profile.phone != null)
+                              Text(
+                                IndianPhone.display(profile.phone!),
+                                style: t.body.copyWith(color: c.textMuted),
+                              )
+                            else
+                              Text(
+                                profile.email ?? 'No mobile number yet',
+                                style: t.body.copyWith(color: c.textMuted),
+                              ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Edit profile',
+                        icon: const Icon(LucideIcons.pencil),
+                        onPressed: () => context.push(Routes.editProfile),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: 'Edit profile',
-                    icon: const Icon(LucideIcons.pencil),
-                    onPressed: () => context.push(Routes.editProfile),
+                ),
+              if (profile != null && profile.phone == null) ...[
+                const SizedBox(height: IdSpace.s4),
+                // Signed in with Google: no verified number yet, and bookings need one.
+                _AddPhoneBanner(
+                  onTap: () => context.push<bool>(Routes.addPhone),
+                ),
+              ],
+              const SizedBox(height: IdSpace.s4),
+              IdListGroup(
+                children: [
+                  IdListRow(
+                    icon: LucideIcons.mapPin,
+                    label: 'Saved addresses',
+                    value: ref
+                        .watch(addressesProvider)
+                        .value
+                        ?.length
+                        .toString(),
+                    onTap: () => context.push(Routes.addresses),
+                  ),
+                  IdListRow(
+                    icon: LucideIcons.bell,
+                    label: 'Notifications',
+                    value: unread > 0 ? '$unread new' : null,
+                    onTap: () => context.push(Routes.notifications),
+                  ),
+                  IdListRow(
+                    icon: LucideIcons.badgePercent,
+                    label: 'Offers and codes',
+                    onTap: () => context.push(Routes.offers),
+                  ),
+                  IdListRow(
+                    icon: LucideIcons.messageSquare,
+                    label: 'Your reports',
+                    onTap: () => context.push(Routes.issues),
+                  ),
+                  IdListRow(
+                    icon: LucideIcons.circleQuestionMark,
+                    label: 'Help and support',
+                    onTap: () => context.push(Routes.help),
                   ),
                 ],
               ),
-            ),
-          if (profile != null && profile.phone == null) ...[
-            const SizedBox(height: IdSpace.s4),
-            // Signed in with Google: no verified number yet, and bookings need one.
-            _AddPhoneBanner(onTap: () => context.push<bool>(Routes.addPhone)),
-          ],
-          const SizedBox(height: IdSpace.s4),
-          IdListGroup(
-            children: [
-              IdListRow(
-                icon: LucideIcons.mapPin,
-                label: 'Saved addresses',
-                value: ref.watch(addressesProvider).value?.length.toString(),
-                onTap: () => context.push(Routes.addresses),
+              const SizedBox(height: IdSpace.s4),
+              IdListGroup(
+                children: [
+                  for (final doc in LegalDoc.values)
+                    IdListRow(
+                      icon: doc.icon,
+                      label: doc.menuLabel,
+                      onTap: () => context.push(Routes.legal(doc.slug)),
+                    ),
+                ],
               ),
-              IdListRow(
-                icon: LucideIcons.bell,
-                label: 'Notifications',
-                value: unread > 0 ? '$unread new' : null,
-                onTap: () => context.push(Routes.notifications),
+              const SizedBox(height: IdSpace.s4),
+              IdListGroup(
+                children: [
+                  IdListRow(
+                    icon: LucideIcons.logOut,
+                    label: 'Log out',
+                    onTap: () => _confirmLogOut(context, ref),
+                  ),
+                  IdListRow(
+                    icon: LucideIcons.trash2,
+                    label: 'Delete account',
+                    destructive: true,
+                    onTap: () => confirmDeleteAccount(context, ref),
+                  ),
+                ],
               ),
-              IdListRow(icon: LucideIcons.badgePercent, label: 'Offers and codes', onTap: () => context.push(Routes.offers)),
-              IdListRow(icon: LucideIcons.messageSquare, label: 'Your reports', onTap: () => context.push(Routes.issues)),
-              IdListRow(
-                icon: LucideIcons.circleQuestionMark,
-                label: 'Help and support',
-                value: 'Call or email',
-                onTap: () => context.push(Routes.help),
-              ),
-            ],
-          ),
-          const SizedBox(height: IdSpace.s4),
-          IdListGroup(
-            children: [
-              for (final doc in LegalDoc.values)
-                IdListRow(
-                  icon: doc.icon,
-                  label: doc.menuLabel,
-                  onTap: () => context.push(Routes.legal(doc.slug)),
+              const SizedBox(height: IdSpace.s4),
+              if (version != null)
+                Text(
+                  'IronDost $version',
+                  style: t.caption.copyWith(color: c.textMuted),
+                  textAlign: TextAlign.center,
                 ),
             ],
           ),
-          const SizedBox(height: IdSpace.s4),
-          IdListGroup(
-            children: [
-              IdListRow(
-                icon: LucideIcons.logOut,
-                label: 'Log out',
-                onTap: () => _confirmLogOut(context, ref),
-              ),
-              IdListRow(
-                icon: LucideIcons.trash2,
-                label: 'Delete account',
-                destructive: true,
-                onTap: () => confirmDeleteAccount(context, ref),
-              ),
-            ],
-          ),
-          const SizedBox(height: IdSpace.s4),
-          if (version != null)
-            Text(
-              'IronDost $version',
-              style: t.caption.copyWith(color: c.textMuted),
-              textAlign: TextAlign.center,
-            ),
-        ],
+        ),
       ),
-    ));
+    );
   }
 
   Future<void> _confirmLogOut(BuildContext context, WidgetRef ref) async {
@@ -241,7 +262,11 @@ class _AddPhoneBanner extends StatelessWidget {
                     color: c.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(LucideIcons.phone, size: IdSize.iconMd, color: c.text),
+                  child: Icon(
+                    LucideIcons.phone,
+                    size: IdSize.iconMd,
+                    color: c.text,
+                  ),
                 ),
                 const SizedBox(width: IdSpace.s3),
                 Expanded(

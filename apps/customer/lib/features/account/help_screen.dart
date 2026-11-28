@@ -12,7 +12,7 @@ import '../startup/startup.dart';
 import '../support/support.dart';
 import 'legal_content.dart';
 
-/// "Help and support": call or email, the questions people ask most, and the policies.
+/// "Help and support": WhatsApp, call or email, the questions people ask most, and the policies.
 class HelpScreen extends ConsumerWidget {
   const HelpScreen({super.key});
 
@@ -70,20 +70,32 @@ class HelpScreen extends ConsumerWidget {
                 icon: LucideIcons.messageCircle,
                 title: 'Chat on WhatsApp',
                 detail: 'Usually the quickest reply',
-                onTap: () => Support.whatsapp(support.phone, context: context, fallback: support),
+                onTap: () => Support.whatsapp(
+                  support.phone,
+                  context: context,
+                  fallback: support,
+                ),
               ),
               _ContactRow(
                 icon: LucideIcons.phone,
                 title: 'Call us',
                 detail: IndianPhone.display(support.phone),
-                onTap: () => Support.dial(support.phone, context: context, fallback: support),
+                onTap: () => Support.dial(
+                  support.phone,
+                  context: context,
+                  fallback: support,
+                ),
               ),
               if (support.email != null)
                 _ContactRow(
                   icon: LucideIcons.mail,
                   title: 'Email us',
                   detail: support.email!,
-                  onTap: () => Support.mail(support.email!, context: context, fallback: support),
+                  onTap: () => Support.mail(
+                    support.email!,
+                    context: context,
+                    fallback: support,
+                  ),
                 ),
             ],
           ),
@@ -152,19 +164,20 @@ class _ContactRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 64),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: 0,
+              horizontal: IdSpace.s4,
               vertical: IdSpace.s3,
             ),
             child: Row(
               children: [
+                // The same icon tile as IdListRow, so both groups line up.
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
-                    color: c.surfaceSoft,
-                    borderRadius: BorderRadius.circular(IdRadius.sm),
+                    color: c.primarySoft,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, size: IdSize.iconMd, color: c.primary),
+                  child: Icon(icon, size: IdSize.iconMd - 2, color: c.primary),
                 ),
                 const SizedBox(width: IdSpace.s3),
                 Expanded(
@@ -220,7 +233,10 @@ class _FaqState extends State<_Faq> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: IdSpace.s4,
+              vertical: 14,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

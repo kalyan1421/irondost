@@ -13,9 +13,12 @@ import '../checkout/care_note.dart';
 import '../orders/orders_list.dart';
 import '../push/push_source.dart';
 import '../schedule/schedule.dart';
+import 'home_layout.dart';
 
 /// Whether notifications are allowed on this phone. Read again each time the card is built afresh.
-final pushPermissionProvider = FutureProvider.autoDispose<PushPermission>((ref) async {
+final pushPermissionProvider = FutureProvider.autoDispose<PushPermission>((
+  ref,
+) async {
   try {
     return await ref.watch(pushSourceProvider).permission();
   } catch (_) {
@@ -44,7 +47,11 @@ List<FirstPickupItem>? firstPickupChecklist({
   if (past.items.any((o) => o.status == OrderStatus.delivered)) return null;
   return [
     (step: FirstPickupStep.address, done: hasAddress, optional: false),
-    (step: FirstPickupStep.notifications, done: notificationsOn, optional: false),
+    (
+      step: FirstPickupStep.notifications,
+      done: notificationsOn,
+      optional: false,
+    ),
     (step: FirstPickupStep.basket, done: basketStarted, optional: false),
     (step: FirstPickupStep.slot, done: slotPicked, optional: false),
     (step: FirstPickupStep.careNote, done: careNote, optional: true),
@@ -59,13 +66,19 @@ class FirstPickupCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Past orders are only loaded when nothing is in progress (the active order card covers that case).
     final active = ref.watch(ordersListProvider(Scope.active)).value;
-    if (active == null || active.items.isNotEmpty) return const SizedBox.shrink();
+    if (active == null || active.items.isNotEmpty) {
+      return const SizedBox.shrink();
+    }
+    // Outside the service area nothing can be booked yet, so a checklist towards a booking would only mislead.
+    final address = ref.watch(selectedAddressProvider);
+    if (address != null && !address.serviceable) return const SizedBox.shrink();
     final care = ref.watch(careNoteProvider);
     final items = firstPickupChecklist(
       active: active,
       past: ref.watch(ordersListProvider(Scope.past)).value,
       hasAddress: ref.watch(addressesProvider).value?.isNotEmpty ?? false,
-      notificationsOn: ref.watch(pushPermissionProvider).value == PushPermission.granted,
+      notificationsOn:
+          ref.watch(pushPermissionProvider).value == PushPermission.granted,
       basketStarted: ref.watch(basketCountProvider) > 0,
       slotPicked: ref.watch(scheduleChoiceProvider).pickup != null,
       careNote: care.note.trim().isNotEmpty || care.photos.isNotEmpty,
@@ -73,44 +86,132 @@ class FirstPickupCard extends ConsumerWidget {
     if (items == null) return const SizedBox.shrink();
     final c = context.colors;
     final t = context.text;
-    final left = items.where((i) => !i.done && !i.optional).length;
-    final basket = items.firstWhere((i) => i.step == FirstPickupStep.basket).done;
+    final required = items.where((i) => !i.optional).toList();
+    final left = required.where((i) => !i.done).length;
+    final basket = items
+        .firstWhere((i) => i.step == FirstPickupStep.basket)
+        .done;
     final slot = items.firstWhere((i) => i.step == FirstPickupStep.slot).done;
 
     String routeFor(FirstPickupStep step) => switch (step) {
-          FirstPickupStep.address => Routes.addresses,
-          FirstPickupStep.notifications => Routes.notificationPermission,
-          FirstPickupStep.basket => Routes.book,
-          FirstPickupStep.slot => basket ? Routes.schedule : Routes.book,
-          FirstPickupStep.careNote => !basket ? Routes.book : (slot ? Routes.checkout : Routes.schedule),
-        };
+      FirstPickupStep.address => Routes.addresses,
+      FirstPickupStep.notifications => Routes.notificationPermission,
+      FirstPickupStep.basket => Routes.book,
+      FirstPickupStep.slot => basket ? Routes.schedule : Routes.book,
+      FirstPickupStep.careNote =>
+        !basket ? Routes.book : (slot ? Routes.checkout : Routes.schedule),
+    };
 
     Future<void> open(FirstPickupStep step) async {
-      final route = routeFor(step);
-      if (route == Routes.addresses) {
-        context.go(route);
-        return;
+      await context.push<Object?>(routeFor(step));
+      if (step == FirstPickupStep.notifications) {
+        ref.invalidate(pushPermissionProvider);
       }
-      await context.push<Object?>(route);
-      if (step == FirstPickupStep.notifications) ref.invalidate(pushPermissionProvider);
+    }
+
+    // Nearly there: one compact line with the next step, instead of a list that is mostly ticks.
+    if (required.length - left >= 3) {
+      final next = items.where((i) => !i.done).firstOrNull;
+      return Padding(
+        padding: const EdgeInsets.only(top: homeSectionGap),
+        child: _Compact(
+          done: required.length - left,
+          of: required.length,
+          next: next,
+          onNext: next == null ? null : () => open(next.step),
+        ),
+      );
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: const EdgeInsets.only(top: homeSectionGap),
       child: IdCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(header: true, child: Text('Ready for your first pickup?', style: t.titleLg)),
+            Semantics(
+              header: true,
+              child: Text('Ready for your first pickup?', style: t.titleLg),
+            ),
             const SizedBox(height: IdSpace.s1),
             Text(
-              left == 0 ? 'All set. Book whenever you like.' : '$left ${left == 1 ? 'step' : 'steps'} to go',
+              left == 0
+                  ? 'All set. Book whenever you like.'
+                  : '$left ${left == 1 ? 'step' : 'steps'} to go',
               style: t.body.copyWith(color: c.textMuted),
             ),
             const SizedBox(height: IdSpace.s3),
-            for (final item in items) _Row(item: item, onTap: () => open(item.step)),
+            for (final item in items)
+              _Row(item: item, onTap: () => open(item.step)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "3 of 4 ready for your first pickup", and a button for the step that is left.
+class _Compact extends StatelessWidget {
+  const _Compact({
+    required this.done,
+    required this.of,
+    required this.next,
+    required this.onNext,
+  });
+
+  final int done;
+  final int of;
+  final FirstPickupItem? next;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.text;
+    final allSet = done == of;
+    return IdCard(
+      padding: const EdgeInsets.fromLTRB(
+        IdSpace.s4,
+        IdSpace.s2,
+        IdSpace.s2,
+        IdSpace.s2,
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: IdSize.iconLg,
+            height: IdSize.iconLg,
+            // The line beside it says the same in words.
+            child: ExcludeSemantics(
+              child: CircularProgressIndicator(
+                value: done / of,
+                strokeWidth: 3,
+                color: c.success,
+                backgroundColor: c.border,
+              ),
+            ),
+          ),
+          const SizedBox(width: IdSpace.s3),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                allSet
+                    ? 'Ready for your first pickup'
+                    : '$done of $of ready for your first pickup',
+                style: t.body.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+          if (next case final step?)
+            TextButton(
+              onPressed: onNext,
+              child: Text(
+                _Row.action(step.step),
+                style: t.label.copyWith(color: c.primary),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -121,13 +222,22 @@ class _Row extends StatelessWidget {
   final FirstPickupItem item;
   final VoidCallback onTap;
 
+  /// The button for a step that is still to do, in the compact card.
+  static String action(FirstPickupStep s) => switch (s) {
+    FirstPickupStep.address => 'Add address',
+    FirstPickupStep.notifications => 'Turn on',
+    FirstPickupStep.basket => 'Add items',
+    FirstPickupStep.slot => 'Pick a time',
+    FirstPickupStep.careNote => 'Add care note',
+  };
+
   static String label(FirstPickupStep s) => switch (s) {
-        FirstPickupStep.address => 'Address saved',
-        FirstPickupStep.notifications => 'Notifications on',
-        FirstPickupStep.basket => 'Basket started',
-        FirstPickupStep.slot => 'Time window picked',
-        FirstPickupStep.careNote => 'Care note',
-      };
+    FirstPickupStep.address => 'Address saved',
+    FirstPickupStep.notifications => 'Notifications on',
+    FirstPickupStep.basket => 'Basket started',
+    FirstPickupStep.slot => 'Time window picked',
+    FirstPickupStep.careNote => 'Care note',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +246,8 @@ class _Row extends StatelessWidget {
     final name = label(item.step);
     return Semantics(
       button: true,
-      label: '$name${item.optional ? ', optional' : ''}, ${item.done ? 'done' : 'not done yet'}',
+      label:
+          '$name${item.optional ? ', optional' : ''}, ${item.done ? 'done' : 'not done yet'}',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -151,9 +262,13 @@ class _Row extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: item.done ? c.success : c.surface,
-                  border: item.done ? null : Border.all(color: c.borderStrong, width: 2),
+                  border: item.done
+                      ? null
+                      : Border.all(color: c.borderStrong, width: 2),
                 ),
-                child: item.done ? Icon(LucideIcons.check, size: 14, color: c.onPrimary) : null,
+                child: item.done
+                    ? Icon(LucideIcons.check, size: 14, color: c.onPrimary)
+                    : null,
               ),
               const SizedBox(width: IdSpace.s3),
               Expanded(
@@ -161,16 +276,24 @@ class _Row extends StatelessWidget {
                   TextSpan(
                     text: name,
                     children: [
-                      if (item.optional) TextSpan(text: ' (optional)', style: t.body.copyWith(color: c.textMuted)),
+                      if (item.optional)
+                        TextSpan(
+                          text: ' (optional)',
+                          style: t.body.copyWith(color: c.textMuted),
+                        ),
                     ],
                   ),
+                  // Done reads as done (a green tick, quieter text), never struck through like something cancelled.
                   style: t.bodyLg.copyWith(
                     color: item.done ? c.textMuted : c.text,
-                    decoration: item.done ? TextDecoration.lineThrough : null,
                   ),
                 ),
               ),
-              Icon(LucideIcons.chevronRight, size: IdSize.iconSm, color: c.textMuted),
+              Icon(
+                LucideIcons.chevronRight,
+                size: IdSize.iconSm,
+                color: c.textMuted,
+              ),
             ],
           ),
         ),

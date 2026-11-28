@@ -112,6 +112,10 @@ class SchedulePicker extends ConsumerWidget {
           onSelect: choice.pickDate,
         ),
         const SizedBox(height: IdSpace.s3),
+        if (schedule.todayNote case final note?) ...[
+          _Caption(note),
+          const SizedBox(height: IdSpace.s2),
+        ],
         // With something open, the closed windows fold into one line (they only say "not these").
         // With nothing open they all stay listed, so the notice below has the whole day in view.
         if (fold) ...[
@@ -159,25 +163,15 @@ class SchedulePicker extends ConsumerWidget {
   }
 }
 
-/// "Morning and Afternoon are closed for today.": the windows that cannot be chosen, in one line.
-class _ClosedWindows extends StatelessWidget {
-  const _ClosedWindows({
-    required this.names,
-    required this.day,
-    required this.today,
-  });
+/// A muted one-line note with a clock, such as "Today's pickups have closed."
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
 
-  final List<String> names;
-  final String day;
-  final String today;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final list = names.length < 2
-        ? names.join()
-        : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
-    final when = day == today ? 'today' : dayLong(day);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: IdSpace.s2),
       child: Row(
@@ -196,13 +190,35 @@ class _ClosedWindows extends StatelessWidget {
           const SizedBox(width: IdSpace.s2),
           Expanded(
             child: Text(
-              '$list ${names.length == 1 ? 'is' : 'are'} closed for $when.',
+              text,
               style: context.text.caption.copyWith(color: c.textMuted),
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+/// "Morning and Afternoon are closed for today.": the windows that cannot be chosen, in one line.
+class _ClosedWindows extends StatelessWidget {
+  const _ClosedWindows({
+    required this.names,
+    required this.day,
+    required this.today,
+  });
+
+  final List<String> names;
+  final String day;
+  final String today;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = names.length < 2
+        ? names.join()
+        : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+    final when = day == today ? 'today' : dayLong(day);
+    return _Caption('$list ${names.length == 1 ? 'is' : 'are'} closed for $when.');
   }
 }
 

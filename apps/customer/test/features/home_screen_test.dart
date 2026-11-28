@@ -13,6 +13,10 @@ import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/auth/welcome_screen.dart';
 import 'package:irondost_customer/design/widgets/service_visual.dart';
 
+import 'package:go_router/go_router.dart';
+import 'package:irondost_customer/design/theme.dart';
+import 'package:irondost_customer/features/home/home_layout.dart';
+
 import '../helpers.dart';
 
 void main() {
@@ -212,6 +216,102 @@ void main() {
       expect(find.text('TRACKING'), findsOneWidget);
     },
   );
+  group('spacing and header', () {
+    Future<GoRouter> openHome(WidgetTester tester, {List<OrderDto> orders = const []}) async {
+      tester.view
+        ..physicalSize = const Size(390 * 2, 844 * 2)
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final router = testRouter({
+        Routes.home: () => const HomeScreen(),
+        Routes.orderDetail: () => const Text('ORDER PAGE'),
+      }, initial: Routes.home);
+      await tester.pumpWidget(
+        themedRouter(
+          router,
+          overrides: [
+            ...await basketOverrides(),
+            addressRepositoryProvider.overrideWithValue(
+              FakeAddressRepository([testAddress()]),
+            ),
+            orderRepositoryProvider.overrideWithValue(
+              FakeOrderRepository()..listed.addAll(orders),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    testWidgets(
+      'with no promo banner there is no doubled gap between the search and the first section',
+      (tester) async {
+        // An order in progress hides the first-pickup card too, so nothing sits between the two.
+        await openHome(
+          tester,
+          orders: [testOrder(status: OrderStatus.processing)],
+        );
+        final pill = tester.getBottomLeft(
+          find.bySemanticsLabel('Search items and services'),
+        );
+        final title = tester.getTopLeft(
+          find.text('Everything for your clothes'),
+        );
+        final gap = title.dy - pill.dy;
+        expect(
+          gap,
+          lessThanOrEqualTo(homeSectionGap + IdSpace.s3),
+          reason: 'one section gap, not a gap for a banner that is not there',
+        );
+        expect(gap, greaterThanOrEqualTo(IdSpace.s4));
+      },
+    );
+
+    testWidgets('the header fills in once content scrolls under it', (
+      tester,
+    ) async {
+      await openHome(tester);
+      AppBar bar() => tester.widget<AppBar>(find.byType(AppBar));
+      expect(bar().backgroundColor, Colors.transparent);
+      await tester.drag(
+        find.text('Everything for your clothes'),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(bar().backgroundColor, isNot(Colors.transparent));
+      expect(bar().shape, isA<Border>());
+    });
+
+    testWidgets(
+      'an order whose pickup window has passed shows a missed pickup, not Track',
+      (tester) async {
+        final router = await openHome(
+          tester,
+          orders: [
+            testOrder(id: 'late', pickupDate: '2026-11-04', pickupLabel: '11:00–16:00'),
+          ],
+        );
+        expect(find.text('Missed pickup'), findsOneWidget);
+        expect(find.text('Track'), findsNothing);
+        expect(find.text('Pick a new time'), findsOneWidget);
+        await tester.ensureVisible(find.text('Pick a new time'));
+        await tester.tap(find.text('Pick a new time'));
+        await tester.pumpAndSettle();
+        expect(router.state.matchedLocation, Routes.order('late'));
+      },
+    );
+
+    testWidgets('an order still due today keeps Track', (tester) async {
+      await openHome(
+        tester,
+        orders: [testOrder(pickupDate: '2099-01-01')],
+      );
+      expect(find.text('Missed pickup'), findsNothing);
+      expect(find.text('Track'), findsOneWidget);
+    });
+  });
+
   testWidgets('Welcome opens each policy independently before sign-in', (
     tester,
   ) async {

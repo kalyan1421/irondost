@@ -89,11 +89,20 @@ void main() {
     expect(s.isComplete, isFalse);
   });
 
-  test('with today over, nothing is picked and the notice can offer the earliest', () async {
+  test('with today over, it opens on the earliest day with an open window, that window chosen', () async {
     final (c, _) = await open(repo: FakeScheduleRepository(closed: {(date: testToday, slot: TimeSlot.morning), (date: testToday, slot: TimeSlot.noon), (date: testToday, slot: TimeSlot.evening)}));
     var s = await settled(c);
+    expect(s.pickupDate, '2026-10-04', reason: 'a closed today is skipped');
+    expect(s.pickup!.slot, TimeSlot.morning);
+    expect(s.todayNote, "Today's pickups have closed.");
+    expect(s.isComplete, isTrue);
+
+    // Looking at today again: nothing is picked and the notice can offer the earliest.
+    c.read(scheduleChoiceProvider.notifier).pickDate(testToday);
+    s = await settled(c);
     expect(s.pickup, isNull);
     expect(s.deliverySlots, isNull);
+    expect(s.todayNote, isNull);
     expect(s.earliestPickup!.date, '2026-10-04');
 
     c.read(scheduleChoiceProvider.notifier).pickPickup(s.earliestPickup!);

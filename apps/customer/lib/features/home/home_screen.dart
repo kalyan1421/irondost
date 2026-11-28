@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/routes.dart';
 import '../../core/money.dart';
+import '../../core/order_missed.dart';
 import '../../core/order_status.dart';
 import '../../core/order_text.dart';
 import '../../core/slots.dart';
@@ -28,8 +29,10 @@ import '../offers/promo_code.dart';
 import '../offers/promotions.dart';
 import '../orders/order_detail_screen.dart' show bookAgain;
 import '../orders/orders_list.dart';
+import '../shell/scroll_header.dart';
 import 'banners.dart';
 import 'first_pickup.dart';
+import 'home_layout.dart';
 import 'how_it_works.dart';
 import 'offer_banners.dart';
 
@@ -43,136 +46,137 @@ class HomeScreen extends ConsumerWidget {
     final addresses = ref.watch(addressesProvider);
     final address = ref.watch(selectedAddressProvider);
     return ScreenBackdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: ScrollHeaderScope(
+        builder: (context, scrolled) => Scaffold(
           backgroundColor: Colors.transparent,
-          toolbarHeight: 64,
-          leadingWidth: 46 + IdSpace.s5 + IdSpace.s3,
-          leading: const Padding(
-            padding: EdgeInsets.only(left: IdSpace.s5),
-            child: Center(child: _BrandAvatar()),
-          ),
-          titleSpacing: IdSpace.s3,
-          actions: [
-            Consumer(
-              builder: (context, ref, _) {
-                final unread = ref.watch(unreadCountProvider);
-                return IconButton(
-                  tooltip: unread > 0
-                      ? 'Notifications, $unread unread'
-                      : 'Notifications',
-                  onPressed: () => context.push(Routes.notifications),
-                  style: IconButton.styleFrom(
-                    backgroundColor: c.surface,
-                    fixedSize: const Size(46, 46),
-                    elevation: 3,
-                    shadowColor: c.royal.withValues(alpha: 0.3),
-                  ),
-                  icon: Badge(
-                    isLabelVisible: unread > 0,
-                    smallSize: 8,
-                    backgroundColor: c.danger,
-                    child: const Icon(LucideIcons.bell),
-                  ),
-                );
-              },
+          appBar: AppBar(
+            backgroundColor: scrolledHeaderColor(context, scrolled),
+            shape: scrolledHeaderShape(context, scrolled),
+            toolbarHeight: 64,
+            leadingWidth: 46 + IdSpace.s5 + IdSpace.s3,
+            leading: const Padding(
+              padding: EdgeInsets.only(left: IdSpace.s5),
+              child: Center(child: _BrandAvatar()),
             ),
-            const SizedBox(width: IdSpace.s2),
-          ],
-          title: Semantics(
-            button: true,
-            label: 'Pickup address ${address?.label ?? ''}. Tap to change.',
-            excludeSemantics: true,
-            child: InkWell(
-              onTap: addresses.hasValue
-                  ? () => showAddressPicker(context)
-                  : null,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: IdSize.touchTarget,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Pickup and delivery',
-                      style: t.caption.copyWith(color: c.textMuted),
+            titleSpacing: IdSpace.s3,
+            actions: [
+              Consumer(
+                builder: (context, ref, _) {
+                  final unread = ref.watch(unreadCountProvider);
+                  return IconButton(
+                    tooltip: unread > 0
+                        ? 'Notifications, $unread unread'
+                        : 'Notifications',
+                    onPressed: () => context.push(Routes.notifications),
+                    style: IconButton.styleFrom(
+                      backgroundColor: c.surface,
+                      fixedSize: const Size(46, 46),
+                      elevation: 3,
+                      shadowColor: c.royal.withValues(alpha: 0.3),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            address == null
-                                ? 'Add an address'
-                                : [
-                                    address.label,
-                                    if (_area(address) != null) _area(address)!,
-                                  ].join(' · '),
-                            style: t.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                    icon: Badge(
+                      isLabelVisible: unread > 0,
+                      smallSize: 8,
+                      backgroundColor: c.danger,
+                      child: const Icon(LucideIcons.bell),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: IdSpace.s2),
+            ],
+            title: Semantics(
+              button: true,
+              label: 'Pickup address ${address?.label ?? ''}. Tap to change.',
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: addresses.hasValue
+                    ? () => showAddressPicker(context)
+                    : null,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: IdSize.touchTarget,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Pickup and delivery',
+                        style: t.caption.copyWith(color: c.textMuted),
+                      ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              address == null
+                                  ? 'Add an address'
+                                  : [
+                                      address.label,
+                                      if (_area(address) != null)
+                                        _area(address)!,
+                                    ].join(' · '),
+                              style: t.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: IdSpace.s1),
-                        Icon(
-                          LucideIcons.chevronDown,
-                          size: IdSize.iconSm,
-                          color: c.text,
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: IdSpace.s1),
+                          Icon(
+                            LucideIcons.chevronDown,
+                            size: IdSize.iconSm,
+                            color: c.text,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        body: RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(catalogProvider);
-            ref.invalidate(promotionsProvider);
-            ref.invalidate(bannersProvider);
-            ref.invalidate(ordersListProvider(Scope.active));
-            ref.invalidate(ordersListProvider(Scope.past));
-            await ref
-                .read(catalogProvider.future)
-                .catchError((_) => <CatalogCategoryDto>[]);
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              IdSpace.s5,
-              IdSpace.s6,
-              IdSpace.s5,
-              IdSpace.s8,
-            ),
-            children: [
-              if (address != null && !address.serviceable) ...[
-                _OutOfArea(address),
-                const SizedBox(height: IdSpace.s6),
+          body: RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(catalogProvider);
+              ref.invalidate(promotionsProvider);
+              ref.invalidate(bannersProvider);
+              ref.invalidate(ordersListProvider(Scope.active));
+              ref.invalidate(ordersListProvider(Scope.past));
+              await ref
+                  .read(catalogProvider.future)
+                  .catchError((_) => <CatalogCategoryDto>[]);
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                IdSpace.s5,
+                IdSpace.s6,
+                IdSpace.s5,
+                IdSpace.s8,
+              ),
+              // Each section brings its own space above it and renders nothing at all when it has nothing to show, so a
+              // missing banner or order card never leaves a hole between the sections either side of it.
+              children: [
+                if (address != null && !address.serviceable) ...[
+                  _OutOfArea(address),
+                  const SizedBox(height: homeSectionGap),
+                ],
+                const _SearchPill(),
+                const FirstPickupCard(),
+                const _PromoBanner(),
+                const HomeSection(
+                  title: 'Everything for your clothes',
+                  child: _ServiceTiles(),
+                ),
+                const _ActiveOrder(),
+                const _RepeatLast(),
+                const OfferBanners(),
+                const _PopularPrices(),
+                const _Spaced(_DoorstepBanner()),
+                const _Spaced(_HowItWorksCard()),
+                const _Spaced(_TagLine()),
               ],
-              const _SearchPill(),
-              const SizedBox(height: IdSpace.s5),
-              const FirstPickupCard(),
-              const _PromoBanner(),
-              const SizedBox(height: _sectionGap),
-              const _SectionTitle('Everything for your clothes'),
-              const SizedBox(height: _innerGap),
-              const _ServiceTiles(),
-              const _ActiveOrder(),
-              const _RepeatLast(),
-              const SizedBox(height: _sectionGap),
-              const OfferBanners(),
-              const _PopularPrices(),
-              const SizedBox(height: _sectionGap),
-              const _DoorstepBanner(),
-              const SizedBox(height: _sectionGap),
-              const _HowItWorksCard(),
-              const SizedBox(height: _sectionGap),
-              const _TagLine(),
-            ],
+            ),
           ),
         ),
       ),
@@ -180,11 +184,20 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// Space between Home sections: clear breaks, so each block reads on its own.
-const double _sectionGap = 32;
-
 /// Space between a section heading and its content, and between cards in one group.
-const double _innerGap = 12;
+const double _innerGap = IdSpace.s3;
+
+/// A block that always shows, with the one Home section gap above it.
+class _Spaced extends StatelessWidget {
+  const _Spaced(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: homeSectionGap),
+    child: child,
+  );
+}
 
 String? _area(AddressDto a) => a.area ?? a.street;
 
@@ -226,7 +239,7 @@ class _ActiveOrder extends ConsumerWidget {
     if (order == null) {
       if (orders.hasError) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: IdSpace.s6),
+          padding: const EdgeInsets.only(top: _innerGap),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -247,7 +260,7 @@ class _ActiveOrder extends ConsumerWidget {
       }
       if (orders.isLoading) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: IdSpace.s6),
+          padding: const EdgeInsets.only(top: _innerGap),
           child: Semantics(
             label: 'Loading active orders',
             child: Container(height: 64, color: context.colors.surfaceSoft),
@@ -256,15 +269,20 @@ class _ActiveOrder extends ConsumerWidget {
       }
       return const SizedBox.shrink();
     }
+    final c = context.colors;
     final missed = deliveryEstimateMissed(order);
+    // The pickup window has ended and nobody came: not something to "track", the customer needs a new time.
+    final pickupLate = pickupMissed(order);
     final waitingForPickup =
         order.status == OrderStatus.pending ||
         order.status == OrderStatus.pickupAssigned;
     final total = orders.value?.total ?? 0;
+    final when =
+        '${dayLong(waitingForPickup ? order.pickupDate : order.deliveryDate)}, ${windowFromLabel(waitingForPickup ? order.pickupSlotLabel : order.deliverySlotLabel)}';
     return Padding(
       padding: const EdgeInsets.only(top: _innerGap),
       child: _SoftCard(
-        color: missed ? context.colors.warningSoft : context.colors.surface,
+        color: missed || pickupLate ? c.warningSoft : c.surface,
         padding: const EdgeInsets.fromLTRB(
           IdSpace.s4,
           IdSpace.s3,
@@ -280,13 +298,13 @@ class _ActiveOrder extends ConsumerWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD9F4FC),
+                    color: pickupLate ? c.surface : c.illoFoam,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
-                    LucideIcons.truck,
-                    size: 22,
-                    color: context.colors.ocean,
+                    pickupLate ? LucideIcons.calendarClock : LucideIcons.truck,
+                    size: IdSize.iconMd,
+                    color: pickupLate ? c.warning : c.ocean,
                   ),
                 ),
                 const SizedBox(width: IdSpace.s3),
@@ -295,19 +313,24 @@ class _ActiveOrder extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        order.status.customerLabel,
+                        pickupLate
+                            ? 'Missed pickup'
+                            : order.status.customerLabel,
                         style: context.text.title.copyWith(
                           fontWeight: FontWeight.w700,
+                          color: pickupLate ? c.warning : null,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         keepWindowTogether(
-                          '${waitingForPickup
-                              ? 'Pickup'
-                              : missed
-                              ? 'Delivery estimate missed'
-                              : 'Delivery'} · ${dayLong(waitingForPickup ? order.pickupDate : order.deliveryDate)}, ${windowFromLabel(waitingForPickup ? order.pickupSlotLabel : order.deliverySlotLabel)}',
+                          pickupLate
+                              ? 'Was due $when'
+                              : '${waitingForPickup
+                                    ? 'Pickup'
+                                    : missed
+                                    ? 'Delivery estimate missed'
+                                    : 'Delivery'} · $when',
                         ),
                         style: context.text.caption.copyWith(
                           color: context.colors.textMuted,
@@ -317,13 +340,15 @@ class _ActiveOrder extends ConsumerWidget {
                   ),
                 ),
                 Semantics(
-                  label: 'Track order ${order.orderNumber}',
+                  label: pickupLate
+                      ? 'Missed pickup for order ${order.orderNumber}. Pick a new time'
+                      : 'Track order ${order.orderNumber}',
                   excludeSemantics: true,
                   button: true,
                   child: TextButton(
                     onPressed: () =>
                         context.push(Routes.order(order.id), extra: order),
-                    child: const Text('Track'),
+                    child: Text(pickupLate ? 'Pick a new time' : 'Track'),
                   ),
                 ),
               ],
@@ -408,30 +433,6 @@ class _SoftCard extends StatelessWidget {
       child: Padding(padding: padding, child: child),
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text, {this.trailing});
-  final String text;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(
-            text,
-            style: context.text.titleLg.copyWith(
-              color: context.colors.textMuted,
-            ),
-          ),
-        ),
-      ),
-      if (trailing != null) Flexible(child: trailing!),
-    ],
-  );
 }
 
 /// "What needs freshening today?": opens item search. A slowly turning sky, royal and sun ring runs around it.
@@ -561,7 +562,7 @@ class _PromoBanner extends ConsumerWidget {
     final c = context.colors;
     final t = context.text;
     const white = Colors.white;
-    return Semantics(
+    final banner = Semantics(
       container: true,
       label:
           '${promo.title}. ${promoTerms(promo)}. Code ${promo.code}${shirt == null ? '' : '. Shirt ${rupees(shirt.effectivePricePaise)}'}',
@@ -775,6 +776,10 @@ class _PromoBanner extends ConsumerWidget {
         ),
       ),
     );
+    return Padding(
+      padding: const EdgeInsets.only(top: homeSectionGap),
+      child: banner,
+    );
   }
 }
 
@@ -815,12 +820,11 @@ class _ServiceTiles extends ConsumerWidget {
               // Laundry, the main service: the biggest tile, first.
               _Tile(
                 art: ServiceArt.laundry,
-                kicker: laundryShirt == null
-                    ? 'Wash & iron, wash & fold'
-                    : '${rupees(laundryShirt.effectivePricePaise)} a piece',
+                eyebrow: hasOffer ? 'Offers on' : 'Own machines',
                 title: 'Laundry',
-                badge: hasOffer ? 'Offers' : 'Own machines',
-                kickerBelow: true,
+                detail: laundryShirt == null
+                    ? 'Wash & iron, fold'
+                    : '${rupees(laundryShirt.effectivePricePaise)} a piece',
                 minHeight: 186,
                 artSize: 100,
                 onTap: () => startBooking(
@@ -832,10 +836,11 @@ class _ServiceTiles extends ConsumerWidget {
               const SizedBox(height: _innerGap),
               _Tile(
                 art: ServiceArt.carpets,
-                kicker: 'Deep clean',
+                eyebrow: 'At your door',
                 title: 'Carpets',
-                minHeight: 112,
-                artSize: 96,
+                detail: 'Deep clean',
+                minHeight: 144,
+                artSize: 84,
                 onTap: () => open('carpet'),
               ),
             ],
@@ -848,21 +853,23 @@ class _ServiceTiles extends ConsumerWidget {
             children: [
               _Tile(
                 art: ServiceArt.ironing,
-                kicker: shirt == null
-                    ? 'Pressed\nand neat'
-                    : 'Pressed\nshirt ${rupees(shirt.effectivePricePaise)}',
+                eyebrow: 'Pressed and neat',
                 title: 'Ironing',
-                minHeight: 118,
+                detail: shirt == null
+                    ? 'Shirts, trousers'
+                    : 'Shirt ${rupees(shirt.effectivePricePaise)}',
+                minHeight: 130,
                 artSize: 96,
                 onTap: () => open('iron'),
               ),
               const SizedBox(height: _innerGap),
               _Tile(
                 art: ServiceArt.saree,
-                kicker: 'Silk, cotton\nand party wear',
+                eyebrow: 'Silk and cotton',
                 title: 'Saree',
-                minHeight: 180,
-                artSize: 120,
+                detail: 'Party wear too',
+                minHeight: 200,
+                artSize: 110,
                 onTap: () => open('saree'),
               ),
             ],
@@ -873,32 +880,29 @@ class _ServiceTiles extends ConsumerWidget {
   }
 }
 
-/// One Home service tile: what it is at the top left, and a 3D picture that breaks out of the card's bottom-right corner.
+/// One Home service tile. Every tile has the same anatomy: a short eyebrow, the service name, one line of price or
+/// benefit, and a 3D picture that breaks out of the card's bottom-right corner.
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.art,
-    required this.kicker,
+    required this.eyebrow,
     required this.title,
+    required this.detail,
     required this.minHeight,
     required this.artSize,
     required this.onTap,
-    this.badge,
-    this.kickerBelow = false,
   });
 
   /// How far the picture reaches past the card's right and bottom edges. Kept under the gap between cards.
   static const double _bleed = 10;
 
   final ServiceArt art;
-  final String kicker;
+  final String eyebrow;
   final String title;
-  final String? badge;
+  final String detail;
   final double minHeight;
   final double artSize;
   final VoidCallback onTap;
-
-  /// The short line goes under the title instead of above it (Ironing: "Shirt at ₹15").
-  final bool kickerBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -910,55 +914,27 @@ class _Tile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (badge != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: c.primarySoft,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    LucideIcons.badgePercent,
-                    size: IdSize.iconSm,
-                    color: c.primary,
-                  ),
-                  const SizedBox(width: IdSpace.s1),
-                  Flexible(
-                    child: Text(
-                      badge!,
-                      style: t.labelSm.copyWith(
-                        color: c.onPrimarySoft,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: IdSpace.s2),
-          ],
-          if (!kickerBelow) ...[
-            Text(
-              kicker,
-              style: t.body.copyWith(color: c.textMuted, height: 1.2),
-            ),
-            const SizedBox(height: IdSpace.s1),
-          ],
+          Text(
+            eyebrow,
+            style: t.caption.copyWith(color: c.textMuted),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
           Text(title, style: t.titleLg),
-          if (kickerBelow) ...[
-            const SizedBox(height: 2),
-            Text(kicker, style: t.caption.copyWith(color: c.textMuted)),
-          ],
+          const SizedBox(height: 2),
+          Text(
+            detail,
+            style: t.body.copyWith(color: c.textMuted),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
     return Semantics(
       button: true,
-      label:
-          '$title. ${kicker.replaceAll('\n', ' ')}${badge == null ? '' : '. $badge'}',
+      label: '$title. $eyebrow. $detail',
       excludeSemantics: true,
       child: Stack(
         clipBehavior: Clip.none,
@@ -1059,114 +1035,102 @@ class _PopularPrices extends ConsumerWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final c = context.colors;
     final t = context.text;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionTitle(
-          'Popular prices',
-          trailing: Semantics(
-            button: true,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => startBooking(context, ref),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: IdSize.touchTarget,
+    return HomeSection(
+      title: 'Popular prices',
+      trailing: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => startBooking(context, ref),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: IdSize.touchTarget),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    'Full rate card',
+                    style: t.body.copyWith(
+                      color: c.textMuted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                Icon(
+                  LucideIcons.chevronRight,
+                  size: IdSize.iconSm + 2,
+                  color: c.textMuted,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (n, item) in items.indexed) ...[
+            if (n > 0) const SizedBox(width: IdSpace.s2),
+            Expanded(
+              child: Semantics(
+                container: true,
+                label:
+                    '${item.name}, ${rupees(item.effectivePricePaise)}, ${serviceOf[item.id] ?? ''}',
+                excludeSemantics: true,
+                child: Column(
                   children: [
-                    Flexible(
-                      child: Text(
-                        'Full rate card',
-                        style: t.body.copyWith(
-                          color: c.textMuted,
-                          fontWeight: FontWeight.w600,
+                    _SoftCard(
+                      padding: const EdgeInsets.symmetric(vertical: IdSpace.s3),
+                      child: Center(
+                        child: ServiceArtImage(
+                          ServiceArt.match(item.name),
+                          size: 52,
                         ),
                       ),
                     ),
-                    Icon(
-                      LucideIcons.chevronRight,
-                      size: IdSize.iconSm + 2,
-                      color: c.textMuted,
+                    const SizedBox(height: IdSpace.s2),
+                    Text(
+                      item.name,
+                      style: t.labelSm.copyWith(fontWeight: FontWeight.w700),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: rupees(item.effectivePricePaise)),
+                          if (item.offerPricePaise != null &&
+                              item.offerPricePaise! < item.pricePaise)
+                            TextSpan(
+                              text: ' ${rupees(item.pricePaise)}',
+                              style: const TextStyle(
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                        ],
+                      ),
+                      style: t.caption.copyWith(color: c.textMuted),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (serviceOf[item.id] case final service?)
+                      Text(
+                        service,
+                        style: t.caption.copyWith(
+                          color: c.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(height: IdSpace.s1),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (n, item) in items.indexed) ...[
-              if (n > 0) const SizedBox(width: IdSpace.s2),
-              Expanded(
-                child: Semantics(
-                  container: true,
-                  label:
-                      '${item.name}, ${rupees(item.effectivePricePaise)}, ${serviceOf[item.id] ?? ''}',
-                  excludeSemantics: true,
-                  child: Column(
-                    children: [
-                      _SoftCard(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: IdSpace.s3,
-                        ),
-                        child: Center(
-                          child: ServiceArtImage(
-                            ServiceArt.match(item.name),
-                            size: 52,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: IdSpace.s2),
-                      Text(
-                        item.name,
-                        style: t.labelSm.copyWith(fontWeight: FontWeight.w700),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: rupees(item.effectivePricePaise)),
-                            if (item.offerPricePaise != null &&
-                                item.offerPricePaise! < item.pricePaise)
-                              TextSpan(
-                                text: ' ${rupees(item.pricePaise)}',
-                                style: const TextStyle(
-                                  decoration: TextDecoration.lineThrough,
-                                ),
-                              ),
-                          ],
-                        ),
-                        style: t.caption.copyWith(color: c.textMuted),
-                        textAlign: TextAlign.center,
-                      ),
-                      if (serviceOf[item.id] case final service?)
-                        Text(
-                          service,
-                          style: t.caption.copyWith(
-                            color: service == 'Laundry'
-                                ? c.primary
-                                : c.textMuted,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
           ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

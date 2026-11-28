@@ -8,6 +8,7 @@ import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import 'banners.dart';
+import 'home_layout.dart';
 import '../catalogue/booking_entry.dart';
 
 /// Manual paging keeps admin campaigns visible without distracting automatic motion.
@@ -110,21 +111,16 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
     final current = banners[page];
     final linked = current.linkUrl?.trim().isNotEmpty ?? false;
     final title = current.title?.trim();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: IdSpace.s6),
+    // A Home section like the others: its own gap above, the shared title style, nothing at all when there is no offer.
+    return HomeSection(
+      title: 'Offers',
+      trailing: TextButton(
+        onPressed: () => context.go(Routes.offers),
+        child: const Text('View all'),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text('Offers', style: context.text.titleLg)),
-              TextButton(
-                onPressed: () => context.go(Routes.offers),
-                child: const Text('View all'),
-              ),
-            ],
-          ),
-          const SizedBox(height: IdSpace.s2),
           ClipRRect(
             borderRadius: BorderRadius.circular(IdRadius.lg),
             child: AspectRatio(
