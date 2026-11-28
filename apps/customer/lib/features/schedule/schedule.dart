@@ -144,6 +144,18 @@ class Schedule {
   /// The earliest open pickup anywhere, for "Pick Sat, 7 – 11 AM".
   SlotOptionDto? get earliestPickup => pickupSlots.where((s) => s.available).firstOrNull;
 
+  /// The picker skipped a closed today for the earliest open day: "Today's pickups have closed" (or are full), as a
+  /// caption. Null when today has an open window, when today is the day in view (its own notice says it then), or when
+  /// nothing is selected on the day in view (the notice under the windows explains that instead).
+  String? get todayNote {
+    final day = today;
+    if (day == null || pickupDate == day || pickup == null) return null;
+    if (pickupDate != earliestPickup?.date) return null;
+    final windows = [for (final s in pickupSlots) if (s.date == day) s];
+    if (windows.isEmpty || windows.any((s) => s.available)) return null;
+    return windows.any((s) => s.isFull) ? "Today's pickups are full or closed." : "Today's pickups have closed.";
+  }
+
   /// Both windows chosen: ready to continue.
   bool get isComplete => pickup != null && delivery != null;
 
@@ -186,7 +198,11 @@ AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own
   ];
   if (all.isEmpty) return const AsyncData(Schedule(pickupSlots: [], pickupDate: ''));
 
-  final date = all.any((s) => s.date == choice.pickupDate) ? choice.pickupDate! : all.first.date;
+  // With no day tapped yet, open on the earliest day that has an open window: late in the evening every window today is
+  // closed, and a picker that opens on a dead day leaves Continue disabled. A change of time arrives with the order's
+  // own day already chosen, so it still opens there.
+  final firstOpen = all.where((s) => s.available).firstOrNull?.date;
+  final date = all.any((s) => s.date == choice.pickupDate) ? choice.pickupDate! : (firstOpen ?? all.first.date);
   final onDate = all.where((s) => s.date == date);
   SlotOptionDto? chosen() {
     for (final s in onDate) {

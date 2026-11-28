@@ -95,6 +95,9 @@ void main() {
 
     final all = {for (final s in [TimeSlot.morning, TimeSlot.noon, TimeSlot.evening]) (date: testToday, slot: s)};
     await pump(tester, repo: FakeScheduleRepository(closed: all));
+    // The picker opens on tomorrow now; today's closed windows are seen by going back to it.
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('are closed for today.'), findsNothing, reason: 'nothing open: keep the full list and the notice');
     expect(find.bySemanticsLabel('Morning, 7 – 11 AM · Closed'), findsOneWidget);
   });
@@ -121,9 +124,23 @@ void main() {
     expect(container.read(scheduleProvider).requireValue.deliveryIsEarliest, isFalse);
   });
 
-  testWidgets('with today over it says so, offers the earliest, and Continue waits for a choice', (tester) async {
+  testWidgets('with today over it opens on the earliest open day, its first window chosen, and says why', (tester) async {
+    final today = {for (final s in [TimeSlot.morning, TimeSlot.noon, TimeSlot.evening]) (date: testToday, slot: s)};
+    final (container, _) = await pump(tester, repo: FakeScheduleRepository(closed: today));
+
+    final schedule = container.read(scheduleProvider).requireValue;
+    expect(schedule.pickupDate, '2026-10-04', reason: 'not the dead day');
+    expect(schedule.pickup!.slot, TimeSlot.morning);
+    expect(find.text("Today's pickups have closed."), findsOneWidget, reason: 'a caption says today was skipped');
+    expect(find.text('Delivery'), findsOneWidget);
+    expect(continueButton(tester).onPressed, isNotNull);
+  });
+
+  testWidgets('going back to a closed today says so, offers the earliest, and Continue waits for a choice', (tester) async {
     final today = {for (final s in [TimeSlot.morning, TimeSlot.noon, TimeSlot.evening]) (date: testToday, slot: s)};
     await pump(tester, repo: FakeScheduleRepository(closed: today));
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
 
     expect(find.textContaining(keepWindowTogether("Today's pickups have closed. The earliest is Sun 4 Oct, 7 – 11 AM.")), findsOneWidget);
     expect(find.text('Delivery'), findsNothing);
@@ -131,7 +148,8 @@ void main() {
 
     await tester.tap(find.text('Pick Sun, 7 – 11 AM'));
     await tester.pumpAndSettle();
-    expect(find.textContaining("Today's pickups have closed"), findsNothing);
+    expect(find.textContaining('The earliest is'), findsNothing, reason: 'the notice gives way to a short caption');
+    expect(find.text("Today's pickups have closed."), findsOneWidget);
     expect(find.text('Delivery'), findsOneWidget);
     expect(continueButton(tester).onPressed, isNotNull);
   });

@@ -89,6 +89,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ref.read(notificationsProvider.notifier).markAllRead(),
                 child: const Text('Mark all read'),
               ),
+          // Off the screen edge, like every other header action.
+          const SizedBox(width: IdSpace.s4),
         ],
       ),
       body: RefreshIndicator(
@@ -157,18 +159,27 @@ class _Body extends ConsumerWidget {
         if (!isTodayIst(n.createdAt)) n,
     ];
 
-    List<Widget> section(String title, List<NotificationDto> items) => [
+    // One card per day group, with dividers between its rows (not a card per notification as well).
+    List<Widget> section(
+      String title,
+      List<NotificationDto> items, {
+      bool first = false,
+    }) => [
       Padding(
-        padding: const EdgeInsets.only(top: IdSpace.s2, bottom: IdSpace.s3),
+        padding: EdgeInsets.only(
+          top: first ? 0 : IdSpace.s5,
+          bottom: IdSpace.s3,
+        ),
         child: Semantics(
           header: true,
           child: Text(title, style: t.labelSm.copyWith(color: c.textMuted)),
         ),
       ),
-      for (final n in items) ...[
-        _Row(notification: n, onTap: () => onOpen(n)),
-        const Divider(height: 1),
-      ],
+      IdListGroup(
+        children: [
+          for (final n in items) _Row(notification: n, onTap: () => onOpen(n)),
+        ],
+      ),
     ];
 
     return ListView(
@@ -181,8 +192,9 @@ class _Body extends ConsumerWidget {
         IdSpace.s6,
       ),
       children: [
-        if (today.isNotEmpty) ...section('Today', today),
-        if (earlier.isNotEmpty) ...section('Earlier', earlier),
+        if (today.isNotEmpty) ...section('Today', today, first: true),
+        if (earlier.isNotEmpty)
+          ...section('Earlier', earlier, first: today.isEmpty),
         if (list.hasMore)
           list.moreFailed
               ? Center(
@@ -226,49 +238,51 @@ class _Row extends StatelessWidget {
       label:
           '${unread ? 'Unread. ' : ''}${n.title}. ${n.body}. ${notificationTime(n.createdAt)}',
       excludeSemantics: true,
-      child: IdCard(
+      child: InkWell(
         onTap: onTap,
-        padding: const EdgeInsets.symmetric(vertical: IdSpace.s4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: IdSize.iconMd, color: fg),
-            const SizedBox(width: IdSpace.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    n.title,
-                    style: t.title.copyWith(
-                      fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
+        child: Padding(
+          padding: const EdgeInsets.all(IdSpace.s4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: IdSize.iconMd, color: fg),
+              const SizedBox(width: IdSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      n.title,
+                      style: t.title.copyWith(
+                        fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(n.body, style: t.body.copyWith(color: c.textMuted)),
-                  if (notificationImageUrl(n) case final image?) ...[
-                    const SizedBox(height: IdSpace.s2),
-                    _CampaignImage(url: image),
+                    const SizedBox(height: 2),
+                    Text(n.body, style: t.body.copyWith(color: c.textMuted)),
+                    if (notificationImageUrl(n) case final image?) ...[
+                      const SizedBox(height: IdSpace.s2),
+                      _CampaignImage(url: image),
+                    ],
+                    const SizedBox(height: 2),
+                    Text(
+                      notificationTime(n.createdAt),
+                      style: t.caption.copyWith(color: c.textMuted),
+                    ),
                   ],
-                  const SizedBox(height: 2),
-                  Text(
-                    notificationTime(n.createdAt),
-                    style: t.caption.copyWith(color: c.textMuted),
-                  ),
-                ],
-              ),
-            ),
-            if (unread)
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.only(top: 8, left: IdSpace.s2),
-                decoration: BoxDecoration(
-                  color: c.primary,
-                  shape: BoxShape.circle,
                 ),
               ),
-          ],
+              if (unread)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(top: 8, left: IdSpace.s2),
+                  decoration: BoxDecoration(
+                    color: c.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -317,20 +331,22 @@ class _CampaignImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-        key: const ValueKey('notification-image'),
-        borderRadius: BorderRadius.circular(IdRadius.md),
-        child: AspectRatio(
-          aspectRatio: 2,
-          child: Image.network(
-            url,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-            loadingBuilder: (context, child, progress) =>
-                progress == null ? child : ColoredBox(color: context.colors.surfaceSoft),
-            errorBuilder: (context, _, _) => ColoredBox(color: context.colors.surfaceSoft),
-          ),
-        ),
-      );
+    key: const ValueKey('notification-image'),
+    borderRadius: BorderRadius.circular(IdRadius.md),
+    child: AspectRatio(
+      aspectRatio: 2,
+      child: Image.network(
+        url,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        loadingBuilder: (context, child, progress) => progress == null
+            ? child
+            : ColoredBox(color: context.colors.surfaceSoft),
+        errorBuilder: (context, _, _) =>
+            ColoredBox(color: context.colors.surfaceSoft),
+      ),
+    ),
+  );
 }
 
 class _Skeleton extends StatelessWidget {

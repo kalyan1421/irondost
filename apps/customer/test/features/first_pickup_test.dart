@@ -9,6 +9,8 @@ import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/orders/orders_list.dart';
 import 'package:irondost_customer/features/push/push_source.dart';
 
+import 'package:irondost_customer/design/theme.dart';
+
 import '../helpers.dart';
 
 class _Push implements PushSource {
@@ -62,6 +64,7 @@ void main() {
       List<OrderDto> orders = const [],
       PushPermission push = PushPermission.notDetermined,
       Map<String, Object> saved = const {},
+      bool serviceable = true,
     }) async {
       tester.view
         ..physicalSize = const Size(390 * 3, 1000 * 3)
@@ -80,7 +83,7 @@ void main() {
           overrides: [
             ...await basketOverrides(saved: saved),
             orderRepositoryProvider.overrideWithValue(FakeOrderRepository()..listed.addAll(orders)),
-            addressRepositoryProvider.overrideWithValue(FakeAddressRepository([testAddress()])),
+            addressRepositoryProvider.overrideWithValue(FakeAddressRepository([testAddress(serviceable: serviceable)])),
             pushSourceProvider.overrideWithValue(_Push(push)),
           ],
         ),
@@ -134,6 +137,31 @@ void main() {
       await tester.tap(find.text('Address saved'));
       await tester.pumpAndSettle();
       expect(router.state.matchedLocation, Routes.addresses);
+    });
+
+    testWidgets('done rows get a green tick and quieter text, never a strike-through', (tester) async {
+      await pump(tester);
+      expect(ticked(tester, 'Address saved'), isTrue);
+      final done = tester.widget<Text>(find.text('Address saved'));
+      expect(done.style?.decoration, isNot(TextDecoration.lineThrough), reason: 'struck through reads as cancelled');
+      final theme = Theme.of(tester.element(find.text('Address saved')));
+      expect(done.style?.color, theme.extension<IdColors>()!.textMuted);
+    });
+
+    testWidgets('hidden when the selected address is outside the service area', (tester) async {
+      await pump(tester, serviceable: false);
+      expect(find.text('Ready for your first pickup?'), findsNothing);
+      expect(find.textContaining('ready for your first pickup'), findsNothing);
+    });
+
+    testWidgets('with 3 of 4 steps done it folds to one line with the next step', (tester) async {
+      final router = await pump(tester, push: PushPermission.granted, saved: {'basket.v1': '{"lines":{"shirt":2}}'});
+      expect(find.text('Ready for your first pickup?'), findsNothing, reason: 'no long list of ticks');
+      expect(find.text('3 of 4 ready for your first pickup'), findsOneWidget);
+      expect(find.text('Address saved'), findsNothing);
+      await tester.tap(find.text('Pick a time'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.schedule);
     });
 
     testWidgets('gone after the first delivery', (tester) async {
