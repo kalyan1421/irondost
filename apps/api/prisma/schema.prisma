@@ -184,6 +184,7 @@ model User {
   ordersCreated        Order[]             @relation("OrderCreatedBy")
   offers               DispatchOffer[]
   devices              Device[]
+  campaigns            Campaign[]
   notifications        Notification[]
   orderEvents          OrderEvent[]
   paymentsLogged       Payment[]           @relation("PaymentCollectedBy")
@@ -258,9 +259,9 @@ model Address {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pickupOrders   Order[] @relation("PickupAddress")
-  deliveryOrders Order[] @relation("DeliveryAddress")
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pickupOrders   Order[]        @relation("PickupAddress")
+  deliveryOrders Order[]        @relation("DeliveryAddress")
   areaInterests  AreaInterest[]
 
   @@index([userId])
@@ -318,6 +319,8 @@ model Promotion {
   minOrderPaise    Int          @default(0) @map("min_order_paise")
   maxDiscountPaise Int?         @map("max_discount_paise")
   perCustomerLimit Int?         @map("per_customer_limit")
+  /// How many times the code can be used across all customers (cancelled orders do not count). Null = no cap.
+  maxRedemptions   Int?         @map("max_redemptions")
   validFrom        DateTime     @map("valid_from")
   validTo          DateTime     @map("valid_to")
   imageUrl         String?      @map("image_url")
@@ -372,23 +375,23 @@ model Order {
   /// What the customer wants the workshop to know about their clothes (stains, delicate fabric). Separate from instructions, which are for the rider.
   careNote          String? @map("care_note")
 
-  subtotalPaise    Int           @map("subtotal_paise")
-  discountPaise    Int           @default(0) @map("discount_paise")
-  deliveryFeePaise Int           @default(0) @map("delivery_fee_paise")
+  subtotalPaise           Int           @map("subtotal_paise")
+  discountPaise           Int           @default(0) @map("discount_paise")
+  deliveryFeePaise        Int           @default(0) @map("delivery_fee_paise")
   /// The travel charge rule the order was booked under (settings can change later). Both null on orders booked before the
   /// rule existed: those keep their stored deliveryFeePaise and have no free-from threshold.
-  travelChargePaiseRule   Int? @map("travel_charge_paise_rule")
-  travelFreeFromPaiseRule Int? @map("travel_free_from_paise_rule")
+  travelChargePaiseRule   Int?          @map("travel_charge_paise_rule")
+  travelFreeFromPaiseRule Int?          @map("travel_free_from_paise_rule")
   /// Set when staff cancelled after the partner had already travelled: the travel charge (deliveryFeePaise) is kept, not refunded.
-  travelChargeKept        Boolean @default(false) @map("travel_charge_kept")
-  totalPaise       Int           @map("total_paise")
-  paidPaise        Int           @default(0) @map("paid_paise")
+  travelChargeKept        Boolean       @default(false) @map("travel_charge_kept")
+  totalPaise              Int           @map("total_paise")
+  paidPaise               Int           @default(0) @map("paid_paise")
   /// Sum of PENDING and PROCESSED refunds (never more than paidPaise; CHECK in migration).
-  refundedPaise    Int           @default(0) @map("refunded_paise")
-  promotionId      String?       @map("promotion_id") @db.Uuid
-  promoCode        String?       @map("promo_code")
-  paymentMethod    PaymentMethod @map("payment_method")
-  paymentStatus    PaymentStatus @default(UNPAID) @map("payment_status")
+  refundedPaise           Int           @default(0) @map("refunded_paise")
+  promotionId             String?       @map("promotion_id") @db.Uuid
+  promoCode               String?       @map("promo_code")
+  paymentMethod           PaymentMethod @map("payment_method")
+  paymentStatus           PaymentStatus @default(UNPAID) @map("payment_status")
 
   pickupDriverId   String?   @map("pickup_driver_id") @db.Uuid
   deliveryDriverId String?   @map("delivery_driver_id") @db.Uuid
@@ -401,10 +404,10 @@ model Order {
   idempotencyHash String? @map("idempotency_hash")
 
   /// How many times the customer moved the booked pickup or delivery time (the limit is in code; CHECK 0..10 in migration).
-  rescheduleCount Int     @default(0) @map("reschedule_count")
+  rescheduleCount     Int       @default(0) @map("reschedule_count")
   /// Key and request fingerprint of the latest reschedule, so a retry after a lost response is not counted twice.
-  rescheduleKey   String? @map("reschedule_key")
-  rescheduleHash  String? @map("reschedule_hash")
+  rescheduleKey       String?   @map("reschedule_key")
+  rescheduleHash      String?   @map("reschedule_hash")
   /// When the customer last moved the pickup. Dispatch ignores offers made before it: they were for another time.
   pickupRescheduledAt DateTime? @map("pickup_rescheduled_at")
 
@@ -428,15 +431,15 @@ model Order {
   deliveryAddressRef Address?   @relation("DeliveryAddress", fields: [deliveryAddressId], references: [id], onDelete: SetNull)
   promotion          Promotion? @relation(fields: [promotionId], references: [id], onDelete: SetNull)
 
-  items       OrderItem[]
-  events      OrderEvent[]
-  offers      DispatchOffer[]
-  payments    Payment[]
-  refunds     Refund[]
-  adjustments OrderAdjustment[]
-  issues      OrderIssue[]
-  carePhotos  OrderCarePhoto[]
-  revision    Int               @default(0)
+  items          OrderItem[]
+  events         OrderEvent[]
+  offers         DispatchOffer[]
+  payments       Payment[]
+  refunds        Refund[]
+  adjustments    OrderAdjustment[]
+  issues         OrderIssue[]
+  carePhotos     OrderCarePhoto[]
+  revision       Int               @default(0)
   pushDeliveries PushDelivery[]
 
   @@unique([customerId, idempotencyKey])
@@ -817,4 +820,66 @@ model AreaInterest {
   @@index([pincode])
   @@index([createdAt(sort: Desc)])
   @@map("area_interest")
+}
+
+// ───────────────────────────── Campaigns ─────────────────────────────
+
+/// Who a campaign goes to. Only active customers with the customer app installed (a registered device) receive it.
+enum CampaignAudience {
+  /// Every customer.
+  ALL
+  /// Customers with a saved address in one of `pincodes`.
+  AREA
+  /// Customers who have ordered before but not in the last `inactiveDays` days.
+  INACTIVE
+  /// Customers who signed up and have never placed an order.
+  NEVER_ORDERED
+}
+
+enum CampaignStatus {
+  SCHEDULED
+  SENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+/// A push notification an admin sends to a group of customers (offers, news, reminders), with an optional image and
+/// a link the app opens on tap. Each recipient also gets an inbox row (notifications.type = 'campaign').
+model Campaign {
+  id             String           @id @default(uuid()) @db.Uuid
+  title          String
+  body           String
+  /// Public https image shown in the notification and the inbox.
+  imageUrl       String?          @map("image_url")
+  /// In-app route (/offers, /orders/<id>, /catalogue …) or an https URL, opened on tap.
+  link           String?
+  audience       CampaignAudience
+  /// AREA only: the PIN codes to target.
+  pincodes       String[]         @default([])
+  /// INACTIVE only: no order in this many days.
+  inactiveDays   Int?             @map("inactive_days")
+  status         CampaignStatus   @default(SCHEDULED)
+  /// When it goes out. Set to the creation time for "send now".
+  scheduledAt    DateTime         @map("scheduled_at")
+  startedAt      DateTime?        @map("started_at")
+  sentAt         DateTime?        @map("sent_at")
+  /// Customers in the audience when it was sent.
+  recipientCount Int              @default(0) @map("recipient_count")
+  /// Recipients at least one of whose devices accepted the push.
+  deliveredCount Int              @default(0) @map("delivered_count")
+  /// Recipients whose devices all refused it.
+  failedCount    Int              @default(0) @map("failed_count")
+  /// Recipients with no registered device (they still get the inbox row).
+  noDeviceCount  Int              @default(0) @map("no_device_count")
+  /// Why sending stopped, when status is FAILED.
+  error          String?
+  createdById    String           @map("created_by_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  createdBy User @relation(fields: [createdById], references: [id])
+
+  @@index([createdAt(sort: Desc)])
+  @@map("campaigns")
 }
