@@ -53,6 +53,7 @@ export default function CustomerDetailPage() {
           <span className="flex flex-wrap items-center gap-3">
             {c.name ?? "Unnamed customer"}
             {!c.isActive ? <Badge variant="secondary">Inactive</Badge> : null}
+            {c.isTest ? <Badge variant="outline">Test account</Badge> : null}
           </span>
         }
         description={

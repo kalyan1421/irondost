@@ -4,7 +4,7 @@ import { AlertTriangle, Inbox, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { errorMessage } from "@/lib/api/client";
+import { ApiError, errorMessage } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 /** Top of every screen: title, optional description, actions on the right. */
@@ -58,11 +58,15 @@ export function EmptyState({
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  // Release 2.2 screens can reach the server before their endpoints are switched on.
+  const notYet = error instanceof ApiError && error.status === 501;
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-6 py-10 text-center">
       <AlertTriangle className="size-7 text-destructive" />
-      <p className="font-medium">Could not load this</p>
-      <p className="max-w-md text-sm text-muted-foreground">{errorMessage(error)}</p>
+      <p className="font-medium">{notYet ? "Not available yet" : "Could not load this"}</p>
+      <p className="max-w-md text-sm text-muted-foreground">
+        {notYet ? "The server does not support this yet. It arrives with the next API update." : errorMessage(error)}
+      </p>
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>
           <RotateCw /> Try again
