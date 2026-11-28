@@ -7,7 +7,8 @@ export const site = {
   company: "IRON DOST",
   area: "Hyderabad",
   phone: { display: "+91 79934 34932", tel: "+917993434932" },
-  email: "kalyan91333@gmail.com",
+  /** Support mailbox (owner decision for 2.2). Also in packages/legal/legal.json and the app fallback. */
+  email: "irondost5@gmail.com",
   /** Social profiles. Used in the homepage JSON-LD sameAs and the footer. */
   instagramUrl: "https://www.instagram.com/iron_dost/",
   youtubeUrl: "https://www.youtube.com/@irondost-m3z",

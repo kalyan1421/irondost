@@ -16,10 +16,14 @@ class Support {
   const Support({required this.phone, this.email});
   final String phone;
   final String? email;
-  static const fallbackPhone = '+919063290012';
+  /// Used until the app config arrives (Admin → Business settings is the source of truth). Once it has, a blank
+  /// support email in the settings means no email option.
+  static const fallbackPhone = '+917993434932';
+  static const fallbackEmail = 'irondost5@gmail.com';
   static Support of(WidgetRef ref) {
     final config = ref.read(startupProvider).value?.config;
-    return Support(phone: config?.supportPhone ?? fallbackPhone, email: config?.supportEmail);
+    if (config == null) return const Support(phone: fallbackPhone, email: fallbackEmail);
+    return Support(phone: config.supportPhone ?? fallbackPhone, email: config.supportEmail);
   }
 
   static Future<void> dial(String phone, {required BuildContext context, Support? fallback}) => _open(Uri(scheme: 'tel', path: phone), context, fallback);
