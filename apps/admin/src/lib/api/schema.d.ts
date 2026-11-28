@@ -396,7 +396,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Promotions currently running, for the home screen. Codes are validated when quoting an order. */
+        /**
+         * Promotions currently running, for the home screen and Offers. Codes are validated when quoting an order. The referral
+         *     discount is never listed; a signed-in customer also sees their own unused referral reward codes (nobody else does).
+         */
         get: operations["PromotionsController_active"];
         put?: never;
         post?: never;
@@ -863,6 +866,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/referral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The customer's invite code (created on first call), share link and text, and the reward codes earned so far. */
+        get: operations["MyReferralController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Referrals, newest first. */
+        get: operations["AdminReferralsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/referrals/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a referral: no reward is issued, and an unused reward code is switched off. */
+        post: operations["AdminReferralsController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{id}/issues": {
         parameters: {
             query?: never;
@@ -1003,7 +1057,7 @@ export interface paths {
         put?: never;
         /**
          * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
-         *     order with PUT /v1/admin/orders/:id/intake. Unattached photos are removed after a day.
+         *     order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
          */
         post: operations["IntakeUploadsController_uploadIntakePhoto"];
         delete?: never;
@@ -1494,57 +1548,6 @@ export interface paths {
         put?: never;
         /** Stops a scheduled campaign before it starts sending. */
         post: operations["AdminCampaignsController_cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/referral": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The customer's invite code (created on first call), share link and text, and the reward codes earned so far. */
-        get: operations["MyReferralController_mine"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/referrals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Referrals, newest first. */
-        get: operations["AdminReferralsController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/referrals/{id}/void": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancels a referral: no reward is issued, and an unused reward code is switched off. */
-        post: operations["AdminReferralsController_void"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2778,6 +2781,80 @@ export interface components {
             /** @description Shown to the customer in the app and in their notification */
             note: string;
         };
+        ReferralRewardDto: {
+            /** @example THANKS-7K2Q */
+            code: string;
+            discountPaise: number;
+            /** Format: date-time */
+            validTo: string;
+            /**
+             * Format: date-time
+             * @description When an order used it; null while it is still available.
+             */
+            usedAt: string | null;
+        };
+        MyReferralDto: {
+            /** @example RAVI7K2Q */
+            code: string;
+            /** @example https://irondost.in/r/RAVI7K2Q */
+            shareUrl: string;
+            /** @description Ready-made message for the share sheet (includes the link). */
+            shareText: string;
+            /**
+             * @description What the friend gets off their first order, in paise.
+             * @example 5000
+             */
+            friendDiscountPaise: number;
+            /**
+             * @description The friend's first order must be at least this much (items total), in paise.
+             * @example 20000
+             */
+            friendMinOrderPaise: number;
+            /**
+             * @description What the customer earns per friend, in paise.
+             * @example 5000
+             */
+            rewardPaise: number;
+            /** @description Friends who placed a first order with the code (not voided). */
+            joined: number;
+            /** @description Friends whose first order was delivered, so a reward code was issued. */
+            rewarded: number;
+            /** @description Reward codes issued to the customer, newest first. */
+            rewards: components["schemas"]["ReferralRewardDto"][];
+        };
+        /** @enum {string} */
+        ReferralStatus: "PENDING" | "QUALIFIED" | "REWARDED" | "VOID";
+        ReferralPersonDto: {
+            id: string;
+            name: string | null;
+            phone: string | null;
+        };
+        ReferralOrderRefDto: {
+            id: string;
+            orderNumber: string;
+            status: components["schemas"]["OrderStatus"];
+            totalPaise: number;
+        };
+        AdminReferralDto: {
+            id: string;
+            code: string;
+            status: components["schemas"]["ReferralStatus"];
+            referrer: components["schemas"]["ReferralPersonDto"];
+            friend: components["schemas"]["ReferralPersonDto"];
+            firstOrder: components["schemas"]["ReferralOrderRefDto"] | null;
+            /** @description The referrer's reward code, once issued. */
+            rewardCode: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            rewardedAt: string | null;
+        };
+        AdminReferralPageDto: {
+            items: components["schemas"]["AdminReferralDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
         /** @enum {string} */
         IssueCategory: "LATE" | "MISSED_PICKUP" | "DAMAGED" | "MISSING_ITEM" | "QUALITY" | "BILLING" | "RIDER" | "OTHER";
         CreateIssueDto: {
@@ -3129,80 +3206,6 @@ export interface components {
              * @description Send later; leave empty to send now
              */
             scheduledAt?: string | null;
-        };
-        ReferralRewardDto: {
-            /** @example THANKS-7K2Q */
-            code: string;
-            discountPaise: number;
-            /** Format: date-time */
-            validTo: string;
-            /**
-             * Format: date-time
-             * @description When an order used it; null while it is still available.
-             */
-            usedAt: string | null;
-        };
-        MyReferralDto: {
-            /** @example RAVI7K2Q */
-            code: string;
-            /** @example https://irondost.in/r/RAVI7K2Q */
-            shareUrl: string;
-            /** @description Ready-made message for the share sheet (includes the link). */
-            shareText: string;
-            /**
-             * @description What the friend gets off their first order, in paise.
-             * @example 5000
-             */
-            friendDiscountPaise: number;
-            /**
-             * @description The friend's first order must be at least this much (items total), in paise.
-             * @example 20000
-             */
-            friendMinOrderPaise: number;
-            /**
-             * @description What the customer earns per friend, in paise.
-             * @example 5000
-             */
-            rewardPaise: number;
-            /** @description Friends who placed a first order with the code (not voided). */
-            joined: number;
-            /** @description Friends whose first order was delivered, so a reward code was issued. */
-            rewarded: number;
-            /** @description Reward codes issued to the customer, newest first. */
-            rewards: components["schemas"]["ReferralRewardDto"][];
-        };
-        /** @enum {string} */
-        ReferralStatus: "PENDING" | "QUALIFIED" | "REWARDED" | "VOID";
-        ReferralPersonDto: {
-            id: string;
-            name: string | null;
-            phone: string | null;
-        };
-        ReferralOrderRefDto: {
-            id: string;
-            orderNumber: string;
-            status: components["schemas"]["OrderStatus"];
-            totalPaise: number;
-        };
-        AdminReferralDto: {
-            id: string;
-            code: string;
-            status: components["schemas"]["ReferralStatus"];
-            referrer: components["schemas"]["ReferralPersonDto"];
-            friend: components["schemas"]["ReferralPersonDto"];
-            firstOrder: components["schemas"]["ReferralOrderRefDto"] | null;
-            /** @description The referrer's reward code, once issued. */
-            rewardCode: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            rewardedAt: string | null;
-        };
-        AdminReferralPageDto: {
-            items: components["schemas"]["AdminReferralDto"][];
-            page: number;
-            pageSize: number;
-            total: number;
         };
         RateOrderDto: {
             /** @example 5 */
@@ -5030,6 +5033,69 @@ export interface operations {
             };
         };
     };
+    MyReferralController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReferralDto"];
+                };
+            };
+        };
+    };
+    AdminReferralsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["ReferralStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReferralPageDto"];
+                };
+            };
+        };
+    };
+    AdminReferralsController_void: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReferralDto"];
+                };
+            };
+        };
+    };
     CustomerIssuesController_create: {
         parameters: {
             query?: never;
@@ -5991,69 +6057,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignDto"];
-                };
-            };
-        };
-    };
-    MyReferralController_mine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyReferralDto"];
-                };
-            };
-        };
-    };
-    AdminReferralsController_list: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                status?: components["schemas"]["ReferralStatus"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminReferralPageDto"];
-                };
-            };
-        };
-    };
-    AdminReferralsController_void: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminReferralDto"];
                 };
             };
         };

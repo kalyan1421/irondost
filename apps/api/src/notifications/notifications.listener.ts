@@ -12,12 +12,15 @@ import {
   type RefundFailedEvent,
   type RefundProcessedEvent,
   type OrderRescheduledEvent,
+  type IntakeRecordedEvent,
+  type ReferralRewardedEvent,
 } from '../events.js';
 import { rupees } from '../common/money.js';
 import { ClientApp, DispatchLeg, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { partnerRescheduleCopy, staffRescheduleCopy } from '../orders/reschedule-copy.js';
 import { itemsChangedCopy } from './items-changed-copy.js';
+import { intakeCopy, referralRewardCopy } from './release-2-2-copy.js';
 import { PushService } from './push.service.js';
 import { refundCopy, type RefundStage } from './refund-copy.js';
 
@@ -32,7 +35,7 @@ const CUSTOMER_COPY: Partial<Record<OrderStatus, (n: string) => { title: string;
     body: `Order ${n} has been checked by hand and is ready. We will deliver it in your slot.`,
   }),
   [OrderStatus.OUT_FOR_DELIVERY]: (n) => ({ title: 'Out for delivery', body: `Order ${n} is on its way.` }),
-  [OrderStatus.DELIVERED]: (n) => ({ title: 'Delivered', body: `Order ${n} has been delivered. Thank you!` }),
+  [OrderStatus.DELIVERED]: (n) => ({ title: 'Delivered', body: `Order ${n} delivered. How did we do? Tap to rate.` }),
   [OrderStatus.CANCELLED]: (n) => ({ title: 'Order cancelled', body: `Order ${n} was cancelled.` }),
 };
 
@@ -119,6 +122,23 @@ export class NotificationsListener {
       `Our team updated your report for order ${e.orderNumber}. Open it for the reply and status.`, data, ClientApp.CUSTOMER);
   }
 
+  /** The first pickup count tells the customer what was counted; corrections are silent (the order page shows them). */
+  @OnEvent(Events.IntakeRecorded, { async: true, suppressErrors: true })
+  async intakeRecorded(e: IntakeRecordedEvent): Promise<void> {
+    if (!e.first) return;
+    const copy = intakeCopy(e.orderNumber, e.count, e.photoCount);
+    await this.inboxAndPush([e.customerId], 'intake_recorded', copy.title, copy.body,
+      { orderId: e.orderId, orderNumber: e.orderNumber, link: `/orders/${e.orderId}` }, ClientApp.CUSTOMER);
+  }
+
+  /** The referrer's ₹50 code. Sent whatever their offers setting: it is theirs, not marketing. */
+  @OnEvent(Events.ReferralRewarded, { async: true, suppressErrors: true })
+  async referralRewarded(e: ReferralRewardedEvent): Promise<void> {
+    const copy = referralRewardCopy(e.rewardCode, e.rewardPaise);
+    await this.inboxAndPush([e.referrerId], 'referral_reward', copy.title, copy.body,
+      { referralId: e.referralId, code: e.rewardCode, link: '/offers' }, ClientApp.CUSTOMER);
+  }
+
   @OnEvent(Events.OrderCreated, { async: true, suppressErrors: true })
   async orderCreated(e: OrderCreatedEvent): Promise<void> {
     try {
@@ -138,7 +158,9 @@ export class NotificationsListener {
       const internal = e.to === OrderStatus.READY_FOR_DELIVERY && e.from !== OrderStatus.PROCESSING;
       if (copy && !internal && e.actorRole !== Role.CUSTOMER) {
         const { title, body } = copy(e.orderNumber);
-        await this.inboxAndPush([e.customerId], 'order_status', title, body, { orderId: e.orderId, status: e.to }, ClientApp.CUSTOMER);
+        // The delivered push opens the order with the rating card in view.
+        const link: Record<string, string> = e.to === OrderStatus.DELIVERED ? { link: `/orders/${e.orderId}?rate=1` } : {};
+        await this.inboxAndPush([e.customerId], 'order_status', title, body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
       }
       if (e.to === OrderStatus.CANCELLED) {
         const drivers = [e.pickupDriverId, e.deliveryDriverId].filter((d): d is string => d !== null);

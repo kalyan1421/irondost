@@ -10,6 +10,7 @@ import { AppError } from '../common/errors.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { toUserDto, UserDto } from '../users/user.dto.js';
 import { UsersService } from '../users/users.service.js';
+import { ReferralsService } from '../referrals/referrals.service.js';
 import {
   AuditPageDto,
   AuditQuery,
@@ -38,6 +39,7 @@ export class AdminController {
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
     private readonly users: UsersService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   @Get('dashboard')
@@ -61,7 +63,8 @@ export class AdminController {
 
   @Get('customers/:id')
   async customer(@Param('id', ParseUUIDPipe) id: string): Promise<CustomerDetailDto> {
-    return { ...toUserDto(await this.admin.customer(id), { admin: true }), referredBy: null };
+    const [customer, referredBy] = await Promise.all([this.admin.customer(id), this.referrals.referredBy(id)]);
+    return { ...toUserDto(customer, { admin: true }), referredBy };
   }
 
   @Post('customers')

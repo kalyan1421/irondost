@@ -27,8 +27,10 @@ function setup(overrides: Record<string, unknown> = {}) {
   let adjustment: Record<string, unknown> | null = null;
   const createMany = vi.fn();
   const updateMany = vi.fn().mockResolvedValue({ count: 1 });
+  const orderUpdate = vi.fn();
   const tx = {
-    order: { updateMany, findUniqueOrThrow: vi.fn().mockImplementation(async () => ({ ...order, adjustments: adjustment ? [adjustment] : [] })) },
+    catalogItem: { findMany: vi.fn().mockResolvedValue([{ category: { turnaroundHours: 72 } }]) },
+    order: { updateMany, update: orderUpdate, findUniqueOrThrow: vi.fn().mockImplementation(async () => ({ ...order, adjustments: adjustment ? [adjustment] : [] })) },
     orderItem: { deleteMany: vi.fn(), createMany },
     orderEvent: { create: vi.fn() },
     orderAdjustment: { findFirst: vi.fn().mockResolvedValue(null), create: adjustmentCreate },
@@ -47,13 +49,13 @@ function setup(overrides: Record<string, unknown> = {}) {
   };
   const service = new OrdersService(
     prisma as unknown as PrismaService,
-    { get: vi.fn().mockResolvedValue({ adjustmentExpiryHours: 12 }) } as never,
+    { get: vi.fn().mockResolvedValue({ adjustmentExpiryHours: 12, minTurnaroundHours: 20 }) } as never,
     {} as never,
     { emit: vi.fn() } as never,
     { now: () => new Date('2026-11-14') } as never,
     {} as never,
   );
-  return { service, order, createMany, updateMany, adjustmentCreate };
+  return { service, order, createMany, updateMany, adjustmentCreate, orderUpdate };
 }
 
 describe('item replacement', () => {
@@ -65,6 +67,16 @@ describe('item replacement', () => {
       unitPricePaise: 1500,
       lineTotalPaise: 3000,
     });
+  });
+  it('recomputes the turnaround from the new items (no automatic move of the delivery)', async () => {
+    const { service, orderUpdate } = setup({ turnaroundHours: 20 });
+    await service.updateItems('o', [{ catalogItemId: 'shirt', quantity: 2 }], SYSTEM_ACTOR);
+    expect(orderUpdate).toHaveBeenCalledWith({ where: { id: 'o' }, data: { turnaroundHours: 72 } });
+  });
+  it('leaves an order booked before per-service turnaround on the global rule', async () => {
+    const { service, orderUpdate } = setup({ turnaroundHours: null });
+    await service.updateItems('o', [{ catalogItemId: 'shirt', quantity: 2 }], SYSTEM_ACTOR);
+    expect(orderUpdate).not.toHaveBeenCalled();
   });
   it('refuses an edit started from an older bill revision', async () => {
     const { service } = setup();

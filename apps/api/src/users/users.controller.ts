@@ -1,7 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, Roles } from '../auth/decorators.js';
-import { AppError } from '../common/errors.js';
 import { Role } from '../generated/prisma/enums.js';
 import type { User } from '../generated/prisma/client.js';
 import { MeDto, NotificationSettingsDto, RegisterDeviceDto, RemoveDeviceDto, UpdateMeDto, UpdateNotificationSettingsDto } from './user.dto.js';
@@ -26,18 +25,18 @@ export class UsersController {
   /** Which pushes the customer gets. */
   @Roles(Role.CUSTOMER)
   @Get('notification-settings')
-  notificationSettings(@CurrentUser() _user: User): Promise<NotificationSettingsDto> {
-    throw AppError.notImplemented('Notification settings');
+  notificationSettings(@CurrentUser() user: User): NotificationSettingsDto {
+    return this.users.notificationSettings(user);
   }
 
   /** Turns offers and news pushes on or off. Order updates are always sent. */
   @Roles(Role.CUSTOMER)
   @Put('notification-settings')
   updateNotificationSettings(
-    @CurrentUser() _user: User,
-    @Body() _dto: UpdateNotificationSettingsDto,
+    @CurrentUser() user: User,
+    @Body() dto: UpdateNotificationSettingsDto,
   ): Promise<NotificationSettingsDto> {
-    throw AppError.notImplemented('Notification settings');
+    return this.users.updateNotificationSettings(user, dto);
   }
 
   @Post('devices')

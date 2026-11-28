@@ -13,7 +13,8 @@ part 'promotions_client.g.dart';
 abstract class PromotionsClient {
   factory PromotionsClient(Dio dio, {String? baseUrl}) = _PromotionsClient;
 
-  /// Promotions currently running, for the home screen. Codes are validated when quoting an order.
+  /// Promotions currently running, for the home screen and Offers. Codes are validated when quoting an order. The referral.
+  /// discount is never listed; a signed-in customer also sees their own unused referral reward codes (nobody else does).
   @GET('/v1/promotions')
   Future<List<PromotionDto>> promotionsControllerActive();
 }

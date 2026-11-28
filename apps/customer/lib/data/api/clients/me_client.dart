@@ -52,6 +52,10 @@ abstract class MeClient {
     @Body() required RemoveDeviceDto body,
   });
 
+  /// The customer's invite code (created on first call), share link and text, and the reward codes earned so far.
+  @GET('/v1/me/referral')
+  Future<MyReferralDto> myReferralControllerMine();
+
   @GET('/v1/me/notifications')
   Future<NotificationPageDto> notificationsControllerList({
     @Query('page') num? page = 1,
@@ -65,8 +69,4 @@ abstract class MeClient {
 
   @POST('/v1/me/notifications/read-all')
   Future<void> notificationsControllerReadAll();
-
-  /// The customer's invite code (created on first call), share link and text, and the reward codes earned so far.
-  @GET('/v1/me/referral')
-  Future<MyReferralDto> myReferralControllerMine();
 }

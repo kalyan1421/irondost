@@ -1,7 +1,7 @@
 import { ImageUploadDto, IntakePhotoUploadDto } from './image-upload.dto.js';
 import { CustomerUploadsController } from './customer-uploads.controller.js';
 import { randomUUID } from 'node:crypto';
-import { Body, Controller, HttpCode, Module, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Module, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsIn } from 'class-validator';
@@ -12,6 +12,8 @@ import { APP_ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { User } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
+import { INTAKE_PHOTO_PREFIX, INTAKE_PHOTOS_PER_DAY } from '../orders/intake.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { createFileStorage, FileStorage } from './file-storage.js';
 import { IMAGE_PURPOSES, ImageRejectedError, processImage, type ImagePurpose } from './image-processing.js';
 
@@ -75,9 +77,14 @@ export class UploadsController {
 @Roles(Role.ADMIN, Role.SUPER_ADMIN)
 @Controller('admin/uploads')
 export class IntakeUploadsController {
+  constructor(
+    private readonly storage: FileStorage,
+    private readonly prisma: PrismaService,
+  ) {}
+
   /**
    * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
-   * order with PUT /v1/admin/orders/:id/intake. Unattached photos are removed after a day.
+   * order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
    */
   @Post('intake-photos')
   @HttpCode(201)
@@ -87,10 +94,34 @@ export class IntakeUploadsController {
   })
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 0 } }))
   async uploadIntakePhoto(
-    @CurrentUser() _actor: User,
-    @UploadedFile() _file: Express.Multer.File | undefined,
+    @CurrentUser() actor: User,
+    @UploadedFile() file: Express.Multer.File | undefined,
   ): Promise<IntakePhotoUploadDto> {
-    throw AppError.notImplemented('Intake photos');
+    if (!file?.buffer?.length) throw AppError.badRequest('FILE_REQUIRED', 'Choose a photo to upload');
+    let image;
+    try {
+      // Same size limits as customer care photos.
+      image = await processImage(file.buffer, 'promotion');
+    } catch (err) {
+      if (err instanceof ImageRejectedError) throw AppError.badRequest('INVALID_IMAGE', err.message);
+      throw err;
+    }
+    const id = randomUUID();
+    const key = `${INTAKE_PHOTO_PREFIX}${id}.webp`;
+    const day = new Date();
+    day.setUTCHours(0, 0, 0, 0);
+    const today = await this.prisma.orderIntakePhoto.count({ where: { uploadedById: actor.id, createdAt: { gte: day } } });
+    if (today >= INTAKE_PHOTOS_PER_DAY) {
+      throw new AppError(HttpStatus.TOO_MANY_REQUESTS, 'PHOTO_LIMIT', `${INTAKE_PHOTOS_PER_DAY} pickup photos a day is the limit`);
+    }
+    await this.prisma.orderIntakePhoto.create({ data: { id, uploadedById: actor.id, key } });
+    try {
+      await this.storage.put(key, image.data, 'image/webp');
+    } catch (err) {
+      await this.prisma.orderIntakePhoto.delete({ where: { id } });
+      throw err;
+    }
+    return { key, url: this.storage.publicUrl(key) };
   }
 }
 

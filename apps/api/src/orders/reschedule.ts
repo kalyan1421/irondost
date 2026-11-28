@@ -56,6 +56,8 @@ export function rescheduleError(
   next: OrderWindows,
   now: Date,
   settings: ScheduleSettings,
+  /** The order's own turnaround; orders booked before 2.2 have none and follow the business-wide minimum. */
+  turnaroundHours: number = settings.minTurnaroundHours,
 ): RescheduleError | null {
   const block = rescheduleBlock(order.status, order.rescheduleCount);
   if (block) return block;
@@ -63,7 +65,7 @@ export function rescheduleError(
   if (!movesPickup && !deliveryChanged(current, next)) return 'RESCHEDULE_UNCHANGED';
   return (
     (movesPickup ? checkPickup(next.pickupDate, next.pickupSlot, now, settings) : null) ??
-    checkDelivery(next.pickupDate, next.pickupSlot, next.deliveryDate, next.deliverySlot, settings)
+    checkDelivery(next.pickupDate, next.pickupSlot, next.deliveryDate, next.deliverySlot, settings, turnaroundHours)
   );
 }
 

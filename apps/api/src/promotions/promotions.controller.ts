@@ -1,12 +1,12 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service.js';
-import { CurrentUser, Public, Roles } from '../auth/decorators.js';
+import { CurrentUser, CurrentUserOrNull, OptionalAuth, Roles } from '../auth/decorators.js';
 import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { DeleteResultDto } from '../common/pagination.js';
-import type { User } from '../generated/prisma/client.js';
-import { OrderStatus, Role } from '../generated/prisma/enums.js';
+import type { Prisma, User } from '../generated/prisma/client.js';
+import { OrderStatus, PromotionKind, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePromotionDto, PromotionDto, toPromotionDto, UpdatePromotionDto } from './promotion.dto.js';
 
@@ -18,13 +18,20 @@ export class PromotionsController {
     private readonly clock: Clock,
   ) {}
 
-  /** Promotions currently running, for the home screen. Codes are validated when quoting an order. */
-  @Public()
+  /**
+   * Promotions currently running, for the home screen and Offers. Codes are validated when quoting an order. The referral
+   * discount is never listed; a signed-in customer also sees their own unused referral reward codes (nobody else does).
+   */
+  @OptionalAuth()
   @Get()
-  async active(): Promise<PromotionDto[]> {
+  async active(@CurrentUserOrNull() user: User | null): Promise<PromotionDto[]> {
     const now = this.clock.now();
+    const own: Prisma.PromotionWhereInput[] =
+      user?.role === Role.CUSTOMER
+        ? [{ kind: PromotionKind.REFERRAL_REWARD, ownerId: user.id, orders: { none: { status: { not: OrderStatus.CANCELLED } } } }]
+        : [];
     const rows = await this.prisma.promotion.findMany({
-      where: { isActive: true, validFrom: { lte: now }, validTo: { gt: now } },
+      where: { isActive: true, validFrom: { lte: now }, validTo: { gt: now }, OR: [{ kind: PromotionKind.PUBLIC }, ...own] },
       orderBy: { validTo: 'asc' },
     });
     const used = await redemptionCounts(this.prisma, rows.map((r) => r.id));

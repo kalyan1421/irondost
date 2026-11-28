@@ -57,6 +57,13 @@ describe('rescheduleError', () => {
     expect(rescheduleError(order(), booked, { ...next, deliverySlot: TimeSlot.EVENING }, now, settings)).toBeNull();
   });
 
+  it("follows the order's own turnaround (the slowest service) when given", () => {
+    // Same move with a 48 h laundry order: pickup Tue 11:00 + 48 h = Thu 11:00, so Wed or Thu morning is too soon.
+    const next = { ...booked, pickupSlot: TimeSlot.NOON };
+    expect(rescheduleError(order(), booked, next, now, settings, 48)).toBe('DELIVERY_TOO_SOON');
+    expect(rescheduleError(order(), booked, { ...next, deliveryDate: '2026-10-08', deliverySlot: TimeSlot.NOON }, now, settings, 48)).toBeNull();
+  });
+
   it('applies the booking rules to a new pickup', () => {
     expect(rescheduleError(order(), booked, { ...booked, pickupDate: '2026-10-04', deliveryDate: '2026-10-07' }, now, settings)).toBe('PICKUP_SLOT_CLOSED');
     // Today's morning slot ends 11:00; the cutoff is an hour earlier, and it is 09:30 now: still open.

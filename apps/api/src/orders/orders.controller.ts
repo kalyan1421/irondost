@@ -26,7 +26,7 @@ export class OrdersController {
   @Post('quote')
   @HttpCode(200)
   quote(@CurrentUser() user: User, @Body() dto: QuoteRequestDto): Promise<QuoteDto> {
-    return this.orders.quote(user.id, dto.items, dto.promoCode);
+    return this.orders.quote(user.id, dto.items, dto.promoCode, dto.referralCode);
   }
 
   @Post()
@@ -67,12 +67,12 @@ export class OrdersController {
    * service in it), not the basket-free default. Use when rescheduling.
    */
   @Get(':id/delivery-slots')
-  async deliverySlots(
-    @CurrentUser() _user: User,
-    @Param('id', ParseUUIDPipe) _id: string,
-    @Query() _q: OrderDeliverySlotsQuery,
+  deliverySlots(
+    @CurrentUser() user: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() q: OrderDeliverySlotsQuery,
   ): Promise<SlotOptionDto[]> {
-    throw AppError.notImplemented('Order delivery slots');
+    return this.orders.deliverySlotsForOrder(user.id, id, q.pickupDate, q.pickupSlot, q.days);
   }
 
   @Post(':id/adjustments/:adjustmentId/approve')

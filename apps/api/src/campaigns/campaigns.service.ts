@@ -209,9 +209,15 @@ export class CampaignsService implements OnModuleInit {
     }
   }
 
-  /** Sends the reminder unless the customer has booked again since that delivery, or has left. */
+  /**
+   * Sends the reminder unless the customer has booked again since that delivery, has left, or has turned off offers and
+   * news (it is a nudge, not an order update).
+   */
   async reorderNudge(job: ReorderJob): Promise<void> {
-    const customer = await this.prisma.user.findFirst({ where: { id: job.customerId, isActive: true, deletedAt: null }, select: { id: true } });
+    const customer = await this.prisma.user.findFirst({
+      where: { id: job.customerId, isActive: true, deletedAt: null, offersPush: true },
+      select: { id: true },
+    });
     if (!customer) return;
     const since = new Date(job.deliveredAt);
     const orderedAgain = await this.prisma.order.count({ where: { customerId: job.customerId, createdAt: { gt: since } } });
