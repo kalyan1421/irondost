@@ -10,6 +10,7 @@ import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_sheet.dart';
 import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
 import '../notifications/notifications.dart';
@@ -141,6 +142,14 @@ class AccountScreen extends ConsumerWidget {
                     icon: LucideIcons.bellRing,
                     label: 'Notification settings',
                     onTap: () => context.push(Routes.notificationSettings),
+                  ),
+                  IdListRow(
+                    icon: LucideIcons.languages,
+                    label: context.l10n.languageTitle,
+                    value: Localizations.localeOf(context).languageCode == 'te'
+                        ? context.l10n.languageCurrentTelugu
+                        : context.l10n.languageCurrentEnglish,
+                    onTap: () => context.push(Routes.language),
                   ),
                   IdListRow(
                     icon: LucideIcons.badgePercent,

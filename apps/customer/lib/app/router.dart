@@ -7,6 +7,7 @@ import '../features/issues/issue_screens.dart';
 import '../features/account/account_screen.dart';
 import '../features/account/edit_profile_screen.dart';
 import '../features/account/help_screen.dart';
+import '../features/account/language_screen.dart';
 import '../features/account/legal_content.dart';
 import '../features/account/legal_screen.dart';
 import '../features/addresses/address_args.dart';
@@ -137,6 +138,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: Routes.notificationSettings, builder: (_, _) => const NotificationSettingsScreen()),
       GoRoute(path: Routes.invite, builder: (_, _) => const InviteScreen()),
+      GoRoute(path: Routes.language, builder: (_, _) => const LanguageScreen()),
       GoRoute(
         path: Routes.orderDetail,
         builder: (_, state) => OrderDetailScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?),

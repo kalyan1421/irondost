@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/theme.dart';
 import '../features/analytics/analytics.dart';
+import '../l10n/l10n.dart';
 import 'links.dart';
 import 'router.dart';
 
@@ -26,9 +26,11 @@ class IronDostApp extends ConsumerWidget {
       darkTheme: buildTheme(Brightness.dark, font: font),
       themeMode: ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
-      locale: const Locale('en', 'IN'),
-      supportedLocales: const [Locale('en', 'IN')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // The customer's choice from Account → Language; null follows the phone (Telugu phones get Telugu, the rest English).
+      locale: ref.watch(localeProvider),
+      supportedLocales: supportedAppLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: LocaleSync.builder,
     );
   }
 }

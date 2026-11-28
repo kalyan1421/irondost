@@ -1,0 +1,56 @@
+{
+  "@@locale": "en",
+  "commonTryAgain": "Try again",
+  "@commonTryAgain": {
+    "description": "Button that retries a failed load or action."
+  },
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDone": "Done",
+  "commonClose": "Close",
+  "commonContinue": "Continue",
+  "commonAdd": "Add",
+  "commonEdit": "Edit",
+  "commonRemove": "Remove",
+  "commonBack": "Back",
+  "commonOk": "OK",
+  "commonYes": "Yes",
+  "commonNo": "No",
+  "commonToday": "Today",
+  "@commonToday": {
+    "description": "Date label: today."
+  },
+  "commonTomorrow": "Tomorrow",
+  "commonCheckConnection": "Check your connection and try again.",
+  "commonCouldNotSave": "Couldn't save. Check your connection and try again.",
+  "commonFree": "Free",
+  "@commonFree": {
+    "description": "A bill line with no charge, e.g. the travel charge."
+  },
+  "commonAm": "AM",
+  "@commonAm": {
+    "description": "Before noon, after a clock time: 7 AM."
+  },
+  "commonPm": "PM",
+  "@commonPm": {
+    "description": "After noon, after a clock time: 4 PM."
+  },
+  "languageTitle": "Language",
+  "@languageTitle": {
+    "description": "Account row and screen title for choosing the app language."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Always shown in English so English readers can find it."
+  },
+  "languageTelugu": "తెలుగు",
+  "@languageTelugu": {
+    "description": "Always shown in Telugu script so Telugu readers can find it."
+  },
+  "languageIntro": "Choose the language for the app. Order messages from our team, bills and policies stay in English for now.",
+  "languageCurrentEnglish": "English",
+  "@languageCurrentEnglish": {
+    "description": "The value shown on the Account row when English is in use."
+  },
+  "languageCurrentTelugu": "తెలుగు"
+}
