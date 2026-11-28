@@ -1352,6 +1352,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest 100 campaigns, newest first, with how each one went. */
+        get: operations["AdminCampaignsController_list"];
+        put?: never;
+        /** Sends now, or at `scheduledAt` when it is in the future. */
+        post: operations["AdminCampaignsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/campaigns/audience-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How many customers an audience matches, and how many of them can get a push. */
+        post: operations["AdminCampaignsController_audienceCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/campaigns/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the message to one customer's phone only. */
+        post: operations["AdminCampaignsController_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/campaigns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stops a scheduled campaign before it starts sending. */
+        post: operations["AdminCampaignsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -1904,6 +1973,11 @@ export interface components {
             minOrderPaise: number;
             maxDiscountPaise: number | null;
             perCustomerLimit: number | null;
+            maxRedemptions: number | null;
+            /** @description Orders that used the code, not counting cancelled ones */
+            redemptions: number;
+            /** @description Uses left before the cap; null when there is no cap */
+            remainingRedemptions: number | null;
             /** Format: date-time */
             validFrom: string;
             /** Format: date-time */
@@ -1925,6 +1999,8 @@ export interface components {
             maxDiscountPaise?: number | null;
             /** @description How many times one customer can use it */
             perCustomerLimit?: number | null;
+            /** @description How many times it can be used in total, by everyone */
+            maxRedemptions?: number | null;
             /** Format: date-time */
             validFrom: string;
             /** Format: date-time */
@@ -1947,6 +2023,8 @@ export interface components {
             maxDiscountPaise?: number | null;
             /** @description How many times one customer can use it */
             perCustomerLimit?: number | null;
+            /** @description How many times it can be used in total, by everyone */
+            maxRedemptions?: number | null;
             /** Format: date-time */
             validFrom?: string;
             /** Format: date-time */
@@ -2648,6 +2726,87 @@ export interface components {
             page: number;
             pageSize: number;
             total: number;
+        };
+        /** @enum {string} */
+        CampaignAudience: "ALL" | "AREA" | "INACTIVE" | "NEVER_ORDERED";
+        /** @enum {string} */
+        CampaignStatus: "SCHEDULED" | "SENDING" | "SENT" | "FAILED" | "CANCELLED";
+        CampaignDto: {
+            id: string;
+            title: string;
+            body: string;
+            imageUrl: string | null;
+            link: string | null;
+            audience: components["schemas"]["CampaignAudience"];
+            pincodes: string[];
+            inactiveDays: number | null;
+            status: components["schemas"]["CampaignStatus"];
+            /** Format: date-time */
+            scheduledAt: string;
+            /** Format: date-time */
+            sentAt: string | null;
+            recipientCount: number;
+            deliveredCount: number;
+            failedCount: number;
+            noDeviceCount: number;
+            error: string | null;
+            createdByName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CampaignAudienceDto: {
+            audience: components["schemas"]["CampaignAudience"];
+            /** @description AREA only: 6-digit PIN codes */
+            pincodes?: string[];
+            /** @description INACTIVE only: no order in this many days */
+            inactiveDays?: number;
+        };
+        AudienceCountDto: {
+            /** @description Customers who match */
+            customers: number;
+            /** @description Of those, how many have the app registered for notifications */
+            reachable: number;
+        };
+        TestCampaignDto: {
+            audience: components["schemas"]["CampaignAudience"];
+            /** @description AREA only: 6-digit PIN codes */
+            pincodes?: string[];
+            /** @description INACTIVE only: no order in this many days */
+            inactiveDays?: number;
+            title: string;
+            body: string;
+            imageUrl?: string | null;
+            /** @description App route (/offers, /orders/<id>) or https URL */
+            link?: string | null;
+            /**
+             * Format: date-time
+             * @description Send later; leave empty to send now
+             */
+            scheduledAt?: string | null;
+            /** @description Mobile number of the customer to send the test to, e.g. +919876543210 */
+            phone: string;
+        };
+        TestResultDto: {
+            delivered: boolean;
+            /** @description Devices the test was sent to */
+            devices: number;
+        };
+        CreateCampaignDto: {
+            audience: components["schemas"]["CampaignAudience"];
+            /** @description AREA only: 6-digit PIN codes */
+            pincodes?: string[];
+            /** @description INACTIVE only: no order in this many days */
+            inactiveDays?: number;
+            title: string;
+            body: string;
+            imageUrl?: string | null;
+            /** @description App route (/offers, /orders/<id>) or https URL */
+            link?: string | null;
+            /**
+             * Format: date-time
+             * @description Send later; leave empty to send now
+             */
+            scheduledAt?: string | null;
         };
         DashboardDto: {
             openIssues: number;
@@ -5025,6 +5184,115 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeliveryDto"];
+                };
+            };
+        };
+    };
+    AdminCampaignsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto"][];
+                };
+            };
+        };
+    };
+    AdminCampaignsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCampaignDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto"];
+                };
+            };
+        };
+    };
+    AdminCampaignsController_audienceCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignAudienceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudienceCountDto"];
+                };
+            };
+        };
+    };
+    AdminCampaignsController_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestCampaignDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResultDto"];
+                };
+            };
+        };
+    };
+    AdminCampaignsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDto"];
                 };
             };
         };

@@ -43,6 +43,10 @@ const notForTheMachine = [
 
 const faqs = [
   {
+    q: "Is pickup free?",
+    a: "Yes, pickup and drop is free on orders of ₹200 or more. Orders below ₹200 pay a ₹30 pickup charge, and the app shows it before you confirm.",
+  },
+  {
     q: "How is laundry priced?",
     a: "Per piece, not by weight. Every price is in the app and you see the total before you confirm. The total changes only if the count at your door is different from what you entered.",
   },

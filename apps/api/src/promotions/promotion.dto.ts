@@ -68,6 +68,14 @@ export class CreatePromotionDto {
   @Min(1)
   perCustomerLimit?: number | null;
 
+  @ApiPropertyOptional({ nullable: true, type: Number, description: 'How many times it can be used in total, by everyone' })
+  @IsOptional()
+  @Transform(blankToNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(1)
+  maxRedemptions?: number | null;
+
   @ApiProperty()
   @Type(() => Date)
   @IsDate()
@@ -103,13 +111,17 @@ export class PromotionDto {
   @ApiProperty() minOrderPaise!: number;
   @ApiProperty({ nullable: true, type: Number }) maxDiscountPaise!: number | null;
   @ApiProperty({ nullable: true, type: Number }) perCustomerLimit!: number | null;
+  @ApiProperty({ nullable: true, type: Number }) maxRedemptions!: number | null;
+  @ApiProperty({ description: 'Orders that used the code, not counting cancelled ones' }) redemptions!: number;
+  @ApiProperty({ nullable: true, type: Number, description: 'Uses left before the cap; null when there is no cap' })
+  remainingRedemptions!: number | null;
   @ApiProperty() validFrom!: Date;
   @ApiProperty() validTo!: Date;
   @ApiProperty({ nullable: true, type: String }) imageUrl!: string | null;
   @ApiProperty() isActive!: boolean;
 }
 
-export function toPromotionDto(p: Promotion): PromotionDto {
+export function toPromotionDto(p: Promotion, redemptions = 0): PromotionDto {
   return {
     id: p.id,
     code: p.code,
@@ -120,6 +132,9 @@ export function toPromotionDto(p: Promotion): PromotionDto {
     minOrderPaise: p.minOrderPaise,
     maxDiscountPaise: p.maxDiscountPaise,
     perCustomerLimit: p.perCustomerLimit,
+    maxRedemptions: p.maxRedemptions,
+    redemptions,
+    remainingRedemptions: p.maxRedemptions == null ? null : Math.max(0, p.maxRedemptions - redemptions),
     validFrom: p.validFrom,
     validTo: p.validTo,
     imageUrl: p.imageUrl,

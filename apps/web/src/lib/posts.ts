@@ -331,7 +331,7 @@ export const posts: Post[] = [
     faq: [
       {
         q: "Is there a pickup charge?",
-        a: "The app shows every charge before you confirm the order. Nothing is added afterwards except when the count at pickup differs from what you entered.",
+        a: "Pickup and drop is free on orders of ₹200 or more. Below ₹200 there is a ₹30 pickup charge. The app shows every charge before you confirm the order. Nothing is added afterwards except when the count at pickup differs from what you entered.",
       },
     ],
   },
@@ -395,11 +395,11 @@ export const posts: Post[] = [
     related: ["areas-we-serve-around-lb-nagar", "will-laundry-bill-change-after-pickup", "how-doorstep-ironing-pickup-works"],
     title: "Ironing for PG and hostel residents in Dilsukhnagar and LB Nagar",
     description:
-      `No iron in your PG? IronDost irons shirts from ₹${shirtNow} a piece, picked up from PGs and hostels around Dilsukhnagar and LB Nagar, with no minimum order.`,
+      `No iron in your PG? IronDost irons shirts from ₹${shirtNow} a piece, picked up from PGs and hostels around Dilsukhnagar and LB Nagar, with free pickup and drop on orders of ₹200 or more.`,
     published: "2026-11-19",
     updated: "2026-11-19",
     answer:
-      "If you live in a PG or hostel around Dilsukhnagar or LB Nagar, you can book ironing pickup from your door in the IronDost app, pay per piece, and get your clothes back pressed, usually the next day. There is no minimum number of clothes.",
+      "If you live in a PG or hostel around Dilsukhnagar or LB Nagar, you can book ironing pickup from your door in the IronDost app, pay per piece, and get your clothes back pressed, usually the next day. There is no minimum number of clothes. Pickup and drop is free on orders of ₹200 or more; below ₹200 there is a ₹30 pickup charge.",
     sections: [
       {
         heading: "Why it works for a PG",

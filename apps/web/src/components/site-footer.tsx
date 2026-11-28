@@ -58,6 +58,15 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
+              <a href={site.instagramUrl} rel="noopener" className="text-white/80 hover:text-white">
+                Instagram
+              </a>
+              <span aria-hidden className="text-white/50"> / </span>
+              <a href={site.youtubeUrl} rel="noopener" className="text-white/80 hover:text-white">
+                YouTube
+              </a>
+            </li>
+            <li>
               <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2.5 break-all text-white/80 hover:text-white">
                 <Mail aria-hidden className="size-4 shrink-0" />
                 {site.email}

@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   MapPinOff,
+  Megaphone,
   Moon,
   PackageSearch,
   ScrollText,
@@ -76,6 +77,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
       { href: "/catalog", label: "Services & prices", icon: Shirt },
       { href: "/promotions", label: "Promotions", icon: BadgePercent },
       { href: "/banners", label: "Banners", icon: GalleryHorizontalEnd },
+      { href: "/campaigns", label: "Notification centre", icon: Megaphone },
     ],
   },
   {

@@ -15,6 +15,7 @@ import { TimeSlot } from '../src/generated/prisma/enums.js';
 import { JobScheduler } from '../src/jobs/job-scheduler.js';
 import { RazorpayGateway } from '../src/payments/razorpay.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { CampaignsService } from '../src/campaigns/campaigns.service.js';
 import { FakeFirebase, FakeMessaging, FakeRazorpay, MemoryScheduler, waitFor } from './support.js';
 
 const PHONES = {
@@ -3271,6 +3272,135 @@ describe('Laundry API (e2e)', () => {
       expect((await http.post('/v1/admin/orders').set(staff).set('Idempotency-Key', key).send(phone).expect(201)).body.id).toBe(first.body.id);
       const changed = await http.post('/v1/admin/orders').set(staff).set('Idempotency-Key', key).send({ ...phone, careNote: 'Something else' }).expect(409);
       expect(changed.body.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    });
+  });
+
+  describe('promo caps, push campaigns and the re-order reminder', () => {
+    const admin = bearer(PHONES.admin);
+    const image = 'https://cdn.example.com/offer.webp';
+    let seq = 0;
+    async function customer(name: string, opts: { pincode?: string; device?: string } = {}) {
+      seq += 1;
+      const digits = `98020${String(seq).padStart(5, '0')}`;
+      const user = await prisma.user.create({ data: { firebaseUid: `dev-91${digits}`, phone: `+91${digits}`, name, role: 'CUSTOMER' } });
+      if (opts.pincode) {
+        await prisma.address.create({
+          data: { userId: user.id, houseNo: '1', street: 'Main Road', city: 'Hyderabad', state: 'Telangana', pincode: opts.pincode },
+        });
+      }
+      if (opts.device) await prisma.device.create({ data: { userId: user.id, fcmToken: opts.device, platform: 'ANDROID', app: 'CUSTOMER' } });
+      return { id: user.id, digits };
+    }
+
+    beforeAll(() => {
+      firebase.messaging = fcm;
+      fcm.reset();
+    });
+
+    afterAll(() => {
+      firebase.messaging = null;
+      fcm.reset();
+    });
+
+    it('stops a capped promo code once it has been used that many times, and hides it from the app', async () => {
+      const created = await http
+        .post('/v1/admin/promotions')
+        .set(admin)
+        .send({ code: 'FIRST1', title: 'Free pickup', discountType: 'FLAT', discountValue: 100, maxRedemptions: 1, validFrom: new Date(Date.now() - 60_000), validTo: new Date(Date.now() + 86_400_000) })
+        .expect(201);
+      expect(created.body).toMatchObject({ maxRedemptions: 1, redemptions: 0, remainingRedemptions: 1 });
+      const items = [{ catalogItemId: shirtId, quantity: 5 }];
+      const before = await http.post('/v1/orders/quote').set(bearer(PHONES.otherCustomer)).send({ items, promoCode: 'FIRST1' }).expect(200);
+      expect(before.body.promoError).toBeNull();
+      expect((await http.get('/v1/promotions').expect(200)).body.map((p: { code: string }) => p.code)).toContain('FIRST1');
+
+      await prisma.order.update({ where: { id: order1Id }, data: { promotionId: created.body.id } });
+
+      const after = await http.post('/v1/orders/quote').set(bearer(PHONES.otherCustomer)).send({ items, promoCode: 'FIRST1' }).expect(200);
+      expect(after.body.promoError).toBe('PROMO_EXPIRED');
+      expect((await http.get('/v1/promotions').expect(200)).body.map((p: { code: string }) => p.code)).not.toContain('FIRST1');
+      const listed = (await http.get('/v1/admin/promotions').set(admin).expect(200)).body.find((p: { code: string }) => p.code === 'FIRST1');
+      expect(listed).toMatchObject({ redemptions: 1, remainingRedemptions: 0 });
+      await prisma.order.update({ where: { id: order1Id }, data: { promotionId: null } });
+    });
+
+    it('counts an audience and sends a campaign with its image and link to that area only', async () => {
+      const near = await customer('Near', { pincode: '500074', device: 'tok-near' });
+      await customer('Near, no app', { pincode: '500074' });
+      const far = await customer('Far', { pincode: '500001', device: 'tok-far' });
+
+      const count = await http.post('/v1/admin/campaigns/audience-count').set(admin).send({ audience: 'AREA', pincodes: ['500074'] }).expect(200);
+      expect(count.body).toEqual({ customers: 2, reachable: 1 });
+
+      const res = await http
+        .post('/v1/admin/campaigns')
+        .set(admin)
+        .send({ title: 'Free pickup this week', body: 'Book by Sunday.', imageUrl: image, link: '/offers', audience: 'AREA', pincodes: ['500074'] })
+        .expect(201);
+      await waitFor(async () => (await prisma.campaign.findUniqueOrThrow({ where: { id: res.body.id } })).status === 'SENT');
+      const sent = (await http.get('/v1/admin/campaigns').set(admin).expect(200)).body.find((c: { id: string }) => c.id === res.body.id);
+      expect(sent).toMatchObject({ recipientCount: 2, deliveredCount: 1, failedCount: 0, noDeviceCount: 1, createdByName: expect.any(String) });
+
+      const push = fcm.sent.find((p) => p.data?.campaignId === res.body.id);
+      expect(push).toMatchObject({ tokens: ['tok-near'], title: 'Free pickup this week', imageUrl: image, data: { type: 'campaign', link: '/offers', imageUrl: image } });
+      const inbox = await prisma.notification.findFirstOrThrow({ where: { userId: near.id, type: 'campaign' } });
+      expect(inbox.data).toMatchObject({ campaignId: res.body.id, link: '/offers', imageUrl: image });
+      expect(await prisma.notification.count({ where: { userId: far.id, type: 'campaign' } })).toBe(0);
+    });
+
+    it('targets customers who never ordered, and those who stopped ordering', async () => {
+      const fresh = await customer('Never ordered', { device: 'tok-fresh' });
+      const never = await http.post('/v1/admin/campaigns/audience-count').set(admin).send({ audience: 'NEVER_ORDERED' }).expect(200);
+      expect(never.body.reachable).toBeGreaterThanOrEqual(1);
+      const inactive = await http.post('/v1/admin/campaigns/audience-count').set(admin).send({ audience: 'INACTIVE', inactiveDays: 30 }).expect(200);
+      // Everyone else in this suite ordered today, so nobody has been away 30 days.
+      expect(inactive.body).toEqual({ customers: 0, reachable: 0 });
+      expect(fresh.id).toBeTruthy();
+    });
+
+    it('holds a scheduled campaign until its time, and a cancelled one never sends', async () => {
+      const later = new Date(Date.now() + 3_600_000);
+      const res = await http
+        .post('/v1/admin/campaigns')
+        .set(admin)
+        .send({ title: 'Weekend offer', body: 'Starts Saturday.', audience: 'ALL', scheduledAt: later })
+        .expect(201);
+      expect(res.body).toMatchObject({ status: 'SCHEDULED', recipientCount: 0 });
+      expect(jobs.has('campaigns-send', (d) => d.campaignId === res.body.id)).toBe(true);
+
+      const cancelled = await http.post(`/v1/admin/campaigns/${res.body.id}/cancel`).set(admin).expect(200);
+      expect(cancelled.body.status).toBe('CANCELLED');
+      await jobs.run('campaigns-send', (d) => d.campaignId === res.body.id);
+      expect(fcm.sent.some((p) => p.data?.campaignId === res.body.id)).toBe(false);
+      expect((await http.post(`/v1/admin/campaigns/${res.body.id}/cancel`).set(admin).expect(409)).body.code).toBe('CAMPAIGN_NOT_SCHEDULED');
+    });
+
+    it('sends a test to one phone, and refuses bad links, missing PIN codes and non-staff', async () => {
+      const tester = await customer('Tester', { device: 'tok-tester' });
+      const test = await http
+        .post('/v1/admin/campaigns/test')
+        .set(admin)
+        .send({ phone: tester.digits, title: 'Test', body: 'Only you see this.', audience: 'ALL', link: 'https://irondost.in/get' })
+        .expect(200);
+      expect(test.body).toEqual({ delivered: true, devices: 1 });
+      expect(fcm.sent.at(-1)).toMatchObject({ tokens: ['tok-tester'], title: 'Test' });
+
+      await http.post('/v1/admin/campaigns').set(admin).send({ title: 'x', body: 'y', audience: 'ALL', link: 'javascript:alert(1)' }).expect(400);
+      await http.post('/v1/admin/campaigns').set(admin).send({ title: 'x', body: 'y', audience: 'AREA' }).expect(400);
+      await http.post('/v1/admin/campaigns/test').set(admin).send({ phone: '9999999990', title: 'x', body: 'y', audience: 'ALL' }).expect(404);
+      await http.get('/v1/admin/campaigns').set(bearer(PHONES.customer)).expect(403);
+    });
+
+    it('reminds a customer a week after delivery, unless they have booked again', async () => {
+      const quiet = await customer('Quiet', { device: 'tok-quiet' });
+      const campaigns = app.get(CampaignsService);
+      await campaigns.reorderNudge({ orderId: order1Id, customerId: quiet.id, deliveredAt: new Date(Date.now() - 86_400_000).toISOString() });
+      expect(await prisma.notification.count({ where: { userId: quiet.id, type: 'reorder' } })).toBe(1);
+      expect(fcm.sent.at(-1)).toMatchObject({ tokens: ['tok-quiet'], data: { type: 'reorder', link: '/catalogue' } });
+
+      const busy = await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } });
+      await campaigns.reorderNudge({ orderId: order1Id, customerId: busy.id, deliveredAt: new Date('2000-01-01').toISOString() });
+      expect(await prisma.notification.count({ where: { userId: busy.id, type: 'reorder' } })).toBe(0);
     });
   });
 });

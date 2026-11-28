@@ -41,7 +41,7 @@ class LegalPage {
 }
 
 /// The policy text, from `packages/legal/legal.json` (shared with the website; regenerate with `dart run tool/gen_legal.dart`).
-/// It was drafted from the previous Cloud Ironing Factory app's policies and updated for what IronDost does; it should be
+/// It was drafted from the previous app's policies and updated for what IronDost does; it should be
 /// read by whoever is responsible for the business before release.
 abstract final class LegalContent {
   static const company = legalCompany;

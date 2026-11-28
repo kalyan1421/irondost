@@ -21,7 +21,7 @@ pnpm --filter @laundry/web typecheck
 | `/delete-account` | How to delete an account in the app or by asking us (required by Google Play) |
 | `/sitemap.xml`, `/robots.txt` | Generated |
 
-`/privacy`, `/terms` and `/cancellation` keep the paths the old Cloud Ironing Factory site used, so existing store listings still work.
+`/privacy`, `/terms` and `/cancellation` keep the paths the previous site used, so existing store listings still work.
 
 ## Settings
 

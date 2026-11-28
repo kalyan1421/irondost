@@ -213,6 +213,11 @@ export class OrdersService implements OnModuleInit {
         });
         if (used >= p.perCustomerLimit) promoError = 'PROMO_LIMIT_REACHED';
       }
+      if (p && !promoError && p.maxRedemptions != null) {
+        // A capped offer ("first 200 homes") that has run out reads to the customer like one that has ended.
+        const usedByAll = await this.prisma.order.count({ where: { promotionId: p.id, status: { not: OrderStatus.CANCELLED } } });
+        if (usedByAll >= p.maxRedemptions) promoError = 'PROMO_EXPIRED';
+      }
       if (p && !promoError) promotion = p;
     }
 

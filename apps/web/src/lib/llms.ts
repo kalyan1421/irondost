@@ -9,6 +9,7 @@ const facts = [
   "Wash & Fold (washed and folded, no ironing) is new; its prices are not published yet.",
   "Service area: within 6 km of LB Nagar Circle, Hyderabad, Telangana, India, in PIN codes 500074, 500060, 500035, 500068, 500070, 500079 and 500059 (LB Nagar, Dilsukhnagar, Chaitanyapuri, Saroornagar, Mansoorabad, Nagole, Bandlaguda, Vanasthalipuram, Karmanghat, Champapet, Santosh Nagar, Saidabad).",
   "Pickup windows, every day: 7 am to 11 am, 11 am to 4 pm, 4 pm to 8 pm (India time).",
+  "Pickup and drop is free on orders of ₹200 or more; orders below ₹200 pay a ₹30 pickup charge.",
   "Clothes usually come back the next day. Payment online (UPI, card, netbanking) or cash at delivery.",
   "Prices are per piece and shown in the app before the order is confirmed; the total changes only if the count at pickup differs.",
   `Book in the IronDost app (Google Play: ${site.playStoreUrl}${site.appStoreUrl ? `; App Store: ${site.appStoreUrl}` : ""}) or call or WhatsApp ${site.phone.display}.`,

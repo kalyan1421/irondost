@@ -4038,6 +4038,181 @@
         ]
       }
     },
+    "/v1/admin/campaigns": {
+      "get": {
+        "operationId": "AdminCampaignsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The latest 100 campaigns, newest first, with how each one went.",
+        "tags": [
+          "admin · campaigns"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCampaignsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCampaignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sends now, or at `scheduledAt` when it is in the future.",
+        "tags": [
+          "admin · campaigns"
+        ]
+      }
+    },
+    "/v1/admin/campaigns/audience-count": {
+      "post": {
+        "operationId": "AdminCampaignsController_audienceCount",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignAudienceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudienceCountDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many customers an audience matches, and how many of them can get a push.",
+        "tags": [
+          "admin · campaigns"
+        ]
+      }
+    },
+    "/v1/admin/campaigns/test": {
+      "post": {
+        "operationId": "AdminCampaignsController_test",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestCampaignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sends the message to one customer's phone only.",
+        "tags": [
+          "admin · campaigns"
+        ]
+      }
+    },
+    "/v1/admin/campaigns/{id}/cancel": {
+      "post": {
+        "operationId": "AdminCampaignsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stops a scheduled campaign before it starts sending.",
+        "tags": [
+          "admin · campaigns"
+        ]
+      }
+    },
     "/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_dashboard",
@@ -5956,6 +6131,19 @@
             "type": "number",
             "nullable": true
           },
+          "maxRedemptions": {
+            "type": "number",
+            "nullable": true
+          },
+          "redemptions": {
+            "type": "number",
+            "description": "Orders that used the code, not counting cancelled ones"
+          },
+          "remainingRedemptions": {
+            "type": "number",
+            "nullable": true,
+            "description": "Uses left before the cap; null when there is no cap"
+          },
           "validFrom": {
             "format": "date-time",
             "type": "string"
@@ -5982,6 +6170,9 @@
           "minOrderPaise",
           "maxDiscountPaise",
           "perCustomerLimit",
+          "maxRedemptions",
+          "redemptions",
+          "remainingRedemptions",
           "validFrom",
           "validTo",
           "imageUrl",
@@ -6026,6 +6217,11 @@
             "type": "number",
             "nullable": true,
             "description": "How many times one customer can use it"
+          },
+          "maxRedemptions": {
+            "type": "number",
+            "nullable": true,
+            "description": "How many times it can be used in total, by everyone"
           },
           "validFrom": {
             "format": "date-time",
@@ -6091,6 +6287,11 @@
             "type": "number",
             "nullable": true,
             "description": "How many times one customer can use it"
+          },
+          "maxRedemptions": {
+            "type": "number",
+            "nullable": true,
+            "description": "How many times it can be used in total, by everyone"
           },
           "validFrom": {
             "format": "date-time",
@@ -8659,6 +8860,290 @@
           "page",
           "pageSize",
           "total"
+        ]
+      },
+      "CampaignAudience": {
+        "type": "string",
+        "enum": [
+          "ALL",
+          "AREA",
+          "INACTIVE",
+          "NEVER_ORDERED"
+        ]
+      },
+      "CampaignStatus": {
+        "type": "string",
+        "enum": [
+          "SCHEDULED",
+          "SENDING",
+          "SENT",
+          "FAILED",
+          "CANCELLED"
+        ]
+      },
+      "CampaignDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true
+          },
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignAudience"
+              }
+            ]
+          },
+          "pincodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inactiveDays": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignStatus"
+              }
+            ]
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "recipientCount": {
+            "type": "number"
+          },
+          "deliveredCount": {
+            "type": "number"
+          },
+          "failedCount": {
+            "type": "number"
+          },
+          "noDeviceCount": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "imageUrl",
+          "link",
+          "audience",
+          "pincodes",
+          "inactiveDays",
+          "status",
+          "scheduledAt",
+          "sentAt",
+          "recipientCount",
+          "deliveredCount",
+          "failedCount",
+          "noDeviceCount",
+          "error",
+          "createdByName",
+          "createdAt"
+        ]
+      },
+      "CampaignAudienceDto": {
+        "type": "object",
+        "properties": {
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignAudience"
+              }
+            ]
+          },
+          "pincodes": {
+            "description": "AREA only: 6-digit PIN codes",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inactiveDays": {
+            "type": "number",
+            "description": "INACTIVE only: no order in this many days"
+          }
+        },
+        "required": [
+          "audience"
+        ]
+      },
+      "AudienceCountDto": {
+        "type": "object",
+        "properties": {
+          "customers": {
+            "type": "number",
+            "description": "Customers who match"
+          },
+          "reachable": {
+            "type": "number",
+            "description": "Of those, how many have the app registered for notifications"
+          }
+        },
+        "required": [
+          "customers",
+          "reachable"
+        ]
+      },
+      "TestCampaignDto": {
+        "type": "object",
+        "properties": {
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignAudience"
+              }
+            ]
+          },
+          "pincodes": {
+            "description": "AREA only: 6-digit PIN codes",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inactiveDays": {
+            "type": "number",
+            "description": "INACTIVE only: no order in this many days"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 65
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "description": "App route (/offers, /orders/<id>) or https URL"
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Send later; leave empty to send now"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Mobile number of the customer to send the test to, e.g. +919876543210"
+          }
+        },
+        "required": [
+          "audience",
+          "title",
+          "body",
+          "phone"
+        ]
+      },
+      "TestResultDto": {
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          },
+          "devices": {
+            "type": "number",
+            "description": "Devices the test was sent to"
+          }
+        },
+        "required": [
+          "delivered",
+          "devices"
+        ]
+      },
+      "CreateCampaignDto": {
+        "type": "object",
+        "properties": {
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignAudience"
+              }
+            ]
+          },
+          "pincodes": {
+            "description": "AREA only: 6-digit PIN codes",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inactiveDays": {
+            "type": "number",
+            "description": "INACTIVE only: no order in this many days"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 65
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "description": "App route (/offers, /orders/<id>) or https URL"
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Send later; leave empty to send now"
+          }
+        },
+        "required": [
+          "audience",
+          "title",
+          "body"
         ]
       },
       "DashboardDto": {

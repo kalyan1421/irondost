@@ -2,7 +2,7 @@
 
 import 'legal_content.dart';
 
-const legalCompany = 'Cloud Ironing Factory Private Limited';
+const legalCompany = 'IRON DOST';
 const legalUpdated = 'November 2026';
 
 const legalTerms = LegalPage(
@@ -11,7 +11,7 @@ const legalTerms = LegalPage(
     LegalSection(
       '1. Using IronDost',
       paragraphs: [
-        'These terms are an agreement between you and Cloud Ironing Factory Private Limited ("we", "us"). By creating an account or placing an order you agree to them.',
+        'These terms are an agreement between you and IRON DOST ("we", "us"). By creating an account or placing an order you agree to them.',
         'You sign in with your mobile number or, on Android, with your Google account. Keep your phone secure: orders placed from your account are treated as yours.',
       ],
     ),

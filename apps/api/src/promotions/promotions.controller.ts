@@ -6,7 +6,7 @@ import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { DeleteResultDto } from '../common/pagination.js';
 import type { User } from '../generated/prisma/client.js';
-import { Role } from '../generated/prisma/enums.js';
+import { OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePromotionDto, PromotionDto, toPromotionDto, UpdatePromotionDto } from './promotion.dto.js';
 
@@ -27,7 +27,11 @@ export class PromotionsController {
       where: { isActive: true, validFrom: { lte: now }, validTo: { gt: now } },
       orderBy: { validTo: 'asc' },
     });
-    return rows.map(toPromotionDto);
+    const used = await redemptionCounts(this.prisma, rows.map((r) => r.id));
+    // A capped offer that has run out is no longer shown.
+    return rows
+      .map((p) => toPromotionDto(p, used.get(p.id) ?? 0))
+      .filter((p) => p.remainingRedemptions === null || p.remainingRedemptions > 0);
   }
 }
 
@@ -44,7 +48,8 @@ export class AdminPromotionsController {
   @Get()
   async list(): Promise<PromotionDto[]> {
     const rows = await this.prisma.promotion.findMany({ orderBy: { createdAt: 'desc' } });
-    return rows.map(toPromotionDto);
+    const used = await redemptionCounts(this.prisma, rows.map((r) => r.id));
+    return rows.map((p) => toPromotionDto(p, used.get(p.id) ?? 0));
   }
 
   @Post()
@@ -71,7 +76,8 @@ export class AdminPromotionsController {
     );
     const p = await this.prisma.promotion.update({ where: { id }, data: dto });
     this.audit.log(actor.id, 'promotion.updated', 'promotion', id, dto);
-    return toPromotionDto(p);
+    const used = await redemptionCounts(this.prisma, [id]);
+    return toPromotionDto(p, used.get(id) ?? 0);
   }
 
   /** Used promotions are deactivated instead of deleted. */
@@ -83,6 +89,17 @@ export class AdminPromotionsController {
     this.audit.log(actor.id, used > 0 ? 'promotion.deactivated' : 'promotion.deleted', 'promotion', id);
     return { deleted: used === 0 };
   }
+}
+
+/** Orders that used each promotion, not counting cancelled ones. */
+async function redemptionCounts(prisma: PrismaService, ids: string[]): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
+  const rows = await prisma.order.groupBy({
+    by: ['promotionId'],
+    where: { promotionId: { in: ids }, status: { not: OrderStatus.CANCELLED } },
+    _count: { _all: true },
+  });
+  return new Map(rows.flatMap((r) => (r.promotionId ? [[r.promotionId, r._count._all] as const] : [])));
 }
 
 function validate(type: string, value: number, from: Date, to: Date): void {
