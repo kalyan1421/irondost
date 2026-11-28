@@ -1,21 +1,24 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, MapPin, Phone } from "lucide-react";
+import { AlertTriangle, ArrowLeft, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ErrorState, Field, PageBody, PageHeader } from "@/components/page";
 import { StatusBadge } from "@/components/status";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, unwrap } from "@/lib/api/client";
 import type { Order, OrderAddress } from "@/lib/api/types";
 import { calendarDate, dateTime, phone, telHref } from "@/lib/format";
 import { CareNoteCard } from "./_components/care-note-card";
+import { IntakeCard } from "./_components/intake-card";
 import { ItemsCard } from "./_components/items-card";
 import { OrderActions } from "./_components/order-actions";
 import { PartnersCard } from "./_components/partners-card";
 import { PaymentsCard } from "./_components/payments-card";
+import { RatingCard } from "./_components/rating-card";
 import { RefundDueBanner } from "./_components/refunds";
 import { Timeline } from "./_components/timeline";
 
@@ -54,6 +57,8 @@ export default function OrderDetailPage() {
   }
 
   const o = order.data;
+  // At the door the count comes first; later it sits with the other order details.
+  const intakeFirst = o.status === "PICKUP_ASSIGNED" || o.status === "PICKED_UP";
   return (
     <>
       <PageHeader
@@ -71,12 +76,15 @@ export default function OrderDetailPage() {
         <RefundDueBanner order={o} />
         <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="flex min-w-0 flex-col gap-6">
+            {intakeFirst ? <IntakeCard order={o} /> : null}
             <ItemsCard order={o} />
             <CareNoteCard order={o} />
+            {intakeFirst ? null : <IntakeCard order={o} />}
             <ScheduleCard order={o} />
             <Timeline order={o} />
           </div>
           <div className="flex min-w-0 flex-col gap-6">
+            <RatingCard order={o} />
             <CustomerCard order={o} />
             <PartnersCard order={o} />
             <PaymentsCard order={o} />
@@ -150,6 +158,20 @@ function ScheduleCard({ order }: { order: Order }) {
         ) : (
           <AddressBlock title="Delivery" when={`${calendarDate(order.deliveryDate)}, ${order.deliverySlotLabel}`} address={order.deliveryAddress} />
         )}
+        {order.turnaroundHours != null ? (
+          <Field label="Turnaround" className="sm:col-span-2">
+            <span className="tabular">{order.turnaroundHours} h</span>
+            <span className="text-muted-foreground"> from pickup, set by the slowest service when booked</span>
+          </Field>
+        ) : null}
+        {order.deliveryTooSoon ? (
+          <Alert className="sm:col-span-2">
+            <AlertTriangle />
+            <AlertDescription>
+              After the item changes, the booked delivery is sooner than the {order.turnaroundHours ?? ""} h turnaround allows. Move the delivery if the workshop needs more time.
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {order.instructions ? (
           <Field label="Instructions" className="sm:col-span-2">
             <span className="whitespace-pre-line">{order.instructions}</span>

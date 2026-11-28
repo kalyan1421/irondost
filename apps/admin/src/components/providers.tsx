@@ -16,8 +16,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 15_000,
             refetchOnWindowFocus: true,
-            // Don't retry client errors (4xx): they will not fix themselves.
-            retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
+            // Don't retry client errors (4xx) or 501 Not Implemented: they will not fix themselves.
+            retry: (count, err) =>
+              !(err instanceof ApiError && ((err.status >= 400 && err.status < 500) || err.status === 501)) && count < 2,
           },
         },
       }),
