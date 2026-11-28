@@ -83,7 +83,7 @@ export class AdminService {
     ]);
     return {
       items: rows.map((u) => ({
-        ...toUserDto(u),
+        ...toUserDto(u, { admin: true }),
         orderCount: u._count.orders,
         lastOrderAt: u.orders[0]?.createdAt ?? null,
       })),
@@ -134,6 +134,7 @@ export class AdminService {
         name: dto.name?.trim(),
         email: dto.email === null ? null : dto.email?.trim().toLowerCase(),
         isActive: dto.isActive,
+        isTest: dto.isTest,
       },
     });
   }

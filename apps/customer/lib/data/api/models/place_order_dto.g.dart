@@ -18,6 +18,7 @@ PlaceOrderDto _$PlaceOrderDtoFromJson(Map<String, dynamic> json) =>
       pickupAddressId: json['pickupAddressId'] as String,
       paymentMethod: PaymentMethod.fromJson(json['paymentMethod'] as String),
       promoCode: json['promoCode'] as String?,
+      referralCode: json['referralCode'] as String?,
       deliveryAddressId: json['deliveryAddressId'] as String?,
       instructions: json['instructions'] as String?,
       careNote: json['careNote'] as String?,
@@ -30,6 +31,7 @@ Map<String, dynamic> _$PlaceOrderDtoToJson(PlaceOrderDto instance) =>
     <String, dynamic>{
       'items': instance.items,
       'promoCode': instance.promoCode,
+      'referralCode': instance.referralCode,
       'pickupDate': instance.pickupDate,
       'pickupSlot': instance.pickupSlot,
       'deliveryDate': instance.deliveryDate,

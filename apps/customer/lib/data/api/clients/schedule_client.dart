@@ -19,10 +19,12 @@ abstract class ScheduleClient {
     @Query('days') num? days = 7,
   });
 
+  /// [categoryIds] - Comma-separated catalogue category ids in the basket. Delivery follows the slowest one's turnaround; unknown ids are ignored. Without it, the business-wide minimum turnaround applies.
   @GET('/v1/schedule/delivery-slots')
   Future<List<SlotOptionDto>> schedulingControllerDeliverySlots({
     @Query('pickupDate') required String pickupDate,
     @Query('pickupSlot') required TimeSlot pickupSlot,
+    @Query('categoryIds') String? categoryIds,
     @Query('days') num? days = 7,
   });
 }

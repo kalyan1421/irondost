@@ -165,6 +165,8 @@ export class OrdersService implements OnModuleInit {
       promoShortfallPaise: quote.promoShortfallPaise,
       minOrderShortfallPaise: quote.minOrderShortfallPaise,
       canPlaceOrder: quote.minOrderShortfallPaise === null && (!promoCode || promoError === null),
+      referralApplied: false,
+      referralError: null,
     };
   }
 

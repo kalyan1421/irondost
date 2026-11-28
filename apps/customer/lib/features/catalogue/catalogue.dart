@@ -25,7 +25,17 @@ List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
     final items = c.items.where((i) => i.isActive).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     if (items.isEmpty) continue;
     categories.add(
-      CatalogCategoryDto(id: c.id, name: c.name, slug: c.slug, imageUrl: c.imageUrl, sortOrder: c.sortOrder, isActive: c.isActive, items: items),
+      CatalogCategoryDto(
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        imageUrl: c.imageUrl,
+        sortOrder: c.sortOrder,
+        isActive: c.isActive,
+        turnaroundHours: c.turnaroundHours,
+        customTurnaroundHours: c.customTurnaroundHours,
+        items: items,
+      ),
     );
   }
   return categories..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));

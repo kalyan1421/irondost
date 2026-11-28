@@ -22,6 +22,10 @@ QuoteDto _$QuoteDtoFromJson(Map<String, dynamic> json) => QuoteDto(
   promoShortfallPaise: json['promoShortfallPaise'] as num?,
   minOrderShortfallPaise: json['minOrderShortfallPaise'] as num?,
   canPlaceOrder: json['canPlaceOrder'] as bool,
+  referralApplied: json['referralApplied'] as bool,
+  referralError: json['referralError'] == null
+      ? null
+      : QuoteDtoReferralError.fromJson(json['referralError'] as String),
 );
 
 Map<String, dynamic> _$QuoteDtoToJson(QuoteDto instance) => <String, dynamic>{
@@ -36,4 +40,6 @@ Map<String, dynamic> _$QuoteDtoToJson(QuoteDto instance) => <String, dynamic>{
   'promoShortfallPaise': instance.promoShortfallPaise,
   'minOrderShortfallPaise': instance.minOrderShortfallPaise,
   'canPlaceOrder': instance.canPlaceOrder,
+  'referralApplied': instance.referralApplied,
+  'referralError': instance.referralError,
 };

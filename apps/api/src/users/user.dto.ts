@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsEnum, IsOptional, IsString, Length, MaxLength, ValidateIf } from 'class-validator';
+import { IsBoolean, IsEmail, IsEnum, IsOptional, IsString, Length, MaxLength, ValidateIf } from 'class-validator';
 import { customerPhone } from '../common/phone.js';
 import { blankToNull } from '../common/transforms.js';
 import type { DriverProfile, User } from '../generated/prisma/client.js';
@@ -18,10 +18,14 @@ export class UserDto {
   @ApiProperty() isActive!: boolean;
   /** False until the customer has entered a name. */
   @ApiProperty() isProfileComplete!: boolean;
+  /** Offers and news pushes are on. Order updates are always sent. */
+  @ApiProperty() offersPush!: boolean;
+  /** Admin view only: a staff or test account, left out of Insights. */
+  @ApiPropertyOptional() isTest?: boolean;
   @ApiProperty() createdAt!: Date;
 }
 
-export function toUserDto(u: User): UserDto {
+export function toUserDto(u: User, opts: { admin?: boolean } = {}): UserDto {
   return {
     id: u.id,
     phone: customerPhone(u),
@@ -31,6 +35,8 @@ export function toUserDto(u: User): UserDto {
     role: u.role,
     isActive: u.isActive,
     isProfileComplete: Boolean(u.name),
+    offersPush: u.offersPush,
+    ...(opts.admin ? { isTest: u.isTest } : {}),
     createdAt: u.createdAt,
   };
 }
@@ -98,6 +104,20 @@ export class RegisterDeviceDto {
   @ApiProperty({ enum: ClientApp, enumName: 'ClientApp' })
   @IsEnum(ClientApp)
   app!: ClientApp;
+}
+
+/** Which pushes the customer gets. Order updates (status, payment, problems, referral rewards) cannot be turned off. */
+export class NotificationSettingsDto {
+  /** Offers and news (campaign pushes). */
+  @ApiProperty() offers!: boolean;
+  /** Always true: order updates are always sent and cannot be turned off. */
+  @ApiProperty({ description: 'Always true' }) orderUpdates!: boolean;
+}
+
+export class UpdateNotificationSettingsDto {
+  @ApiProperty({ description: 'Offers and news pushes on or off' })
+  @IsBoolean()
+  offers!: boolean;
 }
 
 export class RemoveDeviceDto {

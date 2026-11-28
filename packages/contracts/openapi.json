@@ -142,6 +142,16 @@
             }
           },
           {
+            "name": "categoryIds",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated catalogue category ids in the basket. Delivery follows the slowest one's turnaround; unknown ids are ignored. Without it, the business-wide minimum turnaround applies.",
+            "schema": {
+              "example": "3f1c…,9a2b…",
+              "type": "string"
+            }
+          },
+          {
             "name": "pickupDate",
             "required": true,
             "in": "query",
@@ -359,6 +369,68 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/notification-settings": {
+      "get": {
+        "operationId": "UsersController_notificationSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which pushes the customer gets.",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "UsersController_updateNotificationSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turns offers and news pushes on or off. Order updates are always sent.",
         "tags": [
           "me"
         ]
@@ -1540,6 +1612,74 @@
         ]
       }
     },
+    "/v1/orders/{id}/delivery-slots": {
+      "get": {
+        "operationId": "OrdersController_deliverySlots",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pickupDate",
+            "required": true,
+            "in": "query",
+            "description": "The (new) pickup date the delivery must follow",
+            "schema": {
+              "example": "2026-10-05",
+              "type": "string"
+            }
+          },
+          {
+            "name": "pickupSlot",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TimeSlot"
+            }
+          },
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 31,
+              "default": 7,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlotOptionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delivery windows for moving this order: they follow the given (new) pickup by the order's own turnaround (the slowest\nservice in it), not the basket-free default. Use when rescheduling.",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
     "/v1/orders/{id}/adjustments/{adjustmentId}/approve": {
       "post": {
         "operationId": "OrdersController_approve",
@@ -2164,6 +2304,52 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "admin · orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/intake": {
+      "put": {
+        "operationId": "AdminOrdersController_recordIntake",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordIntakeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Records what was counted at pickup: pieces, an optional note and up to 5 photos (keys from\nPOST /v1/admin/uploads/intake-photos). Allowed from PICKUP_ASSIGNED to PROCESSING; saving again replaces it.\nThe customer is told the first time.",
         "tags": [
           "admin · orders"
         ]
@@ -2892,6 +3078,52 @@
           }
         ],
         "summary": "Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl.",
+        "tags": [
+          "admin · uploads"
+        ]
+      }
+    },
+    "/v1/admin/uploads/intake-photos": {
+      "post": {
+        "operationId": "IntakeUploadsController_uploadIntakePhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an\norder with PUT /v1/admin/orders/:id/intake. Unattached photos are removed after a day.",
         "tags": [
           "admin · uploads"
         ]
@@ -4213,6 +4445,373 @@
         ]
       }
     },
+    "/v1/me/referral": {
+      "get": {
+        "operationId": "MyReferralController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReferralDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The customer's invite code (created on first call), share link and text, and the reward codes earned so far.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/admin/referrals": {
+      "get": {
+        "operationId": "AdminReferralsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ReferralStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReferralPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Referrals, newest first.",
+        "tags": [
+          "admin · referrals"
+        ]
+      }
+    },
+    "/v1/admin/referrals/{id}/void": {
+      "post": {
+        "operationId": "AdminReferralsController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReferralDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancels a referral: no reward is issued, and an unused reward code is switched off.",
+        "tags": [
+          "admin · referrals"
+        ]
+      }
+    },
+    "/v1/orders/{id}/rating": {
+      "put": {
+        "operationId": "OrderRatingController_rate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderRatingDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rates a delivered order 1–5 stars, or changes the rating, for 14 days after delivery. NOT_FOUND for someone else's\norder; ORDER_NOT_DELIVERED (409) before delivery; RATING_CLOSED (409) after the window.",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/admin/ratings": {
+      "get": {
+        "operationId": "AdminRatingsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Rated on or after (IST date)",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Rated on or before (IST date, inclusive)",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxStars",
+            "required": false,
+            "in": "query",
+            "description": "Only ratings of this many stars or fewer, e.g. 3 for the low list",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "type": "number"
+            }
+          },
+          {
+            "name": "driverId",
+            "required": false,
+            "in": "query",
+            "description": "Only orders this partner picked up or delivered",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRatingPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ratings, newest first, with the average over the filtered set.",
+        "tags": [
+          "admin · ratings"
+        ]
+      }
+    },
+    "/v1/admin/insights": {
+      "get": {
+        "operationId": "InsightsController_insights",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "IST date, inclusive",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "IST date, inclusive; at most 180 days after from",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Repeat and lapsed customers, on-time rates, localities, sign-up funnel and ratings for an IST date range (≤ 180 days).",
+        "tags": [
+          "admin · insights"
+        ]
+      }
+    },
+    "/v1/admin/insights/lapsed": {
+      "get": {
+        "operationId": "InsightsController_lapsed",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "description": "Last order at least this many days ago",
+            "schema": {
+              "example": 30,
+              "type": "number",
+              "enum": [
+                30,
+                60,
+                90
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LapsedCustomerPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customers whose last order was at least `days` ago, longest ago first, with their phone to call.",
+        "tags": [
+          "admin · insights"
+        ]
+      }
+    },
     "/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_dashboard",
@@ -4448,7 +5047,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserDto"
+                  "$ref": "#/components/schemas/CustomerDetailDto"
                 }
               }
             }
@@ -4958,6 +5557,14 @@
             "type": "boolean",
             "description": "False until the customer has entered a name."
           },
+          "offersPush": {
+            "type": "boolean",
+            "description": "Offers and news pushes are on. Order updates are always sent."
+          },
+          "isTest": {
+            "type": "boolean",
+            "description": "Admin view only: a staff or test account, left out of Insights."
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -4972,6 +5579,7 @@
           "role",
           "isActive",
           "isProfileComplete",
+          "offersPush",
           "createdAt"
         ]
       },
@@ -5297,6 +5905,14 @@
             "type": "boolean",
             "description": "False until the customer has entered a name."
           },
+          "offersPush": {
+            "type": "boolean",
+            "description": "Offers and news pushes are on. Order updates are always sent."
+          },
+          "isTest": {
+            "type": "boolean",
+            "description": "Admin view only: a staff or test account, left out of Insights."
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -5320,6 +5936,7 @@
           "role",
           "isActive",
           "isProfileComplete",
+          "offersPush",
           "createdAt"
         ]
       },
@@ -5341,6 +5958,35 @@
             "description": "Customers only, and only while they have no sign-in number. Any common Indian format; stored as +91XXXXXXXXXX without an SMS code."
           }
         }
+      },
+      "NotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "boolean",
+            "description": "Offers and news (campaign pushes)."
+          },
+          "orderUpdates": {
+            "type": "boolean",
+            "description": "Always true"
+          }
+        },
+        "required": [
+          "offers",
+          "orderUpdates"
+        ]
+      },
+      "UpdateNotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "boolean",
+            "description": "Offers and news pushes on or off"
+          }
+        },
+        "required": [
+          "offers"
+        ]
       },
       "DevicePlatform": {
         "type": "string",
@@ -5905,6 +6551,16 @@
           "isActive": {
             "type": "boolean"
           },
+          "turnaroundHours": {
+            "type": "number",
+            "description": "Effective turnaround in hours: the category's own value, or the business-wide minimum when it has none.",
+            "example": 48
+          },
+          "customTurnaroundHours": {
+            "type": "number",
+            "nullable": true,
+            "description": "The category's own turnaround, null when it follows the business-wide minimum. For the admin form."
+          },
           "items": {
             "type": "array",
             "items": {
@@ -5919,6 +6575,8 @@
           "imageUrl",
           "sortOrder",
           "isActive",
+          "turnaroundHours",
+          "customTurnaroundHours",
           "items"
         ]
       },
@@ -5944,6 +6602,14 @@
           "isActive": {
             "type": "boolean",
             "default": true
+          },
+          "turnaroundHours": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 168,
+            "example": 48,
+            "description": "Hours from pickup to the earliest delivery for this service. Null = the business-wide minimum turnaround."
           }
         },
         "required": [
@@ -5973,6 +6639,14 @@
           "isActive": {
             "type": "boolean",
             "default": true
+          },
+          "turnaroundHours": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 168,
+            "example": 48,
+            "description": "Hours from pickup to the earliest delivery for this service. Null = the business-wide minimum turnaround."
           }
         }
       },
@@ -6094,6 +6768,15 @@
           "FLAT"
         ]
       },
+      "PromotionKind": {
+        "type": "string",
+        "enum": [
+          "PUBLIC",
+          "REFERRAL_FRIEND",
+          "REFERRAL_REWARD"
+        ],
+        "description": "PUBLIC: an ordinary code. REFERRAL_FRIEND: the system REFERRAL discount (never listed to customers).\nREFERRAL_REWARD: a referrer's personal code; customers only ever see their own."
+      },
       "PromotionDto": {
         "type": "object",
         "properties": {
@@ -6158,6 +6841,18 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "kind": {
+            "description": "PUBLIC: an ordinary code. REFERRAL_FRIEND: the system REFERRAL discount (never listed to customers).\nREFERRAL_REWARD: a referrer's personal code; customers only ever see their own.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PromotionKind"
+              }
+            ]
+          },
+          "isPersonal": {
+            "type": "boolean",
+            "description": "True for a personal reward code: only its owner can use it."
           }
         },
         "required": [
@@ -6176,7 +6871,9 @@
           "validFrom",
           "validTo",
           "imageUrl",
-          "isActive"
+          "isActive",
+          "kind",
+          "isPersonal"
         ]
       },
       "CreatePromotionDto": {
@@ -6508,6 +7205,12 @@
           "promoCode": {
             "type": "string",
             "example": "FIRST50"
+          },
+          "referralCode": {
+            "type": "string",
+            "example": "RAVI7K2Q",
+            "maxLength": 32,
+            "description": "A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded."
           }
         },
         "required": [
@@ -6601,6 +7304,21 @@
           },
           "canPlaceOrder": {
             "type": "boolean"
+          },
+          "referralApplied": {
+            "type": "boolean",
+            "description": "The friend's referral discount is in discountPaise. False when no code was sent, it was unusable, or a promo code replaced it."
+          },
+          "referralError": {
+            "nullable": true,
+            "description": "Why the referral code was not used. Never blocks the order (canPlaceOrder ignores it).",
+            "enum": [
+              "REFERRAL_NOT_FOUND",
+              "REFERRAL_SELF",
+              "REFERRAL_NOT_FIRST_ORDER",
+              "REFERRAL_PHONE_USED"
+            ],
+            "type": "string"
           }
         },
         "required": [
@@ -6614,7 +7332,9 @@
           "promoError",
           "promoShortfallPaise",
           "minOrderShortfallPaise",
-          "canPlaceOrder"
+          "canPlaceOrder",
+          "referralApplied",
+          "referralError"
         ]
       },
       "PaymentMethod": {
@@ -6636,6 +7356,12 @@
           "promoCode": {
             "type": "string",
             "example": "FIRST50"
+          },
+          "referralCode": {
+            "type": "string",
+            "example": "RAVI7K2Q",
+            "maxLength": 32,
+            "description": "A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded."
           },
           "pickupDate": {
             "type": "string",
@@ -7160,6 +7886,74 @@
           "capturedAt"
         ]
       },
+      "OrderRatingDto": {
+        "type": "object",
+        "properties": {
+          "stars": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stars",
+          "comment",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "OrderIntakeDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "example": 14
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "photoUrls": {
+            "description": "Full-size photo URLs, oldest first.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recordedBy": {
+            "nullable": true,
+            "description": "Staff member who recorded it. Admin view only.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "note",
+          "photoUrls",
+          "recordedAt"
+        ]
+      },
       "OrderDto": {
         "type": "object",
         "properties": {
@@ -7402,6 +8196,44 @@
             "type": "string",
             "nullable": true,
             "description": "Staff view only: why a phone order was booked into a pickup window that was already full. Null when there was room."
+          },
+          "referralCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "The friend's referral code this (first) order was booked with."
+          },
+          "turnaroundHours": {
+            "type": "number",
+            "nullable": true,
+            "description": "Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2."
+          },
+          "deliveryTooSoon": {
+            "type": "boolean",
+            "description": "Admin view only: the booked delivery is now sooner than the turnaround allows (items were changed after booking).\nStaff should move it; nothing is moved automatically."
+          },
+          "rating": {
+            "nullable": true,
+            "description": "The customer's rating. Null until rated. Customer and admin views (null for partners).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderRatingDto"
+              }
+            ]
+          },
+          "canRate": {
+            "type": "boolean",
+            "description": "Customer view: the order can be rated or re-rated now (delivered within the last 14 days)."
+          },
+          "intake": {
+            "nullable": true,
+            "description": "Pieces and photos recorded at pickup. Null until staff record them.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderIntakeDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7445,7 +8277,12 @@
           "reschedulesRemaining",
           "canReschedule",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "referralCode",
+          "turnaroundHours",
+          "rating",
+          "canRate",
+          "intake"
         ]
       },
       "OrderPageDto": {
@@ -7530,6 +8367,12 @@
           "promoCode": {
             "type": "string",
             "example": "FIRST50"
+          },
+          "referralCode": {
+            "type": "string",
+            "example": "RAVI7K2Q",
+            "maxLength": 32,
+            "description": "A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded."
           },
           "pickupDate": {
             "type": "string",
@@ -7649,6 +8492,35 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "RecordIntakeDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 14,
+            "description": "Pieces counted at pickup"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "1 shirt has a torn pocket"
+          },
+          "photoKeys": {
+            "maxItems": 5,
+            "description": "Keys returned by POST /v1/admin/uploads/intake-photos, not yet on another order. Replaces the saved photos.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "photoKeys"
         ]
       },
       "ItemEditPreviewDto": {
@@ -8136,6 +9008,23 @@
           "width",
           "height",
           "bytes"
+        ]
+      },
+      "IntakePhotoUploadDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Storage key to send in photoKeys"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public URL, for a thumbnail"
+          }
+        },
+        "required": [
+          "key",
+          "url"
         ]
       },
       "LedgerKind": {
@@ -9146,6 +10035,773 @@
           "body"
         ]
       },
+      "ReferralRewardDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "THANKS-7K2Q"
+          },
+          "discountPaise": {
+            "type": "number"
+          },
+          "validTo": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When an order used it; null while it is still available."
+          }
+        },
+        "required": [
+          "code",
+          "discountPaise",
+          "validTo",
+          "usedAt"
+        ]
+      },
+      "MyReferralDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "RAVI7K2Q"
+          },
+          "shareUrl": {
+            "type": "string",
+            "example": "https://irondost.in/r/RAVI7K2Q"
+          },
+          "shareText": {
+            "type": "string",
+            "description": "Ready-made message for the share sheet (includes the link)."
+          },
+          "friendDiscountPaise": {
+            "type": "number",
+            "description": "What the friend gets off their first order, in paise.",
+            "example": 5000
+          },
+          "friendMinOrderPaise": {
+            "type": "number",
+            "description": "The friend's first order must be at least this much (items total), in paise.",
+            "example": 20000
+          },
+          "rewardPaise": {
+            "type": "number",
+            "description": "What the customer earns per friend, in paise.",
+            "example": 5000
+          },
+          "joined": {
+            "type": "number",
+            "description": "Friends who placed a first order with the code (not voided)."
+          },
+          "rewarded": {
+            "type": "number",
+            "description": "Friends whose first order was delivered, so a reward code was issued."
+          },
+          "rewards": {
+            "description": "Reward codes issued to the customer, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferralRewardDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "shareUrl",
+          "shareText",
+          "friendDiscountPaise",
+          "friendMinOrderPaise",
+          "rewardPaise",
+          "joined",
+          "rewarded",
+          "rewards"
+        ]
+      },
+      "ReferralStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "QUALIFIED",
+          "REWARDED",
+          "VOID"
+        ]
+      },
+      "ReferralPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone"
+        ]
+      },
+      "ReferralOrderRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "totalPaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "totalPaise"
+        ]
+      },
+      "AdminReferralDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralStatus"
+              }
+            ]
+          },
+          "referrer": {
+            "$ref": "#/components/schemas/ReferralPersonDto"
+          },
+          "friend": {
+            "$ref": "#/components/schemas/ReferralPersonDto"
+          },
+          "firstOrder": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralOrderRefDto"
+              }
+            ]
+          },
+          "rewardCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "The referrer's reward code, once issued."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "rewardedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "status",
+          "referrer",
+          "friend",
+          "firstOrder",
+          "rewardCode",
+          "createdAt",
+          "rewardedAt"
+        ]
+      },
+      "AdminReferralPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReferralDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
+      "RateOrderDto": {
+        "type": "object",
+        "properties": {
+          "stars": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Crisp ironing, on time"
+          }
+        },
+        "required": [
+          "stars"
+        ]
+      },
+      "RatingPartyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminRatingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "stars": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "customer": {
+            "$ref": "#/components/schemas/RatingPartyDto"
+          },
+          "pickupDriver": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RatingPartyDto"
+              }
+            ]
+          },
+          "deliveryDriver": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RatingPartyDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "orderNumber",
+          "stars",
+          "comment",
+          "customer",
+          "pickupDriver",
+          "deliveryDriver",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminRatingPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRatingDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "averageStars": {
+            "type": "number",
+            "nullable": true,
+            "description": "Average stars over every rating matching the filters (not just this page). Null when there are none."
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "averageStars"
+        ]
+      },
+      "LapsedCountsDto": {
+        "type": "object",
+        "properties": {
+          "days30": {
+            "type": "number",
+            "description": "Last order 30–59 days ago"
+          },
+          "days60": {
+            "type": "number",
+            "description": "Last order 60–89 days ago"
+          },
+          "days90": {
+            "type": "number",
+            "description": "Last order 90 or more days ago"
+          }
+        },
+        "required": [
+          "days30",
+          "days60",
+          "days90"
+        ]
+      },
+      "CustomerInsightsDto": {
+        "type": "object",
+        "properties": {
+          "newCustomers": {
+            "type": "number",
+            "description": "Customers who signed up in the range."
+          },
+          "activeCustomers": {
+            "type": "number",
+            "description": "Customers with an order in the range."
+          },
+          "repeatCustomers": {
+            "type": "number",
+            "description": "Of the active customers, those with 2 or more non-cancelled orders ever."
+          },
+          "repeatRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "repeatCustomers / activeCustomers, 0–1. Null when there were no active customers."
+          },
+          "medianDaysBetweenOrders": {
+            "type": "number",
+            "nullable": true,
+            "description": "Median days between consecutive orders of the same customer (orders in the range). Null with too little data."
+          },
+          "lapsed": {
+            "description": "As of today, regardless of the range.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LapsedCountsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "newCustomers",
+          "activeCustomers",
+          "repeatCustomers",
+          "repeatRate",
+          "medianDaysBetweenOrders",
+          "lapsed"
+        ]
+      },
+      "OnTimeRateDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Legs counted (picked up / delivered in the range)."
+          },
+          "onTime": {
+            "type": "number"
+          },
+          "rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "onTime / total, 0–1. Null when total is 0."
+          }
+        },
+        "required": [
+          "total",
+          "onTime",
+          "rate"
+        ]
+      },
+      "PartnerOnTimeDto": {
+        "type": "object",
+        "properties": {
+          "driverId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "pickup": {
+            "$ref": "#/components/schemas/OnTimeRateDto"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/OnTimeRateDto"
+          }
+        },
+        "required": [
+          "driverId",
+          "name",
+          "pickup",
+          "delivery"
+        ]
+      },
+      "OnTimeInsightsDto": {
+        "type": "object",
+        "properties": {
+          "pickup": {
+            "description": "Picked up by the end of the booked pickup window.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnTimeRateDto"
+              }
+            ]
+          },
+          "delivery": {
+            "description": "Delivered by the end of the booked delivery window.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnTimeRateDto"
+              }
+            ]
+          },
+          "partners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerOnTimeDto"
+            }
+          }
+        },
+        "required": [
+          "pickup",
+          "delivery",
+          "partners"
+        ]
+      },
+      "LocalityInsightDto": {
+        "type": "object",
+        "properties": {
+          "pincode": {
+            "type": "string",
+            "example": "500081"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true,
+            "example": "Madhapur"
+          },
+          "orders": {
+            "type": "number"
+          },
+          "revenuePaise": {
+            "type": "number",
+            "description": "Sum of order totals, in paise."
+          },
+          "averageBasketPaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "pincode",
+          "area",
+          "orders",
+          "revenuePaise",
+          "averageBasketPaise"
+        ]
+      },
+      "FunnelInsightsDto": {
+        "type": "object",
+        "properties": {
+          "signedUp": {
+            "type": "number"
+          },
+          "savedAddress": {
+            "type": "number"
+          },
+          "placedOrder": {
+            "type": "number"
+          },
+          "delivered": {
+            "type": "number"
+          },
+          "secondOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "signedUp",
+          "savedAddress",
+          "placedOrder",
+          "delivered",
+          "secondOrder"
+        ]
+      },
+      "PartnerRatingDto": {
+        "type": "object",
+        "properties": {
+          "driverId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "count": {
+            "type": "number",
+            "description": "Ratings of orders this partner picked up or delivered."
+          },
+          "averageStars": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "driverId",
+          "name",
+          "count",
+          "averageStars"
+        ]
+      },
+      "LowRatingDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "stars": {
+            "type": "number"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "stars",
+          "comment",
+          "customerName",
+          "createdAt"
+        ]
+      },
+      "RatingInsightsDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "averageStars": {
+            "type": "number",
+            "nullable": true
+          },
+          "distribution": {
+            "description": "Count per star, index 0 = 1★ … index 4 = 5★.",
+            "minItems": 5,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "partners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerRatingDto"
+            }
+          },
+          "low": {
+            "description": "The last 20 ratings of 3★ or fewer, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LowRatingDto"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "averageStars",
+          "distribution",
+          "partners",
+          "low"
+        ]
+      },
+      "InsightsDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "customers": {
+            "$ref": "#/components/schemas/CustomerInsightsDto"
+          },
+          "onTime": {
+            "$ref": "#/components/schemas/OnTimeInsightsDto"
+          },
+          "localities": {
+            "description": "Busiest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalityInsightDto"
+            }
+          },
+          "funnel": {
+            "$ref": "#/components/schemas/FunnelInsightsDto"
+          },
+          "ratings": {
+            "$ref": "#/components/schemas/RatingInsightsDto"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "customers",
+          "onTime",
+          "localities",
+          "funnel",
+          "ratings",
+          "generatedAt"
+        ]
+      },
+      "LapsedCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderCount": {
+            "type": "number"
+          },
+          "lastOrderAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastOrderNumber": {
+            "type": "string"
+          },
+          "lastOrderPincode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "orderCount",
+          "lastOrderAt",
+          "lastOrderNumber"
+        ]
+      },
+      "LapsedCustomerPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LapsedCustomerDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
       "DashboardDto": {
         "type": "object",
         "properties": {
@@ -9346,6 +11002,14 @@
             "type": "boolean",
             "description": "False until the customer has entered a name."
           },
+          "offersPush": {
+            "type": "boolean",
+            "description": "Offers and news pushes are on. Order updates are always sent."
+          },
+          "isTest": {
+            "type": "boolean",
+            "description": "Admin view only: a staff or test account, left out of Insights."
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -9368,6 +11032,7 @@
           "role",
           "isActive",
           "isProfileComplete",
+          "offersPush",
           "createdAt",
           "orderCount",
           "lastOrderAt"
@@ -9397,6 +11062,117 @@
           "page",
           "pageSize",
           "total"
+        ]
+      },
+      "ReferredByDto": {
+        "type": "object",
+        "properties": {
+          "referralId": {
+            "type": "string"
+          },
+          "referrerId": {
+            "type": "string"
+          },
+          "referrerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "referrerPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "referralId",
+          "referrerId",
+          "referrerName",
+          "referrerPhone",
+          "code",
+          "status"
+        ]
+      },
+      "CustomerDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "The number to call: the sign-in number, or the one typed at checkout. Null until a Google customer adds one.",
+            "example": "+919876543210"
+          },
+          "phoneVerified": {
+            "type": "boolean",
+            "description": "True when the number signs the user in (confirmed by an SMS code); false when a customer typed it at checkout."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isProfileComplete": {
+            "type": "boolean",
+            "description": "False until the customer has entered a name."
+          },
+          "offersPush": {
+            "type": "boolean",
+            "description": "Offers and news pushes are on. Order updates are always sent."
+          },
+          "isTest": {
+            "type": "boolean",
+            "description": "Admin view only: a staff or test account, left out of Insights."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "referredBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferredByDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "phoneVerified",
+          "name",
+          "email",
+          "role",
+          "isActive",
+          "isProfileComplete",
+          "offersPush",
+          "createdAt",
+          "referredBy"
         ]
       },
       "CreateCustomerDto": {
@@ -9437,6 +11213,10 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "isTest": {
+            "type": "boolean",
+            "description": "A staff or test account: left out of Insights"
           }
         }
       },

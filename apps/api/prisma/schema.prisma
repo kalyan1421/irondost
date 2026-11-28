@@ -133,6 +133,23 @@ enum DiscountType {
   FLAT
 }
 
+/// Referral lifecycle: PENDING once the friend's first order is placed, REWARDED when it is delivered and the referrer's
+/// code was issued, VOID when staff cancelled it (or the referrer is gone). QUALIFIED is reserved (delivered, reward pending).
+enum ReferralStatus {
+  PENDING
+  QUALIFIED
+  REWARDED
+  VOID
+}
+
+/// PUBLIC: an ordinary code listed in Offers. REFERRAL_FRIEND: the system `REFERRAL` discount applied through a friend's
+/// code (never listed). REFERRAL_REWARD: a personal single-use code for a referrer (ownerId), shown only to its owner.
+enum PromotionKind {
+  PUBLIC
+  REFERRAL_FRIEND
+  REFERRAL_REWARD
+}
+
 enum DevicePlatform {
   ANDROID
   IOS
@@ -175,6 +192,12 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
   deletedAt    DateTime? @map("deleted_at")
+  /// The customer's own invite code (e.g. RAVI7K2Q), generated on first GET /me/referral.
+  referralCode String?   @unique @map("referral_code")
+  /// Offers and news pushes (campaigns). Order, payment, issue and referral-reward pushes ignore it.
+  offersPush   Boolean   @default(true) @map("offers_push")
+  /// Staff or test account: left out of Insights.
+  isTest       Boolean   @default(false) @map("is_test")
 
   driver               DriverProfile?
   addresses            Address[]
@@ -199,6 +222,14 @@ model User {
   pushDeliveries       PushDelivery[]      @relation("PushDeliveryUser")
   pushFollowUps        PushDelivery[]      @relation("PushDeliveryHandler")
   areaInterests        AreaInterest[]
+  referralsMade        Referral[]          @relation("ReferralReferrer")
+  referredBy           Referral?           @relation("ReferralReferred")
+  ownPromotions        Promotion[]         @relation("PromotionOwner")
+  ratingsGiven         OrderRating[]       @relation("RatingCustomer")
+  ratingsAsPickup      OrderRating[]       @relation("RatingPickupDriver")
+  ratingsAsDelivery    OrderRating[]       @relation("RatingDeliveryDriver")
+  intakesRecorded      Order[]             @relation("OrderIntakeBy")
+  intakePhotos         OrderIntakePhoto[]
 
   @@index([role, isActive])
   @@map("users")
@@ -271,14 +302,16 @@ model Address {
 // ───────────────────────────── Catalog ─────────────────────────────
 
 model CatalogCategory {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String
-  slug      String   @unique
-  imageUrl  String?  @map("image_url")
-  sortOrder Int      @default(0) @map("sort_order")
-  isActive  Boolean  @default(true) @map("is_active")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String
+  slug            String   @unique
+  imageUrl        String?  @map("image_url")
+  sortOrder       Int      @default(0) @map("sort_order")
+  isActive        Boolean  @default(true) @map("is_active")
+  /// Hours from pickup to the earliest delivery for this service (CHECK 1..168). Null = BusinessSettings.minTurnaroundHours.
+  turnaroundHours Int?     @map("turnaround_hours")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
   items CatalogItem[]
 
@@ -308,28 +341,34 @@ model CatalogItem {
 }
 
 model Promotion {
-  id               String       @id @default(uuid()) @db.Uuid
+  id               String        @id @default(uuid()) @db.Uuid
   /// Uppercase promo code, unique.
-  code             String       @unique
+  code             String        @unique
   title            String
   description      String?
-  discountType     DiscountType @map("discount_type")
+  discountType     DiscountType  @map("discount_type")
   /// PERCENT: 1–100. FLAT: amount in paise.
-  discountValue    Int          @map("discount_value")
-  minOrderPaise    Int          @default(0) @map("min_order_paise")
-  maxDiscountPaise Int?         @map("max_discount_paise")
-  perCustomerLimit Int?         @map("per_customer_limit")
+  discountValue    Int           @map("discount_value")
+  minOrderPaise    Int           @default(0) @map("min_order_paise")
+  maxDiscountPaise Int?          @map("max_discount_paise")
+  perCustomerLimit Int?          @map("per_customer_limit")
   /// How many times the code can be used across all customers (cancelled orders do not count). Null = no cap.
-  maxRedemptions   Int?         @map("max_redemptions")
-  validFrom        DateTime     @map("valid_from")
-  validTo          DateTime     @map("valid_to")
-  imageUrl         String?      @map("image_url")
-  isActive         Boolean      @default(true) @map("is_active")
-  createdAt        DateTime     @default(now()) @map("created_at")
-  updatedAt        DateTime     @updatedAt @map("updated_at")
+  maxRedemptions   Int?          @map("max_redemptions")
+  validFrom        DateTime      @map("valid_from")
+  validTo          DateTime      @map("valid_to")
+  imageUrl         String?       @map("image_url")
+  isActive         Boolean       @default(true) @map("is_active")
+  kind             PromotionKind @default(PUBLIC)
+  /// Personal reward code: only this customer may use it, and it is hidden from everyone else.
+  ownerId          String?       @map("owner_id") @db.Uuid
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
 
-  orders Order[]
+  owner          User?     @relation("PromotionOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  orders         Order[]
+  rewardReferral Referral? @relation("ReferralReward")
 
+  @@index([ownerId])
   @@map("promotions")
 }
 
@@ -416,6 +455,16 @@ model Order {
   /// Why staff booked this order into a pickup window that was already full. Null when there was room.
   capacityOverrideReason String? @map("capacity_override_reason")
 
+  /// The friend's referral code this order was booked with (the customer's first order). Null otherwise.
+  referralCode    String?   @map("referral_code")
+  /// Turnaround the order was booked under: max over its categories. Recomputed when items change. Null on older orders.
+  turnaroundHours Int?      @map("turnaround_hours")
+  /// Pieces counted at pickup (intake receipt), with an optional note. CHECK >= 0.
+  intakeCount     Int?      @map("intake_count")
+  intakeNote      String?   @map("intake_note")
+  intakeAt        DateTime? @map("intake_at")
+  intakeById      String?   @map("intake_by_id") @db.Uuid
+
   cancelReason String?   @map("cancel_reason")
   pickedUpAt   DateTime? @map("picked_up_at")
   deliveredAt  DateTime? @map("delivered_at")
@@ -430,6 +479,7 @@ model Order {
   pickupAddressRef   Address?   @relation("PickupAddress", fields: [pickupAddressId], references: [id], onDelete: SetNull)
   deliveryAddressRef Address?   @relation("DeliveryAddress", fields: [deliveryAddressId], references: [id], onDelete: SetNull)
   promotion          Promotion? @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  intakeBy           User?      @relation("OrderIntakeBy", fields: [intakeById], references: [id], onDelete: SetNull)
 
   items          OrderItem[]
   events         OrderEvent[]
@@ -439,7 +489,10 @@ model Order {
   adjustments    OrderAdjustment[]
   issues         OrderIssue[]
   carePhotos     OrderCarePhoto[]
-  revision       Int               @default(0)
+  intakePhotos   OrderIntakePhoto[]
+  rating         OrderRating?
+  referral       Referral?          @relation("ReferralFirstOrder")
+  revision       Int                @default(0)
   pushDeliveries PushDelivery[]
 
   @@unique([customerId, idempotencyKey])
@@ -448,6 +501,7 @@ model Order {
   @@index([pickupDriverId, status])
   @@index([deliveryDriverId, status])
   @@index([createdAt(sort: Desc)])
+  @@index([deliveredAt])
   @@map("orders")
 }
 
@@ -882,4 +936,69 @@ model Campaign {
 
   @@index([createdAt(sort: Desc)])
   @@map("campaigns")
+}
+
+// ───────────────────────────── Release 2.2 ─────────────────────────────
+
+/// A friend who booked their first order with a customer's referral code. One per referred customer and per phone.
+model Referral {
+  id                String         @id @default(uuid()) @db.Uuid
+  referrerId        String         @map("referrer_id") @db.Uuid
+  referredId        String         @unique @map("referred_id") @db.Uuid
+  /// SHA-256 of the friend's E.164 number; survives account deletion so a phone earns one reward only.
+  referredPhoneHash String         @unique @map("referred_phone_hash")
+  code              String
+  firstOrderId      String?        @unique @map("first_order_id") @db.Uuid
+  status            ReferralStatus @default(PENDING)
+  rewardPromotionId String?        @unique @map("reward_promotion_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at")
+  rewardedAt        DateTime?      @map("rewarded_at")
+
+  referrer        User       @relation("ReferralReferrer", fields: [referrerId], references: [id], onDelete: Restrict)
+  referred        User       @relation("ReferralReferred", fields: [referredId], references: [id], onDelete: Restrict)
+  firstOrder      Order?     @relation("ReferralFirstOrder", fields: [firstOrderId], references: [id], onDelete: SetNull)
+  rewardPromotion Promotion? @relation("ReferralReward", fields: [rewardPromotionId], references: [id], onDelete: SetNull)
+
+  @@index([referrerId])
+  @@map("referrals")
+}
+
+/// The customer's 1–5 star rating of a delivered order. Partner ids are snapshots for per-partner averages.
+model OrderRating {
+  id               String   @id @default(uuid()) @db.Uuid
+  orderId          String   @unique @map("order_id") @db.Uuid
+  customerId       String   @map("customer_id") @db.Uuid
+  /// CHECK 1..5
+  stars            Int
+  /// CHECK length <= 500
+  comment          String?
+  pickupDriverId   String?  @map("pickup_driver_id") @db.Uuid
+  deliveryDriverId String?  @map("delivery_driver_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  order          Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customer       User  @relation("RatingCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  pickupDriver   User? @relation("RatingPickupDriver", fields: [pickupDriverId], references: [id], onDelete: SetNull)
+  deliveryDriver User? @relation("RatingDeliveryDriver", fields: [deliveryDriverId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([stars])
+  @@map("order_ratings")
+}
+
+/// Photos staff take of the clothes at pickup (intake receipt). Stored like care photos; order_id is null between
+/// upload and save.
+model OrderIntakePhoto {
+  id           String   @id @default(uuid()) @db.Uuid
+  orderId      String?  @map("order_id") @db.Uuid
+  uploadedById String   @map("uploaded_by_id") @db.Uuid
+  key          String   @unique
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  order      Order? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  uploadedBy User   @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_intake_photos")
 }

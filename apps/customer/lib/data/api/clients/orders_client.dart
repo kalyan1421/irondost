@@ -8,11 +8,15 @@ import 'package:retrofit/retrofit.dart';
 import '../models/cancel_order_dto.dart';
 import '../models/order_dto.dart';
 import '../models/order_page_dto.dart';
+import '../models/order_rating_dto.dart';
 import '../models/place_order_dto.dart';
 import '../models/quote_dto.dart';
 import '../models/quote_request_dto.dart';
+import '../models/rate_order_dto.dart';
 import '../models/reschedule_order_dto.dart';
 import '../models/scope.dart';
+import '../models/slot_option_dto.dart';
+import '../models/time_slot.dart';
 
 part 'orders_client.g.dart';
 
@@ -44,6 +48,18 @@ abstract class OrdersClient {
   @GET('/v1/orders/{id}')
   Future<OrderDto> ordersControllerGet({
     @Path('id') required String id,
+  });
+
+  /// Delivery windows for moving this order: they follow the given (new) pickup by the order's own turnaround (the slowest.
+  /// service in it), not the basket-free default. Use when rescheduling.
+  ///
+  /// [pickupDate] - The (new) pickup date the delivery must follow.
+  @GET('/v1/orders/{id}/delivery-slots')
+  Future<List<SlotOptionDto>> ordersControllerDeliverySlots({
+    @Path('id') required String id,
+    @Query('pickupDate') required String pickupDate,
+    @Query('pickupSlot') required TimeSlot pickupSlot,
+    @Query('days') num? days = 7,
   });
 
   @POST('/v1/orders/{id}/adjustments/{adjustmentId}/approve')
@@ -80,5 +96,13 @@ abstract class OrdersClient {
   Future<OrderDto> ordersControllerCancel({
     @Path('id') required String id,
     @Body() required CancelOrderDto body,
+  });
+
+  /// Rates a delivered order 1–5 stars, or changes the rating, for 14 days after delivery. NOT_FOUND for someone else's.
+  /// order; ORDER_NOT_DELIVERED (409) before delivery; RATING_CLOSED (409) after the window.
+  @PUT('/v1/orders/{id}/rating')
+  Future<OrderRatingDto> orderRatingControllerRate({
+    @Path('id') required String id,
+    @Body() required RateOrderDto body,
   });
 }

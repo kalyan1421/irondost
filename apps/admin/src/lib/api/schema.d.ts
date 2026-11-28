@@ -153,6 +153,24 @@ export interface paths {
         patch: operations["UsersController_update"];
         trace?: never;
     };
+    "/v1/me/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which pushes the customer gets. */
+        get: operations["UsersController_notificationSettings"];
+        /** Turns offers and news pushes on or off. Order updates are always sent. */
+        put: operations["UsersController_updateNotificationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/devices": {
         parameters: {
             query?: never;
@@ -535,6 +553,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{id}/delivery-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Delivery windows for moving this order: they follow the given (new) pickup by the order's own turnaround (the slowest
+         *     service in it), not the basket-free default. Use when rescheduling.
+         */
+        get: operations["OrdersController_deliverySlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{id}/adjustments/{adjustmentId}/approve": {
         parameters: {
             query?: never;
@@ -696,6 +734,27 @@ export interface paths {
         };
         get?: never;
         put: operations["AdminOrdersController_updateItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Records what was counted at pickup: pieces, an optional note and up to 5 photos (keys from
+         *     POST /v1/admin/uploads/intake-photos). Allowed from PICKUP_ASSIGNED to PROCESSING; saving again replaces it.
+         *     The customer is told the first time.
+         */
+        put: operations["AdminOrdersController_recordIntake"];
         post?: never;
         delete?: never;
         options?: never;
@@ -927,6 +986,26 @@ export interface paths {
         put?: never;
         /** Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl. */
         post: operations["UploadsController_uploadImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/uploads/intake-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
+         *     order with PUT /v1/admin/orders/:id/intake. Unattached photos are removed after a day.
+         */
+        post: operations["IntakeUploadsController_uploadIntakePhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1421,6 +1500,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/referral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The customer's invite code (created on first call), share link and text, and the reward codes earned so far. */
+        get: operations["MyReferralController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Referrals, newest first. */
+        get: operations["AdminReferralsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/referrals/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a referral: no reward is issued, and an unused reward code is switched off. */
+        post: operations["AdminReferralsController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Rates a delivered order 1–5 stars, or changes the rating, for 14 days after delivery. NOT_FOUND for someone else's
+         *     order; ORDER_NOT_DELIVERED (409) before delivery; RATING_CLOSED (409) after the window.
+         */
+        put: operations["OrderRatingController_rate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ratings, newest first, with the average over the filtered set. */
+        get: operations["AdminRatingsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Repeat and lapsed customers, on-time rates, localities, sign-up funnel and ratings for an IST date range (≤ 180 days). */
+        get: operations["InsightsController_insights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/insights/lapsed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customers whose last order was at least `days` ago, longest ago first, with their phone to call. */
+        get: operations["InsightsController_lapsed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -1596,6 +1797,10 @@ export interface components {
             isActive: boolean;
             /** @description False until the customer has entered a name. */
             isProfileComplete: boolean;
+            /** @description Offers and news pushes are on. Order updates are always sent. */
+            offersPush: boolean;
+            /** @description Admin view only: a staff or test account, left out of Insights. */
+            isTest?: boolean;
             /** Format: date-time */
             createdAt: string;
         };
@@ -1702,6 +1907,10 @@ export interface components {
             isActive: boolean;
             /** @description False until the customer has entered a name. */
             isProfileComplete: boolean;
+            /** @description Offers and news pushes are on. Order updates are always sent. */
+            offersPush: boolean;
+            /** @description Admin view only: a staff or test account, left out of Insights. */
+            isTest?: boolean;
             /** Format: date-time */
             createdAt: string;
             driver?: components["schemas"]["DriverProfileDto"] | null;
@@ -1716,6 +1925,16 @@ export interface components {
              * @example 9876543210
              */
             phone?: string;
+        };
+        NotificationSettingsDto: {
+            /** @description Offers and news (campaign pushes). */
+            offers: boolean;
+            /** @description Always true */
+            orderUpdates: boolean;
+        };
+        UpdateNotificationSettingsDto: {
+            /** @description Offers and news pushes on or off */
+            offers: boolean;
         };
         /** @enum {string} */
         DevicePlatform: "ANDROID" | "IOS" | "WEB";
@@ -1887,6 +2106,13 @@ export interface components {
             imageUrl: string | null;
             sortOrder: number;
             isActive: boolean;
+            /**
+             * @description Effective turnaround in hours: the category's own value, or the business-wide minimum when it has none.
+             * @example 48
+             */
+            turnaroundHours: number;
+            /** @description The category's own turnaround, null when it follows the business-wide minimum. For the admin form. */
+            customTurnaroundHours: number | null;
             items: components["schemas"]["CatalogItemDto"][];
         };
         CreateCategoryDto: {
@@ -1899,6 +2125,11 @@ export interface components {
             sortOrder?: number;
             /** @default true */
             isActive?: boolean;
+            /**
+             * @description Hours from pickup to the earliest delivery for this service. Null = the business-wide minimum turnaround.
+             * @example 48
+             */
+            turnaroundHours?: number | null;
         };
         UpdateCategoryDto: {
             /** @example Ironing */
@@ -1910,6 +2141,11 @@ export interface components {
             sortOrder?: number;
             /** @default true */
             isActive?: boolean;
+            /**
+             * @description Hours from pickup to the earliest delivery for this service. Null = the business-wide minimum turnaround.
+             * @example 48
+             */
+            turnaroundHours?: number | null;
         };
         CreateItemDto: {
             categoryId: string;
@@ -1963,6 +2199,12 @@ export interface components {
         };
         /** @enum {string} */
         DiscountType: "PERCENT" | "FLAT";
+        /**
+         * @description PUBLIC: an ordinary code. REFERRAL_FRIEND: the system REFERRAL discount (never listed to customers).
+         *     REFERRAL_REWARD: a referrer's personal code; customers only ever see their own.
+         * @enum {string}
+         */
+        PromotionKind: "PUBLIC" | "REFERRAL_FRIEND" | "REFERRAL_REWARD";
         PromotionDto: {
             id: string;
             code: string;
@@ -1984,6 +2226,13 @@ export interface components {
             validTo: string;
             imageUrl: string | null;
             isActive: boolean;
+            /**
+             * @description PUBLIC: an ordinary code. REFERRAL_FRIEND: the system REFERRAL discount (never listed to customers).
+             *     REFERRAL_REWARD: a referrer's personal code; customers only ever see their own.
+             */
+            kind: components["schemas"]["PromotionKind"];
+            /** @description True for a personal reward code: only its owner can use it. */
+            isPersonal: boolean;
         };
         CreatePromotionDto: {
             /** @example FIRST50 */
@@ -2093,6 +2342,11 @@ export interface components {
             items: components["schemas"]["OrderLineInput"][];
             /** @example FIRST50 */
             promoCode?: string;
+            /**
+             * @description A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded.
+             * @example RAVI7K2Q
+             */
+            referralCode?: string;
         };
         QuoteLineDto: {
             catalogItemId: string;
@@ -2120,6 +2374,13 @@ export interface components {
             promoShortfallPaise: number | null;
             minOrderShortfallPaise: number | null;
             canPlaceOrder: boolean;
+            /** @description The friend's referral discount is in discountPaise. False when no code was sent, it was unusable, or a promo code replaced it. */
+            referralApplied: boolean;
+            /**
+             * @description Why the referral code was not used. Never blocks the order (canPlaceOrder ignores it).
+             * @enum {string|null}
+             */
+            referralError: "REFERRAL_NOT_FOUND" | "REFERRAL_SELF" | "REFERRAL_NOT_FIRST_ORDER" | "REFERRAL_PHONE_USED" | null;
         };
         /** @enum {string} */
         PaymentMethod: "COD" | "ONLINE";
@@ -2127,6 +2388,11 @@ export interface components {
             items: components["schemas"]["OrderLineInput"][];
             /** @example FIRST50 */
             promoCode?: string;
+            /**
+             * @description A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded.
+             * @example RAVI7K2Q
+             */
+            referralCode?: string;
             /**
              * @description IST calendar date
              * @example 2026-10-05
@@ -2259,6 +2525,25 @@ export interface components {
             /** Format: date-time */
             capturedAt: string;
         };
+        OrderRatingDto: {
+            stars: number;
+            comment: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        OrderIntakeDto: {
+            /** @example 14 */
+            count: number;
+            note: string | null;
+            /** @description Full-size photo URLs, oldest first. */
+            photoUrls: string[];
+            /** Format: date-time */
+            recordedAt: string;
+            /** @description Staff member who recorded it. Admin view only. */
+            recordedBy?: components["schemas"]["StaffRefDto"] | null;
+        };
         OrderDto: {
             revision?: number;
             adjustments?: components["schemas"]["OrderAdjustmentDto"][];
@@ -2329,6 +2614,21 @@ export interface components {
             areaOverrideReason?: string | null;
             /** @description Staff view only: why a phone order was booked into a pickup window that was already full. Null when there was room. */
             capacityOverrideReason?: string | null;
+            /** @description The friend's referral code this (first) order was booked with. */
+            referralCode: string | null;
+            /** @description Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2. */
+            turnaroundHours: number | null;
+            /**
+             * @description Admin view only: the booked delivery is now sooner than the turnaround allows (items were changed after booking).
+             *     Staff should move it; nothing is moved automatically.
+             */
+            deliveryTooSoon?: boolean;
+            /** @description The customer's rating. Null until rated. Customer and admin views (null for partners). */
+            rating: components["schemas"]["OrderRatingDto"] | null;
+            /** @description Customer view: the order can be rated or re-rated now (delivered within the last 14 days). */
+            canRate: boolean;
+            /** @description Pieces and photos recorded at pickup. Null until staff record them. */
+            intake: components["schemas"]["OrderIntakeDto"] | null;
         };
         OrderPageDto: {
             items: components["schemas"]["OrderDto"][];
@@ -2358,6 +2658,11 @@ export interface components {
             items: components["schemas"]["OrderLineInput"][];
             /** @example FIRST50 */
             promoCode?: string;
+            /**
+             * @description A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded.
+             * @example RAVI7K2Q
+             */
+            referralCode?: string;
             /**
              * @description IST calendar date
              * @example 2026-10-05
@@ -2404,6 +2709,17 @@ export interface components {
             items: components["schemas"]["OrderLineInput"][];
             /** @example 2 extra shirts counted at pickup */
             note?: string;
+        };
+        RecordIntakeDto: {
+            /**
+             * @description Pieces counted at pickup
+             * @example 14
+             */
+            count: number;
+            /** @example 1 shirt has a torn pocket */
+            note?: string;
+            /** @description Keys returned by POST /v1/admin/uploads/intake-photos, not yet on another order. Replaces the saved photos. */
+            photoKeys: string[];
         };
         ItemEditPreviewDto: {
             revision: number;
@@ -2529,6 +2845,12 @@ export interface components {
             height: number;
             /** @description Stored size in bytes */
             bytes: number;
+        };
+        IntakePhotoUploadDto: {
+            /** @description Storage key to send in photoKeys */
+            key: string;
+            /** @description Public URL, for a thumbnail */
+            url: string;
         };
         /** @enum {string} */
         LedgerKind: "PAYMENT" | "REFUND";
@@ -2808,6 +3130,224 @@ export interface components {
              */
             scheduledAt?: string | null;
         };
+        ReferralRewardDto: {
+            /** @example THANKS-7K2Q */
+            code: string;
+            discountPaise: number;
+            /** Format: date-time */
+            validTo: string;
+            /**
+             * Format: date-time
+             * @description When an order used it; null while it is still available.
+             */
+            usedAt: string | null;
+        };
+        MyReferralDto: {
+            /** @example RAVI7K2Q */
+            code: string;
+            /** @example https://irondost.in/r/RAVI7K2Q */
+            shareUrl: string;
+            /** @description Ready-made message for the share sheet (includes the link). */
+            shareText: string;
+            /**
+             * @description What the friend gets off their first order, in paise.
+             * @example 5000
+             */
+            friendDiscountPaise: number;
+            /**
+             * @description The friend's first order must be at least this much (items total), in paise.
+             * @example 20000
+             */
+            friendMinOrderPaise: number;
+            /**
+             * @description What the customer earns per friend, in paise.
+             * @example 5000
+             */
+            rewardPaise: number;
+            /** @description Friends who placed a first order with the code (not voided). */
+            joined: number;
+            /** @description Friends whose first order was delivered, so a reward code was issued. */
+            rewarded: number;
+            /** @description Reward codes issued to the customer, newest first. */
+            rewards: components["schemas"]["ReferralRewardDto"][];
+        };
+        /** @enum {string} */
+        ReferralStatus: "PENDING" | "QUALIFIED" | "REWARDED" | "VOID";
+        ReferralPersonDto: {
+            id: string;
+            name: string | null;
+            phone: string | null;
+        };
+        ReferralOrderRefDto: {
+            id: string;
+            orderNumber: string;
+            status: components["schemas"]["OrderStatus"];
+            totalPaise: number;
+        };
+        AdminReferralDto: {
+            id: string;
+            code: string;
+            status: components["schemas"]["ReferralStatus"];
+            referrer: components["schemas"]["ReferralPersonDto"];
+            friend: components["schemas"]["ReferralPersonDto"];
+            firstOrder: components["schemas"]["ReferralOrderRefDto"] | null;
+            /** @description The referrer's reward code, once issued. */
+            rewardCode: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            rewardedAt: string | null;
+        };
+        AdminReferralPageDto: {
+            items: components["schemas"]["AdminReferralDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        RateOrderDto: {
+            /** @example 5 */
+            stars: number;
+            /** @example Crisp ironing, on time */
+            comment?: string;
+        };
+        RatingPartyDto: {
+            id: string;
+            name: string | null;
+        };
+        AdminRatingDto: {
+            id: string;
+            orderId: string;
+            orderNumber: string;
+            stars: number;
+            comment: string | null;
+            customer: components["schemas"]["RatingPartyDto"];
+            pickupDriver: components["schemas"]["RatingPartyDto"] | null;
+            deliveryDriver: components["schemas"]["RatingPartyDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminRatingPageDto: {
+            items: components["schemas"]["AdminRatingDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+            /** @description Average stars over every rating matching the filters (not just this page). Null when there are none. */
+            averageStars: number | null;
+        };
+        LapsedCountsDto: {
+            /** @description Last order 30–59 days ago */
+            days30: number;
+            /** @description Last order 60–89 days ago */
+            days60: number;
+            /** @description Last order 90 or more days ago */
+            days90: number;
+        };
+        CustomerInsightsDto: {
+            /** @description Customers who signed up in the range. */
+            newCustomers: number;
+            /** @description Customers with an order in the range. */
+            activeCustomers: number;
+            /** @description Of the active customers, those with 2 or more non-cancelled orders ever. */
+            repeatCustomers: number;
+            /** @description repeatCustomers / activeCustomers, 0–1. Null when there were no active customers. */
+            repeatRate: number | null;
+            /** @description Median days between consecutive orders of the same customer (orders in the range). Null with too little data. */
+            medianDaysBetweenOrders: number | null;
+            /** @description As of today, regardless of the range. */
+            lapsed: components["schemas"]["LapsedCountsDto"];
+        };
+        OnTimeRateDto: {
+            /** @description Legs counted (picked up / delivered in the range). */
+            total: number;
+            onTime: number;
+            /** @description onTime / total, 0–1. Null when total is 0. */
+            rate: number | null;
+        };
+        PartnerOnTimeDto: {
+            driverId: string;
+            name: string | null;
+            pickup: components["schemas"]["OnTimeRateDto"];
+            delivery: components["schemas"]["OnTimeRateDto"];
+        };
+        OnTimeInsightsDto: {
+            /** @description Picked up by the end of the booked pickup window. */
+            pickup: components["schemas"]["OnTimeRateDto"];
+            /** @description Delivered by the end of the booked delivery window. */
+            delivery: components["schemas"]["OnTimeRateDto"];
+            partners: components["schemas"]["PartnerOnTimeDto"][];
+        };
+        LocalityInsightDto: {
+            /** @example 500081 */
+            pincode: string;
+            /** @example Madhapur */
+            area: string | null;
+            orders: number;
+            /** @description Sum of order totals, in paise. */
+            revenuePaise: number;
+            averageBasketPaise: number;
+        };
+        FunnelInsightsDto: {
+            signedUp: number;
+            savedAddress: number;
+            placedOrder: number;
+            delivered: number;
+            secondOrder: number;
+        };
+        PartnerRatingDto: {
+            driverId: string;
+            name: string | null;
+            /** @description Ratings of orders this partner picked up or delivered. */
+            count: number;
+            averageStars: number;
+        };
+        LowRatingDto: {
+            orderId: string;
+            orderNumber: string;
+            stars: number;
+            comment: string | null;
+            customerName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RatingInsightsDto: {
+            count: number;
+            averageStars: number | null;
+            /** @description Count per star, index 0 = 1★ … index 4 = 5★. */
+            distribution: number[];
+            partners: components["schemas"]["PartnerRatingDto"][];
+            /** @description The last 20 ratings of 3★ or fewer, newest first. */
+            low: components["schemas"]["LowRatingDto"][];
+        };
+        InsightsDto: {
+            from: string;
+            to: string;
+            customers: components["schemas"]["CustomerInsightsDto"];
+            onTime: components["schemas"]["OnTimeInsightsDto"];
+            /** @description Busiest first. */
+            localities: components["schemas"]["LocalityInsightDto"][];
+            funnel: components["schemas"]["FunnelInsightsDto"];
+            ratings: components["schemas"]["RatingInsightsDto"];
+            /** Format: date-time */
+            generatedAt: string;
+        };
+        LapsedCustomerDto: {
+            id: string;
+            name: string | null;
+            phone: string | null;
+            orderCount: number;
+            /** Format: date-time */
+            lastOrderAt: string;
+            lastOrderNumber: string;
+            lastOrderPincode?: string | null;
+        };
+        LapsedCustomerPageDto: {
+            items: components["schemas"]["LapsedCustomerDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
         DashboardDto: {
             openIssues: number;
             overdueIssues: number;
@@ -2866,6 +3406,10 @@ export interface components {
             isActive: boolean;
             /** @description False until the customer has entered a name. */
             isProfileComplete: boolean;
+            /** @description Offers and news pushes are on. Order updates are always sent. */
+            offersPush: boolean;
+            /** @description Admin view only: a staff or test account, left out of Insights. */
+            isTest?: boolean;
             /** Format: date-time */
             createdAt: string;
             orderCount: number;
@@ -2877,6 +3421,37 @@ export interface components {
             page: number;
             pageSize: number;
             total: number;
+        };
+        ReferredByDto: {
+            referralId: string;
+            referrerId: string;
+            referrerName: string | null;
+            referrerPhone: string | null;
+            code: string;
+            status: components["schemas"]["ReferralStatus"];
+        };
+        CustomerDetailDto: {
+            id: string;
+            /**
+             * @description The number to call: the sign-in number, or the one typed at checkout. Null until a Google customer adds one.
+             * @example +919876543210
+             */
+            phone: string | null;
+            /** @description True when the number signs the user in (confirmed by an SMS code); false when a customer typed it at checkout. */
+            phoneVerified: boolean;
+            name: string | null;
+            email: string | null;
+            role: components["schemas"]["Role"];
+            isActive: boolean;
+            /** @description False until the customer has entered a name. */
+            isProfileComplete: boolean;
+            /** @description Offers and news pushes are on. Order updates are always sent. */
+            offersPush: boolean;
+            /** @description Admin view only: a staff or test account, left out of Insights. */
+            isTest?: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            referredBy: components["schemas"]["ReferredByDto"] | null;
         };
         CreateCustomerDto: {
             /** @example 9876543210 */
@@ -2892,6 +3467,8 @@ export interface components {
             name?: string;
             email?: string | null;
             isActive?: boolean;
+            /** @description A staff or test account: left out of Insights */
+            isTest?: boolean;
         };
         BusinessSettingsDto: {
             adjustmentExpiryHours: number;
@@ -3073,6 +3650,8 @@ export interface operations {
         parameters: {
             query: {
                 days?: number;
+                /** @description Comma-separated catalogue category ids in the basket. Delivery follows the slowest one's turnaround; unknown ids are ignored. Without it, the business-wide minimum turnaround applies. */
+                categoryIds?: string;
                 pickupDate: string;
                 pickupSlot: components["schemas"]["TimeSlot"];
             };
@@ -3212,6 +3791,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeDto"];
+                };
+            };
+        };
+    };
+    UsersController_notificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettingsDto"];
+                };
+            };
+        };
+    };
+    UsersController_updateNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNotificationSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettingsDto"];
                 };
             };
         };
@@ -3937,6 +4558,32 @@ export interface operations {
             };
         };
     };
+    OrdersController_deliverySlots: {
+        parameters: {
+            query: {
+                /** @description The (new) pickup date the delivery must follow */
+                pickupDate: string;
+                pickupSlot: components["schemas"]["TimeSlot"];
+                days?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotOptionDto"][];
+                };
+            };
+        };
+    };
     OrdersController_approve: {
         parameters: {
             query?: never;
@@ -4207,6 +4854,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateItemsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_recordIntake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordIntakeDto"];
             };
         };
         responses: {
@@ -4581,6 +5253,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImageUploadDto"];
+                };
+            };
+        };
+    };
+    IntakeUploadsController_uploadIntakePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
                 };
             };
         };
@@ -5297,6 +5995,172 @@ export interface operations {
             };
         };
     };
+    MyReferralController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReferralDto"];
+                };
+            };
+        };
+    };
+    AdminReferralsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["ReferralStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReferralPageDto"];
+                };
+            };
+        };
+    };
+    AdminReferralsController_void: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReferralDto"];
+                };
+            };
+        };
+    };
+    OrderRatingController_rate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderRatingDto"];
+                };
+            };
+        };
+    };
+    AdminRatingsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Rated on or after (IST date) */
+                from?: string;
+                /** @description Rated on or before (IST date, inclusive) */
+                to?: string;
+                /** @description Only ratings of this many stars or fewer, e.g. 3 for the low list */
+                maxStars?: number;
+                /** @description Only orders this partner picked up or delivered */
+                driverId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRatingPageDto"];
+                };
+            };
+        };
+    };
+    InsightsController_insights: {
+        parameters: {
+            query: {
+                /** @description IST date, inclusive */
+                from: string;
+                /** @description IST date, inclusive; at most 180 days after from */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsDto"];
+                };
+            };
+        };
+    };
+    InsightsController_lapsed: {
+        parameters: {
+            query: {
+                page?: number;
+                pageSize?: number;
+                /** @description Last order at least this many days ago */
+                days: 30 | 60 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LapsedCustomerPageDto"];
+                };
+            };
+        };
+    };
     AdminController_dashboard: {
         parameters: {
             query?: never;
@@ -5409,7 +6273,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserDto"];
+                    "application/json": components["schemas"]["CustomerDetailDto"];
                 };
             };
         };

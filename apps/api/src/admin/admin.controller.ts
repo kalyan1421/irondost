@@ -16,6 +16,7 @@ import {
   BusinessSettingsDto,
   CreateCustomerDto,
   CreateStaffDto,
+  CustomerDetailDto,
   CustomerPageDto,
   CustomersQuery,
   DashboardDto,
@@ -59,8 +60,8 @@ export class AdminController {
   }
 
   @Get('customers/:id')
-  async customer(@Param('id', ParseUUIDPipe) id: string): Promise<UserDto> {
-    return toUserDto(await this.admin.customer(id));
+  async customer(@Param('id', ParseUUIDPipe) id: string): Promise<CustomerDetailDto> {
+    return { ...toUserDto(await this.admin.customer(id), { admin: true }), referredBy: null };
   }
 
   @Post('customers')
@@ -78,7 +79,7 @@ export class AdminController {
   ): Promise<UserDto> {
     const user = await this.admin.updateCustomer(id, dto);
     this.audit.log(actor.id, 'customer.updated', 'user', id, dto);
-    return toUserDto(user);
+    return toUserDto(user, { admin: true });
   }
 
   /**
@@ -171,7 +172,7 @@ export class AdminStaffController {
 
   @Get()
   async list(): Promise<UserDto[]> {
-    return (await this.admin.staff()).map(toUserDto);
+    return (await this.admin.staff()).map((u) => toUserDto(u));
   }
 
   @Post()

@@ -19,6 +19,7 @@ import {
   toOrderDto,
   UpdateItemsDto,
   ItemEditPreviewDto,
+  RecordIntakeDto,
 } from './order.dto.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { actorFor, orderRef, OrdersService } from './orders.service.js';
@@ -130,6 +131,20 @@ export class AdminOrdersController {
     const order = await this.orders.updateItems(id, dto.items, actorFor(actor, 'ADMIN'), dto.note, dto.expectedRevision);
     this.audit.log(actor.id, 'order.items_updated', 'order', id, dto);
     return toOrderDto(order, 'ADMIN');
+  }
+
+  /**
+   * Records what was counted at pickup: pieces, an optional note and up to 5 photos (keys from
+   * POST /v1/admin/uploads/intake-photos). Allowed from PICKUP_ASSIGNED to PROCESSING; saving again replaces it.
+   * The customer is told the first time.
+   */
+  @Put(':id/intake')
+  async recordIntake(
+    @CurrentUser() _actor: User,
+    @Param('id', ParseUUIDPipe) _id: string,
+    @Body() _dto: RecordIntakeDto,
+  ): Promise<OrderDto> {
+    throw AppError.notImplemented('Intake receipt');
   }
 
   @Post(':id/items/quote')

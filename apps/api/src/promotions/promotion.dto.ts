@@ -16,7 +16,7 @@ import {
 import { blankToNull } from '../common/transforms.js';
 import { IsImageUrl } from '../common/validators.js';
 import type { Promotion } from '../generated/prisma/client.js';
-import { DiscountType } from '../generated/prisma/enums.js';
+import { DiscountType, PromotionKind } from '../generated/prisma/enums.js';
 
 export class CreatePromotionDto {
   @ApiProperty({ example: 'FIRST50' })
@@ -119,6 +119,13 @@ export class PromotionDto {
   @ApiProperty() validTo!: Date;
   @ApiProperty({ nullable: true, type: String }) imageUrl!: string | null;
   @ApiProperty() isActive!: boolean;
+  /**
+   * PUBLIC: an ordinary code. REFERRAL_FRIEND: the system REFERRAL discount (never listed to customers).
+   * REFERRAL_REWARD: a referrer's personal code; customers only ever see their own.
+   */
+  @ApiProperty({ enum: PromotionKind, enumName: 'PromotionKind' }) kind!: PromotionKind;
+  /** True for a personal reward code: only its owner can use it. */
+  @ApiProperty() isPersonal!: boolean;
 }
 
 export function toPromotionDto(p: Promotion, redemptions = 0): PromotionDto {
@@ -139,5 +146,7 @@ export function toPromotionDto(p: Promotion, redemptions = 0): PromotionDto {
     validTo: p.validTo,
     imageUrl: p.imageUrl,
     isActive: p.isActive,
+    kind: p.kind,
+    isPersonal: p.ownerId !== null,
   };
 }

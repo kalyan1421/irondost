@@ -20,7 +20,9 @@ class MeDto {
     required this.role,
     required this.isActive,
     required this.isProfileComplete,
+    required this.offersPush,
     required this.createdAt,
+    this.isTest,
     this.driver,
   });
   
@@ -40,6 +42,12 @@ class MeDto {
 
   /// False until the customer has entered a name.
   final bool isProfileComplete;
+
+  /// Offers and news pushes are on. Order updates are always sent.
+  final bool offersPush;
+
+  /// Admin view only: a staff or test account, left out of Insights.
+  final bool? isTest;
   final DateTime createdAt;
   final DriverProfileDto? driver;
 

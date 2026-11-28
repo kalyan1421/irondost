@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { ArrayMaxSize, IsArray, IsEnum, IsInt, IsOptional, IsUUID, Matches, Max, Min } from 'class-validator';
 import { Public } from '../auth/decorators.js';
 import { Clock } from '../common/clock.js';
 import { addDays, istDate } from '../common/time.js';
@@ -38,6 +38,22 @@ class PickupSlotsQuery {
 }
 
 class DeliverySlotsQuery extends PickupSlotsQuery {
+  @ApiPropertyOptional({
+    type: String,
+    example: '3f1c…,9a2b…',
+    description:
+      "Comma-separated catalogue category ids in the basket. Delivery follows the slowest one's turnaround; unknown ids are " +
+      'ignored. Without it, the business-wide minimum turnaround applies.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(',').map((v) => v.trim()).filter(Boolean) : value,
+  )
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUUID('all', { each: true })
+  categoryIds?: string[];
+
   @ApiProperty({ example: '2026-10-05' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   pickupDate!: string;

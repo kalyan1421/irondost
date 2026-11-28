@@ -943,6 +943,11 @@ extension on OrderDto {
     rescheduleCount: rescheduleCount,
     reschedulesRemaining: reschedulesRemaining,
     canReschedule: canReschedule,
+    referralCode: referralCode,
+    turnaroundHours: turnaroundHours,
+    rating: rating,
+    intake: intake,
+    canRate: canRate,
     paymentStatus: paymentStatus,
     events: events,
   );

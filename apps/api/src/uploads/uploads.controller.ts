@@ -1,4 +1,4 @@
-import { ImageUploadDto } from './image-upload.dto.js';
+import { ImageUploadDto, IntakePhotoUploadDto } from './image-upload.dto.js';
 import { CustomerUploadsController } from './customer-uploads.controller.js';
 import { randomUUID } from 'node:crypto';
 import { Body, Controller, HttpCode, Module, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
@@ -70,8 +70,32 @@ export class UploadsController {
   }
 }
 
+@ApiTags('admin · uploads')
+@ApiBearerAuth()
+@Roles(Role.ADMIN, Role.SUPER_ADMIN)
+@Controller('admin/uploads')
+export class IntakeUploadsController {
+  /**
+   * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
+   * order with PUT /v1/admin/orders/:id/intake. Unattached photos are removed after a day.
+   */
+  @Post('intake-photos')
+  @HttpCode(201)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } },
+  })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 0 } }))
+  async uploadIntakePhoto(
+    @CurrentUser() _actor: User,
+    @UploadedFile() _file: Express.Multer.File | undefined,
+  ): Promise<IntakePhotoUploadDto> {
+    throw AppError.notImplemented('Intake photos');
+  }
+}
+
 @Module({
-  controllers: [UploadsController, CustomerUploadsController],
+  controllers: [UploadsController, IntakeUploadsController, CustomerUploadsController],
   exports: [FileStorage],
   providers: [{ provide: FileStorage, inject: [APP_ENV], useFactory: (env: Env) => createFileStorage(env) }],
 })

@@ -219,7 +219,17 @@ CatalogItemDto testItem(String id, String name, int paise, {String categoryId = 
     );
 
 CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> items, {num sortOrder = 0, bool isActive = true}) =>
-    CatalogCategoryDto(id: id, name: name, slug: id, imageUrl: null, sortOrder: sortOrder, isActive: isActive, items: items);
+    CatalogCategoryDto(
+      id: id,
+      name: name,
+      slug: id,
+      imageUrl: null,
+      sortOrder: sortOrder,
+      isActive: isActive,
+      turnaroundHours: 20,
+      customTurnaroundHours: null,
+      items: items,
+    );
 
 /// Ironing (shirt, trousers, saree) and Wash & iron (shirt), priced like the seed data.
 List<CatalogCategoryDto> testCatalog() => [
@@ -325,6 +335,8 @@ class FakeQuoteRepository implements QuoteRepository {
       promoShortfallPaise: promoShortfall,
       minOrderShortfallPaise: shortfall,
       canPlaceOrder: shortfall == null && (promoCode == null || error == null),
+      referralApplied: false,
+      referralError: null,
     );
   }
 }
@@ -349,10 +361,15 @@ PromotionDto testPromo(
       minOrderPaise: minOrderPaise,
       maxDiscountPaise: maxDiscountPaise,
       perCustomerLimit: limit,
+      maxRedemptions: null,
+      redemptions: 0,
+      remainingRedemptions: null,
       validFrom: DateTime(2026, 1, 1),
       validTo: DateTime(2026, 12, 31),
       imageUrl: null,
       isActive: true,
+      kind: PromotionKind.public,
+      isPersonal: false,
     );
 
 // ── Schedule ───────────────────────────────────────────────────────────────
@@ -518,6 +535,11 @@ OrderDto testOrder({
       rescheduleCount: rescheduleCount,
       reschedulesRemaining: (2 - rescheduleCount).clamp(0, 2),
       canReschedule: canReschedule,
+      referralCode: null,
+      turnaroundHours: null,
+      rating: null,
+      canRate: false,
+      intake: null,
       events: events,
       createdAt: DateTime.utc(2026, 10, 3, 12),
       updatedAt: DateTime.utc(2026, 10, 3, 12),

@@ -6,10 +6,13 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/me_dto.dart';
+import '../models/my_referral_dto.dart';
 import '../models/notification_page_dto.dart';
+import '../models/notification_settings_dto.dart';
 import '../models/register_device_dto.dart';
 import '../models/remove_device_dto.dart';
 import '../models/update_me_dto.dart';
+import '../models/update_notification_settings_dto.dart';
 
 part 'me_client.g.dart';
 
@@ -27,6 +30,16 @@ abstract class MeClient {
 
   @DELETE('/v1/me')
   Future<void> usersControllerDeleteAccount();
+
+  /// Which pushes the customer gets.
+  @GET('/v1/me/notification-settings')
+  Future<NotificationSettingsDto> usersControllerNotificationSettings();
+
+  /// Turns offers and news pushes on or off. Order updates are always sent.
+  @PUT('/v1/me/notification-settings')
+  Future<NotificationSettingsDto> usersControllerUpdateNotificationSettings({
+    @Body() required UpdateNotificationSettingsDto body,
+  });
 
   @POST('/v1/me/devices')
   Future<void> usersControllerRegisterDevice({
@@ -52,4 +65,8 @@ abstract class MeClient {
 
   @POST('/v1/me/notifications/read-all')
   Future<void> notificationsControllerReadAll();
+
+  /// The customer's invite code (created on first call), share link and text, and the reward codes earned so far.
+  @GET('/v1/me/referral')
+  Future<MyReferralDto> myReferralControllerMine();
 }
