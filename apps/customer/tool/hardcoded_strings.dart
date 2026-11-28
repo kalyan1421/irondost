@@ -18,7 +18,7 @@ final _interpolation = RegExp(r'\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*');
 final _words = RegExp(r"[A-Za-z][a-z']+[ ,.!?…:]+[A-Za-z]{2,}");
 final _capitalised = RegExp(r"^[^A-Za-z]*[A-Z][a-z']{2,}[^A-Za-z]*$");
 final _skipLine = RegExp(
-  r"^\s*(import|export|part|library)\b|l10n-ignore|\b(Key|ValueKey|ObjectKey|PageStorageKey|GlobalObjectKey|RegExp|debugPrint|print|log|assert|StateError|ArgumentError|UnimplementedError|UnsupportedError|Exception|FormatException|AssertionError|FlutterError|logEvent|setUserProperty|Uri\.parse|Uri\.https|Uri\(|restorationId|heroTag|semanticsIdentifier)\s*\(|^\s*(//|///|\*)",
+  r'^\s*(import|export|part|library)\b|l10n-ignore|\b(Key|ValueKey|ObjectKey|PageStorageKey|GlobalObjectKey|RegExp|debugPrint|print|log|assert|StateError|ArgumentError|UnimplementedError|UnsupportedError|Exception|FormatException|AssertionError|FlutterError|logEvent|setUserProperty|Uri\.parse|Uri\.https|Uri\(|restorationId|heroTag|semanticsIdentifier)\s*\(|^\s*(//|///|\*)',
 );
 final _code = RegExp(r'''^(?:[a-z_]+(?:[._/-][a-zA-Z0-9_]+)*|[A-Z_]{2,}|https?://.*|/.*|assets/.*|#.*|[0-9 .:–-]*)$''');
 
