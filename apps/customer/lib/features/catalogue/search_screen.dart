@@ -8,8 +8,8 @@ import '../../core/phone.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/cart_bar.dart';
+import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/id_button.dart';
-import '../../design/widgets/surfaces.dart';
 import '../basket/basket.dart';
 import '../support/support.dart';
 import 'catalogue.dart';
@@ -50,7 +50,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final estimate = ref.watch(basketEstimateProvider);
 
     return Scaffold(
+      backgroundColor: c.surface,
       appBar: AppBar(
+        backgroundColor: appBarFill(c.surface),
         leading: BackButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.book),
@@ -102,40 +104,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onClear: () => setState(_controller.clear),
               onPick: (name) => setState(() => _controller.text = name),
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                IdSpace.s5,
-                IdSpace.s2,
-                IdSpace.s5,
-                IdSpace.s6,
+          : hits.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.all(IdSpace.s6),
+              child: Text(
+                'Prices are loading…',
+                style: t.body.copyWith(color: c.textMuted),
+                textAlign: TextAlign.center,
               ),
-              children: [
-                if (hits.isNotEmpty)
-                  IdCard(
-                    padding: const EdgeInsets.symmetric(horizontal: IdSpace.s4),
-                    child: Column(
-                      children: [
-                        for (final (i, (category, item)) in hits.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ItemRow(
-                            key: ValueKey(item.id),
-                            item: item,
-                            categoryName: category.name,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                if (hits.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(IdSpace.s6),
-                    child: Text(
-                      'Prices are loading…',
-                      style: t.body.copyWith(color: c.textMuted),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-              ],
+            )
+          // Plain rows on the page, so the list simply grows with the results and scrolls under the header and
+          // above the cart bar, instead of one card cut off mid-row.
+          : ListView.separated(
+              key: const Key('search-results'),
+              padding: FooterInset.padding(context, top: 0),
+              itemCount: hits.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (_, i) {
+                final (category, item) = hits[i];
+                return ItemRow(
+                  key: ValueKey('${category.id}/${item.id}'),
+                  item: item,
+                  categoryName: category.name,
+                );
+              },
             ),
       bottomNavigationBar: CartBar(
         quantityLabel: ref.watch(basketQuantityLabelProvider),

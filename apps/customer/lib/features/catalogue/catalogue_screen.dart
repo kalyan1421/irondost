@@ -8,6 +8,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/cart_bar.dart';
 import '../../design/widgets/care_note.dart';
+import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/service_visual.dart';
 import '../basket/basket.dart';
@@ -38,6 +39,14 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
     final count = ref.watch(basketCountProvider);
     final estimate = ref.watch(basketEstimateProvider);
 
+    final list = services.value;
+    final selected = list == null || list.isEmpty
+        ? null
+        : list.firstWhere(
+            (c) => c.slug == (_selectedSlug ?? widget.service),
+            orElse: () => list.first,
+          );
+
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
@@ -52,6 +61,14 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
             onPressed: () => context.push(Routes.bookSearch),
           ),
         ],
+        // The service chips are part of the pinned header, so the price list scrolls cleanly beneath both.
+        bottom: selected == null
+            ? null
+            : _ServiceTabs(
+                services: list!,
+                selected: selected,
+                onSelect: (c) => setState(() => _selectedSlug = c.slug),
+              ),
       ),
       body: services.when(
         loading: () => const CatalogueLoading(),
@@ -59,27 +76,9 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
           failure: ApiFailure.from(e),
           onRetry: () => ref.invalidate(catalogProvider),
         ),
-        data: (list) {
-          if (list.isEmpty) {
-            return CatalogueEmpty(
-              onRetry: () => ref.invalidate(catalogProvider),
-            );
-          }
-          final selected = list.firstWhere(
-            (c) => c.slug == (_selectedSlug ?? widget.service),
-            orElse: () => list.first,
-          );
-          return Column(
-            children: [
-              _ServiceTabs(
-                services: list,
-                selected: selected,
-                onSelect: (c) => setState(() => _selectedSlug = c.slug),
-              ),
-              Expanded(child: _Items(category: selected)),
-            ],
-          );
-        },
+        data: (_) => selected == null
+            ? CatalogueEmpty(onRetry: () => ref.invalidate(catalogProvider))
+            : _Items(category: selected),
       ),
       bottomNavigationBar: CartBar(
         quantityLabel: ref.watch(basketQuantityLabelProvider),
@@ -91,7 +90,7 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
   }
 }
 
-class _ServiceTabs extends StatelessWidget {
+class _ServiceTabs extends StatelessWidget implements PreferredSizeWidget {
   const _ServiceTabs({
     required this.services,
     required this.selected,
@@ -102,19 +101,32 @@ class _ServiceTabs extends StatelessWidget {
   final CatalogCategoryDto selected;
   final ValueChanged<CatalogCategoryDto> onSelect;
 
+  static const double _height = 64;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_height);
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    return DecoratedBox(
-      decoration: const BoxDecoration(),
+    // The last chip fades out at the right edge, so a cut-off chip reads as "scroll for more".
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        colors: [c.text, c.text, c.text.withValues(alpha: 0)],
+        stops: [0, (1 - IdSpace.s8 / bounds.width).clamp(0, 1), 1],
+      ).createShader(bounds),
       child: SizedBox(
-        height: 64,
+        height: _height,
         child: ListView.separated(
+          key: const Key('service-tabs'),
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: IdSpace.s5,
-            vertical: IdSpace.s2,
+          padding: const EdgeInsets.fromLTRB(
+            IdSpace.s5,
+            IdSpace.s2,
+            IdSpace.s8,
+            IdSpace.s2,
           ),
           itemCount: services.length,
           separatorBuilder: (_, _) => const SizedBox(width: IdSpace.s2),
@@ -179,12 +191,7 @@ class _Items extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        IdSpace.s5,
-        IdSpace.s5,
-        IdSpace.s5,
-        IdSpace.s6,
-      ),
+      padding: FooterInset.padding(context),
       children: [
         const CareNote(
           title: 'A rough count is fine.',

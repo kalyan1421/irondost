@@ -9,6 +9,7 @@ import '../../core/money.dart';
 import '../../core/text_wrap.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/item_stepper.dart';
 import '../../design/widgets/screen_backdrop.dart';
@@ -38,7 +39,7 @@ class BasketScreen extends ConsumerWidget {
       child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: backdropAppBarFill(context),
         automaticallyImplyLeading: false,
         leading: Navigator.canPop(context) ? const BackButton() : null,
         centerTitle: false,
@@ -49,12 +50,8 @@ class BasketScreen extends ConsumerWidget {
       body: basket.isEmpty
           ? const _EmptyBasket()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                IdSpace.s5,
-                IdSpace.s5,
-                IdSpace.s5,
-                IdSpace.s6,
-              ),
+              key: const Key('basket-list'),
+              padding: FooterInset.padding(context),
               children: [
                 _Items(basket: basket, quote: q),
                 const SizedBox(height: IdSpace.s4),

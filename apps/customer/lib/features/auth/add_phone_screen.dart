@@ -70,7 +70,7 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: AppBar(),
+      appBar: AppBar(backgroundColor: appBarFill(c.surface)),
       body: SafeArea(
         top: false,
         child: AutofillGroup(

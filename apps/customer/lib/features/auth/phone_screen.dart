@@ -70,7 +70,13 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: AppBar(),
+      appBar: AppBar(
+        backgroundColor: appBarFill(c.surface),
+        leading: BackButton(
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(Routes.welcome),
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: AutofillGroup(

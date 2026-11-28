@@ -55,13 +55,11 @@ class ItemRow extends ConsumerWidget {
             text: rupees(item.effectivePricePaise),
             style: t.label,
             children: [
+              // The old price in words, not a thin strike: "₹15 · was ₹20" stays readable at caption size.
               if (hasOffer)
                 TextSpan(
-                  text: '  ${rupees(item.pricePaise)}',
-                  style: t.caption.copyWith(
-                    color: c.textMuted,
-                    decoration: TextDecoration.lineThrough,
-                  ),
+                  text: ' · was ${rupees(item.pricePaise)}',
+                  style: t.caption.copyWith(color: c.textMuted),
                 ),
             ],
           ),
