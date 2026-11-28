@@ -328,7 +328,7 @@ class _ProgressSteps extends StatelessWidget {
               child: Container(
                 height: 6,
                 decoration: BoxDecoration(
-                  color: i < done ? (missed ? c.warning : c.primary) : c.mist,
+                  color: i < done ? (missed ? c.warning : c.primary) : c.border,
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
