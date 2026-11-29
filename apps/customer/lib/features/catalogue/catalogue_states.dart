@@ -5,6 +5,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
+import '../../l10n/l10n.dart';
 
 /// Flat placeholders follow the item list without announcing dummy controls.
 class CatalogueLoading extends StatelessWidget {
@@ -22,7 +23,7 @@ class CatalogueLoading extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: 'Loading prices',
+      label: context.l10n.catalogueStatesLoading,
       child: ExcludeSemantics(
         child: ListView(
           physics: const NeverScrollableScrollPhysics(),
@@ -87,11 +88,12 @@ class CatalogueFailure extends StatelessWidget {
         : LucideIcons.circleAlert,
     tone: StateTone.danger,
     announce: true,
-    title: "Couldn't load prices",
-    body:
-        '${failure.isConnectivity ? 'Check your connection and try again.' : 'Please try again in a moment.'} Items already in your basket are kept.',
+    title: context.l10n.catalogueStatesCouldNotLoad,
+    body: failure.isConnectivity
+        ? context.l10n.catalogueStatesOfflineBody
+        : context.l10n.catalogueStatesErrorBody,
     action: IdButton.tonal(
-      label: 'Try again',
+      label: context.l10n.commonTryAgain,
       icon: LucideIcons.refreshCw,
       onPressed: onRetry,
     ),
@@ -105,11 +107,10 @@ class CatalogueEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListStateView(
     icon: LucideIcons.shirt,
-    title: 'No services right now',
-    body:
-        'No services are available to book. Check again for the latest prices.',
+    title: context.l10n.catalogueStatesEmptyTitle,
+    body: context.l10n.catalogueStatesEmptyBody,
     action: IdButton.tonal(
-      label: 'Check again',
+      label: context.l10n.catalogueStatesCheckAgain,
       icon: LucideIcons.refreshCw,
       onPressed: onRetry,
     ),

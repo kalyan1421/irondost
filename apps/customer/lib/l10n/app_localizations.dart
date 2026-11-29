@@ -1220,17 +1220,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load more. Try again'**
   String get notificationsLoadMoreFailed;
 
-  /// Screen-reader label of a read inbox row. title/body come from the server; time is e.g. '2h ago'.
+  /// Screen-reader label of an inbox row. state = 'unread' or 'read'; title/body come from the server; time is e.g. '2h ago'.
   ///
   /// In en, this message translates to:
-  /// **'{title}. {body}. {time}'**
-  String notificationsRowSemantics(String title, String body, String time);
-
-  /// Screen-reader label of an unread inbox row.
-  ///
-  /// In en, this message translates to:
-  /// **'Unread. {title}. {body}. {time}'**
-  String notificationsRowSemanticsUnread(
+  /// **'{state, select, unread{Unread. } other{}}{title}. {body}. {time}'**
+  String notificationsRowSemantics(
+    String state,
     String title,
     String body,
     String time,
@@ -6496,6 +6491,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh report'**
   String get issueScreensRefresh;
+
+  /// Subject of the email the customer sends to support.
+  ///
+  /// In en, this message translates to:
+  /// **'Help with order {orderNumber}'**
+  String supportMailSubject(String orderNumber);
+
+  /// Start of the email body the customer sends to support. Keep the line breaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Order: {orderNumber}\n\nPlease describe the problem:\n'**
+  String supportMailBody(String orderNumber);
+
+  /// Start of a WhatsApp message to support. Keep the trailing space and IronDost in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi IronDost, '**
+  String get supportWhatsappHello;
+
+  /// Start of a WhatsApp message to support about an order. Keep the trailing space.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber}: '**
+  String supportWhatsappOrder(String orderNumber);
+
+  /// No description provided for @supportNoPhoneApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the phone app'**
+  String get supportNoPhoneApp;
+
+  /// No description provided for @supportNoEmailApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the email app'**
+  String get supportNoEmailApp;
+
+  /// Keep WhatsApp in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open WhatsApp'**
+  String get supportNoWhatsapp;
+
+  /// No description provided for @supportCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the contact and use another app, or try the other support channel.'**
+  String get supportCopyHint;
+
+  /// Button: copies the phone number or email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy contact'**
+  String get supportCopyContact;
+
+  /// Snackbar after copying.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact copied'**
+  String get supportContactCopied;
+
+  /// No description provided for @supportEmailSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Email support'**
+  String get supportEmailSupport;
+
+  /// No description provided for @supportCallSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Call support'**
+  String get supportCallSupport;
+
+  /// Android notification channel name, shown in the phone's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updates'**
+  String get notificationChannelsOrderUpdates;
+
+  /// Android notification channel description, shown in the phone's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup, ironing, delivery and payment updates for your orders.'**
+  String get notificationChannelsOrderUpdatesDescription;
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers'**
+  String get notificationChannelsOffers;
+
+  /// Android notification channel description. Keep IronDost in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts and offers from IronDost.'**
+  String get notificationChannelsOffersDescription;
+
+  /// Heading of the screen asking to allow notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Know when we\'re at your door'**
+  String get notificationPermissionTitle;
+
+  /// No description provided for @notificationPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get pickup, delivery and order updates. Notifications may also include available offers. You can turn them off in your device settings.'**
+  String get notificationPermissionBody;
+
+  /// No description provided for @notificationPermissionTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get notificationPermissionTurnOn;
+
+  /// No description provided for @notificationPermissionNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationPermissionNotNow;
+
+  /// Header of an example notification. Keep IronDost in English.
+  ///
+  /// In en, this message translates to:
+  /// **'IronDost · now'**
+  String get notificationPermissionPreviewApp;
+
+  /// Text of an example notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner is on the way to collect your clothes.'**
+  String get notificationPermissionPreviewBody;
+
+  /// Bottom tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get appShellHome;
+
+  /// Bottom tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get appShellOrders;
+
+  /// Bottom tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Basket'**
+  String get appShellBasket;
+
+  /// Bottom tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get appShellProfile;
+
+  /// Screen reader label of a bottom tab with a count badge. tab is the tab name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{tab}, 1 item} other{{tab}, {count} items}}'**
+  String appShellTabWithBadge(String tab, int count);
+
+  /// Action on the banner for a notification that arrives while the app is open.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get appShellView;
+
+  /// No description provided for @offlineBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Some things may be out of date.'**
+  String get offlineBannerMessage;
+
+  /// Short button on the offline banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get offlineBannerRetry;
+
+  /// No description provided for @systemScreensGettingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting things ready. The first open can take a minute.'**
+  String get systemScreensGettingReady;
+
+  /// No description provided for @systemScreensOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get systemScreensOfflineTitle;
+
+  /// No description provided for @systemScreensOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your Wi-Fi or mobile data, then try again.'**
+  String get systemScreensOfflineBody;
+
+  /// No description provided for @systemScreensDownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll be right back'**
+  String get systemScreensDownTitle;
+
+  /// No description provided for @systemScreensDownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'IronDost isn\'t responding right now. We can\'t check your order status. Please try again in a few minutes.'**
+  String get systemScreensDownBody;
+
+  /// phone is the support number, e.g. 79934 34932.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {phone}'**
+  String systemScreensCall(String phone);
+
+  /// No description provided for @systemScreensUpdateLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the update link. Contact support for help updating.'**
+  String get systemScreensUpdateLinkFailed;
+
+  /// No description provided for @systemScreensUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to continue'**
+  String get systemScreensUpdateTitle;
+
+  /// No description provided for @systemScreensUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of IronDost is no longer supported. Install the latest version to continue.'**
+  String get systemScreensUpdateBody;
+
+  /// No description provided for @systemScreensUpdateLinkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The update link is unavailable. Contact support for help.'**
+  String get systemScreensUpdateLinkUnavailable;
+
+  /// App version numbers, e.g. 2.1.0.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {installed} · Latest is {latest}'**
+  String systemScreensVersions(String installed, String latest);
+
+  /// No description provided for @systemScreensUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get systemScreensUpdateNow;
+
+  /// No description provided for @systemScreensContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get systemScreensContactSupport;
+
+  /// No description provided for @systemScreensPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is paused'**
+  String get systemScreensPausedTitle;
+
+  /// No description provided for @systemScreensPausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t book pickups right now. Call or email us and we\'ll sort it out.'**
+  String get systemScreensPausedBody;
+
+  /// No description provided for @systemScreensEmailSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Email support'**
+  String get systemScreensEmailSupport;
+
+  /// No description provided for @systemScreensLogOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get systemScreensLogOut;
 }
 
 class _AppLocalizationsDelegate

@@ -641,17 +641,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsLoadMoreFailed => 'Couldn\'t load more. Try again';
 
   @override
-  String notificationsRowSemantics(String title, String body, String time) {
-    return '$title. $body. $time';
-  }
-
-  @override
-  String notificationsRowSemanticsUnread(
+  String notificationsRowSemantics(
+    String state,
     String title,
     String body,
     String time,
   ) {
-    return 'Unread. $title. $body. $time';
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'unread': 'Unread. ',
+      'other': '',
+    });
+    return '$_temp0$title. $body. $time';
   }
 
   @override
@@ -3962,4 +3962,176 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get issueScreensRefresh => 'Refresh report';
+
+  @override
+  String supportMailSubject(String orderNumber) {
+    return 'Help with order $orderNumber';
+  }
+
+  @override
+  String supportMailBody(String orderNumber) {
+    return 'Order: $orderNumber\n\nPlease describe the problem:\n';
+  }
+
+  @override
+  String get supportWhatsappHello => 'Hi IronDost, ';
+
+  @override
+  String supportWhatsappOrder(String orderNumber) {
+    return 'Order $orderNumber: ';
+  }
+
+  @override
+  String get supportNoPhoneApp => 'Couldn\'t open the phone app';
+
+  @override
+  String get supportNoEmailApp => 'Couldn\'t open the email app';
+
+  @override
+  String get supportNoWhatsapp => 'Couldn\'t open WhatsApp';
+
+  @override
+  String get supportCopyHint =>
+      'Copy the contact and use another app, or try the other support channel.';
+
+  @override
+  String get supportCopyContact => 'Copy contact';
+
+  @override
+  String get supportContactCopied => 'Contact copied';
+
+  @override
+  String get supportEmailSupport => 'Email support';
+
+  @override
+  String get supportCallSupport => 'Call support';
+
+  @override
+  String get notificationChannelsOrderUpdates => 'Order updates';
+
+  @override
+  String get notificationChannelsOrderUpdatesDescription =>
+      'Pickup, ironing, delivery and payment updates for your orders.';
+
+  @override
+  String get notificationChannelsOffers => 'Offers';
+
+  @override
+  String get notificationChannelsOffersDescription =>
+      'Discounts and offers from IronDost.';
+
+  @override
+  String get notificationPermissionTitle => 'Know when we\'re at your door';
+
+  @override
+  String get notificationPermissionBody =>
+      'Get pickup, delivery and order updates. Notifications may also include available offers. You can turn them off in your device settings.';
+
+  @override
+  String get notificationPermissionTurnOn => 'Turn on notifications';
+
+  @override
+  String get notificationPermissionNotNow => 'Not now';
+
+  @override
+  String get notificationPermissionPreviewApp => 'IronDost · now';
+
+  @override
+  String get notificationPermissionPreviewBody =>
+      'Your partner is on the way to collect your clothes.';
+
+  @override
+  String get appShellHome => 'Home';
+
+  @override
+  String get appShellOrders => 'Orders';
+
+  @override
+  String get appShellBasket => 'Basket';
+
+  @override
+  String get appShellProfile => 'Profile';
+
+  @override
+  String appShellTabWithBadge(String tab, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$tab, $count items',
+      one: '$tab, 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appShellView => 'View';
+
+  @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some things may be out of date.';
+
+  @override
+  String get offlineBannerRetry => 'Retry';
+
+  @override
+  String get systemScreensGettingReady =>
+      'Getting things ready. The first open can take a minute.';
+
+  @override
+  String get systemScreensOfflineTitle => 'You\'re offline';
+
+  @override
+  String get systemScreensOfflineBody =>
+      'Check your Wi-Fi or mobile data, then try again.';
+
+  @override
+  String get systemScreensDownTitle => 'We\'ll be right back';
+
+  @override
+  String get systemScreensDownBody =>
+      'IronDost isn\'t responding right now. We can\'t check your order status. Please try again in a few minutes.';
+
+  @override
+  String systemScreensCall(String phone) {
+    return 'Call $phone';
+  }
+
+  @override
+  String get systemScreensUpdateLinkFailed =>
+      'Couldn’t open the update link. Contact support for help updating.';
+
+  @override
+  String get systemScreensUpdateTitle => 'Update to continue';
+
+  @override
+  String get systemScreensUpdateBody =>
+      'This version of IronDost is no longer supported. Install the latest version to continue.';
+
+  @override
+  String get systemScreensUpdateLinkUnavailable =>
+      'The update link is unavailable. Contact support for help.';
+
+  @override
+  String systemScreensVersions(String installed, String latest) {
+    return 'You have $installed · Latest is $latest';
+  }
+
+  @override
+  String get systemScreensUpdateNow => 'Update now';
+
+  @override
+  String get systemScreensContactSupport => 'Contact support';
+
+  @override
+  String get systemScreensPausedTitle => 'Your account is paused';
+
+  @override
+  String get systemScreensPausedBody =>
+      'You can\'t book pickups right now. Call or email us and we\'ll sort it out.';
+
+  @override
+  String get systemScreensEmailSupport => 'Email support';
+
+  @override
+  String get systemScreensLogOut => 'Log out';
 }

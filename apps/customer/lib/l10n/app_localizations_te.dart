@@ -649,17 +649,17 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఇంకా లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి';
 
   @override
-  String notificationsRowSemantics(String title, String body, String time) {
-    return '$title. $body. $time';
-  }
-
-  @override
-  String notificationsRowSemanticsUnread(
+  String notificationsRowSemantics(
+    String state,
     String title,
     String body,
     String time,
   ) {
-    return 'చదవలేదు. $title. $body. $time';
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'unread': 'చదవలేదు. ',
+      'other': '',
+    });
+    return '$_temp0$title. $body. $time';
   }
 
   @override
@@ -3982,4 +3982,177 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get issueScreensRefresh => 'రిపోర్ట్ రిఫ్రెష్ చేయండి';
+
+  @override
+  String supportMailSubject(String orderNumber) {
+    return 'ఆర్డర్ $orderNumber గురించి సహాయం';
+  }
+
+  @override
+  String supportMailBody(String orderNumber) {
+    return 'ఆర్డర్: $orderNumber\n\nసమస్య ఏంటో రాయండి:\n';
+  }
+
+  @override
+  String get supportWhatsappHello => 'హాయ్ IronDost, ';
+
+  @override
+  String supportWhatsappOrder(String orderNumber) {
+    return 'ఆర్డర్ $orderNumber: ';
+  }
+
+  @override
+  String get supportNoPhoneApp => 'ఫోన్ యాప్ ఓపెన్ కాలేదు';
+
+  @override
+  String get supportNoEmailApp => 'ఈమెయిల్ యాప్ ఓపెన్ కాలేదు';
+
+  @override
+  String get supportNoWhatsapp => 'WhatsApp ఓపెన్ కాలేదు';
+
+  @override
+  String get supportCopyHint =>
+      'నంబర్/అడ్రస్ కాపీ చేసి వేరే యాప్‌లో వాడండి, లేదా వేరే విధంగా సపోర్ట్‌ని సంప్రదించండి.';
+
+  @override
+  String get supportCopyContact => 'కాపీ చేయండి';
+
+  @override
+  String get supportContactCopied => 'కాపీ అయింది';
+
+  @override
+  String get supportEmailSupport => 'సపోర్ట్‌కి ఈమెయిల్ చేయండి';
+
+  @override
+  String get supportCallSupport => 'సపోర్ట్‌కి కాల్ చేయండి';
+
+  @override
+  String get notificationChannelsOrderUpdates => 'ఆర్డర్ అప్‌డేట్‌లు';
+
+  @override
+  String get notificationChannelsOrderUpdatesDescription =>
+      'మీ ఆర్డర్ల పికప్, ఇస్త్రీ, డెలివరీ, పేమెంట్ అప్‌డేట్‌లు.';
+
+  @override
+  String get notificationChannelsOffers => 'ఆఫర్లు';
+
+  @override
+  String get notificationChannelsOffersDescription =>
+      'IronDost నుంచి డిస్కౌంట్‌లు, ఆఫర్లు.';
+
+  @override
+  String get notificationPermissionTitle =>
+      'మేము మీ ఇంటికి వచ్చినప్పుడు తెలుసుకోండి';
+
+  @override
+  String get notificationPermissionBody =>
+      'పికప్, డెలివరీ, ఆర్డర్ అప్‌డేట్‌లు పొందండి. నోటిఫికేషన్లలో ఆఫర్లు కూడా రావొచ్చు. మీ ఫోన్ సెట్టింగ్స్‌లో ఎప్పుడైనా ఆపేయొచ్చు.';
+
+  @override
+  String get notificationPermissionTurnOn => 'నోటిఫికేషన్లు ఆన్ చేయండి';
+
+  @override
+  String get notificationPermissionNotNow => 'ఇప్పుడు వద్దు';
+
+  @override
+  String get notificationPermissionPreviewApp => 'IronDost · ఇప్పుడే';
+
+  @override
+  String get notificationPermissionPreviewBody =>
+      'మీ బట్టలు తీసుకెళ్లడానికి పార్ట్‌నర్ వస్తున్నారు.';
+
+  @override
+  String get appShellHome => 'హోమ్';
+
+  @override
+  String get appShellOrders => 'ఆర్డర్లు';
+
+  @override
+  String get appShellBasket => 'బాస్కెట్';
+
+  @override
+  String get appShellProfile => 'ప్రొఫైల్';
+
+  @override
+  String appShellTabWithBadge(String tab, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$tab, $count ఐటమ్స్',
+      one: '$tab, 1 ఐటమ్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appShellView => 'చూడండి';
+
+  @override
+  String get offlineBannerMessage =>
+      'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. కొన్ని వివరాలు పాతవి కావచ్చు.';
+
+  @override
+  String get offlineBannerRetry => 'మళ్ళీ';
+
+  @override
+  String get systemScreensGettingReady =>
+      'అన్నీ సిద్ధం చేస్తున్నాం. మొదటిసారి ఓపెన్ చేసినప్పుడు ఒక నిమిషం పట్టొచ్చు.';
+
+  @override
+  String get systemScreensOfflineTitle => 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు';
+
+  @override
+  String get systemScreensOfflineBody =>
+      'మీ Wi-Fi లేదా మొబైల్ డేటా చెక్ చేసి, మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get systemScreensDownTitle => 'కాసేపట్లో తిరిగి వస్తాం';
+
+  @override
+  String get systemScreensDownBody =>
+      'IronDost ఇప్పుడు స్పందించట్లేదు. మీ ఆర్డర్ స్టేటస్ చూడలేకపోతున్నాం. కొన్ని నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String systemScreensCall(String phone) {
+    return '$phoneకి కాల్ చేయండి';
+  }
+
+  @override
+  String get systemScreensUpdateLinkFailed =>
+      'అప్‌డేట్ లింక్ ఓపెన్ కాలేదు. అప్‌డేట్ కోసం సపోర్ట్‌ని సంప్రదించండి.';
+
+  @override
+  String get systemScreensUpdateTitle => 'కొనసాగడానికి అప్‌డేట్ చేయండి';
+
+  @override
+  String get systemScreensUpdateBody =>
+      'IronDost ఈ వెర్షన్ ఇక పని చేయదు. కొనసాగడానికి కొత్త వెర్షన్ ఇన్‌స్టాల్ చేయండి.';
+
+  @override
+  String get systemScreensUpdateLinkUnavailable =>
+      'అప్‌డేట్ లింక్ అందుబాటులో లేదు. సహాయం కోసం సపోర్ట్‌ని సంప్రదించండి.';
+
+  @override
+  String systemScreensVersions(String installed, String latest) {
+    return 'మీ దగ్గర $installed · కొత్తది $latest';
+  }
+
+  @override
+  String get systemScreensUpdateNow => 'ఇప్పుడే అప్‌డేట్ చేయండి';
+
+  @override
+  String get systemScreensContactSupport => 'సపోర్ట్‌ని సంప్రదించండి';
+
+  @override
+  String get systemScreensPausedTitle => 'మీ అకౌంట్ నిలిపివేయబడింది';
+
+  @override
+  String get systemScreensPausedBody =>
+      'ఇప్పుడు పికప్‌లు బుక్ చేయలేరు. మాకు కాల్ లేదా ఈమెయిల్ చేయండి, మేము సరిచేస్తాం.';
+
+  @override
+  String get systemScreensEmailSupport => 'సపోర్ట్‌కి ఈమెయిల్ చేయండి';
+
+  @override
+  String get systemScreensLogOut => 'లాగ్ అవుట్';
 }

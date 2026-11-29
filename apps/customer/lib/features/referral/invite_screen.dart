@@ -10,6 +10,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../offers/promo_code.dart';
 import 'referral.dart';
 
@@ -22,16 +23,16 @@ class InviteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final referral = ref.watch(myReferralProvider);
     return Scaffold(
-      appBar: AppBar(title: Text('Invite friends', style: context.text.titleLg)),
+      appBar: AppBar(title: Text(context.l10n.inviteScreenTitle, style: context.text.titleLg)),
       body: switch (referral) {
         AsyncValue(:final value?) => _Invite(referral: value),
         AsyncValue(hasError: true, isLoading: false) => StateView(
             icon: LucideIcons.cloudOff,
-            title: "Couldn't load your invite",
-            body: 'Check your connection and try again.',
-            primary: IdButton(label: 'Try again', onPressed: () => ref.invalidate(myReferralProvider)),
+            title: context.l10n.inviteScreenCouldNotLoad,
+            body: context.l10n.commonCheckConnection,
+            primary: IdButton(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(myReferralProvider)),
           ),
-        _ => const Center(child: CircularProgressIndicator(semanticsLabel: 'Loading your invite')),
+        _ => Center(child: CircularProgressIndicator(semanticsLabel: context.l10n.inviteScreenLoading)),
       },
     );
   }
@@ -49,22 +50,22 @@ class _Invite extends ConsumerWidget {
     final r = referral;
     final give = rupees(r.friendDiscountPaise);
     final get = rupees(r.rewardPaise);
+    final l = context.l10n;
 
     void copy() {
       Clipboard.setData(ClipboardData(text: r.code));
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('Code ${r.code} copied')));
+        ..showSnackBar(SnackBar(content: Text(l.inviteScreenCodeCopied(r.code))));
     }
 
     return ListView(
       padding: const EdgeInsets.all(IdSpace.s5),
       children: [
-        Semantics(header: true, child: Text('Give $give, get $get', style: t.headline)),
+        Semantics(header: true, child: Text(l.inviteScreenHeadline(give, get), style: t.headline)),
         const SizedBox(height: IdSpace.s2),
         Text(
-          'Your friend gets $give off their first order of ${rupees(r.friendMinOrderPaise)} or more. '
-          'When that order is delivered, you get a $get code for your next order.',
+          l.inviteScreenExplainer(give, rupees(r.friendMinOrderPaise), get),
           style: t.bodyLg.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: IdSpace.s5),
@@ -72,31 +73,31 @@ class _Invite extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Your code', style: t.labelSm.copyWith(color: c.textMuted)),
+              Text(l.inviteScreenYourCode, style: t.labelSm.copyWith(color: c.textMuted)),
               const SizedBox(height: IdSpace.s2),
               PromoCodeChip(r.code, onTap: copy),
               const SizedBox(height: IdSpace.s4),
               IdButton(
-                label: 'Share invite',
+                label: l.inviteScreenShare,
                 icon: LucideIcons.share2,
                 expand: true,
                 onPressed: () => ref.read(referralSharerProvider)(r.shareText),
               ),
               const SizedBox(height: IdSpace.s2),
-              IdButton.outline(label: 'Copy code', icon: LucideIcons.copy, expand: true, onPressed: copy),
+              IdButton.outline(label: l.inviteScreenCopyCode, icon: LucideIcons.copy, expand: true, onPressed: copy),
             ],
           ),
         ),
         if (r.joined > 0) ...[
           const SizedBox(height: IdSpace.s5),
           Text(
-            '${_friends(r.joined)} used your code · ${r.rewarded} ${r.rewarded == 1 ? 'reward' : 'rewards'} earned',
+            l.inviteScreenStats(l.inviteScreenFriends(r.joined.toInt()), l.inviteScreenRewards(r.rewarded.toInt())),
             style: t.body,
           ),
         ],
         if (r.rewards.isNotEmpty) ...[
           const SizedBox(height: IdSpace.s5),
-          Semantics(header: true, child: Text('Your reward codes', style: t.title)),
+          Semantics(header: true, child: Text(l.inviteScreenRewardCodes, style: t.title)),
           const SizedBox(height: IdSpace.s3),
           for (final reward in r.rewards) ...[
             _RewardRow(reward: reward),
@@ -105,14 +106,12 @@ class _Invite extends ConsumerWidget {
         ],
         const SizedBox(height: IdSpace.s5),
         Text(
-          'One reward per friend, for their first order only. Reward codes are for one order and are not exchangeable for cash.',
+          l.inviteScreenFinePrint,
           style: t.caption.copyWith(color: c.textMuted),
         ),
       ],
     );
   }
-
-  static String _friends(num n) => n == 1 ? '1 friend' : '$n friends';
 }
 
 class _RewardRow extends StatelessWidget {
@@ -125,11 +124,12 @@ class _RewardRow extends StatelessWidget {
     final t = context.text;
     final used = reward.usedAt != null;
     final expired = !used && reward.validTo.isBefore(DateTime.now());
+    final l = context.l10n;
     final status = used
-        ? 'Used'
+        ? l.inviteScreenUsed
         : expired
-            ? 'Expired'
-            : '${rupees(reward.discountPaise)} off · use by ${istDayLabel(reward.validTo)}';
+            ? l.inviteScreenExpired
+            : l.inviteScreenRewardStatus(rupees(reward.discountPaise), istDayLabel(reward.validTo));
     return IdCard(
       child: Row(
         children: [
@@ -144,7 +144,7 @@ class _RewardRow extends StatelessWidget {
           ),
           if (!used && !expired)
             IconButton(
-              tooltip: 'Copy code ${reward.code}',
+              tooltip: l.inviteScreenCopyRewardCode(reward.code),
               icon: const Icon(LucideIcons.copy),
               onPressed: () => copyPromoCode(context, reward.code),
             ),

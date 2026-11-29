@@ -383,25 +383,13 @@
     "description": "Inbox section heading after 'Today'."
   },
   "notificationsLoadMoreFailed": "Couldn't load more. Try again",
-  "notificationsRowSemantics": "{title}. {body}. {time}",
+  "notificationsRowSemantics": "{state, select, unread{Unread. } other{}}{title}. {body}. {time}",
   "@notificationsRowSemantics": {
-    "description": "Screen-reader label of a read inbox row. title/body come from the server; time is e.g. '2h ago'.",
+    "description": "Screen-reader label of an inbox row. state = 'unread' or 'read'; title/body come from the server; time is e.g. '2h ago'.",
     "placeholders": {
-      "title": {
+      "state": {
         "type": "String"
       },
-      "body": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "notificationsRowSemanticsUnread": "Unread. {title}. {body}. {time}",
-  "@notificationsRowSemanticsUnread": {
-    "description": "Screen-reader label of an unread inbox row.",
-    "placeholders": {
       "title": {
         "type": "String"
       },
@@ -3809,5 +3797,157 @@
     "description": "Field label."
   },
   "issueScreensSendReply": "Send reply",
-  "issueScreensRefresh": "Refresh report"
+  "issueScreensRefresh": "Refresh report",
+  "supportMailSubject": "Help with order {orderNumber}",
+  "@supportMailSubject": {
+    "description": "Subject of the email the customer sends to support.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "supportMailBody": "Order: {orderNumber}\n\nPlease describe the problem:\n",
+  "@supportMailBody": {
+    "description": "Start of the email body the customer sends to support. Keep the line breaks.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "supportWhatsappHello": "Hi IronDost, ",
+  "@supportWhatsappHello": {
+    "description": "Start of a WhatsApp message to support. Keep the trailing space and IronDost in English."
+  },
+  "supportWhatsappOrder": "Order {orderNumber}: ",
+  "@supportWhatsappOrder": {
+    "description": "Start of a WhatsApp message to support about an order. Keep the trailing space.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "supportNoPhoneApp": "Couldn't open the phone app",
+  "supportNoEmailApp": "Couldn't open the email app",
+  "supportNoWhatsapp": "Couldn't open WhatsApp",
+  "@supportNoWhatsapp": {
+    "description": "Keep WhatsApp in English."
+  },
+  "supportCopyHint": "Copy the contact and use another app, or try the other support channel.",
+  "supportCopyContact": "Copy contact",
+  "@supportCopyContact": {
+    "description": "Button: copies the phone number or email address."
+  },
+  "supportContactCopied": "Contact copied",
+  "@supportContactCopied": {
+    "description": "Snackbar after copying."
+  },
+  "supportEmailSupport": "Email support",
+  "supportCallSupport": "Call support",
+  "notificationChannelsOrderUpdates": "Order updates",
+  "@notificationChannelsOrderUpdates": {
+    "description": "Android notification channel name, shown in the phone's settings."
+  },
+  "notificationChannelsOrderUpdatesDescription": "Pickup, ironing, delivery and payment updates for your orders.",
+  "@notificationChannelsOrderUpdatesDescription": {
+    "description": "Android notification channel description, shown in the phone's settings."
+  },
+  "notificationChannelsOffers": "Offers",
+  "@notificationChannelsOffers": {
+    "description": "Android notification channel name."
+  },
+  "notificationChannelsOffersDescription": "Discounts and offers from IronDost.",
+  "@notificationChannelsOffersDescription": {
+    "description": "Android notification channel description. Keep IronDost in English."
+  },
+  "notificationPermissionTitle": "Know when we're at your door",
+  "@notificationPermissionTitle": {
+    "description": "Heading of the screen asking to allow notifications."
+  },
+  "notificationPermissionBody": "Get pickup, delivery and order updates. Notifications may also include available offers. You can turn them off in your device settings.",
+  "notificationPermissionTurnOn": "Turn on notifications",
+  "notificationPermissionNotNow": "Not now",
+  "notificationPermissionPreviewApp": "IronDost · now",
+  "@notificationPermissionPreviewApp": {
+    "description": "Header of an example notification. Keep IronDost in English."
+  },
+  "notificationPermissionPreviewBody": "Your partner is on the way to collect your clothes.",
+  "@notificationPermissionPreviewBody": {
+    "description": "Text of an example notification."
+  },
+  "appShellHome": "Home",
+  "@appShellHome": {
+    "description": "Bottom tab."
+  },
+  "appShellOrders": "Orders",
+  "@appShellOrders": {
+    "description": "Bottom tab."
+  },
+  "appShellBasket": "Basket",
+  "@appShellBasket": {
+    "description": "Bottom tab."
+  },
+  "appShellProfile": "Profile",
+  "@appShellProfile": {
+    "description": "Bottom tab."
+  },
+  "appShellTabWithBadge": "{count, plural, =1{{tab}, 1 item} other{{tab}, {count} items}}",
+  "@appShellTabWithBadge": {
+    "description": "Screen reader label of a bottom tab with a count badge. tab is the tab name.",
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appShellView": "View",
+  "@appShellView": {
+    "description": "Action on the banner for a notification that arrives while the app is open."
+  },
+  "offlineBannerMessage": "You're offline. Some things may be out of date.",
+  "offlineBannerRetry": "Retry",
+  "@offlineBannerRetry": {
+    "description": "Short button on the offline banner."
+  },
+  "systemScreensGettingReady": "Getting things ready. The first open can take a minute.",
+  "systemScreensOfflineTitle": "You're offline",
+  "systemScreensOfflineBody": "Check your Wi-Fi or mobile data, then try again.",
+  "systemScreensDownTitle": "We'll be right back",
+  "systemScreensDownBody": "IronDost isn't responding right now. We can't check your order status. Please try again in a few minutes.",
+  "systemScreensCall": "Call {phone}",
+  "@systemScreensCall": {
+    "description": "phone is the support number, e.g. 79934 34932.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "systemScreensUpdateLinkFailed": "Couldn’t open the update link. Contact support for help updating.",
+  "systemScreensUpdateTitle": "Update to continue",
+  "systemScreensUpdateBody": "This version of IronDost is no longer supported. Install the latest version to continue.",
+  "systemScreensUpdateLinkUnavailable": "The update link is unavailable. Contact support for help.",
+  "systemScreensVersions": "You have {installed} · Latest is {latest}",
+  "@systemScreensVersions": {
+    "description": "App version numbers, e.g. 2.1.0.",
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "systemScreensUpdateNow": "Update now",
+  "systemScreensContactSupport": "Contact support",
+  "systemScreensPausedTitle": "Your account is paused",
+  "systemScreensPausedBody": "You can't book pickups right now. Call or email us and we'll sort it out.",
+  "systemScreensEmailSupport": "Email support",
+  "systemScreensLogOut": "Log out"
 }

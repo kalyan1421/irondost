@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 
 /// The customer's own invite: their code, the link to share, and the rewards earned so far.
@@ -65,9 +66,9 @@ class ReferralCode extends Notifier<String?> {
 /// Why a friend's code did not apply, in the customer's words. Null when it applied (or none was sent).
 String? referralErrorText(QuoteDtoReferralError? error) => switch (error) {
       null => null,
-      QuoteDtoReferralError.referralNotFound => "We couldn't find your friend's code.",
-      QuoteDtoReferralError.referralSelf => "That's your own invite code. Share it with friends instead.",
-      QuoteDtoReferralError.referralNotFirstOrder => "A friend's code works on your first order only.",
-      QuoteDtoReferralError.referralPhoneUsed => "A friend's code has already been used with this mobile number.",
-      QuoteDtoReferralError.$unknown => "Your friend's code can't be used on this order.",
+      QuoteDtoReferralError.referralNotFound => appStrings.referralNotFound,
+      QuoteDtoReferralError.referralSelf => appStrings.referralSelf,
+      QuoteDtoReferralError.referralNotFirstOrder => appStrings.referralNotFirstOrder,
+      QuoteDtoReferralError.referralPhoneUsed => appStrings.referralPhoneUsed,
+      QuoteDtoReferralError.$unknown => appStrings.referralUnknown,
     };

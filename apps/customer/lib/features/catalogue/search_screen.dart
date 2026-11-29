@@ -10,6 +10,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/cart_bar.dart';
 import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/id_button.dart';
+import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 import '../support/support.dart';
 import 'catalogue.dart';
@@ -71,7 +72,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             textInputAction: TextInputAction.search,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Search shirt, saree, bedsheet…',
+              hintText: context.l10n.searchScreenHint,
               prefixIcon: Icon(
                 LucideIcons.search,
                 size: IdSize.iconMd,
@@ -81,7 +82,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ? null
                   : IconButton(
                       icon: const Icon(LucideIcons.x, size: IdSize.iconMd),
-                      tooltip: 'Clear search',
+                      tooltip: context.l10n.searchScreenClear,
                       onPressed: () => setState(_controller.clear),
                     ),
             ),
@@ -108,7 +109,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ? Padding(
               padding: const EdgeInsets.all(IdSpace.s6),
               child: Text(
-                'Prices are loading…',
+                context.l10n.searchScreenLoading,
                 style: t.body.copyWith(color: c.textMuted),
                 textAlign: TextAlign.center,
               ),
@@ -179,21 +180,24 @@ class _NoResults extends ConsumerWidget {
               ),
               const SizedBox(height: IdSpace.s4),
               Text(
-                'No items match "$query"',
+                context.l10n.searchScreenNoMatch(query),
                 style: t.titleLg,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: IdSpace.s2),
               Text(
-                "Try a different word, like shirt or saree. Need something we don't list? Call us and we'll help.",
+                context.l10n.searchScreenTryDifferent,
                 style: t.bodyLg.copyWith(color: c.textMuted),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: IdSpace.s4),
-              IdButton.tonal(label: 'Clear search', onPressed: onClear),
+              IdButton.tonal(
+                label: context.l10n.searchScreenClear,
+                onPressed: onClear,
+              ),
               const SizedBox(height: IdSpace.s2),
               IdButton.outline(
-                label: 'Call ${IndianPhone.display(phone)}',
+                label: context.l10n.searchScreenCall(IndianPhone.display(phone)),
                 icon: LucideIcons.phone,
                 onPressed: () => Support.dial(phone, context: context),
               ),
@@ -205,7 +209,7 @@ class _NoResults extends ConsumerWidget {
           Semantics(
             header: true,
             child: Text(
-              'Popular',
+              context.l10n.searchScreenPopular,
               style: t.labelSm.copyWith(color: c.textMuted),
             ),
           ),

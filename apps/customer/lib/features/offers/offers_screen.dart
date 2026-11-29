@@ -6,6 +6,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
+import '../../l10n/l10n.dart';
 import 'promo_code.dart';
 import 'promotions.dart';
 
@@ -15,14 +16,14 @@ class OffersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final promos = ref.watch(promotionsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Offers')),
+      appBar: AppBar(title: Text(context.l10n.offersScreenTitle)),
       body: RefreshIndicator(
         onRefresh: () => ref
             .refresh(promotionsProvider.future)
             .then((_) {}, onError: (_) {}),
         child: promos.when(
           loading: () => Semantics(
-            label: 'Loading offers',
+            label: context.l10n.offersScreenLoading,
             child: ListView(
               padding: const EdgeInsets.all(IdSpace.s5),
               children: [
@@ -73,20 +74,20 @@ class OffersScreen extends ConsumerWidget {
                 : LucideIcons.circleAlert,
             tone: StateTone.danger,
             announce: true,
-            title: 'Couldn’t load offers',
+            title: context.l10n.offersScreenCouldNotLoad,
             body: ApiFailure.from(e).isConnectivity
-                ? 'Check your connection and try again.'
-                : 'Please try again in a moment.',
+                ? context.l10n.commonCheckConnection
+                : context.l10n.offersScreenTryLater,
             action: IdButton(
-              label: 'Try again',
+              label: context.l10n.commonTryAgain,
               onPressed: () => ref.invalidate(promotionsProvider),
             ),
           ),
           data: (list) => list.isEmpty
-              ? const ListStateView(
+              ? ListStateView(
                   icon: LucideIcons.badgePercent,
-                  title: 'No offers right now',
-                  body: 'Available offers will appear here. Pull down to check again.',
+                  title: context.l10n.offersScreenEmptyTitle,
+                  body: context.l10n.offersScreenEmptyBody,
                 )
               : ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),

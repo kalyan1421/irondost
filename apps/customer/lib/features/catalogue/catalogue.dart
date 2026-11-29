@@ -2,6 +2,7 @@ import '../../core/quantities.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 
 /// The price list as the API serves it: categories with their items.
 final catalogProvider = FutureProvider<List<CatalogCategoryDto>>((ref) => ref.watch(apiProvider).catalog.catalogControllerList());
@@ -45,4 +46,4 @@ List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
 String unitLabel(ItemUnit unit) => unitRateLabel(unit);
 
 /// "Back in about 48 h": how long a service takes, for its header in the price list.
-String backInLabel(CatalogCategoryDto category) => 'Back in about ${category.turnaroundHours.toInt()} h';
+String backInLabel(CatalogCategoryDto category) => appStrings.catalogueBackIn(category.turnaroundHours.toInt());

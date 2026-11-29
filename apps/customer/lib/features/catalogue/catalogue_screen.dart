@@ -11,6 +11,7 @@ import '../../design/widgets/care_note.dart';
 import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/service_visual.dart';
+import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 import 'catalogue.dart';
 import 'catalogue_states.dart';
@@ -53,11 +54,11 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.home),
         ),
-        title: Text('Choose items', style: t.titleLg),
+        title: Text(context.l10n.catalogueScreenTitle, style: t.titleLg),
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.search),
-            tooltip: 'Search items',
+            tooltip: context.l10n.catalogueScreenSearch,
             onPressed: () => context.push(Routes.bookSearch),
           ),
         ],
@@ -193,9 +194,9 @@ class _Items extends StatelessWidget {
     return ListView(
       padding: FooterInset.padding(context),
       children: [
-        const CareNote(
-          title: 'A rough count is fine.',
-          body: 'Your partner confirms it at pickup.',
+        CareNote(
+          title: context.l10n.catalogueScreenRoughCount,
+          body: context.l10n.catalogueScreenPartnerConfirms,
         ),
         const SizedBox(height: IdSpace.s4),
         Padding(

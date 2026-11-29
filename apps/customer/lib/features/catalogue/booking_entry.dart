@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart';
+import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
 import '../addresses/addresses_screen.dart';
 import 'laundry.dart';
@@ -26,7 +27,7 @@ void startBooking(
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'We’re not in ${address.area ?? address.city} yet. Choose another address to book.',
+            context.l10n.bookingEntryNotInArea(address.area ?? address.city),
           ),
         ),
       );

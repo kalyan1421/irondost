@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../design/theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Copies [code] and says where to use it.
 void copyPromoCode(BuildContext context, String code) {
@@ -10,7 +11,7 @@ void copyPromoCode(BuildContext context, String code) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
-      SnackBar(content: Text('Code $code copied. Apply it in your basket.')),
+      SnackBar(content: Text(context.l10n.promoCodeCopied(code))),
     );
 }
 
@@ -46,7 +47,7 @@ class PromoCodeChip extends StatelessWidget {
     );
     if (onTap == null) {
       return Semantics(
-        label: 'Code $code',
+        label: context.l10n.promoCodeSemantics(code),
         excludeSemantics: true,
         child: chip,
       );
@@ -54,7 +55,7 @@ class PromoCodeChip extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: 'Copy code $code',
+      label: context.l10n.promoCodeCopySemantics(code),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(IdRadius.sm),

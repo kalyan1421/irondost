@@ -7,6 +7,7 @@ import '../../app/routes.dart';
 import '../../core/phone.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../l10n/l10n.dart';
 import '../auth/session.dart';
 import 'area_interest.dart';
 
@@ -43,7 +44,7 @@ class TellMeWhenHere extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  "Thanks. We'll get in touch when we start picking up from $place.",
+                  context.l10n.tellMeCardThanks(place),
                   style: t.body,
                 ),
               ),
@@ -59,14 +60,14 @@ class TellMeWhenHere extends ConsumerWidget {
       children: [
         if (!hasPhone)
           IdButton.outline(
-            label: 'Add your mobile number',
+            label: context.l10n.tellMeCardAddMobile,
             icon: LucideIcons.phone,
             expand: true,
             onPressed: () => context.push<bool>(Routes.addPhone),
           )
         else
           IdButton.outline(
-            label: "Tell me when you're here",
+            label: context.l10n.tellMeCardTellMe,
             icon: LucideIcons.bellRing,
             expand: true,
             loading: state.sending,
@@ -76,7 +77,7 @@ class TellMeWhenHere extends ConsumerWidget {
         Text(
           hasPhone
               ? tellMeConsent(place: place, phone: profile?.phone == null ? null : IndianPhone.display(profile!.phone!))
-              : 'We need a mobile number to reach you when we start picking up from $place.',
+              : context.l10n.tellMeCardNeedMobile(place),
           style: t.caption.copyWith(color: c.textMuted),
         ),
         if (problem != null) ...[

@@ -6,6 +6,7 @@ import '../../core/money.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/item_stepper.dart';
+import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 import 'catalogue.dart';
 
@@ -14,10 +15,12 @@ void addToBasket(BuildContext context, WidgetRef ref, String itemId) {
   final result = ref.read(basketProvider.notifier).add(itemId);
   final message = switch (result) {
     AddResult.added => null,
-    AddResult.itemLimit =>
-      'You can add up to ${BasketController.maxPerItem} of one item.',
-    AddResult.basketFull =>
-      'A basket holds up to ${BasketController.maxLines} different items.',
+    AddResult.itemLimit => context.l10n.itemRowItemLimit(
+      BasketController.maxPerItem,
+    ),
+    AddResult.basketFull => context.l10n.itemRowBasketFull(
+      BasketController.maxLines,
+    ),
   };
   if (message != null) {
     ScaffoldMessenger.of(context)
@@ -58,13 +61,16 @@ class ItemRow extends ConsumerWidget {
               // The old price in words, not a thin strike: "₹15 · was ₹20" stays readable at caption size.
               if (hasOffer)
                 TextSpan(
-                  text: ' · was ${rupees(item.pricePaise)}',
+                  text: context.l10n.itemRowWas(rupees(item.pricePaise)),
                   style: t.caption.copyWith(color: c.textMuted),
                 ),
             ],
           ),
           semanticsLabel: hasOffer
-              ? '${rupees(item.effectivePricePaise)}, was ${rupees(item.pricePaise)}'
+              ? context.l10n.itemRowWasSemantics(
+                  rupees(item.effectivePricePaise),
+                  rupees(item.pricePaise),
+                )
               : rupees(item.effectivePricePaise),
         ),
         Text(
