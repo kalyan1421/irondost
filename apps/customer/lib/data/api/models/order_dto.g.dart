@@ -7,10 +7,8 @@ part of 'order_dto.dart';
 // **************************************************************************
 
 OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
-  carePhotoUrls: (json['carePhotoUrls'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
-  updatedAt: DateTime.parse(json['updatedAt'] as String),
+  subtotalPaise: json['subtotalPaise'] as num,
+  canRate: json['canRate'] as bool,
   id: json['id'] as String,
   orderNumber: json['orderNumber'] as String,
   status: OrderStatus.fromJson(json['status'] as String),
@@ -29,19 +27,21 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
   ),
   instructions: json['instructions'] as String?,
   careNote: json['careNote'] as String?,
-  createdAt: DateTime.parse(json['createdAt'] as String),
+  carePhotoUrls: (json['carePhotoUrls'] as List<dynamic>)
+      .map((e) => e as String)
+      .toList(),
   items: (json['items'] as List<dynamic>)
       .map((e) => OrderItemDto.fromJson(e as Map<String, dynamic>))
       .toList(),
-  subtotalPaise: json['subtotalPaise'] as num,
+  rating: json['rating'] == null
+      ? null
+      : OrderRatingDto.fromJson(json['rating'] as Map<String, dynamic>),
   discountPaise: json['discountPaise'] as num,
   deliveryFeePaise: json['deliveryFeePaise'] as num,
   totalPaise: json['totalPaise'] as num,
   paidPaise: json['paidPaise'] as num,
   refundedPaise: json['refundedPaise'] as num,
-  deliveryDriver: json['deliveryDriver'] == null
-      ? null
-      : PersonRefDto.fromJson(json['deliveryDriver'] as Map<String, dynamic>),
+  turnaroundHours: json['turnaroundHours'] as num?,
   travelChargeKept: json['travelChargeKept'] as bool,
   amountDuePaise: json['amountDuePaise'] as num,
   promoCode: json['promoCode'] as String?,
@@ -53,7 +53,9 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
   pickupDriver: json['pickupDriver'] == null
       ? null
       : PersonRefDto.fromJson(json['pickupDriver'] as Map<String, dynamic>),
-  canReschedule: json['canReschedule'] as bool,
+  deliveryDriver: json['deliveryDriver'] == null
+      ? null
+      : PersonRefDto.fromJson(json['deliveryDriver'] as Map<String, dynamic>),
   allowedNextStatuses: (json['allowedNextStatuses'] as List<dynamic>)
       .map((e) => OrderStatus.fromJson(e as String))
       .toList(),
@@ -61,33 +63,41 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
       ? null
       : DateTime.parse(json['dispatchFailedAt'] as String),
   cancelReason: json['cancelReason'] as String?,
-  pickedUpAt: json['pickedUpAt'] == null
+  intake: json['intake'] == null
       ? null
-      : DateTime.parse(json['pickedUpAt'] as String),
+      : OrderIntakeDto.fromJson(json['intake'] as Map<String, dynamic>),
   deliveredAt: json['deliveredAt'] == null
       ? null
       : DateTime.parse(json['deliveredAt'] as String),
   cancelledAt: json['cancelledAt'] == null
       ? null
       : DateTime.parse(json['cancelledAt'] as String),
-  reschedulesRemaining: json['reschedulesRemaining'] as num,
   rescheduleCount: json['rescheduleCount'] as num,
-  capacityOverrideReason: json['capacityOverrideReason'] as String?,
-  revision: json['revision'] as num?,
-  adjustments: (json['adjustments'] as List<dynamic>?)
-      ?.map((e) => OrderAdjustmentDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  events: (json['events'] as List<dynamic>?)
-      ?.map((e) => OrderEventDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  refunds: (json['refunds'] as List<dynamic>?)
-      ?.map((e) => RefundDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  reschedulesRemaining: json['reschedulesRemaining'] as num,
+  canReschedule: json['canReschedule'] as bool,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  updatedAt: DateTime.parse(json['updatedAt'] as String),
+  pickedUpAt: json['pickedUpAt'] == null
+      ? null
+      : DateTime.parse(json['pickedUpAt'] as String),
+  referralCode: json['referralCode'] as String?,
   payments: (json['payments'] as List<dynamic>?)
       ?.map((e) => OrderPaymentDto.fromJson(e as Map<String, dynamic>))
       .toList(),
   areaOverrideReason: json['areaOverrideReason'] as String?,
+  capacityOverrideReason: json['capacityOverrideReason'] as String?,
+  events: (json['events'] as List<dynamic>?)
+      ?.map((e) => OrderEventDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
   refundablePaise: json['refundablePaise'] as num?,
+  deliveryTooSoon: json['deliveryTooSoon'] as bool?,
+  revision: json['revision'] as num?,
+  adjustments: (json['adjustments'] as List<dynamic>?)
+      ?.map((e) => OrderAdjustmentDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  refunds: (json['refunds'] as List<dynamic>?)
+      ?.map((e) => RefundDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$OrderDtoToJson(OrderDto instance) => <String, dynamic>{
@@ -140,4 +150,10 @@ Map<String, dynamic> _$OrderDtoToJson(OrderDto instance) => <String, dynamic>{
   'payments': instance.payments,
   'areaOverrideReason': instance.areaOverrideReason,
   'capacityOverrideReason': instance.capacityOverrideReason,
+  'referralCode': instance.referralCode,
+  'turnaroundHours': instance.turnaroundHours,
+  'deliveryTooSoon': instance.deliveryTooSoon,
+  'rating': instance.rating,
+  'canRate': instance.canRate,
+  'intake': instance.intake,
 };

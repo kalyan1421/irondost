@@ -3,6 +3,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/api/export.dart';
 import '../theme.dart';
+import '../../l10n/l10n.dart';
+
+/// A saved address's label as shown: the standard ones ("Home", "Work", "Other", saved in English) in the app's
+/// language, anything the customer typed as they typed it.
+String addressLabelText(AppLocalizations l10n, String label) => switch (label) {
+      'Home' => l10n.addressFormHome, // l10n-ignore: stored label value
+      'Work' => l10n.addressFormWork, // l10n-ignore: stored label value
+      'Other' => l10n.addressFormOther, // l10n-ignore: stored label value
+      _ => label,
+    };
 
 IconData addressIcon(String label) => switch (label.trim().toLowerCase()) {
   'home' => LucideIcons.house,
@@ -75,9 +85,9 @@ class AddressCard extends StatelessWidget {
                           runSpacing: IdSpace.s1,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(address.label, style: t.title),
+                            Text(addressLabelText(context.l10n, address.label), style: t.title),
                             if (address.isPrimary)
-                              _Chip('Default', c.primarySoft, c.onPrimarySoft),
+                              _Chip(context.l10n.addressCardDefault, c.primarySoft, c.onPrimarySoft),
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -88,7 +98,7 @@ class AddressCard extends StatelessWidget {
                         if (unserved) ...[
                           const SizedBox(height: IdSpace.s2),
                           _Chip(
-                            'Not in our area yet',
+                            context.l10n.addressCardNotInArea,
                             c.surfaceSoft,
                             c.textMuted,
                           ),
@@ -106,7 +116,7 @@ class AddressCard extends StatelessWidget {
                       dimension: IdSize.touchTarget,
                       child: IconButton(
                         icon: const Icon(LucideIcons.pencil),
-                        tooltip: 'Edit ${address.label} address',
+                        tooltip: context.l10n.addressCardEditTooltip(addressLabelText(context.l10n, address.label)),
                         onPressed: onEdit,
                       ),
                     ),

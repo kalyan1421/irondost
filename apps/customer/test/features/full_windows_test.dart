@@ -73,6 +73,7 @@ void main() {
           overrides: [
             scheduleRepositoryProvider.overrideWithValue(repo),
             startupProvider.overrideWith((ref) async => const Startup(config: config, installedVersion: '2.0.0')),
+            ...await basketOverrides(),
           ],
         ),
       );
@@ -135,7 +136,14 @@ void main() {
     });
 
     testWidgets('today with the rest closed and the last window full says so', (tester) async {
-      await pump(tester, FakeScheduleRepository(full: {(date: testToday, slot: TimeSlot.evening)}));
+      final (container, _) = await pump(tester, FakeScheduleRepository(full: {(date: testToday, slot: TimeSlot.evening)}));
+      // It opens on the next day with a window open, and says why today was passed over.
+      expect(find.text("Today's pickups are full or closed."), findsOneWidget);
+      expect(container.read(scheduleProvider).requireValue.pickupDate, isNot(testToday));
+      expect(continueButton(tester).onPressed, isNotNull);
+
+      await tester.tap(find.text('Today'));
+      await tester.pumpAndSettle();
       expect(find.textContaining("Today's pickups are full or closed."), findsOneWidget);
       expect(find.bySemanticsLabel('Evening, 4 – 8 PM · Full'), findsOneWidget);
       expect(find.bySemanticsLabel('Morning, 7 – 11 AM · Closed'), findsOneWidget);
@@ -146,6 +154,9 @@ void main() {
       final repo = FakeScheduleRepository();
       final (container, _) = await pump(tester, repo);
       expect(container.read(scheduleProvider).requireValue.pickup!.slot, TimeSlot.evening);
+      // The customer takes it, so the picker stays on today.
+      await tester.tap(find.bySemanticsLabel('Evening, 4 – 8 PM'));
+      await tester.pumpAndSettle();
 
       repo.full.add((date: testToday, slot: TimeSlot.evening));
       container.invalidate(pickupSlotsProvider);
@@ -180,7 +191,7 @@ void main() {
 
     test('the window the order already holds is never Full for its own customer, even when the API counts it as full', () async {
       final fake = FakeScheduleRepository(full: {(date: mon, slot: TimeSlot.morning), (date: '2026-10-06', slot: TimeSlot.morning)});
-      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake)]);
+      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake), ...await basketOverrides()]);
       addTearDown(c.dispose);
       c.listen(rescheduleScheduleProvider(start), (_, _) {});
       final s = await settled(c);
@@ -198,7 +209,7 @@ void main() {
 
     test('a booking in progress sees the same window as Full', () async {
       final fake = FakeScheduleRepository(full: {(date: mon, slot: TimeSlot.morning)});
-      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake)]);
+      final c = ProviderContainer(overrides: [scheduleRepositoryProvider.overrideWithValue(fake), ...await basketOverrides()]);
       addTearDown(c.dispose);
       c.listen(scheduleProvider, (_, _) {});
       c.read(scheduleChoiceProvider.notifier).pickDate(mon);

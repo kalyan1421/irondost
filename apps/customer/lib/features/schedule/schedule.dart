@@ -1,14 +1,23 @@
+import '../analytics/analytics.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
+import '../basket/basket.dart';
+import '../catalogue/catalogue.dart';
 
-/// Pickup and delivery windows from the API. Which are open (not past, far enough ahead, at least
-/// the minimum turnaround after pickup) is the server's call: the app only shows `available`.
+/// Pickup and delivery windows from the API. Which are open (not past, far enough ahead, at least the turnaround of the
+/// slowest service after pickup) is the server's call: the app only shows `available`.
 abstract class ScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots();
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot);
+
+  /// Delivery windows after a pickup, for a basket holding [categoryIds] (none: the default turnaround).
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []});
+
+  /// Delivery windows for moving order [orderId] to a new pickup: they follow the order's own turnaround.
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot);
 }
 
 class ApiScheduleRepository implements ScheduleRepository {
@@ -19,8 +28,16 @@ class ApiScheduleRepository implements ScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() => _guard(() => _api.schedule.schedulingControllerPickupSlots());
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot) =>
-      _guard(() => _api.schedule.schedulingControllerDeliverySlots(pickupDate: pickupDate, pickupSlot: pickupSlot));
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) =>
+      _guard(() => _api.schedule.schedulingControllerDeliverySlots(
+            pickupDate: pickupDate,
+            pickupSlot: pickupSlot,
+            categoryIds: categoryIds.isEmpty ? null : categoryIds.join(','),
+          ));
+
+  @override
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) =>
+      _guard(() => _api.orders.ordersControllerDeliverySlots(id: orderId, pickupDate: pickupDate, pickupSlot: pickupSlot));
 
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {
@@ -40,9 +57,50 @@ SlotKey slotKey(SlotOptionDto o) => (date: o.date, slot: o.slot);
 
 final pickupSlotsProvider = FutureProvider.autoDispose<List<SlotOptionDto>>((ref) => ref.watch(scheduleRepositoryProvider).pickupSlots());
 
-final deliverySlotsProvider = FutureProvider.autoDispose.family<List<SlotOptionDto>, SlotKey>(
-  (ref, pickup) => ref.watch(scheduleRepositoryProvider).deliverySlots(pickup.date, pickup.slot),
-);
+/// Which delivery windows to ask for: after [pickup], for a basket of [categories] (sorted ids, comma-separated) or, when
+/// [orderId] is set, for moving that order (its own turnaround).
+typedef DeliveryQuery = ({SlotKey pickup, String categories, String? orderId});
+
+final deliverySlotsProvider = FutureProvider.autoDispose.family<List<SlotOptionDto>, DeliveryQuery>((ref, q) {
+  final repo = ref.watch(scheduleRepositoryProvider);
+  if (q.orderId case final id?) return repo.orderDeliverySlots(id, q.pickup.date, q.pickup.slot);
+  return repo.deliverySlots(q.pickup.date, q.pickup.slot, categoryIds: q.categories.isEmpty ? const [] : q.categories.split(','));
+});
+
+/// The categories the basket's items belong to, sorted (so the same basket asks for the same windows).
+final basketCategoryIdsProvider = Provider<List<String>>((ref) {
+  final lines = ref.watch(basketProvider.select((b) => b.lines));
+  final items = ref.watch(catalogItemsProvider);
+  return ({for (final id in lines.keys) ?items[id]?.categoryId}.toList()..sort());
+});
+
+/// How long the basket takes: the slowest of its services, in hours. Null for an empty basket or before the price list loads.
+final basketTurnaroundHoursProvider = Provider<int?>((ref) {
+  final ids = ref.watch(basketCategoryIdsProvider).toSet();
+  final services = ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[];
+  final hours = [for (final c in services) if (ids.contains(c.id)) c.turnaroundHours.toInt()];
+  return hours.isEmpty ? null : hours.reduce((a, b) => a > b ? a : b);
+});
+
+/// "about 20 hours", "about 48 hours".
+String aboutHours(int hours) => appStrings.scheduleAboutHours(hours);
+
+/// "Ironing takes about 20 hours, laundry 48 hours, dry cleaning 72 hours. Delivery times start after the slowest service
+/// in your basket." from the services on offer, fastest first. Null when there is nothing to compare.
+String? turnaroundNote(List<CatalogCategoryDto> services) {
+  final byHours = [...services]..sort((a, b) => a.turnaroundHours.compareTo(b.turnaroundHours));
+  if (byHours.isEmpty) return null;
+  if (byHours.every((c) => c.turnaroundHours == byHours.first.turnaroundHours)) {
+    return appStrings.scheduleEverythingTakes(aboutHours(byHours.first.turnaroundHours.toInt()));
+  }
+  final parts = [
+    for (final (i, c) in byHours.indexed)
+      i == 0
+          ? appStrings.scheduleServiceTakes(c.name, aboutHours(c.turnaroundHours.toInt()))
+          : appStrings.scheduleServiceHours(c.name.toLowerCase(), c.turnaroundHours.toInt()),
+  ];
+  return appStrings.scheduleTurnaroundSummary(parts.join(', '));
+}
 
 /// What the customer has tapped so far. Anything not chosen (or no longer open) falls back to the
 /// earliest open window, see [scheduleProvider].
@@ -81,6 +139,12 @@ class ScheduleChoiceController extends _PicksController {
   @override
   ScheduleChoice build() => const ScheduleChoice();
 
+  @override
+  void pickPickup(SlotOptionDto option) {
+    super.pickPickup(option);
+    ref.read(analyticsProvider).log(Funnel.slotPicked, {'slot': option.slot.json ?? '', 'date': option.date});
+  }
+
   /// After an order is placed.
   void clear() => state = const ScheduleChoice();
 }
@@ -113,13 +177,16 @@ class RescheduleChoiceController extends _PicksController {
 
 /// The pickup and delivery windows on offer, and which are selected.
 class Schedule {
-  const Schedule({required this.pickupSlots, required this.pickupDate, this.pickup, this.deliverySlots, this.delivery});
+  const Schedule({required this.pickupSlots, required this.pickupDate, this.pickup, this.deliveryQuery, this.deliverySlots, this.delivery});
 
   final List<SlotOptionDto> pickupSlots;
 
   /// The date tab in view. Empty only when the API listed no windows at all.
   final String pickupDate;
   final SlotOptionDto? pickup;
+
+  /// What [deliverySlots] was asked for (to retry it). Null until there is a pickup to deliver after.
+  final DeliveryQuery? deliveryQuery;
 
   /// Null until there is a pickup to deliver after.
   final AsyncValue<List<SlotOptionDto>>? deliverySlots;
@@ -136,6 +203,18 @@ class Schedule {
 
   /// The earliest open pickup anywhere, for "Pick Sat, 7 – 11 AM".
   SlotOptionDto? get earliestPickup => pickupSlots.where((s) => s.available).firstOrNull;
+
+  /// The picker skipped a closed today for the earliest open day: "Today's pickups have closed" (or are full), as a
+  /// caption. Null when today has an open window, when today is the day in view (its own notice says it then), or when
+  /// nothing is selected on the day in view (the notice under the windows explains that instead).
+  String? get todayNote {
+    final day = today;
+    if (day == null || pickupDate == day || pickup == null) return null;
+    if (pickupDate != earliestPickup?.date) return null;
+    final windows = [for (final s in pickupSlots) if (s.date == day) s];
+    if (windows.isEmpty || windows.any((s) => s.available)) return null;
+    return windows.any((s) => s.isFull) ? appStrings.scheduleTodayFullOrClosed : appStrings.scheduleTodayClosed;
+  }
 
   /// Both windows chosen: ready to continue.
   bool get isComplete => pickup != null && delivery != null;
@@ -154,18 +233,21 @@ class Schedule {
 }
 
 /// The schedule as it stands: the customer's taps over the API's windows, with defaults filled in.
-final scheduleProvider = Provider.autoDispose<AsyncValue<Schedule>>((ref) => buildSchedule(ref, ref.watch(scheduleChoiceProvider)));
+final scheduleProvider = Provider.autoDispose<AsyncValue<Schedule>>(
+  (ref) => buildSchedule(ref, ref.watch(scheduleChoiceProvider), categories: ref.watch(basketCategoryIdsProvider)),
+);
 
 /// The same for one order's time change.
 final rescheduleScheduleProvider = Provider.autoDispose.family<AsyncValue<Schedule>, RescheduleStart>(
-  (ref, start) => buildSchedule(ref, ref.watch(rescheduleChoiceProvider(start)), own: start.pickup),
+  (ref, start) => buildSchedule(ref, ref.watch(rescheduleChoiceProvider(start)), own: start.pickup, orderId: start.orderId),
 );
 
 /// [choice] laid over the API's windows: a window that is closed (or no longer allowed after the pickup) is not kept,
 /// and whatever was not chosen falls back to the earliest open one. [own] is the pickup window an order being moved already
 /// holds: the API counts that order in the window, so it may say "full" for the very window the customer has. It is theirs, so
-/// it stays open to choose again (the API does not count a move that keeps the same pickup window).
-AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own}) {
+/// it stays open to choose again (the API does not count a move that keeps the same pickup window). Delivery windows follow
+/// the basket's [categories], or with [orderId] that order's own turnaround.
+AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own, List<String> categories = const [], String? orderId}) {
   final slots = ref.watch(pickupSlotsProvider);
   if (!slots.hasValue) {
     return slots.hasError ? AsyncError(slots.error!, slots.stackTrace ?? StackTrace.empty) : const AsyncLoading();
@@ -179,7 +261,11 @@ AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own
   ];
   if (all.isEmpty) return const AsyncData(Schedule(pickupSlots: [], pickupDate: ''));
 
-  final date = all.any((s) => s.date == choice.pickupDate) ? choice.pickupDate! : all.first.date;
+  // With no day tapped yet, open on the earliest day that has an open window: late in the evening every window today is
+  // closed, and a picker that opens on a dead day leaves Continue disabled. A change of time arrives with the order's
+  // own day already chosen, so it still opens there.
+  final firstOpen = all.where((s) => s.available).firstOrNull?.date;
+  final date = all.any((s) => s.date == choice.pickupDate) ? choice.pickupDate! : (firstOpen ?? all.first.date);
   final onDate = all.where((s) => s.date == date);
   SlotOptionDto? chosen() {
     for (final s in onDate) {
@@ -191,7 +277,8 @@ AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own
   final pickup = chosen() ?? onDate.where((s) => s.available).firstOrNull;
   if (pickup == null) return AsyncData(Schedule(pickupSlots: all, pickupDate: date));
 
-  final deliverySlots = ref.watch(deliverySlotsProvider(slotKey(pickup)));
+  final DeliveryQuery query = (pickup: slotKey(pickup), categories: orderId == null ? categories.join(',') : '', orderId: orderId);
+  final deliverySlots = ref.watch(deliverySlotsProvider(query));
   SlotOptionDto? delivery;
   final options = deliverySlots.value;
   if (options != null) {
@@ -200,5 +287,7 @@ AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own
     }
     delivery ??= options.where((s) => s.available).firstOrNull;
   }
-  return AsyncData(Schedule(pickupSlots: all, pickupDate: date, pickup: pickup, deliverySlots: deliverySlots, delivery: delivery));
+  return AsyncData(
+    Schedule(pickupSlots: all, pickupDate: date, pickup: pickup, deliveryQuery: query, deliverySlots: deliverySlots, delivery: delivery),
+  );
 }

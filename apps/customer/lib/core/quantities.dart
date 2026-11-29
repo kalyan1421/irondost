@@ -1,8 +1,10 @@
 import '../data/api/export.dart';
+import '../l10n/l10n.dart';
 
 String unitRateLabel(ItemUnit unit) => switch (unit) {
-  ItemUnit.piece => 'per piece', ItemUnit.pair => 'per pair', ItemUnit.valueSet => 'per set',
-  ItemUnit.kg => 'per kg (whole kg increments)', ItemUnit.$unknown => 'per unit',
+  ItemUnit.piece => appStrings.quantitiesPerPiece, ItemUnit.pair => appStrings.quantitiesPerPair,
+  ItemUnit.valueSet => appStrings.quantitiesPerSet, ItemUnit.kg => appStrings.quantitiesPerKg,
+  ItemUnit.$unknown => appStrings.quantitiesPerUnit,
 };
 
 String quantitySummary(Iterable<(ItemUnit, num)> lines) {
@@ -10,10 +12,13 @@ String quantitySummary(Iterable<(ItemUnit, num)> lines) {
   for (final (unit, quantity) in lines) { counts[unit] = (counts[unit] ?? 0) + quantity; }
   return counts.entries.map((entry) {
     final n = entry.value; final text = n == n.toInt() ? '${n.toInt()}' : '$n';
-    final label = switch (entry.key) {
-      ItemUnit.piece => n == 1 ? 'item' : 'items', ItemUnit.pair => n == 1 ? 'pair' : 'pairs',
-      ItemUnit.valueSet => n == 1 ? 'set' : 'sets', ItemUnit.kg => 'kg', ItemUnit.$unknown => 'units',
+    // The plural form follows whole counts; a fraction (never expected outside kg) takes the "other" form.
+    final count = n == n.toInt() ? n.toInt() : 0;
+    final s = appStrings;
+    return switch (entry.key) {
+      ItemUnit.piece => s.quantitiesItems(count, text), ItemUnit.pair => s.quantitiesPairs(count, text),
+      ItemUnit.valueSet => s.quantitiesSets(count, text), ItemUnit.kg => s.quantitiesKg(text),
+      ItemUnit.$unknown => s.quantitiesUnits(text),
     };
-    return '$text $label';
   }).join(' · ');
 }

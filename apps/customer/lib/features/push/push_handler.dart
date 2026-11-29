@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/links.dart';
 import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../basket/basket.dart';
@@ -12,14 +13,28 @@ import '../orders/orders_list.dart';
 import 'device_registrar.dart';
 import 'push_source.dart';
 
-/// Where tapping a notification should go: its order, the offers, else the inbox.
+/// Where tapping a notification should go: the campaign's `link` (an in-app route, or an `https://` page for the
+/// browser), else its report, its order, the offers, else the inbox.
 String routeForPush(PushMessage m) {
+  final link = resolveLink(m.data['link']);
+  if (link is AppLink) return link.route;
+  if (link is WebLink) return link.uri.toString();
   final issueId = m.data['issueId'];
   if (issueId != null && issueId.isNotEmpty) return Routes.issue(issueId);
   final orderId = m.orderId;
   if (orderId != null && orderId.isNotEmpty) return Routes.order(orderId);
   if (m.type.contains('offer') || m.type.contains('promo')) return Routes.offers;
   return Routes.notifications;
+}
+
+/// [routeForPush] for a tapped notification, keeping what its link carried (source, campaign, a friend's code) the
+/// way the inbox does.
+String _openedRoute(Ref ref, PushMessage m) => openedPushRoute(ref.read(linkOpenerProvider), m);
+
+/// The same for any tap (the in-app banner too): captures the link's source, campaign or friend's code via [opener].
+String openedPushRoute(LinkOpener opener, PushMessage m) {
+  if (resolveLink(m.data['link']) case final AppLink link) opener.capture(link);
+  return routeForPush(m);
 }
 
 /// A push that arrived while the app was open, to be shown as a banner. Null when none is showing.
@@ -64,7 +79,7 @@ final pushHandlerProvider = Provider<void>((ref) {
       }
       ref.read(inAppPushProvider.notifier).show(m);
     }),
-    source.opened.listen((m) => ref.read(pushTapProvider.notifier).open(routeForPush(m))),
+    source.opened.listen((m) => ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m))),
   ];
   ref.onDispose(() {
     for (final s in subs) {
@@ -75,7 +90,7 @@ final pushHandlerProvider = Provider<void>((ref) {
   // The app was started by tapping a notification.
   unawaited(
     source.launchedBy().then((m) {
-      if (m != null) ref.read(pushTapProvider.notifier).open(routeForPush(m));
+      if (m != null) ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m));
     }, onError: (_) {}),
   );
 });

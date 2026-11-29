@@ -4,6 +4,7 @@ import '../../core/money.dart';
 import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
 
@@ -20,7 +21,7 @@ class RefundList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text(refunds.length == 1 ? 'Refund' : 'Refunds', style: context.text.title)),
+        Semantics(header: true, child: Text(context.l10n.refundListTitle(refunds.length), style: context.text.title)),
         IdCard(
           padding: EdgeInsets.zero,
           child: Column(
@@ -64,7 +65,7 @@ class _RefundRow extends StatelessWidget {
           if (refund.status == RefundStatus.failed)
             Padding(
               padding: const EdgeInsets.only(top: IdSpace.s1),
-              child: Text('The refund did not complete. Contact support.', style: t.body.copyWith(color: c.danger)),
+              child: Text(context.l10n.refundListFailed, style: t.body.copyWith(color: c.danger)),
             ),
         ],
       ),

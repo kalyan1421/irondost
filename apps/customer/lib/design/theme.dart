@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'tokens.g.dart';
 
@@ -10,7 +11,7 @@ typedef FontResolver = TextStyle Function(String family, TextStyle style);
 TextStyle plainFont(String family, TextStyle style) => style.copyWith(
   fontFamily: family,
   // Junction headings use Figtree for ₹ and other unsupported glyphs.
-  fontFamilyFallback: const ['Figtree'],
+  fontFamilyFallback: const ['Figtree'], // l10n-ignore: font name
 );
 
 /// The design system's named text styles, coloured for the current theme. Read with `context.text`.
@@ -94,6 +95,25 @@ extension IdThemeContext on BuildContext {
   IdTextStyles get text => Theme.of(this).extension<IdTextStyles>()!;
 }
 
+const double _appBarScrolledElevation = 1;
+
+/// An app bar background for a page whose ground is [page]: see-through at rest, [page] once content scrolls
+/// beneath it (when the theme's soft shadow appears too). The theme uses it with the default page ground; a
+/// screen on another ground (plain white, the tab backdrop) passes its own.
+WidgetStateColor appBarFill(Color page) => WidgetStateColor.resolveWith(
+  (states) => states.contains(WidgetState.scrolledUnder)
+      ? page
+      : page.withValues(alpha: 0),
+);
+
+/// [appBarFill] for an app bar over the tab screens' [ScreenBackdrop]: when scrolled it fills with the top of that
+/// ground (light: the gradient's first stop; dark: the plain app background).
+WidgetStateColor backdropAppBarFill(BuildContext context) => appBarFill(
+  Theme.of(context).brightness == Brightness.dark
+      ? context.colors.bg
+      : const Color(0xFFF6F9FF),
+);
+
 /// Material theme for IronDost, following the platform mapping in the design system's README.
 ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
   final dark = brightness == Brightness.dark;
@@ -148,7 +168,9 @@ ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
     labelSmall: text.caption,
   );
 
-  const buttonShape = RoundedRectangleBorder(
+  // Filled and outlined buttons are pills, as in the app designs; text buttons keep a soft rectangle for their ripple.
+  const buttonShape = StadiumBorder();
+  const linkShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(IdRadius.md)),
   );
   const buttonSize = Size(IdSize.touchTarget, IdSize.buttonHeight);
@@ -159,23 +181,36 @@ ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
         borderSide: BorderSide(color: color, width: width),
       );
 
+  // Light screens sit on a soft sky ground so white cards read as cards; dark keeps the plain surface.
+  final page = dark ? c.surface : const Color(0xFFF2F6FE);
+
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: c.surface,
+    scaffoldBackgroundColor: page,
     canvasColor: c.bg,
     textTheme: textTheme,
     extensions: [c, dark ? IdShadows.dark : IdShadows.light, text],
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     splashFactory: InkRipple.splashFactory,
+    // The header takes the page's own ground: see-through at rest, so it never shows as a band of another colour
+    // (white pages, the tab backdrop). Once content scrolls beneath it, it fills with the page colour and lifts
+    // with a soft hairline shadow, so the content reads as passing under it. A screen on a different ground
+    // passes that ground as its app bar's backgroundColor (see [appBarFill]).
     appBarTheme: AppBarTheme(
-      backgroundColor: c.surface,
+      backgroundColor: appBarFill(page),
       foregroundColor: c.text,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      scrolledUnderElevation: 0,
+      scrolledUnderElevation: _appBarScrolledElevation,
+      shadowColor: dark ? scheme.shadow : c.ink.withValues(alpha: 0.5),
+      systemOverlayStyle: dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      // Actions sit off the screen edge, the way the leading back button does.
+      actionsPadding: const EdgeInsetsDirectional.only(end: IdSpace.s4),
       centerTitle: false,
       toolbarHeight: IdSize.appBar,
       titleTextStyle: text.titleLg,
@@ -209,7 +244,7 @@ ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
         minimumSize: const Size(IdSize.touchTarget, IdSize.touchTarget),
         // No side padding: a link's label lines up with the page's text edge. The 48 dp tap target comes from minimumSize.
         padding: EdgeInsets.zero,
-        shape: buttonShape,
+        shape: linkShape,
         textStyle: text.label,
       ),
     ),

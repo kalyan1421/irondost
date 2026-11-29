@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart';
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Independently actionable, keyboard-focusable legal links for signed-out screens.
 class PolicyLinks extends StatelessWidget {
@@ -12,7 +13,7 @@ class PolicyLinks extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        'By continuing, you agree to our',
+        context.l10n.policyLinksAgree,
         style: context.text.caption.copyWith(color: context.colors.textMuted),
         textAlign: TextAlign.center,
       ),
@@ -23,11 +24,11 @@ class PolicyLinks extends StatelessWidget {
         children: [
           TextButton(
             onPressed: () => context.push(Routes.legal('terms')),
-            child: const Text('Terms of service'),
+            child: Text(context.l10n.policyLinksTerms),
           ),
           TextButton(
             onPressed: () => context.push(Routes.legal('privacy')),
-            child: const Text('Privacy policy'),
+            child: Text(context.l10n.policyLinksPrivacy),
           ),
         ],
       ),

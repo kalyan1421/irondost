@@ -5,10 +5,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/routes.dart';
 import '../../core/money.dart';
+import '../../core/order_missed.dart';
 import '../../core/order_status.dart';
 import '../../core/order_text.dart';
 import '../../core/text_wrap.dart';
-import '../../core/order_timeline.dart';
 import '../../core/phone.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
@@ -16,26 +16,41 @@ import '../../design/theme.dart';
 import '../../design/widgets/alert_sheet.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_sheet.dart';
-import '../../design/widgets/order_timeline.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 import '../support/support.dart';
 import 'cancel_order.dart';
 import 'care_note_view.dart';
+import 'intake_receipt.dart';
 import 'order_repository.dart';
+import 'order_stage.dart';
 import 'pay_due.dart';
 import 'refund_list.dart';
 import 'reschedule_order.dart';
 import 'price_approval.dart';
+import 'rating_card.dart';
 
 /// One order: where it is, who has it, what is owed, and what to do next. Shows [initial] (from the
-/// list) at once, then the order as the API has it now.
+/// list) at once, then the order as the API has it now. [rate] (or `?rate=1` on the link, from the delivered push) scrolls
+/// to the rating card.
 class OrderDetailScreen extends ConsumerWidget {
-  const OrderDetailScreen({super.key, required this.orderId, this.initial});
+  const OrderDetailScreen({super.key, required this.orderId, this.initial, this.rate = false});
 
   final String orderId;
   final OrderDto? initial;
+  final bool rate;
+
+  /// [rate], or `?rate=1` on the location that opened this page.
+  bool _wantsRating(BuildContext context) {
+    if (rate) return true;
+    try {
+      return GoRouter.maybeOf(context)?.state.uri.queryParameters['rate'] == '1';
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +61,7 @@ class OrderDetailScreen extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(
           leading: _back(context),
-          title: Text('Order', style: context.text.titleLg),
+          title: Text(context.l10n.orderDetailTitle, style: context.text.titleLg),
         ),
         body: async.hasError
             ? _LoadFailure(
@@ -60,22 +75,54 @@ class OrderDetailScreen extends ConsumerWidget {
     final finished =
         order.status == OrderStatus.delivered ||
         order.status == OrderStatus.cancelled;
-    final delayed =
+    // A missed pickup (the window has passed) is its own state: it replaces "running late" everywhere on the page.
+    final missed = pickupMissed(order);
+    final delayed = !missed &&
         order.status == OrderStatus.pending && order.dispatchFailedAt != null;
+    // Nothing to inspect or report until the clothes are with us.
+    final beforePickup = order.status == OrderStatus.pending ||
+        order.status == OrderStatus.pickupAssigned;
+
+    final l10n = context.l10n;
+    final sections = <Widget>[
+      if (order.adjustments?.isNotEmpty ?? false) PriceApprovalCard(order: order),
+      if (missed) _MissedHero(order: order) else _Hero(order: order, delayed: delayed),
+      if (order.status == OrderStatus.cancelled)
+        ..._cancelledBody(context, order)
+      else if (order.status == OrderStatus.delivered)
+        ..._deliveredBody(context, ref, order, focusRating: _wantsRating(context))
+      else
+        ..._activeBody(context, ref, order, delayed: delayed, missed: missed),
+      if (hasCareNote(order)) OrderCareNote(order: order),
+      IdListGroup(children: [
+        // A missed pickup offers a new time in the hero; the row would say it twice.
+        if (order.canReschedule && !missed)
+          IdListRow(
+            icon: LucideIcons.calendarClock,
+            label: l10n.orderDetailChangePickupTime,
+            value: changesLeft(order.reschedulesRemaining),
+            onTap: () => context.push(Routes.reschedule(order.id), extra: order),
+          ),
+        IdListRow(
+          icon: LucideIcons.messageCircle,
+          label: l10n.orderDetailChatOnWhatsApp,
+          onTap: () {
+            final support = Support.of(ref);
+            Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber);
+          },
+        ),
+        if (!beforePickup && order.status != OrderStatus.cancelled)
+          IdListRow(icon: LucideIcons.messageSquare, label: l10n.orderDetailReportProblem, onTap: () => context.push(Routes.report(order.id))),
+        if (!beforePickup)
+          IdListRow(icon: LucideIcons.messagesSquare, label: l10n.orderDetailReports, onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
+      ]),
+    ];
 
     return Scaffold(
       appBar: AppBar(
         leading: _back(context),
         title: Text.rich(
-          TextSpan(
-            text: 'Order ',
-            children: [
-              TextSpan(
-                text: order.orderNumber,
-                style: context.text.orderId.copyWith(fontSize: 18),
-              ),
-            ],
-          ),
+          _titleSpan(l10n.orderDetailAppBarTitle(order.orderNumber), order.orderNumber, context.text.orderId.copyWith(fontSize: 18)),
           style: context.text.titleLg,
         ),
         actions: [
@@ -83,7 +130,7 @@ class OrderDetailScreen extends ConsumerWidget {
               order.status != OrderStatus.cancelled)
             IconButton(
               icon: const Icon(LucideIcons.circleQuestionMark),
-              tooltip: 'Get help with this order',
+              tooltip: l10n.orderDetailHelpTooltip,
               onPressed: () => showOrderHelp(context, ref, order),
             ),
         ],
@@ -103,32 +150,12 @@ class OrderDetailScreen extends ConsumerWidget {
             IdSpace.s5,
             IdSpace.s6,
           ),
+          // One even gap between sections; a section with nothing to show leaves no gap behind.
           children: [
-            PriceApprovalCard(order: order),
-            _Hero(order: order, delayed: delayed),
-            const SizedBox(height: IdSpace.s4),
-            if (order.status == OrderStatus.cancelled)
-              ..._cancelledBody(context, order)
-            else if (order.status == OrderStatus.delivered)
-              ..._deliveredBody(context, ref, order)
-            else
-              ..._activeBody(context, ref, order, delayed: delayed),
-            if (hasCareNote(order)) ...[
-              const SizedBox(height: IdSpace.s4),
-              OrderCareNote(order: order),
+            for (final (i, section) in sections.indexed) ...[
+              if (i > 0) const SizedBox(height: IdSpace.s4),
+              section,
             ],
-            const SizedBox(height: IdSpace.s4),
-            IdListGroup(children: [
-              if (order.canReschedule)
-                IdListRow(
-                  icon: LucideIcons.calendarClock,
-                  label: 'Change pickup time',
-                  value: changesLeft(order.reschedulesRemaining),
-                  onTap: () => context.push(Routes.reschedule(order.id), extra: order),
-                ),
-              if (order.status != OrderStatus.cancelled) IdListRow(icon: LucideIcons.messageSquare, label: 'Report a problem', onTap: () => context.push(Routes.report(order.id))),
-              IdListRow(icon: LucideIcons.messagesSquare, label: 'Reports for this order', onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
-            ]),
           ],
         ),
       ),
@@ -138,6 +165,7 @@ class OrderDetailScreen extends ConsumerWidget {
         order,
         finished: finished,
         delayed: delayed,
+        missed: missed,
       ),
     );
   }
@@ -148,14 +176,17 @@ class OrderDetailScreen extends ConsumerWidget {
     OrderDto order, {
     required bool finished,
     required bool delayed,
+    required bool missed,
   }) {
+    // A missed pickup's choices (new time, cancel, support) are all in its hero.
+    if (missed) return null;
     if (finished) {
       return _Footer(
         actions: [
           IdButton(
             label: order.status == OrderStatus.cancelled
-                ? 'Book again'
-                : 'Book the same again',
+                ? context.l10n.orderDetailBookAgain
+                : context.l10n.orderDetailBookSameAgain,
             expand: true,
             onPressed: () => bookAgain(context, ref, order),
           ),
@@ -170,15 +201,15 @@ class OrderDetailScreen extends ConsumerWidget {
         actions: [
           IdButton(
             label: order.paymentMethod == PaymentMethod.online
-                ? 'Pay $amount'
-                : 'Pay $amount online',
+                ? context.l10n.orderDetailPay(amount)
+                : context.l10n.orderDetailPayOnline(amount),
             expand: true,
             onPressed: () => showPayDueSheet(context, order),
           ),
           _FooterNote(dueCaption(order)),
           if (cancel)
             IdButton.outline(
-              label: 'Cancel order',
+              label: context.l10n.orderDetailCancelOrder,
               expand: true,
               onPressed: () => cancelOrder(context, order),
             ),
@@ -190,15 +221,28 @@ class OrderDetailScreen extends ConsumerWidget {
       return _Footer(
         actions: [
           IdButton.outline(
-            label: 'Cancel order',
+            label: context.l10n.orderDetailCancelOrder,
             expand: true,
             onPressed: () => cancelOrder(context, order),
           ),
         ],
-        caption: 'Free to cancel until your clothes are picked up.',
+        caption: context.l10n.orderDetailFreeToCancel,
       );
     }
     return null;
+  }
+
+  /// [full] ("Order HYD-1042" in the current language) with [number] drawn in [numberStyle], wherever the language puts it.
+  static TextSpan _titleSpan(String full, String number, TextStyle numberStyle) {
+    final at = full.indexOf(number);
+    if (at < 0) return TextSpan(text: full);
+    return TextSpan(
+      text: full.substring(0, at),
+      children: [
+        TextSpan(text: number, style: numberStyle),
+        if (at + number.length < full.length) TextSpan(text: full.substring(at + number.length)),
+      ],
+    );
   }
 
   Widget _back(BuildContext context) => BackButton(
@@ -211,27 +255,23 @@ class OrderDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     OrderDto order, {
     required bool delayed,
+    required bool missed,
   }) {
     final partner = partnerFor(order);
     return [
-      if (delayed) ...[
-        _DelayedNotice(order: order),
-        const SizedBox(height: IdSpace.s4),
-      ],
-      IdCard(child: OrderTimeline(steps: buildTimeline(order))),
-      if (partner != null) ...[
-        const SizedBox(height: IdSpace.s4),
+      if (delayed) _DelayedNotice(order: order),
+      // The notice or the missed hero already says what is going on, so the current stage keeps only its action.
+      OrderStages(order: order, actionOnly: delayed || missed),
+      if (order.intake case final intake?) IntakeReceipt(intake: intake),
+      if (partner != null)
         _PartnerRow(
           person: partner,
           role: partnerRole(order),
           caption: partnerCaption(order),
-        ),
-      ] else if (!delayed && order.status == OrderStatus.pending) ...[
+        )
+      else if (!delayed && !missed && order.status == OrderStatus.pending)
         // Only while no one has been assigned yet. Later with no partner on record there is nothing to wait for.
-        const SizedBox(height: IdSpace.s4),
         const _PartnerPending(),
-      ],
-      const SizedBox(height: IdSpace.s4),
       _BillRow(order: order),
     ];
   }
@@ -239,28 +279,32 @@ class OrderDetailScreen extends ConsumerWidget {
   List<Widget> _deliveredBody(
     BuildContext context,
     WidgetRef ref,
-    OrderDto order,
-  ) {
+    OrderDto order, {
+    bool focusRating = false,
+  }) {
     final c = context.colors;
     final t = context.text;
     final paid = order.paymentStatus == PaymentStatus.paid;
     final paymentColor = paid ? c.success : c.warning;
+    final l10n = context.l10n;
     return [
+      if (showRatingCard(order)) RatingCard(order: order, focus: focusRating),
+      DeliveredStage(order: order),
       IdCard(
         child: Column(
           children: [
             if (order.pickedUpAt != null) ...[
-              _Line('Picked up', istDateTimeLabel(order.pickedUpAt!)),
+              _Line(l10n.orderDetailPickedUp, istDateTimeLabel(order.pickedUpAt!)),
               const SizedBox(height: 10),
             ],
-            _Line('Count', piecesLabel(order)),
+            _Line(l10n.orderDetailCount, piecesLabel(order)),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
-                    paid ? 'Paid' : 'Payment due',
+                    paid ? l10n.orderDetailPaid : l10n.orderDetailPaymentDue,
                     style: t.bodyLg.copyWith(color: c.textMuted),
                   ),
                 ),
@@ -288,7 +332,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           child: Text(
                             paid
                                 ? '${rupees(order.paidPaise)} · ${paidHow(order)}'
-                                : '${rupees(order.amountDuePaise)} due',
+                                : l10n.orderDetailAmountDue(rupees(order.amountDuePaise)),
                             style: t.labelSm.copyWith(color: paymentColor),
                           ),
                         ),
@@ -298,20 +342,24 @@ class OrderDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            if (order.rating case final rating?) ...[
+              const SizedBox(height: 10),
+              RatedLine(rating: rating),
+            ],
           ],
         ),
       ),
-      const SizedBox(height: IdSpace.s4),
+      if (order.intake case final intake?) IntakeReceipt(intake: intake),
       IdListGroup(
         children: [
           IdListRow(
             icon: LucideIcons.fileText,
-            label: 'Items and bill',
+            label: l10n.orderDetailItemsAndBill,
             onTap: () => context.push(Routes.bill(order.id), extra: order),
           ),
           IdListRow(
             icon: LucideIcons.circleQuestionMark,
-            label: 'Something wrong with an item?',
+            label: l10n.orderDetailSomethingWrong,
             onTap: () => showOrderHelp(context, ref, order),
           ),
         ],
@@ -325,40 +373,34 @@ class OrderDetailScreen extends ConsumerWidget {
     // Refund rows say what each refund is and where it stands. Without rows (an older server, or none recorded yet) one
     // sentence does; with rows it only speaks up for money that no refund accounts for.
     final notice = !paid ? null : hasRecords ? refundGapNote(order) : refundSummary(order);
+    final l10n = context.l10n;
     return [
-      if (notice != null && notice.isNotEmpty) ...[
+      if (notice != null && notice.isNotEmpty)
         _Notice(icon: LucideIcons.refreshCw, tone: _NoticeTone.info, text: notice),
-        const SizedBox(height: IdSpace.s4),
-      ],
-      if (paid && hasRecords) ...[
-        RefundList(order: order),
-        const SizedBox(height: IdSpace.s4),
-      ],
+      if (paid && hasRecords) RefundList(order: order),
       // Only when money was actually kept: an unpaid order was not charged, whatever staff recorded.
-      if (keptTravelPaise(order) > 0) ...[
+      if (keptTravelPaise(order) > 0)
         _Notice(
           icon: LucideIcons.info,
           tone: _NoticeTone.info,
-          text: keepLastWordsTogether('Travel charge kept: partner had already travelled'),
+          text: keepLastWordsTogether(l10n.orderDetailTravelKept),
         ),
-        const SizedBox(height: IdSpace.s4),
-      ],
       IdCard(
         child: Column(
           children: [
             _Line(
-              'Was booked for',
+              l10n.orderDetailWasBookedFor,
               '${dayLong(order.pickupDate)}, ${windowFromLabel(order.pickupSlotLabel)}',
             ),
             const SizedBox(height: 10),
-            _Line('Count', piecesLabel(order)),
+            _Line(l10n.orderDetailCount, piecesLabel(order)),
             const SizedBox(height: 10),
             paid
-                ? _Line('Paid', rupees(order.paidPaise))
-                : _Line('Amount', '${rupees(order.totalPaise)} · nothing charged'),
+                ? _Line(l10n.orderDetailPaid, rupees(order.paidPaise))
+                : _Line(l10n.orderDetailAmount, l10n.orderDetailNothingCharged(rupees(order.totalPaise))),
             if (keptTravelPaise(order) > 0) ...[
               const SizedBox(height: 10),
-              _Line('Kept for travel', rupees(keptTravelPaise(order))),
+              _Line(l10n.orderDetailKeptForTravel, rupees(keptTravelPaise(order))),
             ],
           ],
         ),
@@ -384,40 +426,41 @@ String partnerRole(OrderDto o) {
       o.status == OrderStatus.deliveryAssigned ||
       o.status == OrderStatus.outForDelivery;
   return delivering && o.deliveryDriver != null
-      ? 'Delivery partner'
-      : 'Pickup partner';
+      ? appStrings.orderDetailDeliveryPartner
+      : appStrings.orderDetailPickupPartner;
 }
 
 String partnerCaption(OrderDto o) => switch (o.status) {
-  OrderStatus.pickupAssigned => 'Coming to pick up your clothes',
-  OrderStatus.deliveryAssigned => 'Will bring your clothes back',
-  OrderStatus.outForDelivery => 'Bringing your clothes back',
-  _ => 'Picked up your clothes',
+  OrderStatus.pickupAssigned => appStrings.orderDetailPartnerComing,
+  OrderStatus.deliveryAssigned => appStrings.orderDetailPartnerWillBring,
+  OrderStatus.outForDelivery => appStrings.orderDetailPartnerBringing,
+  _ => appStrings.orderDetailPartnerPickedUp,
 };
 
 /// Under the Pay button: the other way to settle what is owed. The amount is on the button.
 String dueCaption(OrderDto o) {
   if (o.paymentMethod == PaymentMethod.online) {
-    return 'Not paid yet. You can also switch to cash on delivery.';
+    return appStrings.orderDetailDueSwitchToCash;
   }
   final delivering =
       o.status == OrderStatus.deliveryAssigned ||
       o.status == OrderStatus.outForDelivery;
   final first = o.deliveryDriver?.name?.split(' ').first;
   return delivering && first != null
-      ? 'Or pay $first in cash at the door.'
-      : 'Or pay the partner in cash when your clothes come back.';
+      ? appStrings.orderDetailDuePayDriver(first)
+      : appStrings.orderDetailDuePayPartner;
 }
 
 /// Opens the cancel sheet, and says so when the order was cancelled.
 Future<void> cancelOrder(BuildContext context, OrderDto order) async {
   final messenger = ScaffoldMessenger.of(context);
+  final cancelled = context.l10n.orderDetailCancelledSnack(order.orderNumber);
   final done = await showCancelSheet(context, order);
   if (done) {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Order ${order.orderNumber} cancelled')),
+        SnackBar(content: Text(cancelled)),
       );
   }
 }
@@ -440,17 +483,17 @@ Future<void> bookAgain(
     final replace = await showIdAlert(
       context,
       icon: LucideIcons.shoppingBag,
-      title: 'Replace your basket?',
-      body: 'Your basket already has items. This order\'s items will take their place.',
-      primaryLabel: 'Replace',
-      secondaryLabel: 'Cancel',
+      title: context.l10n.orderDetailReplaceBasketTitle,
+      body: context.l10n.orderDetailReplaceBasketBody,
+      primaryLabel: context.l10n.orderDetailReplace,
+      secondaryLabel: context.l10n.commonCancel,
       tone: StateTone.primary,
       barrierDismissible: true,
     );
     if (replace != true || !context.mounted) return;
   }
   ref.read(basketProvider.notifier).replaceWith(lines);
-  if (context.mounted) await context.push(Routes.basket);
+  if (context.mounted) context.go(Routes.basket);
 }
 
 /// "Need help with this order?": call or email support, with the order number to quote.
@@ -464,22 +507,30 @@ Future<void> showOrderHelp(
     context,
     builder: (context) {
       final t = context.text;
+      final l10n = context.l10n;
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
             header: true,
-            child: Text('Need help with this order?', style: t.titleLg),
+            child: Text(l10n.orderDetailHelpTitle, style: t.titleLg),
           ),
           const SizedBox(height: IdSpace.s1),
           Text(
-            'Mention ${order.orderNumber} and we\'ll find it straight away.',
+            l10n.orderDetailHelpBody(order.orderNumber),
             style: t.body.copyWith(color: context.colors.textMuted),
           ),
           const SizedBox(height: IdSpace.s4),
           IdButton(
-            label: 'Call ${IndianPhone.display(support.phone)}',
+            label: l10n.orderDetailChatOnWhatsApp,
+            icon: LucideIcons.messageCircle,
+            expand: true,
+            onPressed: () => Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber),
+          ),
+          const SizedBox(height: IdSpace.s2),
+          IdButton.outline(
+            label: l10n.orderDetailCallNumber(IndianPhone.display(support.phone)),
             icon: LucideIcons.phone,
             expand: true,
             onPressed: () => Support.dial(support.phone, context: context, fallback: support),
@@ -487,7 +538,7 @@ Future<void> showOrderHelp(
           if (support.email != null) ...[
             const SizedBox(height: IdSpace.s2),
             IdButton.outline(
-              label: 'Email ${support.email}',
+              label: l10n.orderDetailEmail(support.email!),
               icon: LucideIcons.mail,
               expand: true,
               onPressed: () => Support.mail(support.email!, context: context, fallback: support, orderNumber: order.orderNumber),
@@ -509,6 +560,7 @@ class _Hero extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final today = istToday();
+    final l10n = context.l10n;
 
     if (order.status == OrderStatus.delivered) {
       final by = order.deliveryDriver?.name;
@@ -544,11 +596,11 @@ class _Hero extends StatelessWidget {
                     children: [
                       Semantics(
                         header: true,
-                        child: Text('Delivered', style: t.headline),
+                        child: Text(l10n.orderDetailDelivered, style: t.headline),
                       ),
                       if (when != null)
                         Text(
-                          [when, if (by != null) 'by $by'].join(' · '),
+                          [when, if (by != null) l10n.orderDetailDeliveredBy(by)].join(' · '),
                           style: t.body,
                         ),
                     ],
@@ -587,7 +639,7 @@ class _Hero extends StatelessWidget {
                 borderRadius: BorderRadius.circular(IdRadius.full),
               ),
               child: Text(
-                'Cancelled',
+                l10n.orderDetailCancelledChip,
                 style: t.labelSm.copyWith(color: c.textMuted),
               ),
             ),
@@ -597,8 +649,8 @@ class _Hero extends StatelessWidget {
               child: Text(
                 keepLastWordsTogether(
                   byStaff
-                      ? 'This order was cancelled'
-                      : 'You cancelled this order',
+                      ? l10n.orderDetailCancelledByStaff
+                      : l10n.orderDetailCancelledByYou,
                 ),
                 style: t.headline,
               ),
@@ -618,18 +670,18 @@ class _Hero extends StatelessWidget {
 
     final step = order.status.timelineStep;
     final missed = deliveryEstimateMissed(order);
-    final title = delayed ? 'Pickup running late' : order.status.customerLabel;
+    final title = delayed ? l10n.orderDetailPickupRunningLate : order.status.customerLabel;
     final body = missed
-        ? 'Delivery estimate missed: ${dayLong(order.deliveryDate)}, ${windowFromLabel(order.deliverySlotLabel)}. Contact support for an update.'
+        ? l10n.orderDetailEstimateMissed(dayLong(order.deliveryDate), windowFromLabel(order.deliverySlotLabel))
         : switch (order.status) {
             OrderStatus.pending || OrderStatus.pickupAssigned =>
               delayed
-                  ? 'Window ${dayPhrase(order.pickupDate, today: today)}, ${windowFromLabel(order.pickupSlotLabel)}'
-                  : 'Pickup ${dayPhrase(order.pickupDate, today: today)}, ${windowFromLabel(order.pickupSlotLabel)}',
+                  ? l10n.orderDetailWindow(dayPhrase(order.pickupDate, today: today), windowFromLabel(order.pickupSlotLabel))
+                  : l10n.orderDetailPickupWhen(dayPhrase(order.pickupDate, today: today), windowFromLabel(order.pickupSlotLabel)),
             OrderStatus.deliveryAssigned || OrderStatus.outForDelivery =>
-              'Arriving ${dayPhrase(order.deliveryDate, today: today)}, ${windowFromLabel(order.deliverySlotLabel)}',
+              l10n.orderDetailArriving(dayPhrase(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
             _ =>
-              'Back by ${dayLong(order.deliveryDate, today: today)}, ${windowFromLabel(order.deliverySlotLabel)}',
+              l10n.orderDetailBackBy(dayLong(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
           };
     // Late: the sentence stays in the text colour so it is easy to read; the icon and the bar carry
     // the warning colour, and the words say it too, so colour is never the only signal.
@@ -674,7 +726,7 @@ class _Hero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Step $step of 5',
+                l10n.orderDetailStep(step),
                 style: t.labelSm.copyWith(color: c.textMuted),
               ),
               Text(title, style: t.headline.copyWith(color: c.text)),
@@ -705,7 +757,7 @@ class _CallUs extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final support = Support.of(ref);
     return IdButton.text(
-      label: 'Call us',
+      label: context.l10n.orderDetailCallUs,
       icon: LucideIcons.phone,
       onPressed: () => Support.dial(support.phone, context: context, fallback: support),
     );
@@ -772,7 +824,8 @@ class _Notice extends StatelessWidget {
   }
 }
 
-/// "All our partners nearby are busy…" with a way to call or cancel.
+/// "All our partners nearby are busy…" with one way to call and one to cancel. Moving the time stays in the list
+/// row below, so it is offered once. Only while the window is still open: after it, the page shows [_MissedHero].
 class _DelayedNotice extends ConsumerWidget {
   const _DelayedNotice({required this.order});
   final OrderDto order;
@@ -782,26 +835,127 @@ class _DelayedNotice extends ConsumerWidget {
     final support = Support.of(ref);
     final window = windowFromLabel(order.pickupSlotLabel);
     final end = window.split(' – ').last;
+    // The deadline carries its day ("by 4 PM today", "by 4 PM on Wed 4 Nov"), so it never reads as a later day's 4 PM.
+    final day = dayPhrase(order.pickupDate, today: istToday());
+    // "today" / "tomorrow" (anything but the plain date) reads "by 4 PM today"; a date reads "by 4 PM on Wed 4 Nov".
+    final near = day != dayLong(order.pickupDate);
+    final l10n = context.l10n;
     return _Notice(
       icon: LucideIcons.clock,
       tone: _NoticeTone.warning,
-      text:
-          "All our partners nearby are busy. We're still trying and will call you if we can't make it by $end.",
+      text: keepWindowTogether(near ? l10n.orderDetailDelayedNear(end, day) : l10n.orderDetailDelayedFar(end, day)),
       actions: [
         IdButton.outline(
-          label: 'Call us',
+          label: l10n.orderDetailCallUs,
           onPressed: () => Support.dial(support.phone, context: context, fallback: support),
         ),
-        if (order.canReschedule)
-          IdButton.text(
-            label: 'Change time',
-            onPressed: () => context.push(Routes.reschedule(order.id), extra: order),
-          ),
         IdButton.text(
-          label: 'Cancel order',
+          label: l10n.orderDetailCancelOrder,
           onPressed: () => cancelOrder(context, order),
         ),
       ],
+    );
+  }
+}
+
+/// The pickup window passed and nobody came: an amber hero that says so, with the date, and the ways forward. A new time
+/// first, then cancelling (with the refund when it was paid), then talking to us.
+class _MissedHero extends ConsumerWidget {
+  const _MissedHero({required this.order});
+  final OrderDto order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final t = context.text;
+    final support = Support.of(ref);
+    final paid = order.paidPaise > 0;
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(IdSpace.s5),
+      decoration: BoxDecoration(
+        color: c.warningSoft,
+        borderRadius: BorderRadius.circular(IdRadius.xl),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Container(
+                    width: IdSize.touchTarget,
+                    height: IdSize.touchTarget,
+                    decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
+                    child: Icon(LucideIcons.circleAlert, size: IdSize.iconLg, color: c.warning),
+                  ),
+                ),
+                const SizedBox(width: IdSpace.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(keepLastWordsTogether(l10n.orderDetailMissedTitle), style: t.titleLg.copyWith(color: c.text)),
+                      ),
+                      Text(
+                        keepWindowTogether(l10n.orderDetailMissedWhen(missedPickupDay(order), windowFromLabel(order.pickupSlotLabel))),
+                        style: t.body.copyWith(color: c.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: IdSpace.s3),
+          Text(
+            order.canReschedule
+                ? l10n.orderDetailMissedCanReschedule
+                : l10n.orderDetailMissedNoReschedule,
+            style: t.body.copyWith(color: c.text),
+          ),
+          const SizedBox(height: IdSpace.s4),
+          if (order.canReschedule) ...[
+            IdButton(
+              label: l10n.orderDetailPickNewTime,
+              icon: LucideIcons.calendarClock,
+              expand: true,
+              onPressed: () => context.push(Routes.reschedule(order.id), extra: order),
+            ),
+            const SizedBox(height: IdSpace.s2),
+          ],
+          if (canCancel(order)) ...[
+            IdButton.outline(
+              label: paid ? l10n.orderDetailCancelAndRefund(rupees(order.paidPaise)) : l10n.orderDetailCancelOrder,
+              expand: true,
+              onPressed: () => cancelOrder(context, order),
+            ),
+            const SizedBox(height: IdSpace.s2),
+          ],
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: IdSpace.s2,
+            children: [
+              IdButton.text(
+                label: l10n.orderDetailWhatsAppUs,
+                icon: LucideIcons.messageCircle,
+                onPressed: () => Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber),
+              ),
+              IdButton.text(
+                label: l10n.orderDetailCallUs,
+                icon: LucideIcons.phone,
+                onPressed: () => Support.dial(support.phone, context: context, fallback: support),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -840,9 +994,9 @@ class _PartnerPending extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Your partner', style: t.title),
+                Text(context.l10n.orderDetailYourPartner, style: t.title),
                 Text(
-                  "You'll see your partner's name and number here once they accept.",
+                  context.l10n.orderDetailPartnerPendingBody,
                   style: t.caption.copyWith(color: c.textMuted),
                 ),
               ],
@@ -878,7 +1032,7 @@ class _PartnerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final name = person.name ?? 'Your partner';
+    final name = person.name ?? context.l10n.orderDetailYourPartner;
     final first = name.split(' ').first;
     return IdCard(
       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -911,7 +1065,7 @@ class _PartnerRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Call $first',
+            tooltip: context.l10n.orderDetailCallPartner(first),
             style: IconButton.styleFrom(
               side: BorderSide(color: c.borderStrong),
               foregroundColor: c.primary,
@@ -939,7 +1093,7 @@ class _BillRow extends StatelessWidget {
       onTap: () => context.push(Routes.bill(order.id), extra: order),
       child: Semantics(
         button: true,
-        label: 'View bill. ${piecesLabel(order)}, ${rupees(order.totalPaise)}',
+        label: context.l10n.orderDetailViewBillSemantics(piecesLabel(order), rupees(order.totalPaise)),
         excludeSemantics: true,
         child: Row(
           children: [
@@ -960,7 +1114,7 @@ class _BillRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text('View bill', style: t.label.copyWith(color: c.primary)),
+            Text(context.l10n.orderDetailViewBill, style: t.label.copyWith(color: c.primary)),
           ],
         ),
       ),
@@ -1070,18 +1224,18 @@ class _LoadFailure extends StatelessWidget {
               color: c.danger,
             ),
             const SizedBox(height: IdSpace.s4),
-            Text("Couldn't load this order", style: t.titleLg),
+            Text(context.l10n.orderDetailLoadFailed, style: t.titleLg),
             const SizedBox(height: IdSpace.s2),
             Text(
               offline
-                  ? "You're offline. Check your connection and try again."
-                  : 'Please try again in a moment.',
+                  ? context.l10n.orderDetailOffline
+                  : context.l10n.orderDetailTryLater,
               style: t.body.copyWith(color: c.textMuted),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: IdSpace.s4),
             IdButton.tonal(
-              label: 'Try again',
+              label: context.l10n.commonTryAgain,
               icon: LucideIcons.refreshCw,
               onPressed: onRetry,
             ),

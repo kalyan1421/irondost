@@ -18,6 +18,8 @@ export const Events = {
   RefundCreated: 'refund.created',
   RefundProcessed: 'refund.processed',
   RefundFailed: 'refund.failed',
+  IntakeRecorded: 'order.intake_recorded',
+  ReferralRewarded: 'referral.rewarded',
 } as const;
 
 export interface OrderRef {
@@ -124,4 +126,21 @@ export type RefundProcessedEvent = RefundEventBase;
 /** Razorpay could not complete a refund (webhook); its amount is no longer counted as refunded. */
 export interface RefundFailedEvent extends RefundEventBase {
   failureReason: string;
+}
+
+/** Staff recorded (or corrected) what they counted at pickup. */
+export interface IntakeRecordedEvent extends OrderRef {
+  count: number;
+  photoCount: number;
+  /** The first save for this order; the customer is told only then. */
+  first: boolean;
+}
+
+/** A friend's first order was delivered and the referrer got a reward code. */
+export interface ReferralRewardedEvent {
+  referralId: string;
+  referrerId: string;
+  rewardCode: string;
+  rewardPaise: number;
+  validTo: Date;
 }

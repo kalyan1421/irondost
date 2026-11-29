@@ -99,6 +99,9 @@ void main() {
   Finder reviewButton() => find.widgetWithText(FilledButton, 'Review change');
   Future<void> openScreen(WidgetTester tester) async {
     await tester.scrollUntilVisible(find.text('Change pickup time'), 200, scrollable: find.byType(Scrollable).first);
+    // Clear of the footer buttons, which sit over the bottom of the list.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Change pickup time'));
     await tester.pumpAndSettle();
   }
@@ -123,12 +126,13 @@ void main() {
       expect(find.text('Report a problem', skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('a late pickup offers it next to Call us and Cancel', (tester) async {
+    testWidgets('a late pickup keeps it in the row, not repeated in the notice', (tester) async {
       await pump(tester, booked(dispatchFailedAt: DateTime.utc(2026, 10, 3, 9)));
       expect(find.textContaining('All our partners nearby are busy'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, 'Change time'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Change time'));
-      await tester.pumpAndSettle();
+      expect(find.text('Change time'), findsNothing);
+      expect(find.text('Call us'), findsOneWidget);
+      expect(find.text('Cancel order'), findsOneWidget);
+      await openScreen(tester);
       expect(find.text('Booked for'), findsOneWidget);
     });
 
@@ -583,7 +587,12 @@ class _Slow implements ScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() => pickup;
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot) => inner.deliverySlots(pickupDate, pickupSlot);
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) =>
+      inner.deliverySlots(pickupDate, pickupSlot, categoryIds: categoryIds);
+
+  @override
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) =>
+      inner.orderDeliverySlots(orderId, pickupDate, pickupSlot);
 }
 
 /// The API lists no pickup windows.
@@ -592,5 +601,8 @@ class _Empty extends FakeScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() async => [];
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot) async => [];
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) async => [];
+
+  @override
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) async => [];
 }

@@ -9,6 +9,9 @@ import type { PlaceOrderDto } from './order.dto.js';
 const customer = (overrides: Partial<User> = {}): User => ({
   id: '22222222-2222-2222-2222-222222222222',
   firebaseUid: 'g-uid',
+  referralCode: null,
+  offersPush: true,
+  isTest: false,
   phone: null,
   contactPhone: null,
   name: 'Priya',

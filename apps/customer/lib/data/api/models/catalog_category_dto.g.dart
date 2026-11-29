@@ -14,6 +14,8 @@ CatalogCategoryDto _$CatalogCategoryDtoFromJson(Map<String, dynamic> json) =>
       imageUrl: json['imageUrl'] as String?,
       sortOrder: json['sortOrder'] as num,
       isActive: json['isActive'] as bool,
+      turnaroundHours: json['turnaroundHours'] as num,
+      customTurnaroundHours: json['customTurnaroundHours'] as num?,
       items: (json['items'] as List<dynamic>)
           .map((e) => CatalogItemDto.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -27,5 +29,7 @@ Map<String, dynamic> _$CatalogCategoryDtoToJson(CatalogCategoryDto instance) =>
       'imageUrl': instance.imageUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
+      'turnaroundHours': instance.turnaroundHours,
+      'customTurnaroundHours': instance.customTurnaroundHours,
       'items': instance.items,
     };

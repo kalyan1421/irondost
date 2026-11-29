@@ -85,7 +85,7 @@ class DeviceLocationService implements LocationService {
     final text = query.trim();
     if (text.length < 3) return const [];
     try {
-      final locations = await _geocoding.locationFromAddress(text.toLowerCase().contains('india') ? text : '$text, India');
+      final locations = await _geocoding.locationFromAddress(text.toLowerCase().contains('india') ? text : '$text, India'); // l10n-ignore: geocoder query
       final places = await Future.wait([for (final l in locations.take(5)) reverse(l.latitude, l.longitude)]);
       return places.whereType<Place>().toList();
     } on Exception {

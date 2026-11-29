@@ -8,8 +8,10 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/order_card.dart';
+import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import 'order_detail_screen.dart' show bookAgain;
 import 'orders_list.dart';
 import 'pay_due.dart';
@@ -28,19 +30,18 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.text;
-    final c = context.colors;
+    final l10n = context.l10n;
     final activeTotal = ref.watch(
       ordersListProvider(Scope.active).select((v) => v.value?.total ?? 0),
     );
 
-    return Scaffold(
+    return ScreenBackdrop(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: Column(
         children: [
           DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.surface,
-              border: Border(bottom: BorderSide(color: c.border)),
-            ),
+            decoration: const BoxDecoration(),
             child: SafeArea(
               bottom: false,
               child: Padding(
@@ -55,14 +56,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text('Orders', style: t.headline),
+                      child: Text(l10n.ordersScreenTitle, style: t.display.copyWith(fontSize: 32, height: 1.2)),
                     ),
                     const SizedBox(height: IdSpace.s3),
                     SegmentedTabs(
-                      label: 'Order filter',
+                      label: l10n.ordersScreenFilterLabel,
                       options: [
-                        activeTotal > 0 ? 'Active ($activeTotal)' : 'Active',
-                        'Past',
+                        activeTotal > 0 ? l10n.ordersScreenActiveCount(activeTotal) : l10n.ordersScreenActive,
+                        l10n.ordersScreenPast,
                       ],
                       selected: _scope == Scope.active ? 0 : 1,
                       onSelect: (i) => setState(
@@ -79,7 +80,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -114,6 +115,7 @@ class _OrdersState extends ConsumerState<_Orders> {
   Widget build(BuildContext context) {
     final scope = widget.scope;
     final orders = ref.watch(ordersListProvider(scope));
+    final l10n = context.l10n;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -130,12 +132,12 @@ class _OrdersState extends ConsumerState<_Orders> {
               : LucideIcons.circleAlert,
           tone: StateTone.danger,
           announce: true,
-          title: "Couldn't load your orders",
+          title: l10n.ordersScreenLoadError,
           body: ApiFailure.from(e).isConnectivity
-              ? "You're offline. Check your connection and try again."
-              : 'Please try again in a moment.',
+              ? l10n.ordersScreenOffline
+              : l10n.ordersScreenTryLater,
           action: IdButton.tonal(
-            label: 'Try again',
+            label: l10n.commonTryAgain,
             icon: LucideIcons.refreshCw,
             onPressed: () => ref.invalidate(ordersListProvider(scope)),
           ),
@@ -145,17 +147,17 @@ class _OrdersState extends ConsumerState<_Orders> {
             return scope == Scope.active
                 ? ListStateView(
                     icon: LucideIcons.package,
-                    title: 'No active orders',
-                    body: 'Your ongoing pickups appear here. Start a new pickup from Home.',
+                    title: l10n.ordersScreenNoActiveTitle,
+                    body: l10n.ordersScreenNoActiveBody,
                     action: IdButton(
-                      label: 'Go to Home',
+                      label: l10n.ordersScreenGoHome,
                       onPressed: () => context.go(Routes.home),
                     ),
                   )
-                : const ListStateView(
+                : ListStateView(
                     icon: LucideIcons.package,
-                    title: 'No past orders yet',
-                    body: 'Delivered and cancelled orders show up here.',
+                    title: l10n.ordersScreenNoPastTitle,
+                    body: l10n.ordersScreenNoPastBody,
                   );
           }
           return ListView.separated(
@@ -185,6 +187,7 @@ class _OrdersState extends ConsumerState<_Orders> {
                     context.push(Routes.order(order.id), extra: order),
                 onPay: () => showPayDueSheet(context, order),
                 onRepeat: () => bookAgain(context, ref, order),
+                onReschedule: () => context.push(Routes.reschedule(order.id), extra: order),
               );
             },
           );
@@ -204,7 +207,7 @@ class _MoreFooter extends StatelessWidget {
     if (list.moreFailed) {
       return Center(
         child: IdButton.text(
-          label: "Couldn't load more. Try again",
+          label: context.l10n.ordersScreenLoadMoreFailed,
           icon: LucideIcons.refreshCw,
           onPressed: onRetry,
         ),
@@ -237,7 +240,7 @@ class _Skeleton extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: 'Loading your orders',
+      label: context.l10n.ordersScreenLoading,
       child: ExcludeSemantics(
         child: ListView(
           physics: const NeverScrollableScrollPhysics(),

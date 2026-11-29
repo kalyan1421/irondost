@@ -7,6 +7,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_sheet.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../catalogue/catalogue.dart';
 import 'order_repository.dart';
 import 'orders_list.dart';
@@ -35,24 +36,33 @@ class PriceApprovalCard extends StatelessWidget {
     if (requests.isEmpty) return const SizedBox.shrink();
     final request = requests.first;
     final pending = request.status == AdjustmentStatus.pendingCustomer;
+    final l10n = context.l10n;
     final title = switch (request.status) {
-      AdjustmentStatus.pendingCustomer => 'Your total needs your OK',
-      AdjustmentStatus.approved => 'New total approved',
-      AdjustmentStatus.declined => 'New total declined',
-      AdjustmentStatus.expired => 'Price request expired',
-      _ => 'Price request',
+      AdjustmentStatus.pendingCustomer => l10n.priceApprovalTitlePending,
+      AdjustmentStatus.approved => l10n.priceApprovalTitleApproved,
+      AdjustmentStatus.declined => l10n.priceApprovalTitleDeclined,
+      AdjustmentStatus.expired => l10n.priceApprovalTitleExpired,
+      _ => l10n.priceApprovalTitleOther,
     };
-    return Padding(padding: const EdgeInsets.only(bottom: IdSpace.s4), child: IdCard(child: Column(
+    // No outer spacing: the order page puts one even gap between its sections.
+    return IdCard(child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(header: true, child: Text(title, style: context.text.title)),
         Text('${rupees(request.oldTotalPaise)} → ${rupees(request.newTotalPaise)}', style: context.text.bodyLg),
-        Text(pending ? 'Your accepted bill stays unchanged until you approve.' : request.status == AdjustmentStatus.approved
-          ? 'The approved bill now applies.' : 'Your original bill stands.', style: context.text.body),
-        IdButton.outline(label: 'Review price change', onPressed: () => showIdSheet<void>(context,
-          builder: (_) => _ApprovalSheet(order: order, request: request))),
+        Text(pending ? l10n.priceApprovalBodyPending : request.status == AdjustmentStatus.approved
+          ? l10n.priceApprovalBodyApproved : l10n.priceApprovalBodyOther, style: context.text.body),
+        IdButton.outline(label: l10n.priceApprovalReviewButton, onPressed: () => showPriceApproval(context, order)),
       ],
-    )));
+    ));
   }
+}
+
+/// The sheet to approve or decline the price change waiting on [order] (the newest request when none waits).
+Future<void> showPriceApproval(BuildContext context, OrderDto order) {
+  final requests = order.adjustments ?? const <OrderAdjustmentDto>[];
+  if (requests.isEmpty) return Future.value();
+  final request = requests.where((r) => r.status == AdjustmentStatus.pendingCustomer).firstOrNull ?? requests.first;
+  return showIdSheet<void>(context, builder: (_) => _ApprovalSheet(order: order, request: request));
 }
 
 class _ApprovalSheet extends ConsumerStatefulWidget {
@@ -81,8 +91,7 @@ class _ApprovalSheetState extends ConsumerState<_ApprovalSheet> {
       setState(() {
         busy = false;
         terminal = ['ADJUSTMENT_DECIDED', 'ADJUSTMENT_EXPIRED', 'ORDER_CHANGED'].contains(failure.code);
-        error = terminal ? 'This request changed or expired. Close and refresh the order for the current bill.'
-          : 'Could not save your decision. Your accepted bill has not been changed by this screen. Try again.';
+        error = terminal ? context.l10n.priceApprovalErrorChanged : context.l10n.priceApprovalErrorSave;
       });
       if (terminal) ref.invalidate(orderProvider(widget.order.id));
     }
@@ -94,13 +103,14 @@ class _ApprovalSheetState extends ConsumerState<_ApprovalSheet> {
     final pending = request.status == AdjustmentStatus.pendingCustomer && !terminal;
     final t = context.text;
     final changes = _lineChanges(request.itemsBefore, request.itemsAfter);
+    final l10n = context.l10n;
     return PopScope(canPop: !busy, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Semantics(header: true, child: Text('Review the new total', style: t.titleLg)),
+      Semantics(header: true, child: Text(l10n.priceApprovalSheetTitle, style: t.titleLg)),
       Text(widget.order.orderNumber, style: t.orderId),
       const SizedBox(height: IdSpace.s3),
       Text(request.reason, style: t.bodyLg),
       const SizedBox(height: IdSpace.s5),
-      Text('What changed', style: t.title),
+      Text(l10n.priceApprovalWhatChanged, style: t.title),
       for (var i = 0; i < changes.length; i++) ...[
         if (i > 0) Divider(height: 1, color: context.colors.border),
         _ChangeRow(changes[i]),
@@ -108,21 +118,21 @@ class _ApprovalSheetState extends ConsumerState<_ApprovalSheet> {
       const SizedBox(height: IdSpace.s4),
       _TotalsPanel(request, currentTravelPaise: widget.order.deliveryFeePaise),
       const SizedBox(height: IdSpace.s4),
-      Text(pending ? 'Decide by ${istDateTimeLabel(request.expiresAt)}. If you decline or do not respond, the original bill stands. Our team will contact you about the item count.'
-        : 'This request ${switch (request.status) {
-            AdjustmentStatus.approved => 'was approved',
-            AdjustmentStatus.declined => 'was declined',
-            AdjustmentStatus.expired => 'expired',
-            _ => 'is no longer waiting for your decision',
-          }}. Open the order for your current bill.', style: t.body),
+      Text(pending ? l10n.priceApprovalDecideBy(istDateTimeLabel(request.expiresAt))
+        : switch (request.status) {
+            AdjustmentStatus.approved => l10n.priceApprovalStatusApproved,
+            AdjustmentStatus.declined => l10n.priceApprovalStatusDeclined,
+            AdjustmentStatus.expired => l10n.priceApprovalStatusExpired,
+            _ => l10n.priceApprovalStatusOther,
+          }, style: t.body),
       if (error != null) Padding(padding: const EdgeInsets.only(top: IdSpace.s3), child: Text(error!, style: t.body.copyWith(color: context.colors.danger))),
       const SizedBox(height: IdSpace.s4),
       if (pending) ...[
-        IdButton(label: 'Approve ${rupees(request.newTotalPaise)}', loading: busy, onPressed: () => decide(true), expand: true),
+        IdButton(label: l10n.priceApprovalApprove(rupees(request.newTotalPaise)), loading: busy, onPressed: () => decide(true), expand: true),
         const SizedBox(height: IdSpace.s2),
-        IdButton.outline(label: 'Decline new total', onPressed: busy ? null : () => decide(false), expand: true),
+        IdButton.outline(label: l10n.priceApprovalDecline, onPressed: busy ? null : () => decide(false), expand: true),
       ],
-      IdButton.text(label: 'Close', onPressed: busy ? null : () => Navigator.of(context).pop()),
+      IdButton.text(label: l10n.commonClose, onPressed: busy ? null : () => Navigator.of(context).pop()),
     ]));
   }
 }
@@ -150,7 +160,7 @@ List<_LineChange> _lineChanges(List<AdjustmentLineDto> before, List<AdjustmentLi
 
 String _number(num n) => n == n.toInt() ? '${n.toInt()}' : '$n';
 String _unitSuffix(ItemUnit unit) => switch (unit) {
-  ItemUnit.kg => ' kg', ItemUnit.pair => ' pairs', ItemUnit.valueSet => ' sets', _ => '',
+  ItemUnit.kg => ' kg', ItemUnit.pair => appStrings.priceApprovalUnitPairs, ItemUnit.valueSet => appStrings.priceApprovalUnitSets, _ => '',
 };
 
 class _ChangeRow extends StatelessWidget {
@@ -164,9 +174,9 @@ class _ChangeRow extends StatelessWidget {
     final line = change.line;
     final unit = _unitSuffix(line.unit);
     final (tag, tagBg, tagFg) = change.added
-        ? ('New', c.successSoft, c.success)
+        ? (context.l10n.priceApprovalTagNew, c.successSoft, c.success)
         : change.removed
-        ? ('Removed', c.surfaceSoft, c.textMuted)
+        ? (context.l10n.priceApprovalTagRemoved, c.surfaceSoft, c.textMuted)
         : change.changed
         ? ('${_number(change.before!.quantity)} → ${_number(change.after!.quantity)}$unit', c.primarySoft, c.onPrimarySoft)
         : (null, c.surface, c.text);
@@ -237,6 +247,7 @@ class _TotalsPanel extends StatelessWidget {
     final t = context.text;
     final c = context.colors;
     final delta = request.newTotalPaise - request.oldTotalPaise;
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(IdSpace.s4),
       decoration: BoxDecoration(color: c.surfaceSoft, borderRadius: BorderRadius.circular(IdRadius.lg)),
@@ -244,25 +255,25 @@ class _TotalsPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _AmountRow('Items', rupees(request.subtotalPaise)),
-            if (request.discountPaise > 0) _AmountRow('Discount', '−${rupees(request.discountPaise)}'),
+            _AmountRow(l10n.priceApprovalItems, rupees(request.subtotalPaise)),
+            if (request.discountPaise > 0) _AmountRow(l10n.priceApprovalDiscount, '−${rupees(request.discountPaise)}'),
             if (request.deliveryFeePaise != currentTravelPaise)
               _AmountRow(
-                'Travel charge',
+                l10n.priceApprovalTravelCharge,
                 travelChargeLabel(request.deliveryFeePaise),
                 was: travelChargeLabel(currentTravelPaise),
               )
             else
-              _AmountRow('Travel charge', travelChargeLabel(request.deliveryFeePaise)),
+              _AmountRow(l10n.priceApprovalTravelCharge, travelChargeLabel(request.deliveryFeePaise)),
             Padding(padding: const EdgeInsets.symmetric(vertical: IdSpace.s3), child: Divider(height: 1, color: c.border)),
-            _AmountRow('Accepted total', rupees(request.oldTotalPaise), muted: true),
-            _AmountRow(delta >= 0 ? 'Increase' : 'Decrease', '${delta >= 0 ? '+' : '−'}${rupees(delta.abs())}', emphasis: true),
+            _AmountRow(l10n.priceApprovalAcceptedTotal, rupees(request.oldTotalPaise), muted: true),
+            _AmountRow(delta >= 0 ? l10n.priceApprovalIncrease : l10n.priceApprovalDecrease, '${delta >= 0 ? '+' : '−'}${rupees(delta.abs())}', emphasis: true),
             const SizedBox(height: IdSpace.s3),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Expanded(child: Text('New total', style: t.title)),
+                Expanded(child: Text(l10n.priceApprovalNewTotal, style: t.title)),
                 const SizedBox(width: IdSpace.s3),
                 Text(rupees(request.newTotalPaise), style: t.headline),
               ],
@@ -307,7 +318,7 @@ class _AmountRow extends StatelessWidget {
               ]),
               style: style,
               textAlign: TextAlign.end,
-              semanticsLabel: '$value, was $was',
+              semanticsLabel: context.l10n.priceApprovalAmountWas(value, was!),
             ),
         ],
       ),

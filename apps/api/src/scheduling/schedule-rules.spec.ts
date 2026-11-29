@@ -48,6 +48,20 @@ describe('checkDelivery', () => {
   });
 });
 
+describe('per-service turnaround', () => {
+  it('needs the given turnaround instead of the business-wide minimum', () => {
+    // Pickup Mon 5 Oct 07:00 IST. 20 h allows Tue morning; 72 h needs Thu 8 Oct 07:00 or later.
+    expect(checkDelivery('2026-10-05', TimeSlot.MORNING, '2026-10-06', TimeSlot.MORNING, settings)).toBeNull();
+    expect(checkDelivery('2026-10-05', TimeSlot.MORNING, '2026-10-07', TimeSlot.EVENING, settings, 72)).toBe('DELIVERY_TOO_SOON');
+    expect(checkDelivery('2026-10-05', TimeSlot.MORNING, '2026-10-08', TimeSlot.MORNING, settings, 72)).toBeNull();
+  });
+
+  it('opens delivery windows only after the slowest service', () => {
+    const open = deliveryOptions('2026-10-05', TimeSlot.MORNING, settings, 7, 72).filter((o) => o.available);
+    expect(open[0]).toMatchObject({ date: '2026-10-08', slot: TimeSlot.MORNING });
+  });
+});
+
 describe('slot listings', () => {
   it('lists three pickup slots per day and marks closed ones', () => {
     const slots = pickupOptions(at('2026-10-05T06:00:00Z'), settings, 2); // 11:30 IST

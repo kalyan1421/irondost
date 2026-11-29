@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart';
+import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
 import '../addresses/addresses_screen.dart';
+import 'laundry.dart';
 
-/// Retains the serviceability gate and the selected service tab.
+/// Retains the serviceability gate and the selected service tab. With no service named, the price list opens on
+/// Laundry, the main service.
 void startBooking(
   BuildContext context,
   WidgetRef ref, {
@@ -24,13 +27,14 @@ void startBooking(
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'We’re not in ${address.area ?? address.city} yet. Choose another address to book.',
+            context.l10n.bookingEntryNotInArea(address.area ?? address.city),
           ),
         ),
       );
     showAddressPicker(context);
     return;
   }
+  service ??= search ? null : ref.read(laundrySlugProvider);
   context.push(
     search
         ? Routes.bookSearch

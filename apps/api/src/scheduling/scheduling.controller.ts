@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { ArrayMaxSize, IsArray, IsEnum, IsInt, IsOptional, IsUUID, Matches, Max, Min } from 'class-validator';
 import { Public } from '../auth/decorators.js';
 import { Clock } from '../common/clock.js';
 import { addDays, istDate } from '../common/time.js';
@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { fullPickupWindows } from './pickup-capacity.js';
 import { deliveryOptions, pickupOptions, SLOT_UNAVAILABLE_REASONS, type SlotUnavailableReason } from './schedule-rules.js';
+import { turnaroundForCategories } from './turnaround.js';
 
 export class SlotOptionDto {
   @ApiProperty({ example: '2026-10-05' }) date!: string;
@@ -38,6 +39,22 @@ class PickupSlotsQuery {
 }
 
 class DeliverySlotsQuery extends PickupSlotsQuery {
+  @ApiPropertyOptional({
+    type: String,
+    example: '3f1c…,9a2b…',
+    description:
+      "Comma-separated catalogue category ids in the basket. Delivery follows the slowest one's turnaround; unknown ids are " +
+      'ignored. Without it, the business-wide minimum turnaround applies.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(',').map((v) => v.trim()).filter(Boolean) : value,
+  )
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUUID('all', { each: true })
+  categoryIds?: string[];
+
   @ApiProperty({ example: '2026-10-05' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   pickupDate!: string;
@@ -68,6 +85,8 @@ export class SchedulingController {
 
   @Get('delivery-slots')
   async deliverySlots(@Query() q: DeliverySlotsQuery): Promise<SlotOptionDto[]> {
-    return deliveryOptions(q.pickupDate, q.pickupSlot, await this.settings.get(), q.days);
+    const settings = await this.settings.get();
+    const hours = await turnaroundForCategories(this.prisma, q.categoryIds ?? [], settings.minTurnaroundHours);
+    return deliveryOptions(q.pickupDate, q.pickupSlot, settings, q.days, hours);
   }
 }

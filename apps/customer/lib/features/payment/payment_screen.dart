@@ -10,6 +10,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../orders/order_repository.dart';
 import 'payment.dart';
 
@@ -64,10 +65,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           messenger
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              const SnackBar(
-                content: Text(
-                  "OK. You'll pay in cash when your clothes are delivered.",
-                ),
+              SnackBar(
+                content: Text(context.l10n.paymentScreenCashSnack),
               ),
             );
         }
@@ -115,10 +114,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              "Couldn't switch to cash on delivery. Please try again.",
-            ),
+          SnackBar(
+            content: Text(context.l10n.paymentScreenCashFailed),
           ),
         );
     }
@@ -247,7 +244,7 @@ class _RazorpayCaption extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            'Secure payment by Razorpay',
+            context.l10n.paymentScreenSecureRazorpay,
             style: context.text.caption.copyWith(color: c.textMuted),
             textAlign: TextAlign.center,
           ),
@@ -281,10 +278,10 @@ class _OrderCard extends StatelessWidget {
     return IdCard(
       child: Column(
         children: [
-          row('Order', Text(o.orderNumber, style: t.orderId)),
+          row(context.l10n.paymentScreenOrder, Text(o.orderNumber, style: t.orderId)),
           const SizedBox(height: IdSpace.s2),
           row(
-            'Amount',
+            context.l10n.paymentScreenAmount,
             Text(
               rupees(o.amountDuePaise > 0 ? o.amountDuePaise : o.totalPaise),
               style: t.label.copyWith(fontWeight: FontWeight.w600),
@@ -307,16 +304,16 @@ class _Working extends StatelessWidget {
     final c = context.colors;
     final (title, body) = switch (phase) {
       PaymentPhase.preparing => (
-        'Getting your payment ready',
-        'One moment. Please keep the app open.',
+        context.l10n.paymentScreenPreparingTitle,
+        context.l10n.paymentScreenPreparingBody,
       ),
       PaymentPhase.inCheckout => (
-        'Complete your payment',
-        'Finish in the payment window. Please keep the app open.',
+        context.l10n.paymentScreenInCheckoutTitle,
+        context.l10n.paymentScreenInCheckoutBody,
       ),
       _ => (
-        'Confirming your payment',
-        'This takes a few seconds. Please keep the app open.',
+        context.l10n.paymentScreenConfirmingTitle,
+        context.l10n.paymentScreenConfirmingBody,
       ),
     };
     return Semantics(
@@ -355,35 +352,15 @@ class _Failed extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final (title, body) = switch (failure) {
-      PaymentFailure.declined => (
-        "Payment didn't go through",
-        'Your bank or Razorpay declined it. If money was debited, contact support before trying again.',
-      ),
-      PaymentFailure.cancelled => (
-        'Payment cancelled',
-        'You closed the payment window. If money was debited, contact support.',
-      ),
-      PaymentFailure.offline => (
-        'No connection',
-        'We couldn’t reach IronDost. Check your connection. If money was debited, contact support before trying again.',
-      ),
-      PaymentFailure.unavailable => (
-        "Online payment isn't available",
-        'You can pay cash at delivery instead, or try again a little later.',
-      ),
-      PaymentFailure.orderCancelled => (
-        'This order was cancelled',
-        "There's nothing to pay.",
-      ),
-      PaymentFailure.other => (
-        "We couldn't confirm the payment",
-        'If money was debited, contact support before trying again. You can try again or pay cash at delivery.',
-      ),
+      PaymentFailure.declined => (context.l10n.paymentScreenDeclinedTitle, context.l10n.paymentScreenDeclinedBody),
+      PaymentFailure.cancelled => (context.l10n.paymentScreenCancelledTitle, context.l10n.paymentScreenCancelledBody),
+      PaymentFailure.offline => (context.l10n.paymentScreenOfflineTitle, context.l10n.paymentScreenOfflineBody),
+      PaymentFailure.unavailable => (context.l10n.paymentScreenUnavailableTitle, context.l10n.paymentScreenUnavailableBody),
+      PaymentFailure.orderCancelled => (context.l10n.paymentScreenOrderCancelledTitle, context.l10n.paymentScreenOrderCancelledBody),
+      PaymentFailure.other => (context.l10n.paymentScreenOtherTitle, context.l10n.paymentScreenOtherBody),
     };
     final o = order;
-    final amount = o == null
-        ? ''
-        : ' · ${rupees(o.amountDuePaise > 0 ? o.amountDuePaise : o.totalPaise)}';
+    final amount = o == null ? null : rupees(o.amountDuePaise > 0 ? o.amountDuePaise : o.totalPaise);
     final cancelled = failure == PaymentFailure.orderCancelled;
 
     return _Layout(
@@ -401,19 +378,19 @@ class _Failed extends StatelessWidget {
       actions: cancelled
           ? [
               IdButton(
-                label: due ? 'Back to order' : 'Back to home',
+                label: due ? context.l10n.paymentScreenBackToOrder : context.l10n.paymentScreenBackToHome,
                 onPressed: () => due ? context.pop() : context.go(Routes.home),
               ),
             ]
           : [
               if (failure != PaymentFailure.unavailable)
-                IdButton(label: 'Try again$amount', onPressed: onRetry),
+                IdButton(label: amount == null ? context.l10n.commonTryAgain : context.l10n.paymentScreenTryAgainAmount(amount), onPressed: onRetry),
               IdButton.outline(
-                label: 'Pay cash at delivery instead',
+                label: context.l10n.paymentScreenPayCash,
                 onPressed: onCash,
               ),
               IdButton.text(
-                label: due ? 'Back to order' : 'Back to home',
+                label: due ? context.l10n.paymentScreenBackToOrder : context.l10n.paymentScreenBackToHome,
                 onPressed: () => due ? context.pop() : context.go(Routes.home),
               ),
             ],
@@ -430,9 +407,13 @@ class _StillBooked extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final day = order.pickupDate == istToday()
-        ? 'today'
-        : dayLong(order.pickupDate);
+    final window = windowFromLabel(order.pickupSlotLabel);
+    final message = keepWindowTogether(
+      order.pickupDate == istToday()
+          ? context.l10n.paymentScreenStillBookedToday(window, _mark)
+          : context.l10n.paymentScreenStillBookedOn(dayLong(order.pickupDate), window, _mark),
+    );
+    final at = message.indexOf(_mark);
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -453,15 +434,13 @@ class _StillBooked extends StatelessWidget {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  children: [
-                    TextSpan(
-                      text: keepWindowTogether(
-                        'Your pickup is still booked for $day, ${windowFromLabel(order.pickupSlotLabel)}. Order ',
-                      ),
-                    ),
-                    TextSpan(text: order.orderNumber, style: t.orderId),
-                    const TextSpan(text: '.'),
-                  ],
+                  children: at < 0
+                      ? [TextSpan(text: message)]
+                      : [
+                          TextSpan(text: message.substring(0, at)),
+                          TextSpan(text: order.orderNumber, style: t.orderId),
+                          TextSpan(text: message.substring(at + _mark.length)),
+                        ],
                 ),
                 style: t.body,
               ),
@@ -486,13 +465,13 @@ class _Unconfirmed extends StatelessWidget {
     return _Layout(
       icon: Icon(LucideIcons.clock, size: 32, color: c.warning),
       tone: c.warningSoft,
-      title: "We're still confirming",
-      body: 'We haven’t confirmed this payment yet. Check again or contact support if it stays pending. Don’t pay again while we check.',
+      title: context.l10n.paymentScreenStillConfirmingTitle,
+      body: context.l10n.paymentScreenStillConfirmingBody,
       details: _OrderCard(order),
       actions: [
-        IdButton(label: 'Check again', onPressed: onCheck),
+        IdButton(label: context.l10n.paymentScreenCheckAgain, onPressed: onCheck),
         IdButton.outline(
-          label: 'Go to my orders',
+          label: context.l10n.paymentScreenGoToOrders,
           onPressed: () => context.go(Routes.orders),
         ),
       ],
@@ -500,3 +479,6 @@ class _Unconfirmed extends StatelessWidget {
     );
   }
 }
+
+/// Stands in for the order number, drawn in its own style, so the translation decides where it goes.
+const _mark = '\u{E000}';

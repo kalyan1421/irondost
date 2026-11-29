@@ -87,7 +87,7 @@ void main() {
   /// The Account tab on a phone, with the pages it opens shown as their paths.
   Future<ProviderContainer> openAccount(WidgetTester tester, {_Session? as}) async {
     tester.view
-      ..physicalSize = const Size(390 * 3, 844 * 3)
+      ..physicalSize = const Size(390 * 3, 1200 * 3)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     auth = FakeAuth()..signedIn = true;
@@ -98,7 +98,7 @@ void main() {
       initialLocation: Routes.account,
       routes: [
         GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
-        for (final r in [Routes.editProfile, Routes.addresses, Routes.notifications, Routes.help, Routes.legalDoc, Routes.orders, Routes.addPhone])
+        for (final r in [Routes.editProfile, Routes.addresses, Routes.notifications, Routes.notificationSettings, Routes.invite, Routes.help, Routes.legalDoc, Routes.orders, Routes.addPhone])
           GoRoute(path: r, builder: (_, state) => Text('page ${state.uri}')),
       ],
     );
@@ -150,6 +150,8 @@ void main() {
       final opens = {
         'Saved addresses': Routes.addresses,
         'Notifications': Routes.notifications,
+        'Notification settings': Routes.notificationSettings,
+        'Invite friends': Routes.invite,
         'Help and support': Routes.help,
         'Terms of service': '/legal/terms',
         'Privacy policy': '/legal/privacy',
@@ -295,7 +297,7 @@ void main() {
   group('edit profile', () {
     Future<void> openEdit(WidgetTester tester, {_Session? as}) async {
       tester.view
-        ..physicalSize = const Size(390 * 3, 844 * 3)
+        ..physicalSize = const Size(390 * 3, 1000 * 3)
         ..devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       session = as ?? _Session(email: 'priya@example.com');

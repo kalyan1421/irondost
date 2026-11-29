@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:irondost_customer/app/links.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/notifications/notifications.dart';
@@ -73,6 +74,19 @@ void main() {
     expect(routeForPush(const PushMessage(data: {'orderId': ''})), Routes.notifications);
   });
 
+  test('a campaign opens its link: a screen in the app, or a web page', () {
+    PushMessage campaign(String link) => PushMessage(data: {'type': 'campaign', 'campaignId': 'c1', 'link': link, 'imageUrl': 'https://cdn.example/diwali.webp'});
+    expect(routeForPush(campaign('/offers')), Routes.offers);
+    expect(routeForPush(campaign('/orders/o-9')), Routes.order('o-9'));
+    expect(routeForPush(campaign('/catalogue')), Routes.book);
+    expect(routeForPush(campaign('https://irondost.in/offers')), Routes.offers);
+    expect(routeForPush(campaign('https://instagram.com/irondost')), 'https://instagram.com/irondost');
+    // A link the app cannot open falls back to the inbox, like any other notification.
+    expect(routeForPush(campaign('/somewhere-new')), Routes.notifications);
+    expect(campaign('/offers').imageUrl, 'https://cdn.example/diwali.webp');
+    expect(const PushMessage(data: {'imageUrl': 'http://insecure.example/a.png'}).imageUrl, isNull);
+  });
+
   group('while the app is open', () {
     late _FakePush push;
     late FakeOrderRepository orders;
@@ -120,6 +134,21 @@ void main() {
       expect(c.read(pushTapProvider), Routes.order('o-1'));
       c.read(pushTapProvider.notifier).done();
       expect(c.read(pushTapProvider), isNull);
+    });
+
+    test('a tapped campaign keeps what its link carried, like the inbox does', () async {
+      final c = await open();
+      push.tap(const PushMessage(data: {'type': 'campaign', 'campaignId': 'c1', 'link': 'https://irondost.in/r/ravi50'}));
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(pushTapProvider), Routes.home);
+      expect(c.read(referralCodeProvider), 'RAVI50');
+    });
+
+    test('a tapped in-app banner keeps what its link carried too', () async {
+      final c = await open();
+      final route = openedPushRoute(c.read(linkOpenerProvider), const PushMessage(data: {'type': 'campaign', 'link': '/r/meena7'}));
+      expect(route, Routes.home);
+      expect(c.read(referralCodeProvider), 'MEENA7');
     });
 
     test('starting the app by tapping a notification opens it too', () async {

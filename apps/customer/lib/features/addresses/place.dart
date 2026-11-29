@@ -1,5 +1,7 @@
 import 'package:geocoding/geocoding.dart' as geo;
 
+import '../../l10n/l10n.dart';
+
 /// A place on the map, as far as the device's geocoder could describe it.
 /// Fields the geocoder couldn't fill are null; the address form asks for what's missing.
 class Place {
@@ -45,7 +47,7 @@ class Place {
       if (area != null && area != street) area!,
     ];
     if (parts.isNotEmpty) return parts.join(', ');
-    return city ?? 'Selected location';
+    return city ?? appStrings.placeSelectedLocation;
   }
 
   /// "Hyderabad, Telangana 500034": the second line.

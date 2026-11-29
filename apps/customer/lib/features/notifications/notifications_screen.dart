@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../app/links.dart';
 import '../../app/routes.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
@@ -10,6 +11,8 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
+import '../shell/open_target.dart';
 import 'notifications.dart';
 
 /// The inbox: what happened to the customer's orders and payments, newest first, grouped Today / Earlier.
@@ -46,6 +49,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   void _open(NotificationDto n) {
     ref.read(notificationsProvider.notifier).markRead(n.id);
+    final link = ref.read(linkOpenerProvider).targetFor(notificationLink(n));
+    if (link != null) {
+      openTarget(context, ref, link);
+      return;
+    }
     final orderId = notificationOrderId(n);
     if (orderId != null) {
       context.push(Routes.order(orderId));
@@ -65,13 +73,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.home),
         ),
-        title: Text('Notifications', style: context.text.titleLg),
+        title: Text(context.l10n.notificationsTitle, style: context.text.titleLg),
         actions: [
           if ((list?.unread ?? 0) > 0)
             // With large text the label no longer fits beside the title, so it becomes an icon with the same name.
             if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
               IconButton(
-                tooltip: 'Mark all read',
+                tooltip: context.l10n.notificationsMarkAllRead,
                 icon: const Icon(LucideIcons.checkCheck),
                 onPressed: () =>
                     ref.read(notificationsProvider.notifier).markAllRead(),
@@ -80,8 +88,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               TextButton(
                 onPressed: () =>
                     ref.read(notificationsProvider.notifier).markAllRead(),
-                child: const Text('Mark all read'),
+                child: Text(context.l10n.notificationsMarkAllRead),
               ),
+          // Off the screen edge, like every other header action.
+          const SizedBox(width: IdSpace.s4),
         ],
       ),
       body: RefreshIndicator(
@@ -103,21 +113,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       : LucideIcons.circleAlert,
                   tone: StateTone.danger,
                   announce: true,
-                  title: "Couldn't load notifications",
+                  title: context.l10n.notificationsLoadFailed,
                   body: ApiFailure.from(e).isConnectivity
-                      ? "You're offline. Check your connection and try again."
-                      : 'Please try again in a moment.',
+                      ? context.l10n.accountOffline
+                      : context.l10n.notificationsTryLater,
                   action: IdButton.tonal(
-                    label: 'Try again',
+                    label: context.l10n.commonTryAgain,
                     icon: LucideIcons.refreshCw,
                     onPressed: () => ref.invalidate(notificationsProvider),
                   ),
                 ),
           data: (list) => list.items.isEmpty
-              ? const ListStateView(
+              ? ListStateView(
                   icon: LucideIcons.bell,
-                  title: "You're all caught up",
-                  body: 'Updates on your orders and payments will appear here.',
+                  title: context.l10n.notificationsEmptyTitle,
+                  body: context.l10n.notificationsEmptyBody,
                 )
               : _Body(list: list, controller: _scroll, onOpen: _open),
         ),
@@ -150,18 +160,27 @@ class _Body extends ConsumerWidget {
         if (!isTodayIst(n.createdAt)) n,
     ];
 
-    List<Widget> section(String title, List<NotificationDto> items) => [
+    // One card per day group, with dividers between its rows (not a card per notification as well).
+    List<Widget> section(
+      String title,
+      List<NotificationDto> items, {
+      bool first = false,
+    }) => [
       Padding(
-        padding: const EdgeInsets.only(top: IdSpace.s2, bottom: IdSpace.s3),
+        padding: EdgeInsets.only(
+          top: first ? 0 : IdSpace.s5,
+          bottom: IdSpace.s3,
+        ),
         child: Semantics(
           header: true,
           child: Text(title, style: t.labelSm.copyWith(color: c.textMuted)),
         ),
       ),
-      for (final n in items) ...[
-        _Row(notification: n, onTap: () => onOpen(n)),
-        const Divider(height: 1),
-      ],
+      IdListGroup(
+        children: [
+          for (final n in items) _Row(notification: n, onTap: () => onOpen(n)),
+        ],
+      ),
     ];
 
     return ListView(
@@ -174,13 +193,14 @@ class _Body extends ConsumerWidget {
         IdSpace.s6,
       ),
       children: [
-        if (today.isNotEmpty) ...section('Today', today),
-        if (earlier.isNotEmpty) ...section('Earlier', earlier),
+        if (today.isNotEmpty) ...section(context.l10n.commonToday, today, first: true),
+        if (earlier.isNotEmpty)
+          ...section(context.l10n.notificationsEarlier, earlier, first: today.isEmpty),
         if (list.hasMore)
           list.moreFailed
               ? Center(
                   child: IdButton.text(
-                    label: "Couldn't load more. Try again",
+                    label: context.l10n.notificationsLoadMoreFailed,
                     icon: LucideIcons.refreshCw,
                     onPressed: () =>
                         ref.read(notificationsProvider.notifier).loadMore(),
@@ -216,48 +236,58 @@ class _Row extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label:
-          '${unread ? 'Unread. ' : ''}${n.title}. ${n.body}. ${notificationTime(n.createdAt)}',
+      label: context.l10n.notificationsRowSemantics(
+        unread ? 'unread' : 'read', // l10n-ignore: select value
+        n.title,
+        n.body,
+        notificationTime(n.createdAt),
+      ),
       excludeSemantics: true,
-      child: IdCard(
+      child: InkWell(
         onTap: onTap,
-        padding: const EdgeInsets.symmetric(vertical: IdSpace.s4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: IdSize.iconMd, color: fg),
-            const SizedBox(width: IdSpace.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    n.title,
-                    style: t.title.copyWith(
-                      fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
+        child: Padding(
+          padding: const EdgeInsets.all(IdSpace.s4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: IdSize.iconMd, color: fg),
+              const SizedBox(width: IdSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      n.title,
+                      style: t.title.copyWith(
+                        fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(n.body, style: t.body.copyWith(color: c.textMuted)),
-                  const SizedBox(height: 2),
-                  Text(
-                    notificationTime(n.createdAt),
-                    style: t.caption.copyWith(color: c.textMuted),
-                  ),
-                ],
-              ),
-            ),
-            if (unread)
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.only(top: 8, left: IdSpace.s2),
-                decoration: BoxDecoration(
-                  color: c.primary,
-                  shape: BoxShape.circle,
+                    const SizedBox(height: 2),
+                    Text(n.body, style: t.body.copyWith(color: c.textMuted)),
+                    if (notificationImageUrl(n) case final image?) ...[
+                      const SizedBox(height: IdSpace.s2),
+                      _CampaignImage(url: image),
+                    ],
+                    const SizedBox(height: 2),
+                    Text(
+                      notificationTime(n.createdAt),
+                      style: t.caption.copyWith(color: c.textMuted),
+                    ),
+                  ],
                 ),
               ),
-          ],
+              if (unread)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(top: 8, left: IdSpace.s2),
+                  decoration: BoxDecoration(
+                    color: c.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -277,6 +307,7 @@ class _Row extends StatelessWidget {
     if (n.type == 'refund_failed') {
       return (LucideIcons.circleAlert, c.warning);
     }
+    if (n.type == 'campaign') return (LucideIcons.megaphone, c.primary);
     if (n.type.contains('offer') || n.type.contains('promo')) {
       return (LucideIcons.badgePercent, c.textMuted);
     }
@@ -298,6 +329,35 @@ class _Row extends StatelessWidget {
   }
 }
 
+/// A campaign's picture: a wide rounded banner. A picture that fails to load leaves a plain tile.
+class _CampaignImage extends StatelessWidget {
+  const _CampaignImage({required this.url});
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    key: const ValueKey('notification-image'),
+    borderRadius: BorderRadius.circular(IdRadius.md),
+    child: AspectRatio(
+      aspectRatio: 2,
+      child: LayoutBuilder(
+        builder: (context, box) => Image.network(
+        url,
+        fit: BoxFit.cover,
+        // Decode at the size it is shown, not the upload's full size.
+        cacheWidth: box.maxWidth.isFinite ? (box.maxWidth * MediaQuery.devicePixelRatioOf(context)).round() : null,
+        excludeFromSemantics: true,
+        loadingBuilder: (context, child, progress) => progress == null
+            ? child
+            : ColoredBox(color: context.colors.surfaceSoft),
+        errorBuilder: (context, _, _) =>
+            ColoredBox(color: context.colors.surfaceSoft),
+        ),
+      ),
+    ),
+  );
+}
+
 class _Skeleton extends StatelessWidget {
   const _Skeleton();
 
@@ -313,7 +373,7 @@ class _Skeleton extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: 'Loading notifications',
+      label: context.l10n.notificationsLoading,
       child: ExcludeSemantics(
         child: ListView(
           physics: const NeverScrollableScrollPhysics(),

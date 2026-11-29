@@ -16,10 +16,15 @@ PromotionDto _$PromotionDtoFromJson(Map<String, dynamic> json) => PromotionDto(
   minOrderPaise: json['minOrderPaise'] as num,
   maxDiscountPaise: json['maxDiscountPaise'] as num?,
   perCustomerLimit: json['perCustomerLimit'] as num?,
+  maxRedemptions: json['maxRedemptions'] as num?,
+  redemptions: json['redemptions'] as num,
+  remainingRedemptions: json['remainingRedemptions'] as num?,
   validFrom: DateTime.parse(json['validFrom'] as String),
   validTo: DateTime.parse(json['validTo'] as String),
   imageUrl: json['imageUrl'] as String?,
   isActive: json['isActive'] as bool,
+  kind: PromotionKind.fromJson(json['kind'] as String),
+  isPersonal: json['isPersonal'] as bool,
 );
 
 Map<String, dynamic> _$PromotionDtoToJson(PromotionDto instance) =>
@@ -33,8 +38,13 @@ Map<String, dynamic> _$PromotionDtoToJson(PromotionDto instance) =>
       'minOrderPaise': instance.minOrderPaise,
       'maxDiscountPaise': instance.maxDiscountPaise,
       'perCustomerLimit': instance.perCustomerLimit,
+      'maxRedemptions': instance.maxRedemptions,
+      'redemptions': instance.redemptions,
+      'remainingRedemptions': instance.remainingRedemptions,
       'validFrom': instance.validFrom.toIso8601String(),
       'validTo': instance.validTo.toIso8601String(),
       'imageUrl': instance.imageUrl,
       'isActive': instance.isActive,
+      'kind': instance.kind,
+      'isPersonal': instance.isPersonal,
     };

@@ -1,3 +1,4 @@
+import '../analytics/analytics.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import '../../data/api_client.dart';
 import '../basket/basket.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
+import '../referral/referral.dart';
 import '../schedule/schedule.dart';
 import 'care_note.dart';
 
@@ -111,6 +113,7 @@ class CheckoutController extends Notifier<CheckoutState> {
       carePhotoUrls: care.photos.isEmpty ? null : [...care.photos],
       items: basket.items,
       promoCode: basket.promoCode,
+      referralCode: ref.read(referralCodeProvider),
       pickupDate: schedule.pickup!.date,
       pickupSlot: schedule.pickup!.slot,
       deliveryDate: schedule.delivery!.date,
@@ -126,7 +129,9 @@ class CheckoutController extends Notifier<CheckoutState> {
 
     state = state.copyWith(placing: true, clearProblem: true);
     try {
+      final earlier = _ordersBefore();
       final order = await ref.read(orderRepositoryProvider).place(dto, idempotencyKey: _key!);
+      _logPlaced(order, earlier);
       _placed();
       return order;
     } on ApiFailure catch (e) {
@@ -137,12 +142,34 @@ class CheckoutController extends Notifier<CheckoutState> {
     }
   }
 
+  /// Orders the customer had before this one, as far as the loaded lists know. Null when they have not loaded.
+  int? _ordersBefore() {
+    final active = ref.read(ordersListProvider(Scope.active)).value;
+    final past = ref.read(ordersListProvider(Scope.past)).value;
+    if (active == null && past == null) return null;
+    return (active?.total ?? 0) + (past?.total ?? 0);
+  }
+
+  void _logPlaced(OrderDto order, int? earlier) {
+    final analytics = ref.read(analyticsProvider);
+    final params = <String, Object>{
+      'value': order.totalPaise / 100,
+      'currency': 'INR',
+      'payment_method': order.paymentMethod.json ?? '',
+      'order_number': order.orderNumber,
+    };
+    analytics.log(Funnel.orderPlaced, params);
+    if (earlier == 1) analytics.log(Funnel.secondOrder, params);
+  }
+
   /// The order exists: start the next basket from scratch.
   void _placed() {
     ref.read(basketProvider.notifier).clear();
     ref.read(scheduleChoiceProvider.notifier).clear();
     ref.invalidate(ordersListProvider(Scope.active));
     ref.read(careNoteProvider.notifier).clear();
+    // Sent with this order (used or not), so it is done with: a later order is not a first order.
+    ref.read(referralCodeProvider.notifier).clear();
     _signature = null;
     _key = null;
     state = CheckoutState(method: state.method);

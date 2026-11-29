@@ -20,9 +20,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
+import { MaxCodePoints } from '../common/validators.js';
 import { customerPhone } from '../common/phone.js';
 import { fromDbDate } from '../common/time.js';
-import type { Order, OrderAdjustment, OrderCarePhoto, OrderEvent, OrderItem, Payment, Refund, User } from '../generated/prisma/client.js';
+import type { Order, OrderAdjustment, OrderCarePhoto, OrderEvent, OrderIntakePhoto, OrderItem, OrderRating, Payment, Refund, User } from '../generated/prisma/client.js';
 import {
   ItemUnit,
   AdjustmentStatus,
@@ -38,9 +39,13 @@ import {
 } from '../generated/prisma/enums.js';
 import { slotLabel } from '../scheduling/schedule-rules.js';
 import { CARE_NOTE_MAX, CARE_PHOTOS_PER_ORDER, carePhotoUrl } from './care-note.js';
+import { INTAKE_NOTE_MAX, INTAKE_PHOTOS_PER_ORDER, intakePhotoUrl } from './intake.js';
+import { REFERRAL_CODE_PATTERN, REFERRAL_ERRORS, type ReferralError } from '../referrals/referral-codes.js';
 import { nextStatuses, type ActorKind } from './order-state.js';
 import { refundablePaise } from './refund-due.js';
 import { canReschedule, reschedulesRemaining } from './reschedule.js';
+import { canRate } from '../ratings/rating-rules.js';
+import { deliveryTooSoon } from '../scheduling/turnaround.js';
 
 // ───────────── Requests ─────────────
 
@@ -73,6 +78,20 @@ export class QuoteRequestDto {
   @IsString()
   @MaxLength(20)
   promoCode?: string;
+
+  @ApiPropertyOptional({
+    example: 'RAVI7K2Q',
+    maxLength: 32,
+    description:
+      "A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. " +
+      'An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces ' +
+      'the referral discount, but the referral is still recorded.',
+  })
+  @IsOptional()
+  @Transform(upper)
+  @IsString()
+  @Matches(REFERRAL_CODE_PATTERN, { message: 'referralCode must be 1–32 letters, digits, "-" or "_"' })
+  referralCode?: string;
 }
 
 export class PlaceOrderDto extends QuoteRequestDto {
@@ -134,6 +153,52 @@ export class PlaceOrderDto extends QuoteRequestDto {
   @IsString({ each: true })
   @MaxLength(500, { each: true })
   carePhotoUrls?: string[];
+}
+
+/** What staff counted when they picked the clothes up. Allowed from PICKUP_ASSIGNED to PROCESSING; saving again replaces it. */
+export class RecordIntakeDto {
+  @ApiProperty({ minimum: 1, maximum: 1000, example: 14, description: 'Pieces counted at pickup' })
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  count!: number;
+
+  @ApiPropertyOptional({ maxLength: INTAKE_NOTE_MAX, example: '1 shirt has a torn pocket' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxCodePoints(INTAKE_NOTE_MAX)
+  note?: string;
+
+  @ApiProperty({
+    type: [String],
+    maxItems: INTAKE_PHOTOS_PER_ORDER,
+    description: 'Keys returned by POST /v1/admin/uploads/intake-photos, not yet on another order. Replaces the saved photos.',
+  })
+  @IsArray()
+  @ArrayMaxSize(INTAKE_PHOTOS_PER_ORDER)
+  @ArrayUnique()
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  photoKeys!: string[];
+}
+
+export class OrderDeliverySlotsQuery {
+  @ApiProperty({ example: '2026-10-05', description: 'The (new) pickup date the delivery must follow' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  pickupDate!: string;
+
+  @ApiProperty({ enum: TimeSlot, enumName: 'TimeSlot' })
+  @IsEnum(TimeSlot)
+  pickupSlot!: TimeSlot;
+
+  @ApiPropertyOptional({ default: 7, minimum: 1, maximum: 31 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(31)
+  days: number = 7;
 }
 
 /** The shortest typed reason staff must give to go past the service area or a full pickup window. */
@@ -340,6 +405,11 @@ export class QuoteDto {
   @ApiProperty({ nullable: true, type: Number }) promoShortfallPaise!: number | null;
   @ApiProperty({ nullable: true, type: Number }) minOrderShortfallPaise!: number | null;
   @ApiProperty() canPlaceOrder!: boolean;
+  /** The friend's referral discount is in discountPaise. False when no code was sent, it was unusable, or a promo code replaced it. */
+  @ApiProperty() referralApplied!: boolean;
+  /** Why the referral code was not used. Never blocks the order (canPlaceOrder ignores it). */
+  @ApiProperty({ nullable: true, type: String, enum: REFERRAL_ERRORS, enumName: 'ReferralError' })
+  referralError!: ReferralError | null;
 }
 
 export class OrderAddressDto {
@@ -402,6 +472,27 @@ export class RefundDto {
   @ApiProperty({ nullable: true, type: String }) failureReason!: string | null;
   /** Staff member who issued it. Admin view only. */
   @ApiPropertyOptional({ type: StaffRefDto, nullable: true }) createdBy?: StaffRefDto | null;
+}
+
+/** The customer's rating of a delivered order. */
+export class OrderRatingDto {
+  @ApiProperty({ minimum: 1, maximum: 5 }) stars!: number;
+  @ApiProperty({ nullable: true, type: String }) comment!: string | null;
+  @ApiProperty() createdAt!: Date;
+  @ApiProperty() updatedAt!: Date;
+}
+
+/** What staff counted at pickup. */
+export class OrderIntakeDto {
+  @ApiProperty({ example: 14 }) count!: number;
+  @ApiProperty({ nullable: true, type: String }) note!: string | null;
+  /** Full-size photo URLs, oldest first. */
+  @ApiProperty({ type: [String] }) photoUrls!: string[];
+  /** Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again. */
+  @ApiPropertyOptional({ type: [String] }) photoKeys?: string[];
+  @ApiProperty() recordedAt!: Date;
+  /** Staff member who recorded it. Admin view only. */
+  @ApiPropertyOptional({ type: StaffRefDto, nullable: true }) recordedBy?: StaffRefDto | null;
 }
 
 export class OrderDto {
@@ -467,6 +558,21 @@ export class OrderDto {
   @ApiPropertyOptional({ nullable: true, type: String }) areaOverrideReason?: string | null;
   /** Staff view only: why a phone order was booked into a pickup window that was already full. Null when there was room. */
   @ApiPropertyOptional({ nullable: true, type: String }) capacityOverrideReason?: string | null;
+  /** The friend's referral code this (first) order was booked with. */
+  @ApiProperty({ nullable: true, type: String }) referralCode!: string | null;
+  /** Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2. */
+  @ApiProperty({ nullable: true, type: Number }) turnaroundHours!: number | null;
+  /**
+   * Admin view only: the booked delivery is now sooner than the turnaround allows (items were changed after booking).
+   * Staff should move it; nothing is moved automatically.
+   */
+  @ApiPropertyOptional() deliveryTooSoon?: boolean;
+  /** The customer's rating. Null until rated. Customer and admin views (null for partners). */
+  @ApiProperty({ type: OrderRatingDto, nullable: true }) rating!: OrderRatingDto | null;
+  /** Customer view: the order can be rated or re-rated now (delivered within the last 14 days). */
+  @ApiProperty() canRate!: boolean;
+  /** Pieces and photos recorded at pickup. Null until staff record them. */
+  @ApiProperty({ type: OrderIntakeDto, nullable: true }) intake!: OrderIntakeDto | null;
 }
 
 export class OrderPaymentDto {
@@ -531,6 +637,9 @@ export type OrderWithRelations = Order & {
   payments?: Payment[];
   adjustments?: OrderAdjustment[];
   carePhotos?: OrderCarePhoto[];
+  rating?: OrderRating | null;
+  intakePhotos?: OrderIntakePhoto[];
+  intakeBy?: { id: string; name: string | null } | null;
   refunds?: (Refund & { createdBy?: { id: string; name: string | null } | null })[];
 };
 
@@ -551,8 +660,25 @@ function toRefundDto(r: NonNullable<OrderWithRelations['refunds']>[number], view
   };
 }
 
-export function toOrderDto(o: OrderWithRelations, viewer: ActorKind): OrderDto {
+function toIntakeDto(o: OrderWithRelations, viewer: ActorKind): OrderIntakeDto | null {
+  if (o.intakeCount === null || o.intakeAt === null) return null;
+  return {
+    count: o.intakeCount,
+    note: o.intakeNote,
+    photoUrls: (o.intakePhotos ?? []).map((p) => intakePhotoUrl(p.key)),
+    recordedAt: o.intakeAt,
+    ...(viewer === 'ADMIN'
+      ? {
+          photoKeys: (o.intakePhotos ?? []).map((p) => p.key),
+          recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null,
+        }
+      : {}),
+  };
+}
+
+export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date = new Date()): OrderDto {
   const showRefunds = viewer === 'CUSTOMER' || viewer === 'ADMIN';
+  const showRating = viewer === 'CUSTOMER' || viewer === 'ADMIN';
   return {
     id: o.id,
     revision: o.revision,
@@ -623,6 +749,15 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind): OrderDto {
         }
       : {}),
     ...(viewer === 'ADMIN' ? { areaOverrideReason: o.areaOverrideReason, capacityOverrideReason: o.capacityOverrideReason } : {}),
+    referralCode: o.referralCode,
+    turnaroundHours: o.turnaroundHours,
+    ...(viewer === 'ADMIN' ? { deliveryTooSoon: deliveryTooSoon(o) } : {}),
+    rating:
+      showRating && o.rating
+        ? { stars: o.rating.stars, comment: o.rating.comment, createdAt: o.rating.createdAt, updatedAt: o.rating.updatedAt }
+        : null,
+    canRate: viewer === 'CUSTOMER' && canRate(o.status, o.deliveredAt, now),
+    intake: toIntakeDto(o, viewer),
     ...(showRefunds && o.refunds ? { refunds: o.refunds.map((r) => toRefundDto(r, viewer)) } : {}),
     ...(showRefunds && o.payments ? { payments: o.payments.filter((p) => p.status === 'CAPTURED').map((p) => ({
       id: p.id, provider: p.provider, amountPaise: p.amountPaise,

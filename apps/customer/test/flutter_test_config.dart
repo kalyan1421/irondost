@@ -1,0 +1,11 @@
+import 'dart:async';
+
+import 'package:irondost_customer/core/order_missed.dart';
+
+/// Runs before every test file under `test/`. Fixture orders are booked for `testToday` (Sat 3 Oct 2026, 4–8 PM), so
+/// the order wording clock is pinned to that morning: those orders stay upcoming instead of turning into missed
+/// pickups as the real calendar moves on. Tests about missed pickups pass their own `now` or set [orderClock].
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  orderClock = () => DateTime.utc(2026, 10, 3, 4); // 9:30 AM IST on testToday.
+  await testMain();
+}

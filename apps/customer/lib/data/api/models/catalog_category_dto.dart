@@ -17,6 +17,8 @@ class CatalogCategoryDto {
     required this.imageUrl,
     required this.sortOrder,
     required this.isActive,
+    required this.turnaroundHours,
+    required this.customTurnaroundHours,
     required this.items,
   });
   
@@ -28,6 +30,12 @@ class CatalogCategoryDto {
   final String? imageUrl;
   final num sortOrder;
   final bool isActive;
+
+  /// Effective turnaround in hours: the category's own value, or the business-wide minimum when it has none.
+  final num turnaroundHours;
+
+  /// The category's own turnaround, null when it follows the business-wide minimum. For the admin form.
+  final num? customTurnaroundHours;
   final List<CatalogItemDto> items;
 
   Map<String, Object?> toJson() => _$CatalogCategoryDtoToJson(this);

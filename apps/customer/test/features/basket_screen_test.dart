@@ -24,6 +24,11 @@ void main() {
     FakeQuoteRepository? quotes,
     List<PromotionDto> promotions = const [],
   }) async {
+    // Tall enough that the whole basket is built; the screen scrolls on a real phone.
+    tester.view
+      ..physicalSize = const Size(390 * 2, 1600 * 2)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     final fake = quotes ?? FakeQuoteRepository();
     await tester.pumpWidget(themed(const BasketScreen(), overrides: await basketOverrides(saved: saved, quotes: fake, promotions: promotions)));
     await settle(tester);
@@ -109,14 +114,20 @@ void main() {
     });
   });
 
-  testWidgets('each line price sits at the right edge of its row, not mid-screen', (tester) async {
+  testWidgets('each line is one row: name, rate and total on the left, the stepper beside them', (tester) async {
     await pump(tester, saved: {'basket.v1': tenShirtsAndASaree});
-    final screen = tester.getSize(find.byType(Scaffold).first).width;
 
-    // Ten shirts at ₹15. The price must end where the content ends (20 dp gutter), whatever the name's length.
-    final priceRight = tester.getTopRight(find.text('₹150')).dx;
-    expect(priceRight, closeTo(screen - 20, 1));
-    expect(tester.getTopLeft(find.text('₹150')).dx, greaterThan(screen / 2), reason: 'a short price must not start at the row midpoint');
+    // Ten shirts at ₹15: the line total sits under the rate, lined up with the name.
+    final name = tester.getRect(find.text('Shirt / T-shirt'));
+    final price = tester.getRect(find.text('₹150'));
+    expect(price.left, closeTo(name.left, 1));
+    expect(price.top, greaterThan(name.bottom));
+
+    // The stepper shares the row (to the right, level with the text), not a line of its own underneath.
+    final add = tester.getRect(find.bySemanticsLabel('Add one Shirt / T-shirt'));
+    expect(add.left, greaterThan(price.right));
+    expect(add.top, lessThan(price.bottom));
+    expect(add.bottom, greaterThan(name.top));
   });
 
   testWidgets('a burst of taps is priced once, after the pause', (tester) async {

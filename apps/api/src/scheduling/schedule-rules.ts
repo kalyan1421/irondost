@@ -63,17 +63,21 @@ export function checkPickup(
   return null;
 }
 
-/** Delivery must start at least `minTurnaroundHours` after the pickup slot starts. */
+/**
+ * Delivery must start at least `turnaroundHours` after the pickup slot starts: the order's turnaround (the slowest service
+ * in it, see orderTurnaround), or the business-wide minimum when there is no basket to go by.
+ */
 export function checkDelivery(
   pickupDate: string,
   pickupSlot: TimeSlot,
   deliveryDate: string,
   deliverySlot: TimeSlot,
   s: ScheduleSettings,
+  turnaroundHours: number = s.minTurnaroundHours,
 ): ScheduleError | null {
   if (!isIsoDate(pickupDate) || !isIsoDate(deliveryDate)) return 'INVALID_DATE';
   if (daysBetween(pickupDate, deliveryDate) > s.maxAdvanceDays) return 'DELIVERY_TOO_FAR_AHEAD';
-  const earliest = slotStart(pickupDate, pickupSlot).getTime() + s.minTurnaroundHours * 3_600_000;
+  const earliest = slotStart(pickupDate, pickupSlot).getTime() + turnaroundHours * 3_600_000;
   if (slotStart(deliveryDate, deliverySlot).getTime() < earliest) return 'DELIVERY_TOO_SOON';
   return null;
 }
@@ -113,6 +117,7 @@ export function deliveryOptions(
   pickupSlot: TimeSlot,
   s: ScheduleSettings,
   days: number,
+  turnaroundHours: number = s.minTurnaroundHours,
 ): SlotOption[] {
   const out: SlotOption[] = [];
   for (let d = 0; d < days; d++) {
@@ -124,7 +129,7 @@ export function deliveryOptions(
         label: slotLabel(slot),
         startsAt: slotStart(date, slot),
         endsAt: slotEnd(date, slot),
-        available: checkDelivery(pickupDate, pickupSlot, date, slot, s) === null,
+        available: checkDelivery(pickupDate, pickupSlot, date, slot, s, turnaroundHours) === null,
         reason: null,
       });
     }

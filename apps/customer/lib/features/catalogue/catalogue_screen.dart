@@ -8,8 +8,10 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/cart_bar.dart';
 import '../../design/widgets/care_note.dart';
+import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/service_visual.dart';
+import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 import 'catalogue.dart';
 import 'catalogue_states.dart';
@@ -38,20 +40,36 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
     final count = ref.watch(basketCountProvider);
     final estimate = ref.watch(basketEstimateProvider);
 
+    final list = services.value;
+    final selected = list == null || list.isEmpty
+        ? null
+        : list.firstWhere(
+            (c) => c.slug == (_selectedSlug ?? widget.service),
+            orElse: () => list.first,
+          );
+
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.home),
         ),
-        title: Text('Choose items', style: t.titleLg),
+        title: Text(context.l10n.catalogueScreenTitle, style: t.titleLg),
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.search),
-            tooltip: 'Search items',
+            tooltip: context.l10n.catalogueScreenSearch,
             onPressed: () => context.push(Routes.bookSearch),
           ),
         ],
+        // The service chips are part of the pinned header, so the price list scrolls cleanly beneath both.
+        bottom: selected == null
+            ? null
+            : _ServiceTabs(
+                services: list!,
+                selected: selected,
+                onSelect: (c) => setState(() => _selectedSlug = c.slug),
+              ),
       ),
       body: services.when(
         loading: () => const CatalogueLoading(),
@@ -59,39 +77,21 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
           failure: ApiFailure.from(e),
           onRetry: () => ref.invalidate(catalogProvider),
         ),
-        data: (list) {
-          if (list.isEmpty) {
-            return CatalogueEmpty(
-              onRetry: () => ref.invalidate(catalogProvider),
-            );
-          }
-          final selected = list.firstWhere(
-            (c) => c.slug == (_selectedSlug ?? widget.service),
-            orElse: () => list.first,
-          );
-          return Column(
-            children: [
-              _ServiceTabs(
-                services: list,
-                selected: selected,
-                onSelect: (c) => setState(() => _selectedSlug = c.slug),
-              ),
-              Expanded(child: _Items(category: selected)),
-            ],
-          );
-        },
+        data: (_) => selected == null
+            ? CatalogueEmpty(onRetry: () => ref.invalidate(catalogProvider))
+            : _Items(category: selected),
       ),
       bottomNavigationBar: CartBar(
         quantityLabel: ref.watch(basketQuantityLabelProvider),
         count: count,
         totalPaise: estimate,
-        onReview: () => context.push(Routes.basket),
+        onReview: () => context.go(Routes.basket),
       ),
     );
   }
 }
 
-class _ServiceTabs extends StatelessWidget {
+class _ServiceTabs extends StatelessWidget implements PreferredSizeWidget {
   const _ServiceTabs({
     required this.services,
     required this.selected,
@@ -102,22 +102,32 @@ class _ServiceTabs extends StatelessWidget {
   final CatalogCategoryDto selected;
   final ValueChanged<CatalogCategoryDto> onSelect;
 
+  static const double _height = 64;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_height);
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(bottom: BorderSide(color: c.border)),
-      ),
+    // The last chip fades out at the right edge, so a cut-off chip reads as "scroll for more".
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        colors: [c.text, c.text, c.text.withValues(alpha: 0)],
+        stops: [0, (1 - IdSpace.s8 / bounds.width).clamp(0, 1), 1],
+      ).createShader(bounds),
       child: SizedBox(
-        height: 64,
+        height: _height,
         child: ListView.separated(
+          key: const Key('service-tabs'),
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: IdSpace.s5,
-            vertical: IdSpace.s2,
+          padding: const EdgeInsets.fromLTRB(
+            IdSpace.s5,
+            IdSpace.s2,
+            IdSpace.s8,
+            IdSpace.s2,
           ),
           itemCount: services.length,
           separatorBuilder: (_, _) => const SizedBox(width: IdSpace.s2),
@@ -130,7 +140,7 @@ class _ServiceTabs extends StatelessWidget {
               label: category.name,
               excludeSemantics: true,
               child: InkWell(
-                borderRadius: BorderRadius.circular(IdRadius.sm),
+                borderRadius: BorderRadius.circular(IdRadius.full),
                 onTap: () => onSelect(category),
                 child: Center(
                   child: Container(
@@ -140,10 +150,10 @@ class _ServiceTabs extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: IdSpace.s3),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: on ? c.primarySoft : c.surface,
-                      borderRadius: BorderRadius.circular(IdRadius.sm),
+                      color: on ? c.primary : c.surface,
+                      borderRadius: BorderRadius.circular(IdRadius.full),
                       border: Border.all(
-                        color: on ? c.primary : c.borderStrong,
+                        color: on ? c.primary : c.border,
                       ),
                     ),
                     child: Row(
@@ -158,7 +168,8 @@ class _ServiceTabs extends StatelessWidget {
                         Text(
                           category.name,
                           style: t.labelSm.copyWith(
-                            color: on ? c.primary : c.textMuted,
+                            color: on ? c.onPrimary : c.text,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -181,20 +192,25 @@ class _Items extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        IdSpace.s5,
-        IdSpace.s5,
-        IdSpace.s5,
-        IdSpace.s6,
-      ),
+      padding: FooterInset.padding(context),
       children: [
-        const CareNote(
-          title: 'A rough count is fine.',
-          body: 'Your partner confirms it at pickup.',
+        CareNote(
+          title: context.l10n.catalogueScreenRoughCount,
+          body: context.l10n.catalogueScreenPartnerConfirms,
         ),
         const SizedBox(height: IdSpace.s4),
+        Padding(
+          padding: const EdgeInsets.only(bottom: IdSpace.s2),
+          child: Row(
+            children: [
+              ExcludeSemantics(child: Icon(LucideIcons.clock, size: IdSize.iconSm, color: context.colors.textMuted)),
+              const SizedBox(width: IdSpace.s1),
+              Expanded(child: Text(backInLabel(category), style: context.text.caption.copyWith(color: context.colors.textMuted))),
+            ],
+          ),
+        ),
         IdCard(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(horizontal: IdSpace.s4),
           child: Column(
             children: [
               for (final (i, item) in category.items.indexed) ...[

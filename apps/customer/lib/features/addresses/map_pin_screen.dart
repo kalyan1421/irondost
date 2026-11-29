@@ -10,6 +10,7 @@ import '../../app/routes.dart';
 import '../../core/phone.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../l10n/l10n.dart';
 import '../area_interest/area_interest.dart';
 import '../auth/session.dart';
 import 'address_args.dart';
@@ -101,7 +102,8 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
       return Scaffold(
         backgroundColor: c.surface,
         appBar: AppBar(
-          title: const Text('Pickup address'),
+          backgroundColor: appBarFill(c.surface),
+          title: Text(context.l10n.mapPinTitle),
           automaticallyImplyLeading: !_onboarding,
         ),
         body: ListView(
@@ -154,11 +156,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                             color: c.surface,
                             shape: const CircleBorder(),
                             elevation: 3,
-                            child: IconButton(
-                              icon: const Icon(LucideIcons.arrowLeft),
-                              tooltip: 'Back',
-                              onPressed: context.pop,
-                            ),
+                            child: BackButton(onPressed: context.pop),
                           )
                         else
                           const SizedBox(width: IdSpace.s2),
@@ -185,7 +183,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                                 ),
                               )
                             : Icon(LucideIcons.locate, color: c.primary),
-                        tooltip: 'Use my current location',
+                        tooltip: context.l10n.mapPinUseLocation,
                         onPressed: state.locating ? null : _useMyLocation,
                       ),
                     ),
@@ -227,7 +225,7 @@ class _SearchField extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: 'Search for a place',
+      label: context.l10n.mapPinSearchPlace,
       excludeSemantics: true,
       child: Material(
         color: c.surface,
@@ -250,7 +248,7 @@ class _SearchField extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Search area, street or building',
+                      context.l10n.mapPinSearchHint,
                       style: context.text.bodyLg.copyWith(color: c.textMuted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -331,7 +329,7 @@ class _Sheet extends StatelessWidget {
     final t = context.text;
     final c = context.colors;
     final place = state.place;
-    final step = onboarding ? 'Step 2 of 2 · Pickup address' : 'Pickup address';
+    final step = onboarding ? context.l10n.mapPinStepOnboarding : context.l10n.mapPinTitle;
 
     if (place == null) {
       return Column(
@@ -343,8 +341,8 @@ class _Sheet extends StatelessWidget {
             header: true,
             child: Text(
               state.resolving || state.locating
-                  ? 'Finding you…'
-                  : 'Where should we pick up?',
+                  ? context.l10n.mapPinFinding
+                  : context.l10n.mapPinWhere,
               style: t.titleLg,
             ),
           ),
@@ -355,27 +353,25 @@ class _Sheet extends StatelessWidget {
               tone: c.warningSoft,
               iconColor: c.warning,
               text: switch (state.access) {
-                LocationAccess.serviceOff =>
-                  'Location services are off on this phone.',
-                LocationAccess.deniedForever =>
-                  'Location is blocked for IronDost in Settings.',
-                _ => 'Location is off, so search for your address instead.',
+                LocationAccess.serviceOff => context.l10n.mapPinServiceOff,
+                LocationAccess.deniedForever => context.l10n.mapPinBlocked,
+                _ => context.l10n.mapPinLocationOff,
               },
               action: state.access == LocationAccess.denied
-                  ? 'Try again'
-                  : 'Turn on',
+                  ? context.l10n.commonTryAgain
+                  : context.l10n.mapPinTurnOn,
               onAction: state.access == LocationAccess.denied
                   ? onUseLocation
                   : onOpenSettings,
             )
           else
             Text(
-              'Search for your address or use your current location.',
+              context.l10n.mapPinIntro,
               style: t.body.copyWith(color: c.textMuted),
             ),
           const SizedBox(height: IdSpace.s4),
           IdButton(
-            label: 'Search address',
+            label: context.l10n.mapPinSearchAddress,
             icon: LucideIcons.search,
             expand: true,
             onPressed: onSearch,
@@ -383,7 +379,7 @@ class _Sheet extends StatelessWidget {
           if (!state.locationBlocked) ...[
             const SizedBox(height: IdSpace.s2),
             IdButton.outline(
-              label: 'Use my current location',
+              label: context.l10n.mapPinUseLocation,
               icon: LucideIcons.locate,
               expand: true,
               loading: state.locating,
@@ -393,7 +389,7 @@ class _Sheet extends StatelessWidget {
           if (onSignOut != null) ...[
             const SizedBox(height: IdSpace.s2),
             IdButton.text(
-              label: 'Use a different account',
+              label: context.l10n.nameScreenDifferentAccount,
               expand: true,
               onPressed: onSignOut,
             ),
@@ -403,7 +399,7 @@ class _Sheet extends StatelessWidget {
     }
 
     if (state.outsideArea) {
-      final where = place.area ?? place.city ?? 'this area';
+      final where = place.area ?? place.city ?? context.l10n.addressFormThisArea;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -427,7 +423,7 @@ class _Sheet extends StatelessWidget {
                     Semantics(
                       header: true,
                       liveRegion: true,
-                      child: Text("We're not in $where yet", style: t.titleLg),
+                      child: Text(context.l10n.mapPinNotHereTitle(where), style: t.titleLg),
                     ),
                     const SizedBox(height: IdSpace.s1),
                     Text(
@@ -444,14 +440,14 @@ class _Sheet extends StatelessWidget {
           ),
           const SizedBox(height: IdSpace.s3),
           Text(
-            "We can't pick up from here yet. Choose another location to book a pickup. You can still save this address for later.",
+            context.l10n.mapPinNotHereBody,
             style: t.bodyLg,
           ),
           const SizedBox(height: IdSpace.s4),
-          IdButton(label: 'Change location', expand: true, onPressed: onSearch),
+          IdButton(label: context.l10n.mapPinChangeLocation, expand: true, onPressed: onSearch),
           const SizedBox(height: IdSpace.s2),
           IdButton.outline(
-            label: "Tell me when you're here",
+            label: context.l10n.mapPinTellMe,
             icon: LucideIcons.bellRing,
             expand: true,
             onPressed: () => onConfirm(place, tellMe: true),
@@ -463,7 +459,7 @@ class _Sheet extends StatelessWidget {
           ),
           const SizedBox(height: IdSpace.s1),
           IdButton.text(
-            label: 'Save for later',
+            label: context.l10n.mapPinSaveForLater,
             expand: true,
             onPressed: () => onConfirm(place),
           ),
@@ -485,12 +481,12 @@ class _Sheet extends StatelessWidget {
           tone: c.primarySoft,
           iconColor: c.onPrimarySoft,
           text: AppEnv.mapsEnabled
-              ? 'Move the map so the pin sits on your building.'
-              : 'Not the right place? Search again to change it.',
+              ? context.l10n.mapPinMoveMap
+              : context.l10n.mapPinSearchAgain,
         ),
         const SizedBox(height: IdSpace.s4),
         IdButton(
-          label: 'Confirm location',
+          label: context.l10n.mapPinConfirm,
           expand: true,
           loading: state.resolving,
           onPressed: () => onConfirm(place),

@@ -13,6 +13,9 @@ async function adminUser(overrides: Partial<User> = {}): Promise<User> {
   return {
     id: '11111111-1111-1111-1111-111111111111',
     firebaseUid: null,
+    referralCode: null,
+    offersPush: true,
+    isTest: false,
     phone: 'email:admin@example.com',
     contactPhone: null,
     name: 'Admin',
@@ -113,6 +116,9 @@ describe('AuthService.startSession', () => {
   const customer = (overrides: Partial<User> = {}): User => ({
     id: '22222222-2222-2222-2222-222222222222',
     firebaseUid: 'g-uid',
+    referralCode: null,
+    offersPush: true,
+    isTest: false,
     phone: null,
     contactPhone: null,
     name: 'Priya',

@@ -56,12 +56,14 @@ class _ScheduleClient implements ScheduleClient {
   Future<List<SlotOptionDto>> schedulingControllerDeliverySlots({
     required String pickupDate,
     required TimeSlot pickupSlot,
+    String? categoryIds,
     num? days = 7,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'pickupDate': pickupDate,
       r'pickupSlot': pickupSlot.toJson(),
+      r'categoryIds': categoryIds,
       r'days': days,
     };
     queryParameters.removeWhere((k, v) => v == null);

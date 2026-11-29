@@ -47,6 +47,22 @@ export class CreateCategoryDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: Number,
+    minimum: 1,
+    maximum: 168,
+    example: 48,
+    description: 'Hours from pickup to the earliest delivery for this service. Null = the business-wide minimum turnaround.',
+  })
+  @IsOptional()
+  @Transform(blankToNull)
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(1)
+  @Max(168)
+  turnaroundHours?: number | null;
 }
 
 export class UpdateCategoryDto extends PartialType(CreateCategoryDto) {}
@@ -131,6 +147,10 @@ export class CatalogCategoryDto {
   @ApiProperty({ nullable: true, type: String }) imageUrl!: string | null;
   @ApiProperty() sortOrder!: number;
   @ApiProperty() isActive!: boolean;
+  /** Effective turnaround in hours: the category's own value, or the business-wide minimum when it has none. */
+  @ApiProperty({ example: 48 }) turnaroundHours!: number;
+  /** The category's own turnaround, null when it follows the business-wide minimum. For the admin form. */
+  @ApiProperty({ nullable: true, type: Number }) customTurnaroundHours!: number | null;
   @ApiProperty({ type: [CatalogItemDto] }) items!: CatalogItemDto[];
 }
 
@@ -150,7 +170,7 @@ export function toItemDto(i: CatalogItem): CatalogItemDto {
   };
 }
 
-export function toCategoryDto(c: CatalogCategory & { items: CatalogItem[] }): CatalogCategoryDto {
+export function toCategoryDto(c: CatalogCategory & { items: CatalogItem[] }, defaultTurnaroundHours: number): CatalogCategoryDto {
   return {
     id: c.id,
     name: c.name,
@@ -158,6 +178,8 @@ export function toCategoryDto(c: CatalogCategory & { items: CatalogItem[] }): Ca
     imageUrl: c.imageUrl,
     sortOrder: c.sortOrder,
     isActive: c.isActive,
+    turnaroundHours: c.turnaroundHours ?? defaultTurnaroundHours,
+    customTurnaroundHours: c.turnaroundHours,
     items: c.items.map(toItemDto),
   };
 }

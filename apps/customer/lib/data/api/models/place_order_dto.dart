@@ -21,6 +21,7 @@ class PlaceOrderDto {
     required this.pickupAddressId,
     required this.paymentMethod,
     this.promoCode,
+    this.referralCode,
     this.deliveryAddressId,
     this.instructions,
     this.careNote,
@@ -31,6 +32,9 @@ class PlaceOrderDto {
   
   final List<OrderLineInput> items;
   final String? promoCode;
+
+  /// A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded.
+  final String? referralCode;
 
   /// IST calendar date
   final String pickupDate;

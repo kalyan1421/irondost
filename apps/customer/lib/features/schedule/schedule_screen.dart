@@ -13,8 +13,10 @@ import '../../design/widgets/id_button.dart';
 import '../../design/widgets/slot_picker.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/review_row.dart';
+import '../../l10n/l10n.dart';
 import '../startup/startup.dart';
 import '../support/support.dart';
+import '../catalogue/catalogue.dart';
 import 'schedule.dart';
 
 /// "Pickup time": the day and window for collection, and the earliest delivery after ironing
@@ -33,7 +35,7 @@ class ScheduleScreen extends ConsumerWidget {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.home),
         ),
-        title: Text('Pickup and delivery', style: context.text.titleLg),
+        title: Text(context.l10n.scheduleScreenTitle, style: context.text.titleLg),
       ),
       body: schedule.when(
         loading: () => const ScheduleLoading(),
@@ -47,6 +49,9 @@ class ScheduleScreen extends ConsumerWidget {
                 schedule: s,
                 picks: ref.read(scheduleChoiceProvider.notifier),
                 onChangeDelivery: () => showDeliverySheet(context),
+                afterDelivery: [
+                  if (turnaroundNote(ref.watch(servicesProvider).value ?? const []) case final note?) _Caption(note),
+                ],
               ),
       ),
       bottomNavigationBar: _Footer(enabled: s?.isComplete ?? false),
@@ -97,21 +102,25 @@ class SchedulePicker extends ConsumerWidget {
         ...before,
         Semantics(
           header: true,
-          child: Text('When should we collect?', style: t.titleLg),
+          child: Text(context.l10n.scheduleScreenWhenCollect, style: t.titleLg),
         ),
         Text(
-          'Your partner arrives within the window you pick.',
+          context.l10n.scheduleScreenWindowNote,
           style: t.bodyLg.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: IdSpace.s3),
         DateStrip(
-          label: 'Pickup date',
+          label: context.l10n.scheduleScreenPickupDate,
           dates: schedule.pickupDates,
           selected: schedule.pickupDate,
           today: today,
           onSelect: choice.pickDate,
         ),
         const SizedBox(height: IdSpace.s3),
+        if (schedule.todayNote case final note?) ...[
+          _Caption(note),
+          const SizedBox(height: IdSpace.s2),
+        ],
         // With something open, the closed windows fold into one line (they only say "not these").
         // With nothing open they all stay listed, so the notice below has the whole day in view.
         if (fold) ...[
@@ -130,7 +139,7 @@ class SchedulePicker extends ConsumerWidget {
                 schedule.pickup != null &&
                 slotKey(slot) == slotKey(schedule.pickup!),
             enabled: slot.available,
-            closedNote: slot.isFull ? 'Full' : 'Closed',
+            closedNote: slot.isFull ? context.l10n.scheduleScreenFull : context.l10n.scheduleScreenClosed,
             onTap: () => choice.pickPickup(slot),
           ),
           const SizedBox(height: IdSpace.s2),
@@ -149,7 +158,7 @@ class SchedulePicker extends ConsumerWidget {
         ],
         if (schedule.pickup != null) ...[
           const SizedBox(height: IdSpace.s6),
-          Semantics(header: true, child: Text('Delivery', style: t.titleLg)),
+          Semantics(header: true, child: Text(context.l10n.scheduleScreenDelivery, style: t.titleLg)),
           const SizedBox(height: IdSpace.s3),
           _DeliveryCard(schedule: schedule, onChange: onChangeDelivery),
           ...afterDelivery,
@@ -159,25 +168,15 @@ class SchedulePicker extends ConsumerWidget {
   }
 }
 
-/// "Morning and Afternoon are closed for today.": the windows that cannot be chosen, in one line.
-class _ClosedWindows extends StatelessWidget {
-  const _ClosedWindows({
-    required this.names,
-    required this.day,
-    required this.today,
-  });
+/// A muted one-line note with a clock, such as "Today's pickups have closed."
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
 
-  final List<String> names;
-  final String day;
-  final String today;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final list = names.length < 2
-        ? names.join()
-        : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
-    final when = day == today ? 'today' : dayLong(day);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: IdSpace.s2),
       child: Row(
@@ -196,12 +195,37 @@ class _ClosedWindows extends StatelessWidget {
           const SizedBox(width: IdSpace.s2),
           Expanded(
             child: Text(
-              '$list ${names.length == 1 ? 'is' : 'are'} closed for $when.',
+              text,
               style: context.text.caption.copyWith(color: c.textMuted),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Morning and Afternoon are closed for today.": the windows that cannot be chosen, in one line.
+class _ClosedWindows extends StatelessWidget {
+  const _ClosedWindows({
+    required this.names,
+    required this.day,
+    required this.today,
+  });
+
+  final List<String> names;
+  final String day;
+  final String today;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = names.length < 2
+        ? names.join()
+        : context.l10n.scheduleScreenListAnd(names.sublist(0, names.length - 1).join(', '), names.last);
+    return _Caption(
+      day == today
+          ? context.l10n.scheduleScreenClosedToday(names.length, list)
+          : context.l10n.scheduleScreenClosedOn(names.length, list, dayLong(day)),
     );
   }
 }
@@ -229,10 +253,10 @@ class _NoneOpenNotice extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final what = anyFull
-        ? (day == today ? "Today's pickups are full or closed." : 'Every pickup time on ${dayLong(day)} is full.')
+        ? (day == today ? context.l10n.scheduleTodayFullOrClosed : context.l10n.scheduleScreenDayFull(dayLong(day)))
         : day == today
-        ? "Today's pickups have closed."
-        : 'No pickups are open on ${dayLong(day)}.';
+        ? context.l10n.scheduleTodayClosed
+        : context.l10n.scheduleScreenDayNoneOpen(dayLong(day));
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -256,8 +280,8 @@ class _NoneOpenNotice extends StatelessWidget {
                 Expanded(
                   child: Text(
                     earliest == null
-                        ? "$what We'll open more times soon. Please check back."
-                        : keepWindowTogether('$what The earliest is ${slotSummary(earliest!, today: today)}.'),
+                        ? context.l10n.scheduleScreenCheckBack(what)
+                        : keepWindowTogether(context.l10n.scheduleScreenEarliestIs(what, slotSummary(earliest!, today: today))),
                     style: t.body,
                   ),
                 ),
@@ -274,7 +298,7 @@ class _NoneOpenNotice extends StatelessWidget {
                   ),
                   onPressed: onPickEarliest,
                   child: Text(
-                    'Pick ${dayChipTop(earliest!.date, today: today)}, ${slotWindow(earliest!)}',
+                    context.l10n.scheduleScreenPickEarliest(dayChipTop(earliest!.date, today: today), slotWindow(earliest!)),
                   ),
                 ),
               ),
@@ -299,7 +323,7 @@ class _DeliveryCard extends ConsumerWidget {
     final delivery = schedule.delivery;
 
     if (options == null || options.isLoading && !options.hasValue) {
-      return Semantics(label: 'Finding delivery times', child: ExcludeSemantics(child: Container(height: 64, color: c.surfaceSoft)));
+      return Semantics(label: context.l10n.scheduleScreenFindingDelivery, child: ExcludeSemantics(child: Container(height: 64, color: c.surfaceSoft)));
     }
     if (options.hasError && !options.hasValue) {
       return IdCard(
@@ -310,16 +334,11 @@ class _DeliveryCard extends ConsumerWidget {
               Icon(LucideIcons.circleAlert, color: c.danger),
               const SizedBox(width: IdSpace.s3),
               Expanded(
-                child: Text("Couldn't load delivery times.", style: t.body),
+                child: Text(context.l10n.scheduleScreenDeliveryLoadFailed, style: t.body),
               ),
               TextButton(
-                onPressed: () => ref.invalidate(
-                  deliverySlotsProvider((
-                    date: schedule.pickup!.date,
-                    slot: schedule.pickup!.slot,
-                  )),
-                ),
-                child: const Text('Try again'),
+                onPressed: () => ref.invalidate(deliverySlotsProvider(schedule.deliveryQuery!)),
+                child: Text(context.l10n.commonTryAgain),
               ),
             ],
           ),
@@ -346,7 +365,7 @@ class _DeliveryCard extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'No delivery times are open after that pickup. Try another pickup time.',
+                  context.l10n.scheduleScreenNoDelivery,
                   style: t.body,
                 ),
               ),
@@ -356,31 +375,37 @@ class _DeliveryCard extends ConsumerWidget {
       );
     }
     return ReviewRow(
-      label: schedule.deliveryIsEarliest ? 'Earliest available delivery' : 'Your delivery choice',
+      label: schedule.deliveryIsEarliest ? context.l10n.scheduleScreenEarliestDelivery : context.l10n.scheduleScreenYourDelivery,
       value: Text(slotSummary(delivery, today: schedule.today), style: t.title),
-      action: IdButton.text(label: 'Change', onPressed: onChange),
+      action: IdButton.text(label: context.l10n.scheduleScreenChange, onPressed: onChange),
     );
   }
 }
 
-/// "Delivery time": any open window after the earliest the ironing allows. For a booking by default; to change an
-/// order's time, pass that order's [source] and [picks].
+/// "Delivery time": any open window after the earliest the services allow. For a booking by default (the basket's
+/// slowest service); to change an order's time, pass that order's [source], [picks] and [turnaroundHours].
 Future<void> showDeliverySheet(
   BuildContext context, {
   ProviderListenable<AsyncValue<Schedule>>? source,
   SchedulePicks? picks,
+  int? turnaroundHours,
 }) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _DeliverySheet(source: source, picks: picks),
+      builder: (_) => _DeliverySheet(source: source, picks: picks, turnaroundHours: turnaroundHours),
     );
 
+/// Under "Delivery time": why the earlier windows are closed.
+String deliverySheetNote(int hours, {required bool order}) =>
+    order ? appStrings.scheduleScreenOrderTakes(aboutHours(hours)) : appStrings.scheduleScreenBasketTakes(aboutHours(hours));
+
 class _DeliverySheet extends ConsumerStatefulWidget {
-  const _DeliverySheet({this.source, this.picks});
+  const _DeliverySheet({this.source, this.picks, this.turnaroundHours});
   final ProviderListenable<AsyncValue<Schedule>>? source;
   final SchedulePicks? picks;
+  final int? turnaroundHours;
 
   @override
   ConsumerState<_DeliverySheet> createState() => _DeliverySheetState();
@@ -400,7 +425,10 @@ class _DeliverySheetState extends ConsumerState<_DeliverySheet> {
     final date = dates.contains(_date)
         ? _date!
         : (schedule?.delivery?.date ?? (dates.isEmpty ? '' : dates.first));
-    final hours = ref.read(startupProvider).value?.config.minTurnaroundHours;
+    final booking = widget.source == null;
+    final hours = (booking ? ref.read(basketTurnaroundHoursProvider) : widget.turnaroundHours) ??
+        ref.read(startupProvider).value?.config.minTurnaroundHours.toInt() ??
+        20;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -416,16 +444,16 @@ class _DeliverySheetState extends ConsumerState<_DeliverySheet> {
           children: [
             Semantics(
               header: true,
-              child: Text('Delivery time', style: t.titleLg),
+              child: Text(context.l10n.scheduleScreenDeliveryTime, style: t.titleLg),
             ),
             Text(
-              "Ironing takes about ${hours ?? 20} hours, so earlier windows aren't available.",
+              deliverySheetNote(hours, order: !booking),
               style: t.bodyLg.copyWith(color: c.textMuted),
             ),
             const SizedBox(height: IdSpace.s4),
             if (dates.isNotEmpty)
               DateStrip(
-                label: 'Delivery date',
+                label: context.l10n.scheduleScreenDeliveryDate,
                 dates: dates,
                 selected: date,
                 today: schedule!.today!,
@@ -440,14 +468,14 @@ class _DeliverySheetState extends ConsumerState<_DeliverySheet> {
                     schedule?.delivery != null &&
                     slotKey(slot) == slotKey(schedule!.delivery!),
                 enabled: slot.available,
-                closedNote: 'Too soon',
+                closedNote: context.l10n.scheduleScreenTooSoon,
                 onTap: () => picks.pickDelivery(slot),
               ),
               const SizedBox(height: IdSpace.s2),
             ],
             const SizedBox(height: IdSpace.s2),
             IdButton(
-              label: 'Done',
+              label: context.l10n.commonDone,
               expand: true,
               onPressed: () => Navigator.pop(context),
             ),
@@ -480,7 +508,7 @@ class _Footer extends StatelessWidget {
             IdSpace.s3,
           ),
           child: IdButton(
-            label: 'Continue',
+            label: context.l10n.commonContinue,
             expand: true,
             onPressed: enabled ? () => context.push(Routes.checkout) : null,
           ),
@@ -506,7 +534,7 @@ class ScheduleLoading extends StatelessWidget {
           ),
         );
     return Semantics(
-      label: 'Loading pickup times',
+      label: context.l10n.scheduleScreenLoading,
       child: ExcludeSemantics(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(IdSpace.s5),
@@ -574,18 +602,18 @@ class ScheduleLoadFailure extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: IdSpace.s3),
-                Text("Couldn't load pickup times", style: t.titleLg),
+                Text(context.l10n.scheduleScreenLoadFailed, style: t.titleLg),
                 const SizedBox(height: IdSpace.s2),
                 Text(
                   offline
-                      ? "You're offline. Check your connection and try again."
-                      : 'Please try again in a moment.',
+                      ? context.l10n.scheduleScreenOffline
+                      : context.l10n.scheduleScreenTryLater,
                   style: t.body.copyWith(color: c.textMuted),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: IdSpace.s4),
                 IdButton.tonal(
-                  label: 'Try again',
+                  label: context.l10n.commonTryAgain,
                   icon: LucideIcons.refreshCw,
                   onPressed: onRetry,
                 ),
@@ -616,19 +644,19 @@ class ScheduleNothingOpen extends ConsumerWidget {
             Icon(LucideIcons.clock, size: 32, color: c.textMuted),
             const SizedBox(height: IdSpace.s4),
             Text(
-              'No pickup times open right now',
+              context.l10n.scheduleScreenNothingOpenTitle,
               style: t.titleLg,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: IdSpace.s2),
             Text(
-              "We'll open more times soon. Call us if you need a pickup today.",
+              context.l10n.scheduleScreenNothingOpenBody,
               style: t.body.copyWith(color: c.textMuted),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: IdSpace.s4),
             IdButton.outline(
-              label: 'Call ${IndianPhone.display(phone)}',
+              label: context.l10n.scheduleScreenCall(IndianPhone.display(phone)),
               icon: LucideIcons.phone,
               onPressed: () => Support.dial(phone, context: context),
             ),

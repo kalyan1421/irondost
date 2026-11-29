@@ -2,6 +2,7 @@ import '../../core/quantities.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 
 /// The price list as the API serves it: categories with their items.
 final catalogProvider = FutureProvider<List<CatalogCategoryDto>>((ref) => ref.watch(apiProvider).catalog.catalogControllerList());
@@ -25,7 +26,17 @@ List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
     final items = c.items.where((i) => i.isActive).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     if (items.isEmpty) continue;
     categories.add(
-      CatalogCategoryDto(id: c.id, name: c.name, slug: c.slug, imageUrl: c.imageUrl, sortOrder: c.sortOrder, isActive: c.isActive, items: items),
+      CatalogCategoryDto(
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        imageUrl: c.imageUrl,
+        sortOrder: c.sortOrder,
+        isActive: c.isActive,
+        turnaroundHours: c.turnaroundHours,
+        customTurnaroundHours: c.customTurnaroundHours,
+        items: items,
+      ),
     );
   }
   return categories..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -33,3 +44,6 @@ List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
 
 /// "per piece", "per pair", "per set", "per kg".
 String unitLabel(ItemUnit unit) => unitRateLabel(unit);
+
+/// "Back in about 48 h": how long a service takes, for its header in the price list.
+String backInLabel(CatalogCategoryDto category) => appStrings.catalogueBackIn(category.turnaroundHours.toInt());

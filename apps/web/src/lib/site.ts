@@ -3,11 +3,15 @@ export const site = {
   name: "IronDost",
   tagline: "Fresh clothes, back at your door.",
   description:
-    "IronDost picks up your clothes, irons, washes or dry-cleans them, and delivers them back to your door in Hyderabad. Pay online or in cash.",
-  company: "Cloud Ironing Factory Private Limited",
+    "IronDost picks up your laundry from your door in Hyderabad, washes and irons it in our own machines, and brings it back. Ironing and dry cleaning too. Priced per piece; pay online or in cash.",
+  company: "IRON DOST",
   area: "Hyderabad",
   phone: { display: "+91 79934 34932", tel: "+917993434932" },
-  email: "kalyan91333@gmail.com",
+  /** Support mailbox (owner decision for 2.2). Also in packages/legal/legal.json and the app fallback. */
+  email: "irondost5@gmail.com",
+  /** Social profiles. Used in the homepage JSON-LD sameAs and the footer. */
+  instagramUrl: "https://www.instagram.com/iron_dost/",
+  youtubeUrl: "https://www.youtube.com/@irondost-m3z",
   /** Where the site is served. Set NEXT_PUBLIC_SITE_URL in production; it is used for sharing previews and the sitemap. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3002",
   /** Live IronDost listings (Play: com.irondost.customer; App Store id 6819166862, India). */

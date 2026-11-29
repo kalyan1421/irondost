@@ -7,6 +7,7 @@ import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../l10n/l10n.dart';
 import '../auth/session.dart';
 import 'account_repository.dart';
 
@@ -55,8 +56,8 @@ class _DeleteSheetState extends ConsumerState<_DeleteSheet> {
         setState(() {
           _deleting = false;
           _error = e.isConnectivity
-              ? "You're offline. Your account has not been deleted. Check your connection and try again."
-              : "Couldn't delete your account. It's still active. Please try again.";
+              ? context.l10n.deleteAccountOffline
+              : context.l10n.deleteAccountFailed;
         });
       }
       return;
@@ -82,17 +83,17 @@ class _DeleteSheetState extends ConsumerState<_DeleteSheet> {
           children: [
             Container(width: 56, height: 56, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, size: IdSize.iconLg, color: fg)),
             const SizedBox(height: IdSpace.s3),
-            Semantics(header: true, liveRegion: true, child: Text(blocked ? 'Finish your orders first' : 'Delete your account?', style: t.headline)),
+            Semantics(header: true, liveRegion: true, child: Text(blocked ? context.l10n.deleteAccountBlockedTitle : context.l10n.deleteAccountTitle, style: t.headline)),
             const SizedBox(height: IdSpace.s2),
             if (blocked)
               Text(
-                'You have $_activeOrders ${_activeOrders == 1 ? 'order' : 'orders'} in progress. You can delete your account once ${_activeOrders == 1 ? "it's" : "they're"} delivered or cancelled.',
+                context.l10n.deleteAccountBlockedBody(_activeOrders!),
                 style: t.bodyLg.copyWith(color: c.textMuted),
               )
             else ...[
-              Text('This removes your name, phone number and addresses. Past orders stay in our records without your details.', style: t.bodyLg.copyWith(color: c.textMuted)),
+              Text(context.l10n.deleteAccountBody, style: t.bodyLg.copyWith(color: c.textMuted)),
               const SizedBox(height: IdSpace.s2),
-              Text("You'll be signed out on every device. This can't be undone.", style: t.body.copyWith(color: c.textMuted)),
+              Text(context.l10n.deleteAccountEverywhere, style: t.body.copyWith(color: c.textMuted)),
             ],
             if (_error != null) ...[
               const SizedBox(height: IdSpace.s3),
@@ -101,7 +102,7 @@ class _DeleteSheetState extends ConsumerState<_DeleteSheet> {
             const SizedBox(height: IdSpace.s5),
             if (blocked) ...[
               IdButton(
-                label: 'View orders',
+                label: context.l10n.deleteAccountViewOrders,
                 expand: true,
                 onPressed: () {
                   final router = GoRouter.of(context);
@@ -110,11 +111,11 @@ class _DeleteSheetState extends ConsumerState<_DeleteSheet> {
                 },
               ),
               const SizedBox(height: IdSpace.s2),
-              IdButton.outline(label: 'Close', expand: true, onPressed: () => Navigator.pop(context)),
+              IdButton.outline(label: context.l10n.commonClose, expand: true, onPressed: () => Navigator.pop(context)),
             ] else ...[
-              IdButton.danger(label: 'Delete account', expand: true, loading: _deleting, onPressed: _delete),
+              IdButton.danger(label: context.l10n.deleteAccountConfirm, expand: true, loading: _deleting, onPressed: _delete),
               const SizedBox(height: IdSpace.s2),
-              IdButton.outline(label: 'Keep my account', expand: true, onPressed: _deleting ? null : () => Navigator.pop(context)),
+              IdButton.outline(label: context.l10n.deleteAccountKeep, expand: true, onPressed: _deleting ? null : () => Navigator.pop(context)),
             ],
           ],
         ),

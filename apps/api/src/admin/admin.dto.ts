@@ -22,7 +22,7 @@ import {
 } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
 import { blankToNull } from '../common/transforms.js';
-import { Role } from '../generated/prisma/enums.js';
+import { ReferralStatus, Role } from '../generated/prisma/enums.js';
 import { UserDto } from '../users/user.dto.js';
 
 export class CustomersQuery extends PageQueryDto {
@@ -57,6 +57,26 @@ export class UpdateCustomerDto extends PartialType(CreateCustomerDto) {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ description: 'A staff or test account: left out of Insights' })
+  @IsOptional()
+  @IsBoolean()
+  isTest?: boolean;
+}
+
+/** The customer whose referral code brought this customer in. */
+export class ReferredByDto {
+  @ApiProperty() referralId!: string;
+  @ApiProperty() referrerId!: string;
+  @ApiProperty({ nullable: true, type: String }) referrerName!: string | null;
+  @ApiProperty({ nullable: true, type: String }) referrerPhone!: string | null;
+  @ApiProperty() code!: string;
+  @ApiProperty({ enum: ReferralStatus, enumName: 'ReferralStatus' }) status!: ReferralStatus;
+}
+
+/** One customer, as the admin customer page shows them. */
+export class CustomerDetailDto extends UserDto {
+  @ApiProperty({ type: ReferredByDto, nullable: true }) referredBy!: ReferredByDto | null;
 }
 
 export class CustomerListItemDto extends UserDto {

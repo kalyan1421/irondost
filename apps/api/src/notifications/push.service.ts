@@ -12,7 +12,22 @@ export interface PushMessage {
   data?: Record<string, string>;
   /** Urgent pushes (driver offers) wake the device and use the offers channel. */
   urgent?: boolean;
+  /** Public https image shown in the notification (big picture on Android, attachment on iOS). */
+  imageUrl?: string;
 }
+
+/** How a broadcast went, counted per person. */
+export interface BroadcastResult {
+  /** At least one of their devices accepted it. */
+  delivered: number;
+  /** They have devices, but every one refused it. */
+  failed: number;
+  /** No registered device for the app. */
+  noDevice: number;
+}
+
+/** FCM accepts at most 500 tokens per multicast call. */
+const FCM_BATCH = 500;
 
 /**
  * Asks the push service to write down how each person's push went, so staff can follow up on the ones that did not
@@ -71,6 +86,19 @@ export class PushService {
     );
   }
 
+  /** Sends one message to many people (a campaign) and counts how it went. Nothing is recorded per person. */
+  async broadcast(userIds: string[], message: PushMessage, app: ClientApp): Promise<BroadcastResult> {
+    const outcomes = await this.dispatch(userIds, message, app);
+    const result: BroadcastResult = { delivered: 0, failed: 0, noDevice: 0 };
+    if (!outcomes) return { ...result, noDevice: new Set(userIds).size };
+    for (const o of outcomes.values()) {
+      if (o.deviceCount === 0) result.noDevice++;
+      else if (o.failedCount === o.deviceCount) result.failed++;
+      else result.delivered++;
+    }
+    return result;
+  }
+
   /**
    * One more push of an inbox notification to its owner, recorded as a new delivery.
    * Returns null when push is not configured (nothing was sent).
@@ -110,27 +138,38 @@ export class PushService {
       select: { userId: true, fcmToken: true },
     });
     const results = new Map<string, DeviceResult[]>([...new Set(userIds)].map((id) => [id, []]));
-    if (devices.length > 0) {
-      const tokens = devices.map((d) => d.fcmToken);
+    for (let start = 0; start < devices.length; start += FCM_BATCH) {
+      const batch = devices.slice(start, start + FCM_BATCH);
+      const tokens = batch.map((d) => d.fcmToken);
+      const image = message.imageUrl;
       try {
         const res = await messaging.sendEachForMulticast({
           tokens,
-          notification: { title: message.title, body: message.body },
+          notification: { title: message.title, body: message.body, ...(image ? { imageUrl: image } : {}) },
           data: message.data,
           android: {
             priority: 'high',
             notification: {
               channelId: message.urgent ? 'order_offers' : 'order_updates',
               sound: 'default',
+              ...(image ? { imageUrl: image } : {}),
               ...(message.urgent ? { priority: 'max' as const, visibility: 'public' as const } : {}),
             },
           },
           apns: {
             headers: { 'apns-priority': '10', ...(message.urgent ? { 'apns-push-type': 'alert' } : {}) },
-            payload: { aps: { sound: 'default', ...(message.urgent ? { 'interruption-level': 'time-sensitive' } : {}) } },
+            payload: {
+              aps: {
+                sound: 'default',
+                // Lets the app's notification service extension download and attach the image.
+                ...(image ? { 'mutable-content': 1 } : {}),
+                ...(message.urgent ? { 'interruption-level': 'time-sensitive' } : {}),
+              },
+            },
+            ...(image ? { fcmOptions: { imageUrl: image } } : {}),
           },
         });
-        devices.forEach((d, i) => {
+        batch.forEach((d, i) => {
           const r = res.responses[i];
           results.get(d.userId)?.push({ success: r?.success ?? false, errorCode: r?.success === false ? (r.error?.code ?? null) : null });
         });
@@ -145,7 +184,7 @@ export class PushService {
       } catch (err) {
         this.logger.error(`Push failed: ${String(err)}`);
         const code = thrownErrorCode(err);
-        for (const d of devices) results.get(d.userId)?.push({ success: false, errorCode: code });
+        for (const d of batch) results.get(d.userId)?.push({ success: false, errorCode: code });
       }
     }
     return new Map([...results].map(([userId, r]) => [userId, deriveDelivery(r)]));

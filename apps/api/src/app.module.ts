@@ -11,11 +11,13 @@ import { AuditModule } from './audit/audit.service.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BannersModule } from './banners/banners.controller.js';
+import { CampaignsModule } from './campaigns/campaigns.controller.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { APP_ENV, ConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { DriversModule } from './drivers/drivers.module.js';
 import { HealthController } from './health/health.controller.js';
+import { InsightsModule } from './insights/insights.controller.js';
 import { IssuesModule } from './issues/issues.controller.js';
 import { JobsModule } from './jobs/jobs.module.js';
 import { LedgerModule } from './ledger/ledger.module.js';
@@ -25,6 +27,8 @@ import { OrdersModule } from './orders/orders.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PromotionsModule } from './promotions/promotions.module.js';
+import { RatingsModule } from './ratings/ratings.module.js';
+import { ReferralsModule } from './referrals/referrals.module.js';
 import { RealtimeGateway } from './realtime/realtime.gateway.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { UploadsModule } from './uploads/uploads.controller.js';
@@ -70,6 +74,10 @@ import { UsersModule } from './users/users.module.js';
     LedgerModule,
     DriversModule,
     NotificationsModule,
+    CampaignsModule,
+    ReferralsModule,
+    RatingsModule,
+    InsightsModule,
     AdminModule,
     UploadsModule,
   ],

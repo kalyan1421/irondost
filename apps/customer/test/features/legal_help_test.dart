@@ -11,6 +11,9 @@ import 'package:irondost_customer/features/account/legal_content.dart';
 import 'package:irondost_customer/features/account/legal_screen.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 
+import 'package:irondost_customer/design/theme.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../helpers.dart';
 
 PublicConfigDto _config({
@@ -173,11 +176,28 @@ void main() {
       },
     );
 
+    testWidgets('contact and question rows sit off the card edge, like the rows below them', (tester) async {
+      await open(tester);
+      // Where an IdListRow's label starts: screen padding, card padding, the 36 dp icon tile and its gap.
+      const rowLeft = IdSpace.s5 + IdSpace.s4 + 36 + IdSpace.s3;
+      // The contact rows' text lines up with the list rows' text (same padding and icon tile)...
+      expect(tester.getTopLeft(find.text('Chat on WhatsApp')).dx, rowLeft);
+      expect(tester.getTopLeft(find.text('Call us')).dx, rowLeft);
+      // ...and a question starts one card padding in from the card's edge, not on it.
+      final card = tester.getTopLeft(find.ancestor(of: find.text('When will my clothes come back?'), matching: find.byType(DecoratedBox)).last).dx;
+      expect(tester.getTopLeft(find.text('When will my clothes come back?')).dx - card, IdSpace.s4);
+      final icon = tester.getTopLeft(find.byIcon(LucideIcons.messageCircle)).dx;
+      expect(icon - card, greaterThanOrEqualTo(IdSpace.s4), reason: 'the WhatsApp icon no longer touches the edge');
+    });
+
     testWidgets('the damage and refund answers give the time limits', (
       tester,
     ) async {
       await open(tester);
+      await tester.ensureVisible(find.text('What if an item is damaged or missing?'));
       await tester.tap(find.text('What if an item is damaged or missing?'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('How do refunds work?'));
       await tester.tap(find.text('How do refunds work?'));
       await tester.pumpAndSettle();
       expect(find.textContaining('within 48 hours'), findsOneWidget);

@@ -33,7 +33,7 @@ void main() {
     ApiFailure? getFailure,
   }) async {
     tester.view
-      ..physicalSize = const Size(390 * 3, 1000 * 3)
+      ..physicalSize = const Size(390 * 3, 1400 * 3)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final repo = FakeOrderRepository()
@@ -86,7 +86,7 @@ void main() {
       expect(find.text('Booked'), findsWidgets);
       expect(find.text('Pickup today, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'), findsOneWidget);
       expect(find.text('Finding a partner near you'), findsOneWidget);
-      expect(find.text('Ironing'), findsOneWidget);
+      expect(find.text('Cleaning'), findsOneWidget);
       expect(
         find.text(
           "You'll see your partner's name and number here once they accept.",
@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Pickup running late'), findsOneWidget);
       expect(find.text('Window today, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'), findsOneWidget);
       expect(
-        find.textContaining("will call you if we can't make it by 8 PM"),
+        find.textContaining("will call you if we can't make it by 8\u00A0PM today"),
         findsOneWidget,
       );
       expect(find.text('Call us'), findsOneWidget);
@@ -137,7 +137,7 @@ void main() {
         ).withPickupDriver(ravi),
       );
 
-      expect(find.text('Being ironed'), findsWidgets);
+      expect(find.text('Being cleaned'), findsWidgets);
       expect(find.text('Step 3 of 5'), findsOneWidget);
       expect(find.textContaining('Delivery estimate missed:'), findsOneWidget);
       expect(find.text('Ravi K.'), findsOneWidget);
@@ -456,7 +456,7 @@ void main() {
         pickupDate: today,
       ),
     );
-    expect(find.text('Being ironed'), findsWidgets);
+    expect(find.text('Being cleaned'), findsWidgets);
     expect(find.text('Step 3 of 5'), findsOneWidget);
   });
 
@@ -804,7 +804,7 @@ void main() {
         expect(find.text('Free'), findsOneWidget);
         expect(find.text('Total'), findsOneWidget);
         expect(find.text('Paid in cash'), findsOneWidget);
-        expect(find.text('Due'), findsOneWidget);
+        expect(find.text('Due'), findsNothing, reason: 'nothing is owed, so no "Due ₹0"');
         expect(
           find.text('Picked up Thu 1 Oct · Delivered Sat 3 Oct'),
           findsOneWidget,
@@ -943,6 +943,11 @@ extension on OrderDto {
     rescheduleCount: rescheduleCount,
     reschedulesRemaining: reschedulesRemaining,
     canReschedule: canReschedule,
+    referralCode: referralCode,
+    turnaroundHours: turnaroundHours,
+    rating: rating,
+    intake: intake,
+    canRate: canRate,
     paymentStatus: paymentStatus,
     events: events,
   );

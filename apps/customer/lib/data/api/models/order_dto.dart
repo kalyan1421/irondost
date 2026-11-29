@@ -7,8 +7,10 @@ import 'package:json_annotation/json_annotation.dart';
 import 'order_address_dto.dart';
 import 'order_adjustment_dto.dart';
 import 'order_event_dto.dart';
+import 'order_intake_dto.dart';
 import 'order_item_dto.dart';
 import 'order_payment_dto.dart';
+import 'order_rating_dto.dart';
 import 'order_source.dart';
 import 'order_status.dart';
 import 'payment_method.dart';
@@ -22,8 +24,8 @@ part 'order_dto.g.dart';
 @JsonSerializable()
 class OrderDto {
   const OrderDto({
-    required this.carePhotoUrls,
-    required this.updatedAt,
+    required this.subtotalPaise,
+    required this.canRate,
     required this.id,
     required this.orderNumber,
     required this.status,
@@ -38,15 +40,15 @@ class OrderDto {
     required this.deliveryAddress,
     required this.instructions,
     required this.careNote,
-    required this.createdAt,
+    required this.carePhotoUrls,
     required this.items,
-    required this.subtotalPaise,
+    required this.rating,
     required this.discountPaise,
     required this.deliveryFeePaise,
     required this.totalPaise,
     required this.paidPaise,
     required this.refundedPaise,
-    required this.deliveryDriver,
+    required this.turnaroundHours,
     required this.travelChargeKept,
     required this.amountDuePaise,
     required this.promoCode,
@@ -54,23 +56,29 @@ class OrderDto {
     required this.paymentStatus,
     required this.customer,
     required this.pickupDriver,
-    required this.canReschedule,
+    required this.deliveryDriver,
     required this.allowedNextStatuses,
     required this.dispatchFailedAt,
     required this.cancelReason,
-    required this.pickedUpAt,
+    required this.intake,
     required this.deliveredAt,
     required this.cancelledAt,
-    required this.reschedulesRemaining,
     required this.rescheduleCount,
-    this.capacityOverrideReason,
-    this.revision,
-    this.adjustments,
-    this.events,
-    this.refunds,
+    required this.reschedulesRemaining,
+    required this.canReschedule,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.pickedUpAt,
+    required this.referralCode,
     this.payments,
     this.areaOverrideReason,
+    this.capacityOverrideReason,
+    this.events,
     this.refundablePaise,
+    this.deliveryTooSoon,
+    this.revision,
+    this.adjustments,
+    this.refunds,
   });
   
   factory OrderDto.fromJson(Map<String, Object?> json) => _$OrderDtoFromJson(json);
@@ -150,6 +158,25 @@ class OrderDto {
 
   /// Staff view only: why a phone order was booked into a pickup window that was already full. Null when there was room.
   final String? capacityOverrideReason;
+
+  /// The friend's referral code this (first) order was booked with.
+  final String? referralCode;
+
+  /// Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2.
+  final num? turnaroundHours;
+
+  /// Admin view only: the booked delivery is now sooner than the turnaround allows (items were changed after booking).
+  /// Staff should move it; nothing is moved automatically.
+  final bool? deliveryTooSoon;
+
+  /// The customer's rating. Null until rated. Customer and admin views (null for partners).
+  final OrderRatingDto? rating;
+
+  /// Customer view: the order can be rated or re-rated now (delivered within the last 14 days).
+  final bool canRate;
+
+  /// Pieces and photos recorded at pickup. Null until staff record them.
+  final OrderIntakeDto? intake;
 
   Map<String, Object?> toJson() => _$OrderDtoToJson(this);
 }

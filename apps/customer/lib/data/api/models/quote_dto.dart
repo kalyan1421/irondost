@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'quote_dto_promo_error.dart';
+import 'quote_dto_referral_error.dart';
 import 'quote_line_dto.dart';
 
 part 'quote_dto.g.dart';
@@ -23,6 +24,8 @@ class QuoteDto {
     required this.promoShortfallPaise,
     required this.minOrderShortfallPaise,
     required this.canPlaceOrder,
+    required this.referralApplied,
+    required this.referralError,
   });
   
   factory QuoteDto.fromJson(Map<String, Object?> json) => _$QuoteDtoFromJson(json);
@@ -44,6 +47,12 @@ class QuoteDto {
   final num? promoShortfallPaise;
   final num? minOrderShortfallPaise;
   final bool canPlaceOrder;
+
+  /// The friend's referral discount is in discountPaise. False when no code was sent, it was unusable, or a promo code replaced it.
+  final bool referralApplied;
+
+  /// Why the referral code was not used. Never blocks the order (canPlaceOrder ignores it).
+  final QuoteDtoReferralError? referralError;
 
   Map<String, Object?> toJson() => _$QuoteDtoToJson(this);
 }

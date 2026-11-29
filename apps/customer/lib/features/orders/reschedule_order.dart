@@ -11,6 +11,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_sheet.dart';
 import '../../design/widgets/state_view.dart';
+import '../../l10n/l10n.dart';
 import '../schedule/schedule.dart';
 import '../schedule/schedule_screen.dart';
 import '../support/support.dart';
@@ -18,20 +19,21 @@ import 'order_repository.dart';
 import 'orders_list.dart';
 
 /// "2 changes left", for the row on the order and the line on the screen.
-String changesLeft(num remaining) => remaining.toInt() == 1 ? '1 change left' : '${remaining.toInt()} changes left';
+String changesLeft(num remaining) => appStrings.rescheduleOrderChangesLeft(remaining.toInt());
 
 /// Why a time change did not go through, in words for the customer.
 String rescheduleFailureText(ApiFailure e) {
-  if (e.isConnectivity) return "You're offline. Nothing was changed. Check your connection and try again.";
+  final l10n = appStrings;
+  if (e.isConnectivity) return l10n.rescheduleOrderErrorOffline;
   switch (e.code) {
     case 'RESCHEDULE_NOT_ALLOWED':
-      return "This order can't be changed any more. Your clothes may already be picked up. Call us if you need help.";
+      return l10n.rescheduleOrderErrorNotAllowed;
     case 'RESCHEDULE_LIMIT':
-      return "You've used all the changes for this order. Call us if you need another.";
+      return l10n.rescheduleOrderErrorLimit;
     case 'RESCHEDULE_UNCHANGED':
-      return "That's already the time for this order.";
+      return l10n.rescheduleOrderErrorUnchanged;
   }
-  return "Couldn't change the time. Please try again.";
+  return l10n.rescheduleOrderErrorGeneric;
 }
 
 /// The API refused a time: closed, too far ahead, or too soon after the pickup. The windows on screen are out of date.
@@ -80,6 +82,7 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
     }
     final key = _key!;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final outcome = await showIdSheet<_Outcome>(
       context,
       builder: (_) => _ConfirmSheet(order: order, start: start, pickup: pickup, delivery: delivery, today: schedule.today, idempotencyKey: key),
@@ -91,7 +94,7 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
         _key = null;
         messenger
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(slotKey(pickup) == start.pickup ? 'Delivery time changed' : 'Pickup time changed')));
+          ..showSnackBar(SnackBar(content: Text(slotKey(pickup) == start.pickup ? l10n.rescheduleOrderDeliveryChanged : l10n.rescheduleOrderPickupChanged)));
         if (context.canPop()) {
           context.pop();
         } else {
@@ -100,11 +103,11 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
       case _Outcome.timesRefused:
         messenger
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text("That time isn't available any more. Please pick another.")));
+          ..showSnackBar(SnackBar(content: Text(l10n.rescheduleOrderTimeRefused)));
       case _Outcome.slotFull:
         messenger
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('That pickup time just filled up. Please pick another. Your current time is unchanged.')));
+          ..showSnackBar(SnackBar(content: Text(l10n.rescheduleOrderSlotFull)));
       case _Outcome.failed:
         // The key was refused for another change: start a new attempt.
         _signature = null;
@@ -120,7 +123,7 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
     final order = async.value ?? widget.initial;
     final appBar = AppBar(
       leading: BackButton(onPressed: _back),
-      title: Text('Change pickup time', style: context.text.titleLg),
+      title: Text(context.l10n.rescheduleOrderTitle, style: context.text.titleLg),
     );
 
     if (order == null) {
@@ -152,6 +155,7 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
                   context,
                   source: rescheduleScheduleProvider(start),
                   picks: ref.read(rescheduleChoiceProvider(start).notifier),
+                  turnaroundHours: order.turnaroundHours?.toInt(),
                 ),
                 before: [_Current(order: order, today: sch.today)],
                 afterDelivery: [if (sch.pickup != null) _DeliveryNote(schedule: sch, start: start)],
@@ -172,6 +176,7 @@ class _Current extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
+    final l10n = context.l10n;
     String when(String date, String label) => keepWindowTogether('${dayLong(date, today: today)}, ${windowFromLabel(label)}');
     return Padding(
       padding: const EdgeInsets.only(bottom: IdSpace.s5),
@@ -180,14 +185,12 @@ class _Current extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Booked for', style: t.caption.copyWith(color: c.textMuted)),
-            Text('Pickup ${when(order.pickupDate, order.pickupSlotLabel)}', style: t.title),
-            Text('Delivery ${when(order.deliveryDate, order.deliverySlotLabel)}', style: t.bodyLg),
+            Text(l10n.rescheduleOrderBookedFor, style: t.caption.copyWith(color: c.textMuted)),
+            Text(l10n.rescheduleOrderCurrentPickup(when(order.pickupDate, order.pickupSlotLabel)), style: t.title),
+            Text(l10n.rescheduleOrderCurrentDelivery(when(order.deliveryDate, order.deliverySlotLabel)), style: t.bodyLg),
             const SizedBox(height: IdSpace.s1),
             Text(
-              order.reschedulesRemaining == 1
-                  ? 'You can change this time 1 more time.'
-                  : 'You can change this time ${order.reschedulesRemaining} more times.',
+              l10n.rescheduleOrderTimesLeft(order.reschedulesRemaining.toInt()),
               style: t.caption.copyWith(color: c.textMuted),
             ),
           ],
@@ -216,7 +219,7 @@ class _DeliveryNote extends StatelessWidget {
       child: Semantics(
         liveRegion: true,
         child: kept
-            ? Text('Your delivery time stays as booked.', style: t.caption.copyWith(color: c.textMuted))
+            ? Text(context.l10n.rescheduleOrderDeliveryKept, style: t.caption.copyWith(color: c.textMuted))
             : Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(IdRadius.md)),
@@ -227,7 +230,7 @@ class _DeliveryNote extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        keepWindowTogether('Your delivery moved to ${slotSummary(delivery, today: schedule.today)} so it comes after the new pickup. You can pick another time.'),
+                        keepWindowTogether(context.l10n.rescheduleOrderDeliveryMoved(slotSummary(delivery, today: schedule.today))),
                         style: t.body,
                       ),
                     ),
@@ -257,11 +260,11 @@ class _Footer extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              IdButton(label: 'Review change', expand: true, onPressed: onReview),
+              IdButton(label: context.l10n.rescheduleOrderReview, expand: true, onPressed: onReview),
               if (!enabled) ...[
                 const SizedBox(height: IdSpace.s2),
                 Text(
-                  'Pick a different time to continue.',
+                  context.l10n.rescheduleOrderPickDifferent,
                   style: context.text.caption.copyWith(color: c.textMuted),
                   textAlign: TextAlign.center,
                 ),
@@ -283,32 +286,27 @@ class _Closed extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final support = Support.of(ref);
+    final l10n = context.l10n;
     final used = order.reschedulesRemaining <= 0;
     final started = switch (order.status) {
       OrderStatus.pending || OrderStatus.pickupAssigned => false,
       _ => true,
     };
     final (title, body) = started
-        ? (
-            "The time can't be changed now",
-            'The time can only be changed before your clothes are picked up. Call us if you need help.',
-          )
+        ? (l10n.rescheduleOrderStartedTitle, l10n.rescheduleOrderStartedBody)
         : used
-        ? (
-            "You've used all your changes",
-            "You've already changed this time ${order.rescheduleCount.toInt() == 1 ? 'once' : '${order.rescheduleCount.toInt()} times'}. Call us if you need another change.",
-          )
-        : ("The time can't be changed", 'Call us if you need help with this order.');
+        ? (l10n.rescheduleOrderUsedTitle, l10n.rescheduleOrderUsedBody(order.rescheduleCount.toInt()))
+        : (l10n.rescheduleOrderClosedTitle, l10n.rescheduleOrderClosedBody);
     return StateView(
       icon: LucideIcons.calendarClock,
       title: title,
       body: body,
       primary: IdButton(
-        label: 'Call us',
+        label: l10n.rescheduleOrderCallUs,
         icon: LucideIcons.phone,
         onPressed: () => Support.dial(support.phone, context: context, fallback: support),
       ),
-      secondary: IdButton.text(label: 'Back to order', onPressed: onBack),
+      secondary: IdButton.text(label: l10n.rescheduleOrderBackToOrder, onPressed: onBack),
     );
   }
 }
@@ -393,6 +391,7 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
     final c = context.colors;
     final t = context.text;
     final o = widget.order;
+    final l10n = context.l10n;
     final pickupMoved = slotKey(widget.pickup) != widget.start.pickup;
     final deliveryMoved = slotKey(widget.delivery) != widget.start.delivery;
     final left = o.reschedulesRemaining.toInt() - 1;
@@ -408,7 +407,7 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
         children: [
           Text(label, style: t.caption.copyWith(color: c.textMuted)),
           Text(keepWindowTogether(to), style: t.title),
-          Text(keepWindowTogether('Was $from'), style: t.body.copyWith(color: c.textMuted)),
+          Text(keepWindowTogether(l10n.rescheduleOrderWas(from)), style: t.body.copyWith(color: c.textMuted)),
         ],
       ),
     );
@@ -421,18 +420,18 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
         children: [
           Semantics(
             header: true,
-            child: Text(pickupMoved ? 'Change your pickup time?' : 'Change your delivery time?', style: t.titleLg),
+            child: Text(pickupMoved ? l10n.rescheduleOrderConfirmPickupTitle : l10n.rescheduleOrderConfirmDeliveryTitle, style: t.titleLg),
           ),
           const SizedBox(height: IdSpace.s1),
-          Text('Your prices stay the same.', style: t.bodyLg.copyWith(color: c.textMuted)),
+          Text(l10n.rescheduleOrderPricesSame, style: t.bodyLg.copyWith(color: c.textMuted)),
           const SizedBox(height: IdSpace.s4),
-          if (pickupMoved) change('Pickup', was(o.pickupDate, o.pickupSlotLabel), now(widget.pickup)),
+          if (pickupMoved) change(l10n.rescheduleOrderPickup, was(o.pickupDate, o.pickupSlotLabel), now(widget.pickup)),
           if (deliveryMoved)
-            change('Delivery', was(o.deliveryDate, o.deliverySlotLabel), now(widget.delivery))
+            change(l10n.rescheduleOrderDelivery, was(o.deliveryDate, o.deliverySlotLabel), now(widget.delivery))
           else if (pickupMoved)
             Padding(
               padding: const EdgeInsets.only(bottom: IdSpace.s3),
-              child: Text(keepWindowTogether('Delivery stays ${now(widget.delivery)}.'), style: t.body.copyWith(color: c.textMuted)),
+              child: Text(keepWindowTogether(l10n.rescheduleOrderDeliveryStays(now(widget.delivery))), style: t.body.copyWith(color: c.textMuted)),
             ),
           Container(
             padding: const EdgeInsets.all(14),
@@ -447,15 +446,11 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (assigned) ...[
-                        Text("A partner is already assigned. We'll tell them and find a partner for the new time.", style: t.body),
+                        Text(l10n.rescheduleOrderPartnerAssigned, style: t.body),
                         const SizedBox(height: IdSpace.s2),
                       ],
                       Text(
-                        left <= 0
-                            ? 'This is your last change for this order.'
-                            : left == 1
-                            ? 'You can change it once more after this.'
-                            : 'You can change it $left more times after this.',
+                        left <= 0 ? l10n.rescheduleOrderLastChange : l10n.rescheduleOrderChangesAfter(left),
                         style: t.body,
                       ),
                     ],
@@ -472,9 +467,9 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
             ),
           ],
           const SizedBox(height: IdSpace.s4),
-          IdButton(label: 'Confirm change', expand: true, loading: _busy, onPressed: _confirm),
+          IdButton(label: l10n.rescheduleOrderConfirm, expand: true, loading: _busy, onPressed: _confirm),
           const SizedBox(height: IdSpace.s2),
-          IdButton.outline(label: 'Keep current time', expand: true, onPressed: _busy ? null : () => Navigator.pop(context)),
+          IdButton.outline(label: l10n.rescheduleOrderKeepCurrent, expand: true, onPressed: _busy ? null : () => Navigator.pop(context)),
         ],
       ),
     );

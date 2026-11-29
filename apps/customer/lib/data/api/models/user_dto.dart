@@ -19,7 +19,9 @@ class UserDto {
     required this.role,
     required this.isActive,
     required this.isProfileComplete,
+    required this.offersPush,
     required this.createdAt,
+    this.isTest,
   });
   
   factory UserDto.fromJson(Map<String, Object?> json) => _$UserDtoFromJson(json);
@@ -38,6 +40,12 @@ class UserDto {
 
   /// False until the customer has entered a name.
   final bool isProfileComplete;
+
+  /// Offers and news pushes are on. Order updates are always sent.
+  final bool offersPush;
+
+  /// Admin view only: a staff or test account, left out of Insights.
+  final bool? isTest;
   final DateTime createdAt;
 
   Map<String, Object?> toJson() => _$UserDtoToJson(this);

@@ -6,7 +6,8 @@ import { AppError } from '../common/errors.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import type { User } from '../generated/prisma/client.js';
 import { OrderSource, OrderStatus, Role } from '../generated/prisma/enums.js';
-import { CancelOrderDto, CustomerOrdersQuery, OrderDto, OrderPageDto, PlaceOrderDto, QuoteDto, QuoteRequestDto, RescheduleOrderDto, toOrderDto } from './order.dto.js';
+import { SlotOptionDto } from '../scheduling/scheduling.controller.js';
+import { CancelOrderDto, CustomerOrdersQuery, OrderDeliverySlotsQuery, OrderDto, OrderPageDto, PlaceOrderDto, QuoteDto, QuoteRequestDto, RescheduleOrderDto, toOrderDto } from './order.dto.js';
 import { actorFor, OrdersService } from './orders.service.js';
 
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,100}$/;
@@ -25,7 +26,7 @@ export class OrdersController {
   @Post('quote')
   @HttpCode(200)
   quote(@CurrentUser() user: User, @Body() dto: QuoteRequestDto): Promise<QuoteDto> {
-    return this.orders.quote(user.id, dto.items, dto.promoCode);
+    return this.orders.quote(user.id, dto.items, dto.promoCode, dto.referralCode);
   }
 
   @Post()
@@ -59,6 +60,19 @@ export class OrdersController {
   @Get(':id')
   async get(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<OrderDto> {
     return toOrderDto(await this.orders.getForCustomer(user.id, id), 'CUSTOMER');
+  }
+
+  /**
+   * Delivery windows for moving this order: they follow the given (new) pickup by the order's own turnaround (the slowest
+   * service in it), not the basket-free default. Use when rescheduling.
+   */
+  @Get(':id/delivery-slots')
+  deliverySlots(
+    @CurrentUser() user: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() q: OrderDeliverySlotsQuery,
+  ): Promise<SlotOptionDto[]> {
+    return this.orders.deliverySlotsForOrder(user.id, id, q.pickupDate, q.pickupSlot, q.days);
   }
 
   @Post(':id/adjustments/:adjustmentId/approve')

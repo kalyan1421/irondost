@@ -15,18 +15,23 @@ import {
   UpdateCategoryDto,
   UpdateItemDto,
 } from './catalog.dto.js';
+import { SettingsService } from '../settings/settings.service.js';
 import { CatalogService } from './catalog.service.js';
 
 @ApiTags('catalog')
 @Controller('catalog')
 export class CatalogController {
-  constructor(private readonly catalog: CatalogService) {}
+  constructor(
+    private readonly catalog: CatalogService,
+    private readonly settings: SettingsService,
+  ) {}
 
   /** Active categories and items with prices, for the customer app and website. */
   @Public()
   @Get()
   async list(): Promise<CatalogCategoryDto[]> {
-    return (await this.catalog.list(true)).map(toCategoryDto);
+    const [rows, s] = await Promise.all([this.catalog.list(true), this.settings.get()]);
+    return rows.map((c) => toCategoryDto(c, s.minTurnaroundHours));
   }
 }
 
@@ -38,18 +43,24 @@ export class AdminCatalogController {
   constructor(
     private readonly catalog: CatalogService,
     private readonly audit: AuditService,
+    private readonly settings: SettingsService,
   ) {}
+
+  private async defaultTurnaround(): Promise<number> {
+    return (await this.settings.get()).minTurnaroundHours;
+  }
 
   @Get()
   async list(): Promise<CatalogCategoryDto[]> {
-    return (await this.catalog.list(false)).map(toCategoryDto);
+    const [rows, hours] = await Promise.all([this.catalog.list(false), this.defaultTurnaround()]);
+    return rows.map((c) => toCategoryDto(c, hours));
   }
 
   @Post('categories')
   async createCategory(@CurrentUser() actor: User, @Body() dto: CreateCategoryDto): Promise<CatalogCategoryDto> {
     const c = await this.catalog.createCategory(dto);
     this.audit.log(actor.id, 'catalog.category.created', 'catalog_category', c.id, dto);
-    return toCategoryDto({ ...c, items: [] });
+    return toCategoryDto({ ...c, items: [] }, await this.defaultTurnaround());
   }
 
   @Patch('categories/:id')
@@ -60,7 +71,7 @@ export class AdminCatalogController {
   ): Promise<CatalogCategoryDto> {
     const c = await this.catalog.updateCategory(id, dto);
     this.audit.log(actor.id, 'catalog.category.updated', 'catalog_category', id, dto);
-    return toCategoryDto({ ...c, items: [] });
+    return toCategoryDto({ ...c, items: [] }, await this.defaultTurnaround());
   }
 
   @Delete('categories/:id')

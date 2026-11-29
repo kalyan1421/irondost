@@ -10,6 +10,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/address_card.dart';
 import '../../design/widgets/id_button.dart';
+import '../../l10n/l10n.dart';
 import 'address_args.dart';
 import 'addresses_controller.dart';
 
@@ -25,13 +26,12 @@ class AddressesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
-          tooltip: 'Back',
-          onPressed: context.pop,
+        // Opened from Profile, or on its own after an address is saved (the stack then holds only this page).
+        leading: BackButton(
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(Routes.account),
         ),
-        title: const Text('Saved addresses'),
-        shape: Border(bottom: BorderSide(color: c.border)),
+        title: Text(context.l10n.addressesTitle),
       ),
       body: addresses.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -43,14 +43,14 @@ class AddressesScreen extends ConsumerWidget {
               children: [
                 Text(
                   ApiFailure.from(e).isConnectivity
-                      ? "You're offline. Check your connection."
-                      : "Couldn't load your addresses.",
+                      ? context.l10n.addressesOffline
+                      : context.l10n.addressesLoadFailed,
                   style: t.bodyLg.copyWith(color: c.textMuted),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: IdSpace.s4),
                 IdButton.tonal(
-                  label: 'Try again',
+                  label: context.l10n.commonTryAgain,
                   onPressed: () => ref.invalidate(addressesProvider),
                 ),
               ],
@@ -77,7 +77,7 @@ class AddressesScreen extends ConsumerWidget {
                 const SizedBox(height: IdSpace.s3),
               ],
               IdButton.tonal(
-                label: 'Add new address',
+                label: context.l10n.addressesAddNew,
                 icon: LucideIcons.plus,
                 expand: true,
                 onPressed: () => context.push(
@@ -127,7 +127,7 @@ class _AddressPickerSheet extends ConsumerWidget {
           children: [
             Semantics(
               header: true,
-              child: Text('Pick up from', style: t.titleLg),
+              child: Text(context.l10n.addressesPickUpFrom, style: t.titleLg),
             ),
             const SizedBox(height: IdSpace.s4),
             Flexible(
@@ -154,7 +154,7 @@ class _AddressPickerSheet extends ConsumerWidget {
             ),
             const SizedBox(height: IdSpace.s4),
             IdButton.tonal(
-              label: 'Add new address',
+              label: context.l10n.addressesAddNew,
               icon: LucideIcons.plus,
               expand: true,
               onPressed: () {

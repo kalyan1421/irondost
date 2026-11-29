@@ -7,6 +7,7 @@ import '../../design/widgets/id_button.dart';
 import '../../design/widgets/care_note.dart';
 import '../../design/widgets/policy_links.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import 'google_sign_in_button.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -29,13 +30,13 @@ class WelcomeScreen extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Fresh clothes, back at your door.',
+                    context.l10n.welcomeHeadline,
                     style: context.text.display,
                   ),
                 ),
                 const SizedBox(height: IdSpace.s4),
                 Text(
-                  'Ironing, washing and dry cleaning, picked up and delivered.',
+                  context.l10n.welcomeBody,
                   style: context.text.bodyLg.copyWith(
                     color: context.colors.textMuted,
                   ),
@@ -43,9 +44,9 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: IdSpace.s6),
                 const _WelcomeArt(),
                 const SizedBox(height: IdSpace.s5),
-                const CareNote(
-                  title: 'Choose your pickup and delivery times.',
-                  body: 'Pay online or in cash at delivery.',
+                CareNote(
+                  title: context.l10n.welcomeCareTitle,
+                  body: context.l10n.welcomeCareBody,
                 ),
               ],
             ),
@@ -60,7 +61,7 @@ class WelcomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 IdButton(
-                  label: 'Get started',
+                  label: context.l10n.welcomeGetStarted,
                   expand: true,
                   onPressed: () => context.push(Routes.login),
                 ),

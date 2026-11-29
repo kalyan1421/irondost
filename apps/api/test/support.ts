@@ -83,6 +83,8 @@ export interface FakePush {
   title: string;
   body: string;
   data?: Record<string, string>;
+  /** notification.imageUrl, when the push carried a picture. */
+  imageUrl?: string;
 }
 
 /**
@@ -100,7 +102,7 @@ export class FakeMessaging {
 
   async sendEachForMulticast(message: {
     tokens: string[];
-    notification?: { title?: string; body?: string };
+    notification?: { title?: string; body?: string; imageUrl?: string };
     data?: Record<string, string>;
   }) {
     const failure = this.thrown.shift();
@@ -110,6 +112,7 @@ export class FakeMessaging {
       title: message.notification?.title ?? '',
       body: message.notification?.body ?? '',
       data: message.data,
+      ...(message.notification?.imageUrl ? { imageUrl: message.notification.imageUrl } : {}),
     });
     const responses = message.tokens.map((token, i) => {
       const code = this.refusals.get(token);

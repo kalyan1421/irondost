@@ -10,6 +10,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/policy_links.dart';
+import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import 'google_sign_in_button.dart';
 import 'login_controller.dart';
@@ -41,8 +42,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       unawaited(context.push(Routes.loginCode));
     } else if (ref.read(loginProvider).error == AuthFailureKind.network) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("You're offline. Check your connection and try again."),
+        SnackBar(
+          content: Text(context.l10n.accountOffline),
         ),
       );
     }
@@ -62,15 +63,20 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       ],
     );
     final error = switch (state.error) {
-      AuthFailureKind.invalidNumber => 'Enter a 10-digit mobile number.',
-      AuthFailureKind.unknown =>
-        "We couldn't send a code. Try again in a minute.",
+      AuthFailureKind.invalidNumber => context.l10n.phoneScreenInvalid,
+      AuthFailureKind.unknown => context.l10n.phoneScreenSendFailed,
       _ => null,
     };
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: AppBar(),
+      appBar: AppBar(
+        backgroundColor: appBarFill(c.surface),
+        leading: BackButton(
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(Routes.welcome),
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: AutofillGroup(
@@ -87,20 +93,20 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text('Enter your mobile number', style: t.headline),
+                      child: Text(context.l10n.phoneScreenTitle, style: t.headline),
                     ),
                     const SizedBox(height: IdSpace.s2),
                     Text(
-                      "We'll send a 6-digit code to verify it.",
+                      context.l10n.phoneScreenSubtitle,
                       style: t.bodyLg.copyWith(color: c.textMuted),
                     ),
                     const SizedBox(height: IdSpace.s8),
                     IdTextField(
-                      label: 'Mobile number',
+                      label: context.l10n.editProfileMobileNumber,
                       controller: _controller,
-                      prefixText: '+91',
-                      hint: '98765 43210',
-                      help: 'Your pickup partner will call this number if needed.',
+                      prefixText: '+91', // l10n-ignore: country code
+                      hint: '98765 43210', // l10n-ignore: example number
+                      help: context.l10n.phoneScreenHelp,
                       error: error,
                       autofocus: true,
                       keyboardType: TextInputType.phone,
@@ -129,7 +135,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 child: Column(
                   children: [
                     IdButton(
-                      label: 'Send code',
+                      label: context.l10n.phoneScreenSendCode,
                       expand: true,
                       loading: state.busy,
                       onPressed: _submit,

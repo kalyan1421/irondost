@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Neutral quantity control; all actions have a full 48 dp touch target.
 class ItemStepper extends StatelessWidget {
@@ -23,20 +24,17 @@ class ItemStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final radius = BorderRadius.circular(IdRadius.sm);
+    final l10n = context.l10n;
     if (quantity == 0 && showAddWhenEmpty) {
       return Semantics(
         button: true,
-        label: 'Add $name',
+        label: l10n.itemStepperAddName(name),
         excludeSemantics: true,
         child: Material(
           color: c.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(color: c.borderStrong),
-          ),
+          shape: StadiumBorder(side: BorderSide(color: c.primary, width: 1.5)),
           child: InkWell(
-            borderRadius: radius,
+            customBorder: const StadiumBorder(),
             onTap: canAdd ? onAdd : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -44,7 +42,7 @@ class ItemStepper extends StatelessWidget {
                 vertical: IdSpace.s3,
               ),
               child: Text(
-                'Add',
+                l10n.commonAdd,
                 style: context.text.label.copyWith(color: c.primary),
               ),
             ),
@@ -54,28 +52,28 @@ class ItemStepper extends StatelessWidget {
     }
     return Semantics(
       container: true,
-      label: '$name, $quantity in basket',
-      child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: c.borderStrong),
+      label: l10n.itemStepperInBasket(name, quantity),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.primarySoft,
+          borderRadius: BorderRadius.circular(IdRadius.full),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _StepButton(
               icon: LucideIcons.minus,
-              label: 'Remove one $name',
+              label: l10n.itemStepperRemoveOne(name),
               onTap: quantity > 0 ? onRemove : null,
             ),
             ExcludeSemantics(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: IdSpace.s6),
+                constraints: const BoxConstraints(minWidth: IdSpace.s5),
                 child: Text(
                   '$quantity',
                   textAlign: TextAlign.center,
                   style: context.text.label.copyWith(
+                    fontWeight: FontWeight.w700,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -83,8 +81,9 @@ class ItemStepper extends StatelessWidget {
             ),
             _StepButton(
               icon: LucideIcons.plus,
-              label: 'Add one $name',
+              label: l10n.itemStepperAddOne(name),
               onTap: canAdd ? onAdd : null,
+              filled: true,
             ),
           ],
         ),
@@ -98,28 +97,42 @@ class _StepButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.filled = false,
   });
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
+
+  /// The add button is a solid blue dot; remove is a white one.
+  final bool filled;
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: onTap != null,
-    label: label,
-    excludeSemantics: true,
-    child: InkWell(
-      onTap: onTap,
-      child: SizedBox.square(
-        dimension: IdSize.touchTarget,
-        child: Icon(
-          icon,
-          size: IdSize.iconSm,
-          color: onTap == null
-              ? context.colors.textMuted
-              : context.colors.primary,
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final enabled = onTap != null;
+    final bg = filled
+        ? (enabled ? c.primary : c.primary.withValues(alpha: 0.38))
+        : c.surface;
+    final fg = filled ? c.onPrimary : (enabled ? c.text : c.textMuted);
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: IdSize.touchTarget / 2,
+        child: SizedBox.square(
+          dimension: IdSize.touchTarget,
+          child: Center(
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+              child: Icon(icon, size: IdSize.iconSm, color: fg),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

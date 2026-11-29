@@ -3,7 +3,16 @@ abstract final class Routes {
   static const issueDetail = '/reports/:issueId';
   static String issue(String id) => '/reports/$id';
   static const reportProblem = '/order/:id/report';
-  static String report(String id) => '/order/$id/report';
+
+  /// Reporting a problem with an order. [category] (an `IssueCategory` JSON value such as `QUALITY`) and [text] fill
+  /// the form when it has no draft, as after a low rating.
+  static String report(String id, {String? category, String? text}) {
+    final query = {
+      if (category != null && category.isNotEmpty) 'category': category,
+      if (text != null && text.isNotEmpty) 'text': text,
+    };
+    return Uri(path: '/order/$id/report', queryParameters: query.isEmpty ? null : query).toString();
+  }
   static const launch = '/launch';
   static const unavailable = '/unavailable';
   static const update = '/update';
@@ -23,7 +32,8 @@ abstract final class Routes {
   static const addressPin = '/address/pin';
   static const addressDetails = '/address/details';
   static const addressSearch = '/address/search';
-  static const addresses = '/account/addresses';
+  /// Saved addresses: full screen above the tabs, like the other Profile pages.
+  static const addresses = '/addresses';
 
   /// Booking: choose items (`?service=<category slug>` picks the tab), search, then the basket.
   static const book = '/book';
@@ -63,6 +73,15 @@ abstract final class Routes {
   /// The inbox, opened from the bell on Home.
   static const notifications = '/notifications';
 
+  /// Invite friends: the customer's referral code, Share and Copy.
+  static const invite = '/account/invite';
+
+  /// Which pushes the customer gets: offers can be turned off, order updates can't.
+  static const notificationSettings = '/account/notifications';
+
+  /// English or Telugu.
+  static const language = '/account/language';
+
   /// Account: edit profile, help, policies.
   static const editProfile = '/profile/edit';
   static const help = '/help';
@@ -73,6 +92,9 @@ abstract final class Routes {
   static const orders = '/orders';
   static const offers = '/offers';
   static const account = '/account';
+
+  /// Paths that only arrive from links (the website, campaign pushes); the router turns each into a screen above.
+  static const linkRoutes = ['/get', '/r/:code', '/o/:id', '/orders/:id', '/catalogue'];
 
   static const publicLegalRoutes = {
     '/legal/terms',

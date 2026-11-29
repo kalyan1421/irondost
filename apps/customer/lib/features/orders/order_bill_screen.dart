@@ -6,14 +6,17 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/routes.dart';
 import '../../core/money.dart';
+import '../../core/order_missed.dart';
 import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../core/text_wrap.dart';
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
 import 'care_note_view.dart';
 import 'order_repository.dart';
+import 'receipt_pdf.dart';
 import 'refund_list.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
@@ -38,11 +41,11 @@ class OrderBillScreen extends ConsumerWidget {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.orders),
         ),
-        title: Text('Items and bill', style: t.titleLg),
+        title: Text(context.l10n.orderBillTitle, style: t.titleLg),
       ),
       body: order == null
-          ? async.hasError ? StateView(icon: LucideIcons.circleAlert, title: "Couldn't load this bill",
-              body: 'Check your connection and try again.', primary: IdButton(label: 'Try again', onPressed: () => ref.invalidate(orderProvider(orderId))))
+          ? async.hasError ? StateView(icon: LucideIcons.circleAlert, title: context.l10n.orderBillLoadFailed,
+              body: context.l10n.commonCheckConnection, primary: IdButton(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(orderId))))
             : const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -53,8 +56,8 @@ class OrderBillScreen extends ConsumerWidget {
               ),
               children: [
                 if (async.hasError) ...[
-                  Text('Showing a saved bill. It may be out of date.', style: t.body),
-                  TextButton(onPressed: () => ref.invalidate(orderProvider(orderId)), child: const Text('Try again')),
+                  Text(context.l10n.orderBillSavedCopy, style: t.body),
+                  TextButton(onPressed: () => ref.invalidate(orderProvider(orderId)), child: Text(context.l10n.commonTryAgain)),
                 ],
                 _Head(order),
                 const SizedBox(height: IdSpace.s4),
@@ -74,11 +77,11 @@ class OrderBillScreen extends ConsumerWidget {
                           children: [
                             Semantics(
                               header: true,
-                              child: Text('Items', style: t.title),
+                              child: Text(context.l10n.orderBillItems, style: t.title),
                             ),
                             if (order.pickedUpAt != null)
                               Text(
-                                'Counted at pickup',
+                                context.l10n.orderBillCountedAtPickup,
                                 style: t.caption.copyWith(color: c.textMuted),
                               ),
                           ],
@@ -131,6 +134,8 @@ class OrderBillScreen extends ConsumerWidget {
                   const SizedBox(height: IdSpace.s5),
                   RefundList(order: order),
                 ],
+                const SizedBox(height: IdSpace.s5),
+                ShareReceiptButton(order: order),
               ],
             ),
     );
@@ -146,13 +151,17 @@ class _Head extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final paid = order.paymentStatus == PaymentStatus.paid;
+    final l10n = context.l10n;
     final dates = [
       if (order.pickedUpAt != null)
-        'Picked up ${istDayLabel(order.pickedUpAt!)}',
+        l10n.orderBillPickedUp(istDayLabel(order.pickedUpAt!)),
       if (order.deliveredAt != null)
-        'Delivered ${istDayLabel(order.deliveredAt!)}'
+        l10n.orderBillDelivered(istDayLabel(order.deliveredAt!))
+      else if (pickupMissed(order))
+        // The booked delivery date means nothing once the pickup was missed.
+        l10n.orderBillPickupMissed(missedPickupDay(order))
       else
-        'Delivery ${dayLong(order.deliveryDate)}',
+        l10n.orderBillDelivery(dayLong(order.deliveryDate)),
     ].join(' · ');
     return IdCard(
       child: Column(
@@ -181,10 +190,10 @@ class _Head extends StatelessWidget {
                     ],
                     Text(
                       paid
-                          ? 'Paid'
-                          : order.paymentStatus == PaymentStatus.refunded ? 'Refund activity' : (order.amountDuePaise > 0
-                                ? '${rupees(order.amountDuePaise)} due'
-                                : 'Unpaid'),
+                          ? l10n.orderBillPaid
+                          : order.paymentStatus == PaymentStatus.refunded ? l10n.orderBillRefundActivity : (order.amountDuePaise > 0
+                                ? l10n.orderBillAmountDue(rupees(order.amountDuePaise))
+                                : l10n.orderBillUnpaid),
                       style: t.labelSm.copyWith(
                         color: paid ? c.success : c.warning,
                       ),
@@ -232,15 +241,16 @@ class _Bill extends StatelessWidget {
       ],
     );
     final how = paidHow(order);
+    final l10n = context.l10n;
     return IdCard(
       child: Column(
         children: [
-          row(order.items.every((i) => i.unit == ItemUnit.piece) ? 'Items (${pieceCount(order)})' : 'Items', rupees(order.subtotalPaise)),
+          row(order.items.every((i) => i.unit == ItemUnit.piece) ? l10n.orderBillItemsCount(pieceCount(order)) : l10n.orderBillItems, rupees(order.subtotalPaise)),
           if (order.items.any((i) => i.unit != ItemUnit.piece)) Text(piecesLabel(order), style: t.caption),
           if (order.discountPaise > 0) ...[
             const SizedBox(height: 10),
             row(
-              order.promoCode ?? 'Discount',
+              order.promoCode ?? l10n.orderBillDiscount,
               '−${rupees(order.discountPaise)}',
               color: c.success,
               weight: FontWeight.w600,
@@ -248,7 +258,7 @@ class _Bill extends StatelessWidget {
           ],
           const SizedBox(height: 10),
           row(
-            'Travel charge',
+            l10n.orderBillTravelCharge,
             travelChargeLabel(order.deliveryFeePaise),
             color: c.textMuted,
           ),
@@ -256,7 +266,7 @@ class _Bill extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                keepLastWordsTogether('Kept: partner had already travelled'),
+                keepLastWordsTogether(l10n.orderBillTravelKept),
                 style: t.caption.copyWith(color: c.textMuted),
               ),
             ),
@@ -271,7 +281,7 @@ class _Bill extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Total', style: t.titleLg),
+                    Text(l10n.orderBillTotal, style: t.titleLg),
                     Text(
                       rupees(order.totalPaise),
                       style: t.titleLg.copyWith(fontFeatures: figures),
@@ -290,17 +300,20 @@ class _Bill extends StatelessWidget {
                 if (completedRefundPaise(order) > 0) ...[
                   const SizedBox(height: 10),
                   row(
-                    'Refunded',
+                    l10n.orderBillRefunded,
                     rupees(completedRefundPaise(order)),
                     color: c.textMuted,
                   ),
                 ],
                 if (pendingRefundPaise(order) > 0) ...[
                   const SizedBox(height: 10),
-                  row('Refund pending', rupees(pendingRefundPaise(order))),
+                  row(l10n.orderBillRefundPending, rupees(pendingRefundPaise(order))),
                 ],
-                const SizedBox(height: 10),
-                row('Due', rupees(order.amountDuePaise)),
+                // "Due ₹0" on a settled bill reads as a debt; only show what is actually owed.
+                if (order.amountDuePaise > 0) ...[
+                  const SizedBox(height: 10),
+                  row(l10n.orderBillDue, rupees(order.amountDuePaise)),
+                ],
               ],
             ),
           ),

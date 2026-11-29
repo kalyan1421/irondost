@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../app/routes.dart';
 import '../../app/env.dart';
 import '../../core/phone.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/otp_input.dart';
 import '../../design/widgets/state_view.dart';
+import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import 'login_controller.dart';
 import 'session.dart';
@@ -52,7 +54,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   void _changeNumber() {
     ref.read(loginProvider.notifier).reset();
-    context.pop();
+    context.canPop() ? context.pop() : context.go(Routes.login);
   }
 
   @override
@@ -64,10 +66,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     ref.listen(sessionProvider, (_, next) {
       if (next.value is WrongApp) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'This number belongs to an IronDost staff account. Sign in with another number.',
-            ),
+          SnackBar(
+            content: Text(context.l10n.otpScreenStaff),
           ),
         );
         _changeNumber();
@@ -77,16 +77,17 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     if (state.locked) {
       return Scaffold(
         backgroundColor: c.surface,
-        appBar: AppBar(),
+        appBar: AppBar(
+          backgroundColor: appBarFill(c.surface),
+          leading: BackButton(onPressed: _changeNumber),
+        ),
         body: StateView(
           icon: LucideIcons.lock,
           tone: StateTone.warning,
-          title: 'Too many tries',
-          body:
-              "To keep your account safe, we've paused codes for ${IndianPhone.format(state.phone, withCode: true)}. "
-              'You can ask for a new one in a little while.',
+          title: context.l10n.otpScreenLockedTitle,
+          body: context.l10n.otpScreenLockedBody(IndianPhone.format(state.phone, withCode: true)),
           primary: IdButton.outline(
-            label: 'Use a different number',
+            label: context.l10n.otpScreenDifferentNumber,
             onPressed: _changeNumber,
           ),
         ),
@@ -96,19 +97,19 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final remaining = state.resendAt?.difference(DateTime.now());
     final canResend = remaining == null || remaining.isNegative;
     final error = switch (state.error) {
-      AuthFailureKind.invalidCode =>
-        'That code is incorrect. Check the SMS and try again.',
-      AuthFailureKind.codeExpired =>
-        'This code has expired. Tap Resend code for a new one.',
-      AuthFailureKind.network =>
-        "You're offline. Check your connection and try again.",
-      AuthFailureKind.unknown => "We couldn't check the code. Try again.",
+      AuthFailureKind.invalidCode => context.l10n.otpScreenIncorrect,
+      AuthFailureKind.codeExpired => context.l10n.otpScreenExpired,
+      AuthFailureKind.network => context.l10n.accountOffline,
+      AuthFailureKind.unknown => context.l10n.otpScreenCheckFailed,
       _ => null,
     };
 
     return Scaffold(
       backgroundColor: c.surface,
-      appBar: AppBar(),
+      appBar: AppBar(
+        backgroundColor: appBarFill(c.surface),
+        leading: BackButton(onPressed: _changeNumber),
+      ),
       body: SafeArea(
         top: false,
         child: Column(
@@ -124,24 +125,26 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text('Enter the code', style: t.headline),
+                    child: Text(context.l10n.otpScreenTitle, style: t.headline),
                   ),
                   const SizedBox(height: IdSpace.s2),
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
+                    // A word space between the number's full stop and "Change".
+                    spacing: IdSpace.s1,
                     children: [
                       Text(
-                        'Sent by SMS to ${IndianPhone.format(state.phone, withCode: true)}.',
+                        context.l10n.otpScreenSentTo(IndianPhone.format(state.phone, withCode: true)),
                         style: t.bodyLg.copyWith(color: c.textMuted),
                       ),
                       TextButton(
                         onPressed: _changeNumber,
-                        child: const Text('Change'),
+                        child: Text(context.l10n.otpScreenChange),
                       ),
                     ],
                   ),
                   const SizedBox(height: IdSpace.s5),
-                  Text('6-digit code', style: t.labelSm),
+                  Text(context.l10n.otpScreenCodeLabel, style: t.labelSm),
                   const SizedBox(height: IdSpace.s3),
                   OtpInput(
                     controller: _code,
@@ -176,23 +179,23 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: IdButton.text(
-                        label: 'Resend code',
+                        label: context.l10n.otpScreenResend,
                         loading: state.busy,
                         onPressed: ref.read(loginProvider.notifier).resend,
                       ),
                     )
                   else
                     Text(
-                      'Resend code in 0:${remaining.inSeconds.toString().padLeft(2, '0')}',
+                      context.l10n.otpScreenResendIn('0:${remaining.inSeconds.toString().padLeft(2, '0')}'), // l10n-ignore: countdown digits
                       style: t.body.copyWith(color: c.textMuted),
                     ),
                   const SizedBox(height: IdSpace.s5),
                   _Hint(
                     AppEnv.devAuth
-                        ? 'Dev sign-in: any 6 digits work. 000000 acts like a wrong code.'
+                        ? 'Dev sign-in: any 6 digits work. 000000 acts like a wrong code.' // l10n-ignore: dev builds only
                         : Theme.of(context).platform == TargetPlatform.iOS
-                        ? 'When the SMS arrives, tap the code above your keyboard.'
-                        : 'We fill the code in for you when the SMS arrives.',
+                        ? context.l10n.otpScreenHintIos
+                        : context.l10n.otpScreenHintAndroid,
                   ),
                 ],
               ),
@@ -205,7 +208,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 IdSpace.s4,
               ),
               child: IdButton(
-                label: 'Verify',
+                label: context.l10n.otpScreenVerify,
                 expand: true,
                 loading: state.busy,
                 onPressed: () {

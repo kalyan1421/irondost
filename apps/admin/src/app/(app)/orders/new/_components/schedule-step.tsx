@@ -42,6 +42,7 @@ export function ScheduleStep({
   onAllowFull,
   capacityReason = "",
   onCapacityReason,
+  turnaroundHours,
 }: {
   pickupSlots: SlotsQuery;
   deliverySlots: SlotsQuery;
@@ -54,6 +55,8 @@ export function ScheduleStep({
   onAllowFull?: (allow: boolean) => void;
   capacityReason?: string;
   onCapacityReason?: (reason: string) => void;
+  /** Slowest turnaround among the basket's services; null before items are added. */
+  turnaroundHours?: number | null;
 }) {
   const pickupGone = pickup !== null && pickupSlots.data !== undefined && !isBookable(pickup, pickupSlots.data, allowFull);
   const anyFull = pickupSlots.data?.some((o) => o.reason === "FULL") ?? false;
@@ -78,6 +81,11 @@ export function ScheduleStep({
       </div>
       <div className="grid gap-3">
         <h3 className="text-sm font-medium">Delivery</h3>
+        {turnaroundHours ? (
+          <p className="-mt-1 text-xs text-muted-foreground">
+            Turnaround {turnaroundHours} h: delivery starts {turnaroundHours} hours after the pickup window, set by the slowest service in the basket.
+          </p>
+        ) : null}
         {!pickup ? (
           <p className="text-sm text-muted-foreground">Choose a pickup slot first. Delivery options depend on it.</p>
         ) : deliverySlots.isError ? (

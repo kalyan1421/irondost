@@ -7,6 +7,7 @@ import '../features/issues/issue_screens.dart';
 import '../features/account/account_screen.dart';
 import '../features/account/edit_profile_screen.dart';
 import '../features/account/help_screen.dart';
+import '../features/account/language_screen.dart';
 import '../features/account/legal_content.dart';
 import '../features/account/legal_screen.dart';
 import '../features/addresses/address_args.dart';
@@ -31,8 +32,10 @@ import '../features/push/notification_permission_screen.dart';
 import '../features/orders/order_detail_screen.dart';
 import '../features/payment/payment_receipt_screen.dart';
 import '../features/payment/payment_screen.dart';
+import '../features/referral/invite_screen.dart';
 import '../features/schedule/schedule_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/offers/offers_screen.dart';
 import '../features/orders/orders_screen.dart';
@@ -40,6 +43,7 @@ import '../features/orders/reschedule_order.dart';
 import '../features/shell/app_shell.dart';
 import '../features/startup/startup.dart';
 import '../features/system/system_screens.dart';
+import 'links.dart';
 import 'redirect.dart';
 import 'routes.dart';
 
@@ -89,26 +93,42 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => CatalogueScreen(service: state.uri.queryParameters['service']),
         routes: [GoRoute(path: 'search', builder: (_, _) => const SearchScreen())],
       ),
+      GoRoute(path: Routes.offers, builder: (_, _) => const OffersScreen()),
+      // Website paths (irondost.in/get, /o/<orderId>, /r/<code>…) and campaign links in the app's own words. Each keeps
+      // what it carried (source, campaign, referral code) and goes to the screen it means.
+      for (final path in Routes.linkRoutes)
+        GoRoute(
+          path: path,
+          redirect: (_, state) {
+            final link = appLinkFor(state.uri);
+            if (link == null) return Routes.home;
+            ref.read(linkOpenerProvider).capture(link);
+            return link.route;
+          },
+        ),
+      // Choosing a time and paying open over the tabs, full screen, from the Basket tab.
       GoRoute(
-        path: Routes.basket,
-        builder: (_, _) => const BasketScreen(),
-        routes: [
-          GoRoute(
-            path: 'schedule',
-            builder: (_, _) => const ScheduleScreen(),
-            routes: [GoRoute(path: 'checkout', builder: (_, _) => const CheckoutScreen())],
-          ),
-        ],
+        path: Routes.schedule,
+        builder: (_, _) => const ScheduleScreen(),
+        routes: [GoRoute(path: 'checkout', builder: (_, _) => const CheckoutScreen())],
       ),
       GoRoute(
         path: Routes.orderConfirmed,
         builder: (_, state) => OrderConfirmedScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?),
       ),
       GoRoute(path: Routes.editProfile, builder: (_, _) => const EditProfileScreen()),
+      GoRoute(path: Routes.addresses, builder: (_, _) => const AddressesScreen()),
       GoRoute(path: Routes.help, builder: (_, _) => const HelpScreen()),
       GoRoute(path: Routes.issues, builder: (_, state) => IssuesScreen(orderId: state.uri.queryParameters['orderId'])),
       GoRoute(path: Routes.issueDetail, builder: (_, state) => IssueDetailScreen(id: state.pathParameters['issueId']!)),
-      GoRoute(path: Routes.reportProblem, builder: (_, state) => ReportProblemScreen(orderId: state.pathParameters['id']!)),
+      GoRoute(
+        path: Routes.reportProblem,
+        builder: (_, state) => ReportProblemScreen(
+          orderId: state.pathParameters['id']!,
+          initialCategory: state.uri.queryParameters['category'],
+          initialText: state.uri.queryParameters['text'],
+        ),
+      ),
       GoRoute(
         path: Routes.legalDoc,
         redirect: (_, state) => LegalDoc.fromSlug(state.pathParameters['doc']) == null ? Routes.help : null,
@@ -116,6 +136,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.notificationPermission, builder: (_, _) => const NotificationPermissionScreen()),
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: Routes.notificationSettings, builder: (_, _) => const NotificationSettingsScreen()),
+      GoRoute(path: Routes.invite, builder: (_, _) => const InviteScreen()),
+      GoRoute(path: Routes.language, builder: (_, _) => const LanguageScreen()),
       GoRoute(
         path: Routes.orderDetail,
         builder: (_, state) => OrderDetailScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?),
@@ -145,14 +168,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.offers, builder: (_, _) => const OffersScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: Routes.basket, builder: (_, _) => const BasketScreen())]),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: Routes.account,
-                builder: (_, _) => const AccountScreen(),
-                routes: [GoRoute(path: 'addresses', builder: (_, _) => const AddressesScreen())],
-              ),
+              GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
             ],
           ),
         ],

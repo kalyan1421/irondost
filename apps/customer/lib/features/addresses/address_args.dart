@@ -35,7 +35,7 @@ class AddressDraft {
     this.houseNo = '',
     this.building = '',
     this.landmark = '',
-    this.label = 'Home',
+    this.label = 'Home', // l10n-ignore: stored label value
     this.isPrimary = false,
   });
 

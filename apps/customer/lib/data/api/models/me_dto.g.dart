@@ -15,7 +15,9 @@ MeDto _$MeDtoFromJson(Map<String, dynamic> json) => MeDto(
   role: Role.fromJson(json['role'] as String),
   isActive: json['isActive'] as bool,
   isProfileComplete: json['isProfileComplete'] as bool,
+  offersPush: json['offersPush'] as bool,
   createdAt: DateTime.parse(json['createdAt'] as String),
+  isTest: json['isTest'] as bool?,
   driver: json['driver'] == null
       ? null
       : DriverProfileDto.fromJson(json['driver'] as Map<String, dynamic>),
@@ -30,6 +32,8 @@ Map<String, dynamic> _$MeDtoToJson(MeDto instance) => <String, dynamic>{
   'role': instance.role,
   'isActive': instance.isActive,
   'isProfileComplete': instance.isProfileComplete,
+  'offersPush': instance.offersPush,
+  'isTest': instance.isTest,
   'createdAt': instance.createdAt.toIso8601String(),
   'driver': instance.driver,
 };

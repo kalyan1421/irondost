@@ -15,12 +15,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { api, explainErrors, unwrap } from "@/lib/api/client";
 import { useApiMutation } from "@/lib/api/mutation";
-import type { User } from "@/lib/api/types";
+import type { CustomerDetail, ReferredBy } from "@/lib/api/types";
+import Link from "next/link";
 import { date, phone, telHref } from "@/lib/format";
 import { EMAIL_RE } from "../../_components/add-customer-dialog";
 import { isValidMobile, MOBILE_HINT, MobileInput, toLocalMobile } from "@/components/mobile-input";
 
-export function ProfileCard({ customer }: { customer: User }) {
+export function ProfileCard({ customer }: { customer: CustomerDetail }) {
   const [editing, setEditing] = useState(false);
   const router = useRouter();
 
@@ -80,14 +81,18 @@ export function ProfileCard({ customer }: { customer: User }) {
           <Field label="Status" className="sm:col-span-2">
             <ActiveDot active={customer.isActive} on="Active" off="Inactive: cannot sign in or get new orders" />
           </Field>
+          <Field label="Referred by" className="sm:col-span-2">
+            {customer.referredBy ? <ReferredByLine referral={customer.referredBy} /> : <span className="text-muted-foreground">Nobody</span>}
+          </Field>
         </dl>
+        <TestAccountToggle customer={customer} />
       </CardContent>
       {editing ? <EditProfileDialog customer={customer} onClose={() => setEditing(false)} /> : null}
     </Card>
   );
 }
 
-function EditProfileDialog({ customer, onClose }: { customer: User; onClose: () => void }) {
+function EditProfileDialog({ customer, onClose }: { customer: CustomerDetail; onClose: () => void }) {
   const [name, setName] = useState(customer.name ?? "");
   const [email, setEmail] = useState(customer.email ?? "");
   const [mobile, setMobile] = useState(toLocalMobile(customer.phone ?? ""));
@@ -199,5 +204,53 @@ function EditProfileDialog({ customer, onClose }: { customer: User; onClose: () 
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+const REFERRAL_STATUS: Record<ReferredBy["status"], string> = {
+  PENDING: "first order not delivered yet",
+  QUALIFIED: "first order delivered",
+  REWARDED: "referrer rewarded",
+  VOID: "voided",
+};
+
+function ReferredByLine({ referral: r }: { referral: ReferredBy }) {
+  return (
+    <span>
+      <Link href={`/customers/${r.referrerId}`} className="font-medium hover:underline">
+        {r.referrerName ?? phone(r.referrerPhone)}
+      </Link>
+      <span className="text-muted-foreground">
+        {" "}
+        with code <span className="font-mono">{r.code}</span> · {REFERRAL_STATUS[r.status]}
+      </span>
+    </span>
+  );
+}
+
+/** Staff and test accounts are left out of Insights. Saved straight away. */
+function TestAccountToggle({ customer }: { customer: CustomerDetail }) {
+  const isTest = customer.isTest ?? false;
+  const save = useApiMutation(
+    (next: boolean) =>
+      unwrap(api.PATCH("/v1/admin/customers/{id}", { params: { path: { id: customer.id } }, body: { isTest: next } })),
+    {
+      invalidate: [["customer", customer.id], ["customers"], ["insights"]],
+      success: (_d, next) => (next ? "Marked as a test account" : "No longer a test account"),
+    },
+  );
+  return (
+    <div className="mt-4 flex items-start justify-between gap-4 rounded-lg border p-3">
+      <div className="grid gap-0.5">
+        <Label htmlFor="customer-is-test">Test account</Label>
+        <p className="text-xs text-muted-foreground">Staff and test accounts are left out of Insights. Their orders still work as normal.</p>
+      </div>
+      <Switch
+        id="customer-is-test"
+        checked={save.isPending ? Boolean(save.variables) : isTest}
+        disabled={save.isPending}
+        onCheckedChange={(v) => save.mutate(v)}
+      />
+    </div>
   );
 }

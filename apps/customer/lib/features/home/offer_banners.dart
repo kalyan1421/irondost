@@ -7,7 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../l10n/l10n.dart';
 import 'banners.dart';
+import 'home_layout.dart';
 import '../catalogue/booking_entry.dart';
 
 /// Manual paging keeps admin campaigns visible without distracting automatic motion.
@@ -82,11 +84,7 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
     }
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'This offer link is unavailable. See Offers for current promotions.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.offerBannersUnavailable)),
       );
     }
   }
@@ -110,21 +108,16 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
     final current = banners[page];
     final linked = current.linkUrl?.trim().isNotEmpty ?? false;
     final title = current.title?.trim();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: IdSpace.s6),
+    // A Home section like the others: its own gap above, the shared title style, nothing at all when there is no offer.
+    return HomeSection(
+      title: context.l10n.offerBannersOffers,
+      trailing: TextButton(
+        onPressed: () => context.go(Routes.offers),
+        child: Text(context.l10n.offerBannersViewAll),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text('Offers', style: context.text.titleLg)),
-              TextButton(
-                onPressed: () => context.go(Routes.offers),
-                child: const Text('View all'),
-              ),
-            ],
-          ),
-          const SizedBox(height: IdSpace.s2),
           ClipRRect(
             borderRadius: BorderRadius.circular(IdRadius.lg),
             child: AspectRatio(
@@ -136,10 +129,18 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
                 itemBuilder: (context, i) {
                   final banner = banners[i];
                   final canOpen = banner.linkUrl?.trim().isNotEmpty ?? false;
+                  final name = banner.title?.trim().isNotEmpty == true
+                      ? banner.title!
+                      : context.l10n.offerBannersOffer;
                   return Semantics(
                     container: true,
-                    label:
-                        '${banner.title?.trim().isNotEmpty == true ? banner.title : 'Offer'}${banners.length > 1 ? ', ${i + 1} of ${banners.length}' : ''}',
+                    label: banners.length > 1
+                        ? context.l10n.offerBannersSlideSemantics(
+                            name,
+                            i + 1,
+                            banners.length,
+                          )
+                        : name,
                     button: canOpen,
                     child: InkWell(
                       onTap: canOpen ? () => _open(banner) : null,
@@ -165,7 +166,7 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () => _open(current),
-                child: const Text('View offer'),
+                child: Text(context.l10n.offerBannersViewOffer),
               ),
             ),
           if (banners.length > 1)
@@ -173,21 +174,21 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  tooltip: 'Previous offer',
+                  tooltip: context.l10n.offerBannersPrevious,
                   onPressed: page == 0 ? null : () => _changePage(page - 1),
                   icon: const Icon(LucideIcons.chevronLeft),
                 ),
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    '${page + 1} of ${banners.length}',
+                    context.l10n.offerBannersPosition(page + 1, banners.length),
                     style: context.text.caption.copyWith(
                       color: context.colors.textMuted,
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Next offer',
+                  tooltip: context.l10n.offerBannersNext,
                   onPressed: page == banners.length - 1
                       ? null
                       : () => _changePage(page + 1),

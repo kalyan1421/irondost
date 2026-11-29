@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../design/theme.dart';
+import '../../l10n/l10n.dart';
 import 'location_service.dart';
 import 'map_pin_controller.dart';
 import 'place.dart';
@@ -83,11 +84,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
               ),
               child: Row(
                 children: [
-                  IconButton(
-                    icon: const Icon(LucideIcons.arrowLeft),
-                    tooltip: 'Back',
-                    onPressed: context.pop,
-                  ),
+                  BackButton(onPressed: context.pop),
                   Expanded(
                     child: TextField(
                       controller: _query,
@@ -97,7 +94,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                       onChanged: _changed,
                       onSubmitted: (_) => _search(),
                       decoration: InputDecoration(
-                        hintText: 'Search area, street or building',
+                        hintText: context.l10n.mapPinSearchHint,
                         prefixIcon: Icon(
                           LucideIcons.search,
                           size: IdSize.iconMd,
@@ -110,7 +107,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                                   LucideIcons.x,
                                   size: IdSize.iconMd,
                                 ),
-                                tooltip: 'Clear',
+                                tooltip: context.l10n.placeSearchClear,
                                 onPressed: () {
                                   _query.clear();
                                   _changed('');
@@ -131,8 +128,8 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                   IdSpace.s3,
                 ),
                 child: _Notice(
-                  text: 'Location is off, so search for your address instead.',
-                  action: 'Turn on',
+                  text: context.l10n.mapPinLocationOff,
+                  action: context.l10n.mapPinTurnOn,
                   onAction: () =>
                       ref.read(locationServiceProvider).openSettings(access),
                 ),
@@ -158,15 +155,15 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
 
     return switch (_phase) {
       _Phase.idle => message(
-        'Type at least 3 letters of your area, street or building.',
+        context.l10n.placeSearchIdle,
       ),
       _Phase.searching => const Center(child: CircularProgressIndicator()),
       _Phase.failed => ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
-        message('Couldn’t search. Check your connection and try again.'),
-        TextButton(onPressed: _search, child: const Text('Try again')),
+        message(context.l10n.placeSearchFailed),
+        TextButton(onPressed: _search, child: Text(context.l10n.commonTryAgain)),
       ]),
       _Phase.done when _results.isEmpty => message(
-        'No matches. Try the nearest street or landmark, then move the pin.',
+        context.l10n.placeSearchNoMatches,
       ),
       _Phase.done => ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: IdSpace.s5),

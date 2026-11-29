@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:irondost_customer/app/provider_retry.dart';
 import 'package:irondost_customer/design/theme.dart';
+import 'package:irondost_customer/l10n/l10n.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/account/account_repository.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
+import 'package:irondost_customer/features/analytics/analytics.dart';
 import 'package:irondost_customer/features/addresses/location_service.dart';
 import 'package:irondost_customer/features/addresses/place.dart';
 import 'package:irondost_customer/features/auth/auth_repository.dart';
@@ -27,14 +29,28 @@ import 'package:irondost_customer/features/schedule/schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wraps [child] in the IronDost theme (no font downloads) and a ProviderScope.
-Widget themed(Widget child, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1}) => ProviderScope(
+/// [locale] is the app's language: English unless a test asks for Telugu (`Locale('te', 'IN')`).
+Widget themed(Widget child, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1, Locale locale = english}) => ProviderScope(
       retry: noAutomaticRetry,
       overrides: overrides,
-      child: MaterialApp(theme: buildTheme(brightness, font: plainFont), builder: _scaled(textScale), home: child),
+      child: MaterialApp(
+        theme: buildTheme(brightness, font: plainFont),
+        builder: _scaled(textScale),
+        home: child,
+        locale: locale,
+        supportedLocales: supportedAppLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
     );
 
-/// Makes the app's text [scale] times larger, as the phone's accessibility setting does.
-TransitionBuilder _scaled(double scale) => (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!);
+const english = Locale('en', 'IN');
+const telugu = Locale('te', 'IN');
+
+/// Makes the app's text [scale] times larger, as the phone's accessibility setting does, and keeps [appStrings] in
+/// the test's language.
+TransitionBuilder _scaled(double scale) => (context, child) => LocaleSync(
+      child: MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
+    );
 
 /// Like [themed] but with a real router, for screens that navigate. Each of [pages] is a path shown as plain text
 /// (its path), so a test can see where it ended up. [home] is the route the test starts on.
@@ -44,10 +60,17 @@ GoRouter testRouter(Map<String, Widget Function()> screens, {required String ini
       routes: [for (final e in screens.entries) GoRoute(path: e.key, builder: (_, _) => e.value())],
     );
 
-Widget themedRouter(GoRouter router, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1}) => ProviderScope(
+Widget themedRouter(GoRouter router, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1, Locale locale = english}) => ProviderScope(
       retry: noAutomaticRetry,
       overrides: overrides,
-      child: MaterialApp.router(theme: buildTheme(brightness, font: plainFont), builder: _scaled(textScale), routerConfig: router),
+      child: MaterialApp.router(
+        theme: buildTheme(brightness, font: plainFont),
+        builder: _scaled(textScale),
+        routerConfig: router,
+        locale: locale,
+        supportedLocales: supportedAppLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
     );
 
 /// An [AuthRepository] whose answers the test controls.
@@ -217,8 +240,18 @@ CatalogItemDto testItem(String id, String name, int paise, {String categoryId = 
       isActive: isActive,
     );
 
-CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> items, {num sortOrder = 0, bool isActive = true}) =>
-    CatalogCategoryDto(id: id, name: name, slug: id, imageUrl: null, sortOrder: sortOrder, isActive: isActive, items: items);
+CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> items, {num sortOrder = 0, bool isActive = true, num turnaroundHours = 20}) =>
+    CatalogCategoryDto(
+      id: id,
+      name: name,
+      slug: id,
+      imageUrl: null,
+      sortOrder: sortOrder,
+      isActive: isActive,
+      turnaroundHours: turnaroundHours,
+      customTurnaroundHours: null,
+      items: items,
+    );
 
 /// Ironing (shirt, trousers, saree) and Wash & iron (shirt), priced like the seed data.
 List<CatalogCategoryDto> testCatalog() => [
@@ -258,8 +291,11 @@ Future<List<Override>> basketOverrides({
 /// Prices baskets from [testCatalog] the way the API does: promo codes, a minimum order and a delivery fee.
 ///
 /// Codes: `WELCOME20` 20% off (min ₹100), `EXPIRED`, `USEDUP`, `BIG` (min ₹500). Anything else is not found.
+/// Friend's codes: `FRIEND1` ₹50 off from ₹200 (unless a promo code applies), `MINE` is the customer's own, `LATE`
+/// comes after a first order. Anything else is not found.
 class FakeQuoteRepository implements QuoteRepository {
   final calls = <(List<OrderLineInput>, String?)>[];
+  final referralCodes = <String?>[];
   int minOrderPaise = 0;
 
   /// The flat travel charge, and the items total (before any coupon) from which it is free; null = always charged.
@@ -268,8 +304,9 @@ class FakeQuoteRepository implements QuoteRepository {
   ApiFailure? failure;
 
   @override
-  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode) async {
+  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode}) async {
     calls.add((items, promoCode));
+    referralCodes.add(referralCode);
     if (failure != null) throw failure!;
     final prices = {for (final c in testCatalog()) for (final i in c.items) i.id: i};
     final lines = [
@@ -309,6 +346,20 @@ class FakeQuoteRepository implements QuoteRepository {
         discount = promoCode == 'WELCOME20' ? subtotal ~/ 5 : subtotal ~/ 10;
       }
     }
+    var referralApplied = false;
+    QuoteDtoReferralError? referralError;
+    if (referralCode != null) {
+      referralError = switch (referralCode) {
+        'FRIEND1' => null,
+        'MINE' => QuoteDtoReferralError.referralSelf,
+        'LATE' => QuoteDtoReferralError.referralNotFirstOrder,
+        _ => QuoteDtoReferralError.referralNotFound,
+      };
+      if (referralError == null && applied == null && subtotal >= 20000) {
+        referralApplied = true;
+        discount = 5000;
+      }
+    }
     final shortfall = subtotal < minOrderPaise ? minOrderPaise - subtotal : null;
     final free = freeTravelFromPaise != null && subtotal >= freeTravelFromPaise!;
     final travel = free ? 0 : deliveryFeePaise;
@@ -324,6 +375,8 @@ class FakeQuoteRepository implements QuoteRepository {
       promoShortfallPaise: promoShortfall,
       minOrderShortfallPaise: shortfall,
       canPlaceOrder: shortfall == null && (promoCode == null || error == null),
+      referralApplied: referralApplied,
+      referralError: referralError,
     );
   }
 }
@@ -348,10 +401,15 @@ PromotionDto testPromo(
       minOrderPaise: minOrderPaise,
       maxDiscountPaise: maxDiscountPaise,
       perCustomerLimit: limit,
+      maxRedemptions: null,
+      redemptions: 0,
+      remainingRedemptions: null,
       validFrom: DateTime(2026, 1, 1),
       validTo: DateTime(2026, 12, 31),
       imageUrl: null,
       isActive: true,
+      kind: PromotionKind.public,
+      isPersonal: false,
     );
 
 // ── Schedule ───────────────────────────────────────────────────────────────
@@ -417,11 +475,33 @@ class FakeScheduleRepository implements ScheduleRepository {
     ];
   }
 
+  /// Turnaround per category id; a basket's is its slowest, 20 hours when none is known.
+  final categoryHours = <String, int>{};
+  final deliveryCategories = <List<String>>[];
+
+  /// The turnaround [orderDeliverySlots] uses, as an order's snapshot.
+  int orderHours = 20;
+  final orderDeliveryAsked = <(String, SlotKey)>[];
+
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot) async {
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) async {
     deliveryAsked.add((date: pickupDate, slot: pickupSlot));
+    deliveryCategories.add(categoryIds);
     if (deliveryFailure != null) throw deliveryFailure!;
-    final earliest = testSlot(pickupDate, pickupSlot).endsAt.add(const Duration(hours: 20));
+    final hours = [for (final id in categoryIds) ?categoryHours[id]].fold(20, (a, b) => a > b ? a : b);
+    return _after(pickupDate, pickupSlot, hours);
+  }
+
+  @override
+  Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) async {
+    deliveryAsked.add((date: pickupDate, slot: pickupSlot));
+    orderDeliveryAsked.add((orderId, (date: pickupDate, slot: pickupSlot)));
+    if (deliveryFailure != null) throw deliveryFailure!;
+    return _after(pickupDate, pickupSlot, orderHours);
+  }
+
+  List<SlotOptionDto> _after(String pickupDate, TimeSlot pickupSlot, int hours) {
+    final earliest = testSlot(pickupDate, pickupSlot).endsAt.add(Duration(hours: hours));
     return [
       for (final d in days.where((d) => d.compareTo(pickupDate) >= 0))
         for (final s in _order) testSlot(d, s, available: !testSlot(d, s).startsAt.isBefore(earliest)),
@@ -465,6 +545,10 @@ OrderDto testOrder({
 
   /// Off unless a test asks: most screens do not care, and the "Change pickup time" row would change their layout.
   bool canReschedule = false,
+  OrderRatingDto? rating,
+  bool canRate = false,
+  OrderIntakeDto? intake,
+  int? turnaroundHours,
 }) =>
     OrderDto(
       id: id,
@@ -517,6 +601,11 @@ OrderDto testOrder({
       rescheduleCount: rescheduleCount,
       reschedulesRemaining: (2 - rescheduleCount).clamp(0, 2),
       canReschedule: canReschedule,
+      referralCode: null,
+      turnaroundHours: turnaroundHours,
+      rating: rating,
+      canRate: canRate,
+      intake: intake,
       events: events,
       createdAt: DateTime.utc(2026, 10, 3, 12),
       updatedAt: DateTime.utc(2026, 10, 3, 12),
@@ -789,4 +878,20 @@ class FakeAccountRepository implements AccountRepository {
     if (failure != null) throw failure!;
     deleted++;
   }
+}
+
+// ── Analytics ──────────────────────────────────────────────────────────────
+
+/// Keeps every event and user property instead of sending them to Firebase.
+class RecordingAnalytics implements AnalyticsSink {
+  final events = <(String, Map<String, Object>)>[];
+  final properties = <String, String?>{};
+
+  List<String> get names => [for (final e in events) e.$1];
+
+  @override
+  Future<void> log(String name, [Map<String, Object> params = const {}]) async => events.add((name, params));
+
+  @override
+  Future<void> setUserProperty(String name, String? value) async => properties[name] = value;
 }

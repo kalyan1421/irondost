@@ -26,6 +26,11 @@ export class AppError extends HttpException {
     return new AppError(HttpStatus.FORBIDDEN, code, message);
   }
 
+  /** A route whose contract is published but whose logic has not shipped yet (release 2.2 contract commit). */
+  static notImplemented(what: string): AppError {
+    return new AppError(HttpStatus.NOT_IMPLEMENTED, 'NOT_IMPLEMENTED', `${what} is not available yet`);
+  }
+
   static conflict(code: string, message: string, details?: Record<string, unknown>): AppError {
     return new AppError(HttpStatus.CONFLICT, code, message, details);
   }

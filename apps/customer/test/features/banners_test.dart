@@ -36,6 +36,7 @@ void main() {
     final configured = PromotionDto.fromJson({
       ...promo.toJson(),
       'discountType': promo.discountType.toJson(),
+      'kind': promo.kind.toJson(),
       'imageUrl': 'https://images.example/shared.webp',
     });
     final container = ProviderContainer(
@@ -65,6 +66,7 @@ void main() {
     final configured = PromotionDto.fromJson({
       ...promo.toJson(),
       'discountType': promo.discountType.toJson(),
+      'kind': promo.kind.toJson(),
       'imageUrl': 'https://images.example/dasara.png',
     });
     final results = promotionBanners([promo, configured]);
@@ -78,6 +80,7 @@ void main() {
         PromotionDto.fromJson({
           ...configured.toJson(),
           'discountType': configured.discountType.toJson(),
+          'kind': configured.kind.toJson(),
           'isActive': false,
         }),
       ]),

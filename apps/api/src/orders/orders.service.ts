@@ -20,16 +20,21 @@ import {
   type OrderStatusChangedEvent,
   type OrderUpdatedEvent,
   type OrderWindows,
+  type IntakeRecordedEvent,
 } from '../events.js';
 import { Prisma, type Address, type BusinessSettings, type Order, type User } from '../generated/prisma/client.js';
-import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, Role } from '../generated/prisma/enums.js';
+import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, PromotionKind, ReferralStatus, Role, type TimeSlot } from '../generated/prisma/enums.js';
+import { ReferralsService, type ReferralCheck, type ReferralMatch } from '../referrals/referrals.service.js';
+import type { ReferralError } from '../referrals/referral-codes.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { reservePickupWindow } from '../scheduling/pickup-capacity.js';
-import { checkDelivery, checkPickup, SCHEDULE_ERROR_MESSAGES } from '../scheduling/schedule-rules.js';
+import { checkDelivery, checkPickup, deliveryOptions, SCHEDULE_ERROR_MESSAGES, type SlotOption } from '../scheduling/schedule-rules.js';
+import { turnaroundForItems } from '../scheduling/turnaround.js';
 import { checkServiceArea } from '../settings/service-area.js';
 import { staffAreaOverrideReason } from './staff-area.js';
 import { SettingsService } from '../settings/settings.service.js';
-import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RescheduleOrderDto } from './order.dto.js';
+import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RecordIntakeDto, RescheduleOrderDto } from './order.dto.js';
+import { INTAKE_STATUSES } from './intake.js';
 import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER, setCarePhotoBaseUrl } from './care-note.js';
 import { canTransition, FINAL_STATUSES, ITEMS_EDITABLE, type ActorKind } from './order-state.js';
 import { keptTravelPaise, refundDueOrderIds } from './refund-due.js';
@@ -54,6 +59,9 @@ export const ORDER_INCLUDE = {
   payments: { where: { status: 'CAPTURED' }, orderBy: { createdAt: 'asc' } },
   refunds: { orderBy: { createdAt: 'asc' }, include: { createdBy: { select: { id: true, name: true } } } },
   carePhotos: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  rating: true,
+  intakePhotos: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  intakeBy: { select: { id: true, name: true } },
 } as const satisfies Prisma.OrderInclude;
 
 /**
@@ -138,6 +146,7 @@ export class OrdersService implements OnModuleInit {
     private readonly clock: Clock,
     @Inject(APP_ENV) private readonly env: Env,
     @Optional() private readonly jobs?: JobScheduler,
+    @Optional() private readonly referrals?: ReferralsService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -150,9 +159,10 @@ export class OrdersService implements OnModuleInit {
 
   // ───────────── Pricing ─────────────
 
-  async quote(customerId: string, items: OrderLineInput[], promoCode?: string): Promise<QuoteDto> {
-    await this.activeCustomer(customerId);
-    const { quote, promoError } = await this.buildQuote(customerId, items, promoCode);
+  async quote(customerId: string, items: OrderLineInput[], promoCode?: string, referralCode?: string): Promise<QuoteDto> {
+    const customer = await this.activeCustomer(customerId);
+    const referral = await this.checkReferral(customer, referralCode);
+    const { quote, promoError, referralApplied } = await this.buildQuote(customerId, items, promoCode, undefined, referral.match?.promotion);
     return {
       lines: quote.lines,
       subtotalPaise: quote.subtotalPaise,
@@ -165,7 +175,15 @@ export class OrdersService implements OnModuleInit {
       promoShortfallPaise: quote.promoShortfallPaise,
       minOrderShortfallPaise: quote.minOrderShortfallPaise,
       canPlaceOrder: quote.minOrderShortfallPaise === null && (!promoCode || promoError === null),
+      referralApplied,
+      referralError: referral.error,
     };
+  }
+
+  /** A friend's referral code, checked for this customer. No code (or referrals not wired, in unit tests) = nothing to apply. */
+  private async checkReferral(customer: User, referralCode?: string): Promise<ReferralCheck> {
+    if (!referralCode || !this.referrals) return { match: null, error: null };
+    return this.referrals.check(customer, referralCode);
   }
 
   private async pricingLines(items: OrderLineInput[]): Promise<PricingLine[]> {
@@ -197,7 +215,9 @@ export class OrdersService implements OnModuleInit {
     promoCode?: string,
     /** The settings the caller already read, so a booking's quote and its frozen travel rule come from the same read. */
     known?: BusinessSettings,
-  ): Promise<{ quote: Quote; promoError: PromoError | null }> {
+    /** The friend's first-order discount from a usable referral code. A typed promo code replaces it (one discount per order). */
+    referralPromotion?: PricingPromotion | null,
+  ): Promise<{ quote: Quote; promoError: PromoError | null; referralApplied: boolean }> {
     const [lines, settings] = await Promise.all([this.pricingLines(items), known ?? this.settings.get()]);
 
     let promotion: PricingPromotion | null = null;
@@ -205,7 +225,8 @@ export class OrdersService implements OnModuleInit {
     if (promoCode) {
       const now = this.clock.now();
       const p = await this.prisma.promotion.findUnique({ where: { code: promoCode } });
-      if (!p) promoError = 'PROMO_NOT_FOUND';
+      // The system referral discount cannot be typed, and a referrer's personal reward code works only for its owner.
+      if (!p || p.kind === PromotionKind.REFERRAL_FRIEND || (p.ownerId !== null && p.ownerId !== customerId)) promoError = 'PROMO_NOT_FOUND';
       else if (!p.isActive || now < p.validFrom || now >= p.validTo) promoError = 'PROMO_EXPIRED';
       else if (p.perCustomerLimit != null) {
         const used = await this.prisma.order.count({
@@ -213,12 +234,19 @@ export class OrdersService implements OnModuleInit {
         });
         if (used >= p.perCustomerLimit) promoError = 'PROMO_LIMIT_REACHED';
       }
+      if (p && !promoError && p.maxRedemptions != null) {
+        // A capped offer ("first 200 homes") that has run out reads to the customer like one that has ended.
+        const usedByAll = await this.prisma.order.count({ where: { promotionId: p.id, status: { not: OrderStatus.CANCELLED } } });
+        if (usedByAll >= p.maxRedemptions) promoError = 'PROMO_EXPIRED';
+      }
       if (p && !promoError) promotion = p;
     }
 
-    const quote = computeQuote(lines, settings, promotion);
+    const useReferral = !promoCode && referralPromotion ? referralPromotion : null;
+    const quote = computeQuote(lines, settings, promotion ?? useReferral);
     if (promotion && !quote.appliedPromotion) promoError = 'PROMO_MIN_ORDER';
-    return { quote, promoError };
+    const referralApplied = useReferral !== null && quote.appliedPromotion?.id === useReferral.id;
+    return { quote, promoError, referralApplied };
   }
 
   private async activeCustomer(customerId: string): Promise<User> {
@@ -257,9 +285,11 @@ export class OrdersService implements OnModuleInit {
     const carePhotoIds = await this.ownCarePhotos(customerId, source, dto.carePhotoUrls ?? []);
 
     const settings = await this.settings.get();
+    // Delivery follows the slowest service in the basket (ironing 20 h, laundry 48 h, dry cleaning 72 h, as staff set them).
+    const turnaroundHours = await turnaroundForItems(this.prisma, dto.items.map((i) => i.catalogItemId), settings.minTurnaroundHours);
     const scheduleError =
       checkPickup(dto.pickupDate, dto.pickupSlot, this.clock.now(), settings) ??
-      checkDelivery(dto.pickupDate, dto.pickupSlot, dto.deliveryDate, dto.deliverySlot, settings);
+      checkDelivery(dto.pickupDate, dto.pickupSlot, dto.deliveryDate, dto.deliverySlot, settings, turnaroundHours);
     if (scheduleError) throw AppError.badRequest(scheduleError, SCHEDULE_ERROR_MESSAGES[scheduleError]);
 
     const pickup = await this.addresses.get(customerId, dto.pickupAddressId);
@@ -283,7 +313,10 @@ export class OrdersService implements OnModuleInit {
     // Only staff can book into a full window, and only with a reason.
     const capacityOverrideReason = source === OrderSource.ADMIN ? overrides.capacityOverrideReason?.trim() || null : null;
 
-    const { quote, promoError } = await this.buildQuote(customerId, dto.items, dto.promoCode, settings);
+    // A usable friend's code gives the first-order discount (unless a typed promo code replaces it) and is recorded either way.
+    // An unusable one is simply dropped: it never blocks the order.
+    const referral = await this.checkReferral(customer, dto.referralCode);
+    const { quote, promoError } = await this.buildQuote(customerId, dto.items, dto.promoCode, settings, referral.match?.promotion);
     if (dto.promoCode && promoError) {
       throw AppError.badRequest('PROMO_INVALID', 'This promo code cannot be applied', { promoError });
     }
@@ -300,6 +333,18 @@ export class OrdersService implements OnModuleInit {
       const place = await reservePickupWindow(tx, dto.pickupDate, dto.pickupSlot, settings.pickupCapacityPerSlot, {
         allowFull: capacityOverrideReason !== null,
       });
+      // The referral is checked again inside the transaction, before this order exists: another first order (or another
+      // account on the same number) may have used a code since the quote. When the discount depended on it, the order is
+      // refused (rolled back) so the customer sees the new total; recordInTx's unique rows settle two exact races.
+      const referralDiscounted = referral.match !== null && quote.appliedPromotion?.id === referral.match.promotion.id;
+      let stillReferred: ReferralMatch | null = null;
+      let stillError: ReferralError | null = null;
+      if (referral.match && this.referrals) {
+        const again = await this.referrals.check(customer, referral.match.code, tx);
+        stillReferred = again.match;
+        stillError = again.error;
+        if (!stillReferred && referralDiscounted) throw referralChanged(stillError);
+      }
       const [{ nextval }] = await tx.$queryRaw<{ nextval: bigint }[]>`SELECT nextval('order_number_seq')`;
       const orderNumber = `${this.env.ORDER_NUMBER_PREFIX}${String(nextval).padStart(6, '0')}`;
       const created = await tx.order.create({
@@ -323,6 +368,8 @@ export class OrdersService implements OnModuleInit {
           deliveryLongitude: delivery.longitude,
           instructions: dto.instructions?.trim() || null,
           careNote,
+          turnaroundHours,
+          referralCode: referral.match?.code ?? null,
           subtotalPaise: quote.subtotalPaise,
           discountPaise: quote.discountPaise,
           deliveryFeePaise: quote.deliveryFeePaise,
@@ -359,6 +406,15 @@ export class OrdersService implements OnModuleInit {
         },
         include: ORDER_INCLUDE,
       });
+      if (referral.match && this.referrals) {
+        const recorded = stillReferred !== null && (await this.referrals.recordInTx(tx, customerId, created.id, stillReferred));
+        if (!recorded && referralDiscounted) throw referralChanged(stillError);
+        if (!recorded) {
+          // Only the attribution is lost (a typed promo code paid for this order); the order stands without it.
+          await tx.order.update({ where: { id: created.id }, data: { referralCode: null } });
+          created.referralCode = null;
+        }
+      }
       if (!carePhotoIds.length) return created;
       // Each photo goes to one order: the guard fails when another order of this customer took it after it was checked above.
       const { count } = await tx.orderCarePhoto.updateMany({
@@ -526,7 +582,7 @@ export class OrdersService implements OnModuleInit {
         return { order, replayed: true as const, previous, next };
       }
 
-      const failure = rescheduleError(order, previous, next, now, settings);
+      const failure = rescheduleError(order, previous, next, now, settings, order.turnaroundHours ?? settings.minTurnaroundHours);
       if (failure) throw rescheduleFailure(failure);
 
       const movesPickup = pickupChanged(previous, next);
@@ -598,6 +654,14 @@ export class OrdersService implements OnModuleInit {
       } satisfies OffersClosedEvent);
     }
     return { order: done.order, replayed: false, previous: done.previous, next: done.next };
+  }
+
+  /** Delivery windows for moving one of the customer's orders: they follow the new pickup by the order's own turnaround. */
+  async deliverySlotsForOrder(customerId: string, orderId: string, pickupDate: string, pickupSlot: TimeSlot, days: number): Promise<SlotOption[]> {
+    const order = await this.prisma.order.findFirst({ where: { id: orderId, customerId }, select: { turnaroundHours: true } });
+    if (!order) throw AppError.notFound('Order');
+    const settings = await this.settings.get();
+    return deliveryOptions(pickupDate, pickupSlot, settings, days, order.turnaroundHours ?? settings.minTurnaroundHours);
   }
 
   async getById(id: string): Promise<OrderWithRelations> {
@@ -740,6 +804,8 @@ export class OrdersService implements OnModuleInit {
         await tx.orderAdjustment.findFirst({ where: { orderId, status: 'PENDING_CUSTOMER' } })) {
         throw AppError.conflict('APPROVAL_PENDING', 'The customer must decide the proposed total before this step.');
       }
+      // A cancelled first order frees the friend to use a code on a later first order.
+      if (to === OrderStatus.CANCELLED) await tx.referral.deleteMany({ where: { firstOrderId: orderId, status: ReferralStatus.PENDING } });
       if (to === OrderStatus.CANCELLED) await tx.orderAdjustment.updateMany({ where: { orderId, status: 'PENDING_CUSTOMER' }, data: { status: 'EXPIRED', decidedAt: now } });
       await tx.orderEvent.create({
         data: {
@@ -797,6 +863,58 @@ export class OrdersService implements OnModuleInit {
     return order;
   }
 
+  // ───────────── Intake receipt ─────────────
+
+  /**
+   * What staff counted at pickup: pieces, a note and up to 5 photos uploaded with POST /v1/admin/uploads/intake-photos.
+   * Allowed from PICKUP_ASSIGNED to PROCESSING. Saving again replaces the count, note and photos (removed photos are
+   * dropped). A count that differs from the booked items is not a price change: that stays the item-edit flow.
+   */
+  async recordIntake(orderId: string, dto: RecordIntakeDto, actor: User): Promise<OrderWithRelations> {
+    const keys = [...new Set(dto.photoKeys)];
+    const note = dto.note?.trim() || null;
+    const now = this.clock.now();
+    const { order, first } = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+      const before = await tx.order.findUnique({ where: { id: orderId } });
+      if (!before) throw AppError.notFound('Order');
+      if (!INTAKE_STATUSES.includes(before.status)) {
+        throw AppError.conflict('INTAKE_NOT_ALLOWED', 'The pickup count can be recorded from pickup assignment until processing');
+      }
+      // Each photo must be an intake upload that is free or already on this order.
+      const photos = await tx.orderIntakePhoto.findMany({
+        where: { key: { in: keys }, OR: [{ orderId: null }, { orderId }] },
+        select: { id: true },
+      });
+      if (photos.length !== keys.length) {
+        throw AppError.badRequest('INVALID_PHOTO', 'Use photos uploaded for the pickup count that are not on another order.');
+      }
+      await tx.orderIntakePhoto.deleteMany({ where: { orderId, key: { notIn: keys } } });
+      if (keys.length) await tx.orderIntakePhoto.updateMany({ where: { key: { in: keys } }, data: { orderId } });
+      await tx.order.update({
+        where: { id: orderId },
+        data: { intakeCount: dto.count, intakeNote: note, intakeAt: now, intakeById: actor.id },
+      });
+      const pieces = `${dto.count} piece${dto.count === 1 ? '' : 's'}`;
+      const photoText = keys.length ? `, ${keys.length} photo${keys.length === 1 ? '' : 's'}` : '';
+      await tx.orderEvent.create({
+        data: {
+          orderId,
+          fromStatus: before.status,
+          toStatus: before.status,
+          actorId: actor.id,
+          actorRole: actor.role,
+          note: `${before.intakeAt ? 'Pickup count corrected' : 'Counted at pickup'}: ${pieces}${photoText}${note ? `. ${note}` : ''}`,
+        },
+      });
+      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } } });
+      return { order, first: before.intakeAt === null };
+    });
+    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, first } satisfies IntakeRecordedEvent);
+    this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
+    return order;
+  }
+
   // ───────────── Item changes and customer consent ─────────────
 
   private async editQuote(orderId: string, lines: OrderLineInput[], expectedRevision?: number) {
@@ -832,9 +950,16 @@ export class OrdersService implements OnModuleInit {
       lines: priced.lines, requiresApproval: priced.totalPaise > order.totalPaise };
   }
 
-  private async writeItemLines(tx: Tx, order: Pick<Order, 'id' | 'status'>, lines: PricingLine[], actor: TransitionActor, note: string) {
+  private async writeItemLines(tx: Tx, order: Pick<Order, 'id' | 'status' | 'turnaroundHours'>, lines: PricingLine[], actor: TransitionActor, note: string) {
     await tx.orderItem.deleteMany({ where: { orderId: order.id } });
     await tx.orderItem.createMany({ data: lines.map((l) => ({ orderId: order.id, ...l, lineTotalPaise: l.unitPricePaise * l.quantity })) });
+    // The turnaround follows the new items. Orders booked before 2.2 keep the global rule. The booked delivery is not moved:
+    // if it is now too soon, staff see deliveryTooSoon on the order and move it themselves.
+    if (order.turnaroundHours != null) {
+      const settings = await this.settings.get();
+      const turnaroundHours = await turnaroundForItems(tx, lines.map((l) => l.catalogItemId), settings.minTurnaroundHours);
+      if (turnaroundHours !== order.turnaroundHours) await tx.order.update({ where: { id: order.id }, data: { turnaroundHours } });
+    }
     await tx.orderEvent.create({ data: { orderId: order.id, fromStatus: order.status, toStatus: order.status, actorId: actor.id, actorRole: actor.role, note } });
   }
 
@@ -933,6 +1058,13 @@ export class OrdersService implements OnModuleInit {
 
 }
 
+/** The friend's code stopped being usable between the quote and placing; the app quotes again and shows the new total. */
+function referralChanged(error: ReferralError | null): AppError {
+  return AppError.conflict('REFERRAL_CHANGED', "Your friend's code can no longer be used on this order. Check the new total and try again.", {
+    referralError: error ?? 'REFERRAL_NOT_FIRST_ORDER',
+  });
+}
+
 /** Rules about the order's state are conflicts (409); a time that is not allowed is a bad request, as when booking. */
 function rescheduleFailure(code: RescheduleError): AppError {
   const message = RESCHEDULE_ERROR_MESSAGES[code];
@@ -970,6 +1102,7 @@ export function placeRequestHash(dto: PlaceOrderDto): string {
     // Only present when used, so the fingerprint of a request without a care note is the same as before care notes existed.
     ...(careNoteOf(dto) ? { careNote: careNoteOf(dto) } : {}),
     ...(dto.carePhotoUrls?.length ? { carePhotoUrls: dto.carePhotoUrls } : {}),
+    ...(dto.referralCode ? { referralCode: dto.referralCode } : {}),
   };
   return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
 }

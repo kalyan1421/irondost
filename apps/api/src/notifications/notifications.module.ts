@@ -8,5 +8,6 @@ import { PushService } from './push.service.js';
 @Module({
   controllers: [NotificationsController, NotificationDeliveriesController],
   providers: [PushService, NotificationsListener, NotificationDeliveriesService],
+  exports: [PushService],
 })
 export class NotificationsModule {}

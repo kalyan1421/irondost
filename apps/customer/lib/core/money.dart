@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
+
 final _whole = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 final _paise = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
 
@@ -10,4 +12,4 @@ String rupees(num paise) {
 }
 
 /// The travel charge as a bill line shows it: the amount, or "Free" when there is none.
-String travelChargeLabel(num paise) => paise == 0 ? 'Free' : rupees(paise);
+String travelChargeLabel(num paise) => paise == 0 ? appStrings.commonFree : rupees(paise);
