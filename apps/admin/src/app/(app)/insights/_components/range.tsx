@@ -23,8 +23,15 @@ export function spanDays(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000) + 1;
 }
 
+/** A real calendar date: "2026-02-30" parses (rolls over to March) but does not round-trip. */
+export function isCalendarDate(value: string): boolean {
+  if (!DATE_RE.test(value)) return false;
+  const d = new Date(`${value}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
 export function rangeError(from: string, to: string): string | null {
-  if (!DATE_RE.test(from) || !DATE_RE.test(to)) return "Choose both dates.";
+  if (!isCalendarDate(from) || !isCalendarDate(to)) return "Choose both dates.";
   if (from > to) return "The start date is after the end date.";
   if (spanDays(from, to) > MAX_RANGE_DAYS) return `Choose at most ${MAX_RANGE_DAYS} days.`;
   return null;

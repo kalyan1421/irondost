@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send, Smartphone, Users } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -13,23 +13,36 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { api, unwrap } from "@/lib/api/client";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { api, ApiError, explainErrors, unwrap } from "@/lib/api/client";
 import { useApiMutation } from "@/lib/api/mutation";
 import type { CampaignAudience } from "@/lib/api/types";
+import { dateTime } from "@/lib/format";
 import { isImageUrl, wholeNumber } from "@/lib/validation";
+import { fromIstInput, toIstInput } from "../../promotions/_components/promotion-meta";
 import { AUDIENCES, LINK_PRESETS, isCampaignLink, parsePincodes, type LinkPreset } from "./audience";
 import { PhonePreview } from "./phone-preview";
 
 const TITLE_MAX = 65;
 const BODY_MAX = 240;
 
-/** Value for a datetime-local input, in the browser's time zone. */
-function localInput(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const TOO_EARLY = "Pick a time at least a minute from now.";
+
+/** A scheduled time must be at least a minute ahead when it is sent. */
+function isTooEarly(iso: string | null): boolean {
+  return iso !== null && Date.parse(iso) < Date.now() + 60_000;
+}
+
+/**
+ * The request may have reached the server even though no answer came back (no connection, or the free server's
+ * gateway timing out), so the notification may already be going out.
+ */
+function outcomeUnknown(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 0 || err.status === 502 || err.status === 504);
 }
 
 export function ComposeCampaign() {
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -39,11 +52,14 @@ export function ComposeCampaign() {
   const [pincodesRaw, setPincodesRaw] = useState("");
   const [daysRaw, setDaysRaw] = useState("30");
   const [when, setWhen] = useState<"now" | "later">("now");
-  const [at, setAt] = useState(() => localInput(new Date(Date.now() + 60 * 60 * 1000)));
+  // The time is typed and shown in IST, whatever the browser's time zone.
+  const [at, setAt] = useState(() => toIstInput(new Date(Date.now() + 60 * 60 * 1000).toISOString()));
   const [testPhone, setTestPhone] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [tooEarly, setTooEarly] = useState<string | null>(null);
+  // Set when a send failed without an answer: it may have gone out, so check the list before sending again.
+  const [maybeSent, setMaybeSent] = useState(false);
 
   const t = title.trim();
   const b = body.trim();
@@ -51,7 +67,7 @@ export function ComposeCampaign() {
   const link = preset === "custom" ? customLink.trim() : (LINK_PRESETS.find((p) => p.value === preset)?.link ?? null);
   const pincodes = parsePincodes(pincodesRaw);
   const days = wholeNumber(daysRaw);
-  const scheduledAt = when === "later" ? new Date(at) : null;
+  const scheduledAt = when === "later" ? fromIstInput(at) : null;
 
   const errors = {
     title: !t ? "Add a short title." : t.length > TITLE_MAX ? `Keep it to ${TITLE_MAX} characters so it isn't cut off.` : null,
@@ -60,7 +76,7 @@ export function ComposeCampaign() {
     link: preset === "custom" && (!link || !isCampaignLink(link)) ? "Enter an app screen such as /offers, or a link starting with https://" : null,
     pincodes: audience === "AREA" && !pincodes ? "Enter one or more 6-digit PIN codes, separated by commas." : null,
     days: audience === "INACTIVE" && (!days || days < 1) ? "Enter a number of days, 1 or more." : null,
-    at: when === "later" && (scheduledAt === null || Number.isNaN(scheduledAt.getTime())) ? "Pick a date and time." : tooEarly,
+    at: when === "later" && scheduledAt === null ? "Pick a date and time." : tooEarly,
   };
   const valid = Object.values(errors).every((e) => !e);
   const show = (k: keyof typeof errors, touched: boolean) => (submitted || touched ? errors[k] : null);
@@ -109,8 +125,12 @@ export function ComposeCampaign() {
     },
   );
 
+  // TODO(WP1 clientRequestId): send one id per compose attempt, reused on retries, so a retry cannot send twice.
   const send = useApiMutation(
-    () => unwrap(api.POST("/v1/admin/campaigns", { body: { ...payload(), scheduledAt: scheduledAt ? scheduledAt.toISOString() : null } })),
+    () =>
+      explainErrors(unwrap(api.POST("/v1/admin/campaigns", { body: { ...payload(), scheduledAt } })), {
+        SCHEDULE_IN_PAST: TOO_EARLY,
+      }),
     {
       invalidate: [["campaigns"]],
       success: (c) => (c.status === "SCHEDULED" ? "Scheduled. You can cancel it below until it goes out." : "Sending now. Progress shows below."),
@@ -119,6 +139,7 @@ export function ComposeCampaign() {
         setBody("");
         setImageUrl("");
         setSubmitted(false);
+        setMaybeSent(false);
       },
     },
   );
@@ -127,9 +148,34 @@ export function ComposeCampaign() {
     e.preventDefault();
     setSubmitted(true);
     // Checked on submit, not while rendering: "now" keeps moving.
-    const early = when === "later" && scheduledAt !== null && scheduledAt.getTime() < Date.now() + 60_000;
-    setTooEarly(early ? "Pick a time at least a minute from now." : null);
+    const early = when === "later" && isTooEarly(scheduledAt);
+    setTooEarly(early ? TOO_EARLY : null);
     if (valid && !early) setConfirming(true);
+  }
+
+  async function confirmSend() {
+    // The dialog may have been open for a while: check the time again.
+    if (when === "later" && isTooEarly(scheduledAt)) {
+      setTooEarly(TOO_EARLY);
+      setConfirming(false);
+      return;
+    }
+    try {
+      await send.mutateAsync(undefined);
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "SCHEDULE_IN_PAST") {
+        setTooEarly(TOO_EARLY);
+        setConfirming(false);
+        return;
+      }
+      if (outcomeUnknown(err)) {
+        setMaybeSent(true);
+        setConfirming(false);
+        await queryClient.invalidateQueries({ queryKey: ["campaigns"] });
+        return;
+      }
+      throw err;
+    }
   }
 
   const reach = count.data?.reachable;
@@ -241,7 +287,7 @@ export function ComposeCampaign() {
                 </div>
               </RadioGroup>
               {when === "later" ? (
-                <FormField id="c-at" label="Send at (your time)" hint="Customers respond best between 7–9 AM and 6–8 PM." error={show("at", true)}>
+                <FormField id="c-at" label="Send at (IST)" hint="Customers respond best between 7–9 AM and 6–8 PM." error={show("at", true)}>
                   {(p) => <Input {...p} type="datetime-local" className="w-60" value={at} onChange={(e) => {
                     setAt(e.target.value);
                     setTooEarly(null);
@@ -266,6 +312,14 @@ export function ComposeCampaign() {
               <p className="text-xs text-muted-foreground">The number must belong to a customer account with the IronDost app. Only that phone gets it.</p>
             </div>
 
+            {maybeSent ? (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  The connection dropped before the server answered, so this notification may already be going out. Check “Sent and
+                  scheduled” below before sending it again.
+                </AlertDescription>
+              </Alert>
+            ) : null}
             <div className="flex flex-wrap items-center gap-3 border-t pt-4">
               <Button type="submit" disabled={send.isPending}>
                 <Send /> {when === "later" ? "Schedule notification" : "Send notification"}
@@ -289,10 +343,16 @@ export function ComposeCampaign() {
           <>
             “{t}” goes to <b>{audienceLabel}</b>
             {reach !== undefined ? <> ({reach} with notifications on)</> : null}
-            {scheduledAt ? <> at {scheduledAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</> : null}. A sent notification can’t be taken back.
+            {scheduledAt ? <> at {dateTime(scheduledAt)} IST</> : null}. A sent notification can’t be taken back.
+            {maybeSent ? (
+              <>
+                {" "}
+                <b>The last attempt may already have gone out. Sending again can reach customers twice.</b>
+              </>
+            ) : null}
           </>
         }
-        onConfirm={() => send.mutateAsync(undefined)}
+        onConfirm={confirmSend}
       />
     </Card>
   );

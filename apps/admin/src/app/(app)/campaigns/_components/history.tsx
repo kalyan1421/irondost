@@ -22,12 +22,31 @@ const STATUS: Record<CampaignStatus, { label: string; variant: "default" | "seco
   CANCELLED: { label: "Cancelled", variant: "outline" },
 };
 
+const FAST_POLL_MS = 5000;
+const DUE_SOON_MS = 5 * 60_000;
+
+/**
+ * Every 5 s while something is going out or is due within 5 minutes. A campaign scheduled further ahead only gets
+ * one check when it enters that window, so a page left open does not poll for days.
+ */
+export function pollInterval(campaigns: Campaign[] | undefined, now = Date.now()): number | false {
+  if (!campaigns) return false;
+  if (campaigns.some((c) => c.status === "SENDING")) return FAST_POLL_MS;
+  const due = campaigns
+    .filter((c) => c.status === "SCHEDULED" && c.scheduledAt)
+    .map((c) => Date.parse(c.scheduledAt!) - now);
+  if (due.length === 0) return false;
+  const soonest = Math.min(...due);
+  if (soonest <= DUE_SOON_MS) return FAST_POLL_MS;
+  // setTimeout tops out near 24.8 days; checking again daily is plenty.
+  return Math.min(soonest - DUE_SOON_MS, 24 * 60 * 60_000);
+}
+
 export function CampaignHistory() {
   const campaigns = useQuery({
     queryKey: ["campaigns"],
     queryFn: () => unwrap(api.GET("/v1/admin/campaigns")),
-    // Keep counts moving while something is going out or waiting to.
-    refetchInterval: (q) => (q.state.data?.some((c) => c.status === "SENDING" || c.status === "SCHEDULED") ? 5000 : false),
+    refetchInterval: (q) => pollInterval(q.state.data),
   });
 
   return (
