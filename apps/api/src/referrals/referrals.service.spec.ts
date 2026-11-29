@@ -115,3 +115,18 @@ describe('ReferralsService.check', () => {
     expect((await checkSetup({ orders: 1 }).check(friend, 'RAVI7K2Q')).error).toBe('REFERRAL_NOT_FIRST_ORDER');
   });
 });
+
+describe('ReferralsService.rewardMissed', () => {
+  it('rewards pending referrals whose first order is delivered, through the same once-only path', async () => {
+    const findMany = vi.fn().mockResolvedValue([{ firstOrderId: 'o1' }, { firstOrderId: 'o2' }]);
+    const service = new ReferralsService({ referral: { findMany } } as unknown as PrismaService, { now: () => NOW } as never, { emit: vi.fn() } as never, {} as never);
+    const reward = vi.spyOn(service, 'rewardForDeliveredOrder').mockResolvedValue();
+    expect(await service.rewardMissed()).toBe(2);
+    expect(findMany).toHaveBeenCalledWith({
+      where: { status: ReferralStatus.PENDING, firstOrder: { status: 'DELIVERED' } },
+      select: { firstOrderId: true },
+      take: 200,
+    });
+    expect(reward.mock.calls).toEqual([['o1'], ['o2']]);
+  });
+});

@@ -231,6 +231,17 @@ export class ReferralsService {
     if (rewarded) this.events.emit(Events.ReferralRewarded, rewarded);
   }
 
+  /** Rewards PENDING referrals whose first order is already delivered (missed events). Returns how many were looked at. */
+  async rewardMissed(limit = 200): Promise<number> {
+    const due = await this.prisma.referral.findMany({
+      where: { status: ReferralStatus.PENDING, firstOrder: { status: OrderStatus.DELIVERED } },
+      select: { firstOrderId: true },
+      take: limit,
+    });
+    for (const r of due) if (r.firstOrderId) await this.rewardForDeliveredOrder(r.firstOrderId);
+    return due.length;
+  }
+
   private async freeRewardCode(tx: Tx): Promise<string> {
     for (let attempt = 0; attempt < 10; attempt++) {
       const code = `${REFERRAL_REWARD_PREFIX}${randomCodeChars(4)}`;

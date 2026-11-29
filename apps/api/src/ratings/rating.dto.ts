@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, IsUUID, Matches, Max, Min } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
+import { MaxCodePoints } from '../common/validators.js';
 import { RATING_COMMENT_MAX } from './rating-rules.js';
 
 export class RateOrderDto {
@@ -15,7 +16,7 @@ export class RateOrderDto {
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @MaxLength(RATING_COMMENT_MAX)
+  @MaxCodePoints(RATING_COMMENT_MAX)
   comment?: string;
 }
 

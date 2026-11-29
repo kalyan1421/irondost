@@ -32,3 +32,21 @@ export function IsImageUrl(options?: ValidationOptions): PropertyDecorator {
       validator: { validate: isImageUrl },
     });
 }
+
+/** Characters as Postgres char_length counts them (code points), so an emoji counts once, not twice as in String.length. */
+export function codePointLength(value: string): number {
+  return [...value].length;
+}
+
+/** Like MaxLength, but counted the way the database CHECK counts (code points). */
+export function MaxCodePoints(max: number, options?: ValidationOptions): PropertyDecorator {
+  return (target, propertyName) =>
+    registerDecorator({
+      name: 'maxCodePoints',
+      target: target.constructor,
+      propertyName: String(propertyName),
+      constraints: [max],
+      options: { message: `${String(propertyName)} must be at most ${max} characters`, ...options },
+      validator: { validate: (value: unknown) => typeof value !== 'string' || codePointLength(value) <= max },
+    });
+}

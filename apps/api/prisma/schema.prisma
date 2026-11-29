@@ -928,6 +928,9 @@ model Campaign {
   noDeviceCount  Int              @default(0) @map("no_device_count")
   /// Why sending stopped, when status is FAILED.
   error          String?
+  /// One value per "Send" press, chosen by the admin app. A retried request with the same value gets the campaign the
+  /// first one created instead of a second send.
+  clientRequestId String?         @unique @map("client_request_id") @db.Uuid
   createdById    String           @map("created_by_id") @db.Uuid
   createdAt      DateTime         @default(now()) @map("created_at")
   updatedAt      DateTime         @updatedAt @map("updated_at")

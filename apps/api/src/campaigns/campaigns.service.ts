@@ -4,7 +4,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { Events, type OrderStatusChangedEvent } from '../events.js';
-import type { Campaign, User } from '../generated/prisma/client.js';
+import { Prisma, type Campaign, type User } from '../generated/prisma/client.js';
 import { CampaignStatus, ClientApp, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { JobScheduler } from '../jobs/job-scheduler.js';
 import { PushService, type PushMessage } from '../notifications/push.service.js';
@@ -13,6 +13,12 @@ import { audienceWhere, reachableWhere, type AudienceSpec } from './audience.js'
 import type { AudienceCountDto, CreateCampaignDto, TestCampaignDto, TestResultDto } from './campaigns.dto.js';
 
 const SEND_QUEUE = 'campaigns-send';
+/** How often the re-order reminder queue is checked (campaign sends use JOBS_POLL_SECONDS). */
+export const REORDER_POLL_SECONDS = 300;
+/** How far in the past a requested send time may be before it is refused as a mistake. */
+const SCHEDULE_SLACK_MS = 60_000;
+
+const isUniqueViolation = (err: unknown): boolean => err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
 const REORDER_QUEUE = 'reorder-nudge';
 /** Customers are written to and pushed in batches this big, so a large audience never sits in memory at once. */
 const BATCH = 500;
@@ -64,7 +70,8 @@ export class CampaignsService implements OnModuleInit {
 
   async onModuleInit(): Promise<void> {
     this.jobs.register<SendJob>(SEND_QUEUE, (data) => this.send(data.campaignId));
-    this.jobs.register<ReorderJob>(REORDER_QUEUE, (data) => this.reorderNudge(data));
+    // A reminder due a week after delivery can wait a few minutes; polling less often saves database work on the free tier.
+    this.jobs.register<ReorderJob>(REORDER_QUEUE, (data) => this.reorderNudge(data), { pollSeconds: REORDER_POLL_SECONDS });
     // The API runs as one instance, so a campaign still SENDING at boot was cut off by the restart. It must not send
     // twice: mark it failed and let staff decide.
     await this.prisma.campaign.updateMany({
@@ -91,21 +98,40 @@ export class CampaignsService implements OnModuleInit {
 
   async create(actor: User, dto: CreateCampaignDto): Promise<Campaign & { createdBy: Pick<User, 'name'> }> {
     const now = this.clock.now();
+    // A retry of a request that already created its campaign gets that campaign back; nothing is sent again.
+    if (dto.clientRequestId) {
+      const earlier = await this.byRequestId(dto.clientRequestId);
+      if (earlier) return earlier;
+    }
+    // A time picked in the past would otherwise send at once, which is not what staff asked for. A minute of slack allows
+    // for a slow request.
+    if (dto.scheduledAt && dto.scheduledAt.getTime() < now.getTime() - SCHEDULE_SLACK_MS) {
+      throw AppError.badRequest('SCHEDULE_IN_PAST', 'That send time has passed. Pick a later time, or leave it empty to send now.');
+    }
     const scheduledAt = dto.scheduledAt && dto.scheduledAt > now ? dto.scheduledAt : now;
-    const campaign = await this.prisma.campaign.create({
-      data: {
-        title: dto.title,
-        body: dto.body,
-        imageUrl: dto.imageUrl ?? null,
-        link: dto.link ?? null,
-        audience: dto.audience,
-        pincodes: dto.audience === 'AREA' ? [...new Set(dto.pincodes ?? [])] : [],
-        inactiveDays: dto.audience === 'INACTIVE' ? (dto.inactiveDays ?? null) : null,
-        scheduledAt,
-        createdById: actor.id,
-      },
-      include: { createdBy: { select: { name: true } } },
-    });
+    let campaign: Campaign & { createdBy: Pick<User, 'name'> };
+    try {
+      campaign = await this.prisma.campaign.create({
+        data: {
+          title: dto.title,
+          body: dto.body,
+          imageUrl: dto.imageUrl ?? null,
+          link: dto.link ?? null,
+          audience: dto.audience,
+          pincodes: dto.audience === 'AREA' ? [...new Set(dto.pincodes ?? [])] : [],
+          inactiveDays: dto.audience === 'INACTIVE' ? (dto.inactiveDays ?? null) : null,
+          scheduledAt,
+          createdById: actor.id,
+          clientRequestId: dto.clientRequestId ?? null,
+        },
+        include: { createdBy: { select: { name: true } } },
+      });
+    } catch (err) {
+      // Two copies of the same request at once: the other one created it.
+      const earlier = dto.clientRequestId && isUniqueViolation(err) ? await this.byRequestId(dto.clientRequestId) : null;
+      if (earlier) return earlier;
+      throw err;
+    }
     this.audit.log(actor.id, 'campaign.created', 'campaign', campaign.id, { ...dto, scheduledAt });
     if (scheduledAt > now) {
       await this.jobs.schedule<SendJob>(SEND_QUEUE, { campaignId: campaign.id }, { startAfter: scheduledAt, jobId: campaign.id });
@@ -114,6 +140,10 @@ export class CampaignsService implements OnModuleInit {
       void this.send(campaign.id).catch((err: unknown) => this.logger.error(`Campaign ${campaign.id} failed: ${String(err)}`));
     }
     return campaign;
+  }
+
+  private byRequestId(clientRequestId: string): Promise<(Campaign & { createdBy: Pick<User, 'name'> }) | null> {
+    return this.prisma.campaign.findUnique({ where: { clientRequestId }, include: { createdBy: { select: { name: true } } } });
   }
 
   async cancel(actor: User, id: string): Promise<Campaign & { createdBy: Pick<User, 'name'> }> {

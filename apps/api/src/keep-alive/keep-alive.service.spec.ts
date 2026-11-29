@@ -9,7 +9,7 @@ function setup(overrides: Partial<Env> = {}) {
   const env = {
     KEEP_ALIVE_INTERVAL_MINUTES: 10,
     KEEP_ALIVE_URLS: [],
-    RENDER_EXTERNAL_URL: 'https://irondost-api.onrender.com/',
+    RENDER_EXTERNAL_URL: 'https://api.example.test/',
     ...overrides,
   } as Env;
   return { service: new KeepAliveService(prisma, env), upsert };
@@ -39,14 +39,14 @@ describe('KeepAliveService', () => {
 
   it('writes the heartbeat and requests its own address and the extra ones, once each', async () => {
     const { service, upsert } = setup({
-      KEEP_ALIVE_URLS: ['https://irondost-admin.onrender.com/login', 'https://irondost-api.onrender.com/v1/health'],
+      KEEP_ALIVE_URLS: ['https://admin.example.test/login', 'https://api.example.test/v1/health'],
     });
     await service.beat();
     expect(upsert).toHaveBeenCalledTimes(1);
     expect(upsert.mock.calls[0]![0]).toMatchObject({ where: { service: 'api' }, update: { beats: { increment: 1 } } });
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
-      'https://irondost-api.onrender.com/v1/health',
-      'https://irondost-admin.onrender.com/login',
+      'https://api.example.test/v1/health',
+      'https://admin.example.test/login',
     ]);
   });
 
@@ -72,7 +72,7 @@ describe('KeepAliveService', () => {
   });
 
   it('still writes the heartbeat when an address is unreachable, and never throws', async () => {
-    const { service, upsert } = setup({ KEEP_ALIVE_URLS: ['https://irondost-admin.onrender.com/login'] });
+    const { service, upsert } = setup({ KEEP_ALIVE_URLS: ['https://admin.example.test/login'] });
     fetchMock.mockRejectedValueOnce(new Error('timeout'));
     await expect(service.beat()).resolves.toBeUndefined();
     expect(upsert).toHaveBeenCalledTimes(1);

@@ -11,7 +11,12 @@ export interface ScheduleOptions {
  * Background-job port. Production uses pg-boss (jobs stored in Postgres);
  * tests swap in an in-memory implementation they can drain on demand.
  */
+export interface WorkerOptions {
+  /** How often an idle worker looks for jobs. Defaults to JOBS_POLL_SECONDS; use more for work that can wait. */
+  pollSeconds?: number;
+}
+
 export abstract class JobScheduler {
-  abstract register<T extends object>(queue: string, handler: JobHandler<T>): void;
+  abstract register<T extends object>(queue: string, handler: JobHandler<T>, options?: WorkerOptions): void;
   abstract schedule<T extends object>(queue: string, data: T, options?: ScheduleOptions): Promise<void>;
 }

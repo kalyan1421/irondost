@@ -146,6 +146,10 @@ ALTER TABLE "order_intake_photos" ADD CONSTRAINT "order_intake_photos_order_id_f
 ALTER TABLE "order_intake_photos" ADD CONSTRAINT "order_intake_photos_uploaded_by_id_fkey" FOREIGN KEY ("uploaded_by_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 
+-- Campaigns: a retried "send" request carries the same id and gets the campaign it already created.
+ALTER TABLE "campaigns" ADD COLUMN "client_request_id" UUID;
+CREATE UNIQUE INDEX "campaigns_client_request_id_key" ON "campaigns"("client_request_id");
+
 -- ── CHECKs ──
 ALTER TABLE "catalog_categories" ADD CONSTRAINT "catalog_categories_turnaround_hours_check"
   CHECK ("turnaround_hours" IS NULL OR "turnaround_hours" BETWEEN 1 AND 168);

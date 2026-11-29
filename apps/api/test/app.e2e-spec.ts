@@ -16,6 +16,7 @@ import { JobScheduler } from '../src/jobs/job-scheduler.js';
 import { RazorpayGateway } from '../src/payments/razorpay.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { CampaignsService } from '../src/campaigns/campaigns.service.js';
+import { ReferralsListener } from '../src/referrals/referrals.listener.js';
 import { ReferralsService } from '../src/referrals/referrals.service.js';
 import { SettingsService } from '../src/settings/settings.service.js';
 import { FakeFirebase, FakeMessaging, FakeRazorpay, MemoryScheduler, waitFor } from './support.js';
@@ -3673,10 +3674,11 @@ describe('Laundry API (e2e)', () => {
         await http.post('/v1/admin/uploads/intake-photos').set(admin).attach('file', Buffer.from('nope'), 'x.jpg').expect(400);
 
         const saved = await http.put(path).set(admin).send({ count: 14, note: ' 1 torn pocket ', photoKeys: [up.body.key] }).expect(200);
-        expect(saved.body.intake).toMatchObject({ count: 14, note: '1 torn pocket', photoUrls: [up.body.url], recordedBy: { name: 'Ops' } });
+        expect(saved.body.intake).toMatchObject({ count: 14, note: '1 torn pocket', photoUrls: [up.body.url], photoKeys: [up.body.key], recordedBy: { name: 'Ops' } });
         const seen = await http.get(`/v1/orders/${placed.body.id}`).set(c.auth).expect(200);
         expect(seen.body.intake).toMatchObject({ count: 14, photoUrls: [up.body.url] });
         expect(seen.body.intake.recordedBy).toBeUndefined();
+        expect(seen.body.intake.photoKeys).toBeUndefined();
         await waitFor(() => fcm.sent.some((p) => p.tokens.includes('tok-counted') && p.title === 'We counted 14 pieces at pickup'));
 
         // Re-saving with the photos already on this order (the admin reads their keys back from the URLs) keeps them.
@@ -3695,6 +3697,71 @@ describe('Laundry API (e2e)', () => {
         const stolen = await http.put(`/v1/admin/orders/${other.body.id}/intake`).set(admin).send({ count: 1, photoKeys: [second.body.key] }).expect(400);
         expect(stolen.body.code).toBe('INVALID_PHOTO');
         await http.put(path).set(admin).send({ count: 1, photoKeys: ['a', 'b', 'c', 'd', 'e', 'f'] }).expect(400);
+      });
+    });
+
+    describe('review fixes', () => {
+      it('keeps the system referral discount and reward codes out of staff edits and the default list', async () => {
+        const all = await http.get('/v1/admin/promotions').set(admin).query({ includeRewards: true }).expect(200);
+        const friendPromo = all.body.find((p: { code: string }) => p.code === 'REFERRAL-FRIEND');
+        const reward = all.body.find((p: { kind: string }) => p.kind === 'REFERRAL_REWARD');
+        expect(friendPromo).toMatchObject({ kind: 'REFERRAL_FRIEND' });
+        expect(reward).toBeDefined();
+        const plain = (await http.get('/v1/admin/promotions').set(admin).expect(200)).body.map((p: { kind: string }) => p.kind);
+        expect(plain).not.toContain('REFERRAL_REWARD');
+        expect(plain).toContain('REFERRAL_FRIEND');
+
+        const edit = await http.patch(`/v1/admin/promotions/${friendPromo.id}`).set(admin).send({ code: 'FREE50', discountValue: 10000 }).expect(409);
+        expect(edit.body.code).toBe('SYSTEM_PROMOTION');
+        expect((await http.delete(`/v1/admin/promotions/${reward.id}`).set(admin).expect(409)).body.code).toBe('SYSTEM_PROMOTION');
+        await http.patch(`/v1/admin/promotions/${friendPromo.id}`).set(admin).send({ isActive: false }).expect(200);
+        await http.patch(`/v1/admin/promotions/${friendPromo.id}`).set(admin).send({ isActive: true }).expect(200);
+        // Staff cannot make a code that collides with it.
+        await http.post('/v1/admin/promotions').set(admin).send({ code: 'REFERRAL-FRIEND', title: 'Clash', discountType: 'FLAT', discountValue: 100, validFrom: new Date(), validTo: new Date(Date.now() + 86_400_000) }).expect(400);
+      });
+
+      it('gives the friend discount to only one of two first orders placed at the same moment', async () => {
+        const ref = await customer('Racer referrer');
+        const refCode = (await http.get('/v1/me/referral').set(ref.auth).expect(200)).body.code;
+        const racer = await customer('Racer');
+        const body = booking(racer.addressId, basket(laundryItem, 3), { referralCode: refCode });
+        const results = await Promise.all([http.post('/v1/orders').set(racer.auth).send(body), http.post('/v1/orders').set(racer.auth).send(body)]);
+        expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+        const refused = results.find((r) => r.status === 409)!;
+        expect(refused.body).toMatchObject({ code: 'REFERRAL_CHANGED', details: { referralError: 'REFERRAL_NOT_FIRST_ORDER' } });
+        expect(await prisma.referral.count({ where: { referredId: racer.id } })).toBe(1);
+        expect(await prisma.order.count({ where: { customerId: racer.id } })).toBe(1);
+      });
+
+      it('sends a retried campaign once and refuses a send time in the past', async () => {
+        const clientRequestId = randomUUID();
+        const request = { title: 'Once only', body: 'Retried request.', audience: 'NEVER_ORDERED', clientRequestId };
+        const first = await http.post('/v1/admin/campaigns').set(admin).send(request).expect(201);
+        const retry = await http.post('/v1/admin/campaigns').set(admin).send(request).expect(201);
+        expect(retry.body.id).toBe(first.body.id);
+        expect(await prisma.campaign.count({ where: { title: 'Once only' } })).toBe(1);
+
+        const past = await http
+          .post('/v1/admin/campaigns')
+          .set(admin)
+          .send({ title: 'Too late', body: 'Yesterday.', audience: 'ALL', scheduledAt: new Date(Date.now() - 3_600_000) })
+          .expect(400);
+        expect(past.body.code).toBe('SCHEDULE_IN_PAST');
+        expect(await prisma.campaign.count({ where: { title: 'Too late' } })).toBe(0);
+      });
+
+      it('rewards a referral whose delivery event was missed in the daily sweep', async () => {
+        const ref = await customer('Sweep referrer');
+        const refCode = (await http.get('/v1/me/referral').set(ref.auth).expect(200)).body.code;
+        const friendOfRef = await customer('Sweep friend');
+        const order = (await http.post('/v1/orders').set(friendOfRef.auth).send(booking(friendOfRef.addressId, basket(laundryItem, 3), { referralCode: refCode })).expect(201)).body;
+        // Delivered without the event (as if the process stopped before the listener ran).
+        await prisma.order.update({ where: { id: order.id }, data: { status: 'DELIVERED', deliveredAt: new Date() } });
+        expect(await prisma.promotion.count({ where: { ownerId: ref.id } })).toBe(0);
+        await app.get(ReferralsListener).sweep();
+        expect(await prisma.promotion.count({ where: { ownerId: ref.id } })).toBe(1);
+        await app.get(ReferralsListener).sweep();
+        expect(await prisma.promotion.count({ where: { ownerId: ref.id } })).toBe(1);
       });
     });
 

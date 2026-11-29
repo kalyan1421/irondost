@@ -58,7 +58,9 @@ export class InsightsService {
     const end = istInstant(addDays(q.to, 1), 0);
     const now = this.clock.now();
 
-    const [customers, lapsed, median, onTime, partners, localities, funnel, ratings, ratingPartners, low] = await Promise.all([
+    // Three groups one after another, at most 4 queries at a time: the free database pool has 5 connections and the rest of
+    // the API needs some while Insights loads.
+    const [customers, lapsed, median] = await Promise.all([
       this.prisma.$queryRaw<{ new_customers: bigint; active: bigint; repeat: bigint }[]>`
         WITH active AS (
           SELECT DISTINCT o.customer_id FROM orders o JOIN users u ON u.id = o.customer_id
@@ -90,6 +92,8 @@ export class InsightsService {
         )
         SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM gap) / 86400.0) AS median
         FROM seq WHERE gap IS NOT NULL AND created_at >= ${start}`,
+    ]);
+    const [onTime, partners, localities, funnel] = await Promise.all([
       this.prisma.$queryRaw<{ p_total: bigint; p_on: bigint; d_total: bigint; d_on: bigint }[]>`
         SELECT
           count(*) FILTER (WHERE o.picked_up_at >= ${start} AND o.picked_up_at < ${end}) AS p_total,
@@ -133,6 +137,8 @@ export class InsightsService {
           count(*) FILTER (WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.status = 'DELIVERED')) AS delivered,
           count(*) FILTER (WHERE (SELECT count(*) FROM orders o WHERE o.customer_id = c.id AND o.status <> 'CANCELLED') >= 2) AS second
         FROM cohort c`,
+    ]);
+    const [ratings, ratingPartners, low] = await Promise.all([
       this.prisma.$queryRaw<{ count: bigint; avg: number | null; s1: bigint; s2: bigint; s3: bigint; s4: bigint; s5: bigint }[]>`
         SELECT count(*) AS count, avg(r.stars)::float8 AS avg,
                count(*) FILTER (WHERE r.stars = 1) AS s1, count(*) FILTER (WHERE r.stars = 2) AS s2,
