@@ -49,7 +49,7 @@ String ratingReportText(int stars, String? comment) {
 
 /// Report a problem for [orderId], prefilled as a quality complaint with [text].
 String reportAfterRating(String orderId, String text) =>
-    '${Routes.report(orderId)}?category=QUALITY&text=${Uri.encodeQueryComponent(text)}';
+    Routes.report(orderId, category: IssueCategory.quality.json, text: text);
 
 String _starWord(int n) => n == 1 ? '1 star' : '$n stars';
 
