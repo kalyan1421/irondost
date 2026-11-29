@@ -21,6 +21,7 @@ not count as sharing. Data is encrypted in transit: **Yes**. Users can ask for d
 | Device or other IDs | Confirm (2.1.0 Analytics, FCM token) | Yes | Required | App functionality, Analytics |
 | App activity → **Other user-generated content** | **Add** if not there (rating comments, care notes) | Yes | Optional | App functionality |
 | Photos and videos → **Photos** | Confirm (customers' care-note and problem-report photos) | Yes | Optional | App functionality |
+| Financial info → **Purchase history** | Confirm; add **Analytics** as a purpose (`order_placed` / `order_delivered` send the order value) | Yes | Required | App functionality, Analytics |
 | Personal info → Phone number | Unchanged (the referral check stores only a hash of it) | Yes | Required | App functionality, Account management |
 
 Pickup photos are taken by our staff in the admin, not collected by the customer app, so they add nothing here; the
@@ -34,13 +35,28 @@ Edit the answers, then **Publish**. None of these is used for tracking.
 |---|---|---|---|
 | Diagnostics → **Crash Data** | **Add** | **No** | App Functionality |
 | Diagnostics → **Performance Data** | **Add** | **No** | App Functionality |
+| Purchases → **Purchase History** | Confirm; add **Analytics** as a purpose (order value in analytics events) | Yes | App Functionality, Analytics |
 | Usage Data → **Product Interaction** | Confirm (2.1.0 Analytics) | No | Analytics |
 | Identifiers → **Device ID** | Confirm; add Analytics as a purpose | Yes (push token) | App Functionality, Analytics |
 | User Content → **Photos or Videos** | **Add** if not there (care-note and problem-report photos) | Yes | App Functionality |
 | User Content → **Other User Content** | **Add** if not there (rating comments, care notes) | Yes | App Functionality |
 
 The privacy manifest in the app now declares the same types (Crash Data, Performance Data and Product Interaction not
-linked; Photos or Videos and Other User Content linked; Device ID with both purposes).
+linked; Photos or Videos and Other User Content linked; Device ID and Purchase History with both purposes).
+
+## Release build and website
+
+- **Build the release `.aab` in the main checkout** (`apps/customer`), where `android/key.properties` and the upload
+  keystore live; worktrees do not have them (or copy `key.properties` in first). Without it Gradle signs with the debug
+  key and Play rejects the upload. Then check the signer:
+  ```bash
+  keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
+  ```
+  The owner line must say `CN=IronDost`.
+- **Website first.** The website (Firebase Hosting, deployed by CI on a push to `main`) must be live with the new
+  `.well-known/assetlinks.json` (Play App Signing SHA-256) before the 2.2 rollout, or Android App Links fail
+  verification on install. Check `curl -s https://irondost.in/.well-known/assetlinks.json` shows the fingerprint.
+  2.2 declares only `irondost.in` (not `www`) for App Links and Universal Links.
 
 ## Other owner checks for 2.2 (from this work package)
 

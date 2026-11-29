@@ -59,11 +59,14 @@ The site is a static export (`output: "export"`), so `pnpm build` writes plain f
 project only. Always deploy from this folder, because other Firebase projects on the same machine may be the CLI's default.
 
 ```bash
-pnpm --filter @laundry/web deploy                    # builds with the live address and deploys
-SITE_URL=https://www.example.com pnpm --filter @laundry/web deploy   # once a custom domain is connected
+pnpm --filter @laundry/web deploy                                  # builds for https://irondost.in and deploys
+SITE_URL=https://irondost-app.web.app pnpm --filter @laundry/web deploy   # only to preview on the Firebase address
 ```
 
+CI deploys the same way on a push to `main` (`.github/workflows/ci.yml`, `NEXT_PUBLIC_SITE_URL=https://irondost.in`).
+
 `NEXT_PUBLIC_SITE_URL` is baked in at build time (canonical links, link previews, sitemap), so rebuild whenever the address changes.
-To use your own domain: Firebase console → Hosting → Add custom domain, add the DNS records it shows, then deploy with `SITE_URL`.
+`irondost.in` is the custom domain on Firebase Hosting; `www.irondost.in` redirects to it (301), so the app declares only the apex
+for App Links and Universal Links (`docs/deep-links.md`).
 
 Before launch: review the policy text and confirm the contact details.

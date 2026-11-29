@@ -31,14 +31,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Android App Links: irondost.in/get, /offers, /o/<orderId>, /r/<code> open the app. Verified against
-                 https://irondost.in/.well-known/assetlinks.json (see docs/deep-links.md). -->
+                 https://irondost.in/.well-known/assetlinks.json (see docs/deep-links.md). Apex host only: www redirects,
+                 and verification does not follow redirects. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="irondost.in" />
-                <data android:host="www.irondost.in" />
                 <data android:path="/get" />
                 <data android:path="/offers" />
                 <data android:pathPrefix="/o/" />

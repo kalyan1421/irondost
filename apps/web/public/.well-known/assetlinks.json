@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.irondost.customer",
-      "sha256_cert_fingerprints": ["REPLACE_ME_PLAY_CONSOLE_APP_SIGNING_SHA256"]
+      "sha256_cert_fingerprints": ["98:D6:0D:20:6C:BC:43:56:64:5D:75:F1:DF:DA:A7:47:BE:83:E9:90:26:F5:F3:5B:EE:46:EE:4E:06:79:7B:F3"]
     }
   }
 ]

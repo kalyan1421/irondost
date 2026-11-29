@@ -52,7 +52,7 @@ Future<void> _setUpCrashReporting() async {
     unawaited(crashlytics.recordFlutterFatalError(details));
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    unawaited(crashlytics.recordError(error, stack, fatal: true));
+    unawaited(crashlytics.recordError(error, stack));
     return true;
   };
 }
