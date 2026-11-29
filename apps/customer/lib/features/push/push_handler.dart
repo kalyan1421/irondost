@@ -29,8 +29,11 @@ String routeForPush(PushMessage m) {
 
 /// [routeForPush] for a tapped notification, keeping what its link carried (source, campaign, a friend's code) the
 /// way the inbox does.
-String _openedRoute(Ref ref, PushMessage m) {
-  if (resolveLink(m.data['link']) case final AppLink link) ref.read(linkOpenerProvider).capture(link);
+String _openedRoute(Ref ref, PushMessage m) => openedPushRoute(ref.read(linkOpenerProvider), m);
+
+/// The same for any tap (the in-app banner too): captures the link's source, campaign or friend's code via [opener].
+String openedPushRoute(LinkOpener opener, PushMessage m) {
+  if (resolveLink(m.data['link']) case final AppLink link) opener.capture(link);
   return routeForPush(m);
 }
 

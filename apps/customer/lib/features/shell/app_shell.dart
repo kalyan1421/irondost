@@ -236,7 +236,7 @@ void _showBanner(BuildContext context, WidgetRef ref, PushMessage message) {
         ),
         action: SnackBarAction(
           label: 'View',
-          onPressed: () => openTarget(context, ref, routeForPush(message)),
+          onPressed: () => openTarget(context, ref, openedPushRoute(ref.read(linkOpenerProvider), message)),
         ),
       ),
     );
