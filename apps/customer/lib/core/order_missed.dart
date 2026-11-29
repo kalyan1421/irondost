@@ -1,4 +1,5 @@
 import '../data/api/export.dart';
+import '../l10n/l10n.dart';
 import 'order_status.dart';
 import 'slots.dart';
 
@@ -31,7 +32,7 @@ String missedPickupDay(OrderDto o) => dayLong(o.pickupDate);
 
 /// The order's status in the customer's words, with a missed pickup named as such: "Missed pickup", else
 /// [OrderStatusCopy.customerLabel] ("Booked", "Being cleaned"…).
-String orderStatusLabel(OrderDto o, {DateTime? now}) => pickupMissed(o, now: now) ? 'Missed pickup' : o.status.customerLabel;
+String orderStatusLabel(OrderDto o, {DateTime? now}) => pickupMissed(o, now: now) ? appStrings.orderMissedLabel : o.status.customerLabel;
 
 /// The tone for [orderStatusLabel]: a missed pickup is a warning, everything else keeps its status tone.
 StatusTone orderStatusTone(OrderDto o, {DateTime? now}) => pickupMissed(o, now: now) ? StatusTone.warning : o.status.tone;
@@ -40,10 +41,10 @@ StatusTone orderStatusTone(OrderDto o, {DateTime? now}) => pickupMissed(o, now: 
 /// has passed with nothing collected, else the status ("Booked", "Out for delivery"…).
 String activeOrderHeadline(OrderDto o, {DateTime? now}) {
   if (!pickupMissed(o, now: now)) return o.status.customerLabel;
-  return o.canReschedule ? 'Missed pickup · pick a new time' : 'Missed pickup · contact us';
+  return o.canReschedule ? appStrings.orderMissedHeadlinePickNewTime : appStrings.orderMissedHeadlineContactUs;
 }
 
 /// The action on an active order's summary card: "Pick a new time" for a missed pickup that can be moved
 /// (open `Routes.reschedule`), else "Track" (open the order).
 String activeOrderActionLabel(OrderDto o, {DateTime? now}) =>
-    pickupMissed(o, now: now) && o.canReschedule ? 'Pick a new time' : 'Track';
+    pickupMissed(o, now: now) && o.canReschedule ? appStrings.orderMissedPickNewTime : appStrings.orderMissedTrack;

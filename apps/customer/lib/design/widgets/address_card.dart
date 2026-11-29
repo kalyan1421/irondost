@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/api/export.dart';
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 IconData addressIcon(String label) => switch (label.trim().toLowerCase()) {
   'home' => LucideIcons.house,
@@ -77,7 +78,7 @@ class AddressCard extends StatelessWidget {
                           children: [
                             Text(address.label, style: t.title),
                             if (address.isPrimary)
-                              _Chip('Default', c.primarySoft, c.onPrimarySoft),
+                              _Chip(context.l10n.addressCardDefault, c.primarySoft, c.onPrimarySoft),
                           ],
                         ),
                         const SizedBox(height: 2),
@@ -88,7 +89,7 @@ class AddressCard extends StatelessWidget {
                         if (unserved) ...[
                           const SizedBox(height: IdSpace.s2),
                           _Chip(
-                            'Not in our area yet',
+                            context.l10n.addressCardNotInArea,
                             c.surfaceSoft,
                             c.textMuted,
                           ),
@@ -106,7 +107,7 @@ class AddressCard extends StatelessWidget {
                       dimension: IdSize.touchTarget,
                       child: IconButton(
                         icon: const Icon(LucideIcons.pencil),
-                        tooltip: 'Edit ${address.label} address',
+                        tooltip: context.l10n.addressCardEditTooltip(address.label),
                         onPressed: onEdit,
                       ),
                     ),

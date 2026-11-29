@@ -1516,11 +1516,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String paymentReceiptScreenPaymentLine(String amount, String method) {
-    return '$amount · $method';
-  }
-
-  @override
   String get paymentReceiptScreenCash => 'Cash';
 
   @override
@@ -3962,24 +3957,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get issueScreensRefresh => 'Refresh report';
-
-  @override
-  String supportMailSubject(String orderNumber) {
-    return 'Help with order $orderNumber';
-  }
-
-  @override
-  String supportMailBody(String orderNumber) {
-    return 'Order: $orderNumber\n\nPlease describe the problem:\n';
-  }
-
-  @override
-  String get supportWhatsappHello => 'Hi IronDost, ';
-
-  @override
-  String supportWhatsappOrder(String orderNumber) {
-    return 'Order $orderNumber: ';
-  }
 
   @override
   String get supportNoPhoneApp => 'Couldn\'t open the phone app';

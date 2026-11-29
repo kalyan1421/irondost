@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../data/api_client.dart';
 import '../basket/basket.dart';
+import '../../l10n/l10n.dart';
 
 abstract class IssueRepository {
   Future<IssuePageDto> list({String? orderId, int page = 1});
@@ -70,11 +71,15 @@ final issuePhotoRecoveryProvider = FutureProvider<void>((ref) async {
     if (files.isNotEmpty) await ref.read(sharedPreferencesProvider).setStringList('issue.recoveredPhotos', files.map((f) => f.path).toList());
   } catch (_) { /* Photo selection is optional; not supported on every test/device platform. */ }
 });
-const issueCategories = <IssueCategory, String>{
-  IssueCategory.valueLate: 'Late delivery', IssueCategory.missedPickup: 'Missed pickup', IssueCategory.damaged: 'Damaged garment',
-  IssueCategory.missingItem: 'Missing garment', IssueCategory.quality: 'Cleaning or ironing quality', IssueCategory.billing: 'Bill or payment',
-  IssueCategory.rider: 'Pickup or delivery partner', IssueCategory.other: 'Something else',
+/// The problem types a customer can report, in the current language, in the order they are listed.
+Map<IssueCategory, String> get issueCategories => {
+  IssueCategory.valueLate: appStrings.issuesLateDelivery, IssueCategory.missedPickup: appStrings.issuesMissedPickup,
+  IssueCategory.damaged: appStrings.issuesDamaged, IssueCategory.missingItem: appStrings.issuesMissing,
+  IssueCategory.quality: appStrings.issuesQuality, IssueCategory.billing: appStrings.issuesBilling,
+  IssueCategory.rider: appStrings.issuesPartner, IssueCategory.other: appStrings.issuesOther,
 };
 String issueStatusLabel(IssueStatus status) => switch (status) {
-  IssueStatus.open => 'Open', IssueStatus.acknowledged => 'Seen by our team', IssueStatus.resolved => 'Resolved', IssueStatus.rejected => 'Closed with an explanation', _ => 'Check with support',
+  IssueStatus.open => appStrings.issuesStatusOpen, IssueStatus.acknowledged => appStrings.issuesStatusSeen,
+  IssueStatus.resolved => appStrings.issuesStatusResolved, IssueStatus.rejected => appStrings.issuesStatusRejected,
+  _ => appStrings.issuesStatusUnknown,
 };

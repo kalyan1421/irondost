@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import 'push_handler.dart';
+import '../../l10n/l10n.dart';
 
 /// "Know when we're at your door": the reason to allow notifications, shown once after the first
 /// booking and before the system prompt, so the prompt is not the first the customer hears of it.
@@ -59,14 +60,14 @@ class _NotificationPermissionScreenState
                         Semantics(
                           header: true,
                           child: Text(
-                            "Know when we're at your door",
+                            context.l10n.notificationPermissionTitle,
                             style: t.headline,
                             textAlign: TextAlign.center,
                           ),
                         ),
                         const SizedBox(height: IdSpace.s2),
                         Text(
-                          'Get pickup, delivery and order updates. Notifications may also include available offers. You can turn them off in your device settings.',
+                          context.l10n.notificationPermissionBody,
                           style: t.bodyLg.copyWith(color: c.textMuted),
                           textAlign: TextAlign.center,
                         ),
@@ -86,14 +87,14 @@ class _NotificationPermissionScreenState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     IdButton(
-                      label: 'Turn on notifications',
+                      label: context.l10n.notificationPermissionTurnOn,
                       icon: LucideIcons.bell,
                       loading: _asking,
                       onPressed: _turnOn,
                     ),
                     const SizedBox(height: IdSpace.s1),
                     IdButton.text(
-                      label: 'Not now',
+                      label: context.l10n.notificationPermissionNotNow,
                       onPressed: _asking ? null : _notNow,
                     ),
                   ],
@@ -130,10 +131,10 @@ class _Preview extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('IronDost · now', style: context.text.labelSm),
+              Text(context.l10n.notificationPermissionPreviewApp, style: context.text.labelSm),
               const SizedBox(height: IdSpace.s1),
               Text(
-                'Your partner is on the way to collect your clothes.',
+                context.l10n.notificationPermissionPreviewBody,
                 style: context.text.body,
               ),
             ],

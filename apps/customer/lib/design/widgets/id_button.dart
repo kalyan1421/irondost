@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 enum IdButtonVariant { primary, tonal, outline, text, danger }
 
@@ -133,7 +134,7 @@ class IdButton extends StatelessWidget {
     final semantic = Semantics(
       button: true,
       enabled: onPressed != null && !loading,
-      label: loading ? '$label, loading' : null,
+      label: loading ? context.l10n.idButtonLoading(label) : null,
       excludeSemantics: loading,
       child: KeyedSubtree(key: ValueKey((variant, label)), child: button),
     );

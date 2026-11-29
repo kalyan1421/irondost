@@ -2623,12 +2623,6 @@ abstract class AppLocalizations {
   /// **'Total received: {amount}'**
   String paymentReceiptScreenTotalReceived(String amount);
 
-  /// method: Cash or Online.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} · {method}'**
-  String paymentReceiptScreenPaymentLine(String amount, String method);
-
   /// No description provided for @paymentReceiptScreenCash.
   ///
   /// In en, this message translates to:
@@ -6491,30 +6485,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh report'**
   String get issueScreensRefresh;
-
-  /// Subject of the email the customer sends to support.
-  ///
-  /// In en, this message translates to:
-  /// **'Help with order {orderNumber}'**
-  String supportMailSubject(String orderNumber);
-
-  /// Start of the email body the customer sends to support. Keep the line breaks.
-  ///
-  /// In en, this message translates to:
-  /// **'Order: {orderNumber}\n\nPlease describe the problem:\n'**
-  String supportMailBody(String orderNumber);
-
-  /// Start of a WhatsApp message to support. Keep the trailing space and IronDost in English.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi IronDost, '**
-  String get supportWhatsappHello;
-
-  /// Start of a WhatsApp message to support about an order. Keep the trailing space.
-  ///
-  /// In en, this message translates to:
-  /// **'Order {orderNumber}: '**
-  String supportWhatsappOrder(String orderNumber);
 
   /// No description provided for @supportNoPhoneApp.
   ///

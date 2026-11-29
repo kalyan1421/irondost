@@ -5,6 +5,7 @@ import '../theme.dart';
 import 'choice_card.dart';
 import 'id_sheet.dart';
 import 'id_text_field.dart';
+import '../../l10n/l10n.dart';
 
 /// The design system's picker: label above, the field styled like [IdTextField], and the choices in a bottom sheet
 /// (the same sheet and selectable rows as the rest of the app) instead of the platform dropdown.
@@ -16,7 +17,7 @@ class IdSelectField<T> extends StatelessWidget {
     required this.options,
     required this.value,
     required this.onChanged,
-    this.hint = 'Choose one',
+    this.hint,
     this.error,
     this.enabled = true,
   });
@@ -30,7 +31,8 @@ class IdSelectField<T> extends StatelessWidget {
   final Map<T, String> options;
   final T? value;
   final ValueChanged<T> onChanged;
-  final String hint;
+  /// What the empty field says. Defaults to "Choose one".
+  final String? hint;
   final String? error;
   final bool enabled;
 
@@ -65,6 +67,7 @@ class IdSelectField<T> extends StatelessWidget {
     final c = context.colors;
     final t = context.text;
     final chosen = value == null ? null : options[value as T];
+    final hint = this.hint ?? context.l10n.idSelectFieldChooseOne;
     final radius = BorderRadius.circular(IdRadius.md);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

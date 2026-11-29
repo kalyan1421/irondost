@@ -1525,11 +1525,6 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String paymentReceiptScreenPaymentLine(String amount, String method) {
-    return '$amount · $method';
-  }
-
-  @override
   String get paymentReceiptScreenCash => 'క్యాష్';
 
   @override
@@ -3982,24 +3977,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get issueScreensRefresh => 'రిపోర్ట్ రిఫ్రెష్ చేయండి';
-
-  @override
-  String supportMailSubject(String orderNumber) {
-    return 'ఆర్డర్ $orderNumber గురించి సహాయం';
-  }
-
-  @override
-  String supportMailBody(String orderNumber) {
-    return 'ఆర్డర్: $orderNumber\n\nసమస్య ఏంటో రాయండి:\n';
-  }
-
-  @override
-  String get supportWhatsappHello => 'హాయ్ IronDost, ';
-
-  @override
-  String supportWhatsappOrder(String orderNumber) {
-    return 'ఆర్డర్ $orderNumber: ';
-  }
 
   @override
   String get supportNoPhoneApp => 'ఫోన్ యాప్ ఓపెన్ కాలేదు';

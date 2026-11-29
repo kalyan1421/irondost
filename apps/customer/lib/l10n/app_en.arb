@@ -1136,18 +1136,6 @@
       }
     }
   },
-  "paymentReceiptScreenPaymentLine": "{amount} · {method}",
-  "@paymentReceiptScreenPaymentLine": {
-    "description": "method: Cash or Online.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "method": {
-        "type": "String"
-      }
-    }
-  },
   "paymentReceiptScreenCash": "Cash",
   "paymentReceiptScreenOnline": "Online",
   "razorpayCheckoutDescription": "Order {number}",
@@ -3798,37 +3786,6 @@
   },
   "issueScreensSendReply": "Send reply",
   "issueScreensRefresh": "Refresh report",
-  "supportMailSubject": "Help with order {orderNumber}",
-  "@supportMailSubject": {
-    "description": "Subject of the email the customer sends to support.",
-    "placeholders": {
-      "orderNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "supportMailBody": "Order: {orderNumber}\n\nPlease describe the problem:\n",
-  "@supportMailBody": {
-    "description": "Start of the email body the customer sends to support. Keep the line breaks.",
-    "placeholders": {
-      "orderNumber": {
-        "type": "String"
-      }
-    }
-  },
-  "supportWhatsappHello": "Hi IronDost, ",
-  "@supportWhatsappHello": {
-    "description": "Start of a WhatsApp message to support. Keep the trailing space and IronDost in English."
-  },
-  "supportWhatsappOrder": "Order {orderNumber}: ",
-  "@supportWhatsappOrder": {
-    "description": "Start of a WhatsApp message to support about an order. Keep the trailing space.",
-    "placeholders": {
-      "orderNumber": {
-        "type": "String"
-      }
-    }
-  },
   "supportNoPhoneApp": "Couldn't open the phone app",
   "supportNoEmailApp": "Couldn't open the email app",
   "supportNoWhatsapp": "Couldn't open WhatsApp",

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Flat content section. Kept as a shared wrapper for existing screen composition.
 class IdCard extends StatelessWidget {
@@ -195,7 +196,7 @@ class BrandLogo extends StatelessWidget {
     return Image.asset(
       'assets/brand/$name${dark ? '-reverse' : ''}.png',
       height: height,
-      semanticLabel: tagline ? 'IronDost. Wash, iron, deliver.' : 'IronDost',
+      semanticLabel: tagline ? context.l10n.surfacesLogoTagline : 'IronDost', // l10n-ignore: brand name
     );
   }
 }
