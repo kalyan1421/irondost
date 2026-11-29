@@ -6,8 +6,9 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState, ErrorState, PageBody, PageHeader, TableSkeleton } from "@/components/page";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { api, unwrap } from "@/lib/api/client";
+import { api, explainErrors, unwrap } from "@/lib/api/client";
 import { useApiMutation } from "@/lib/api/mutation";
 import type { Promotion } from "@/lib/api/types";
 import { dateTime, rupees } from "@/lib/format";
@@ -95,7 +96,14 @@ function PromotionRow({ promotion: p, now, onEdit }: { promotion: Promotion; now
 
   return (
     <TableRow>
-      <TableCell className="font-mono font-medium">{p.code}</TableCell>
+      <TableCell className="font-mono font-medium">
+        {p.code}
+        {p.kind !== "PUBLIC" ? (
+          <div className="mt-1 font-sans text-xs font-normal text-muted-foreground">
+            {p.kind === "REFERRAL_FRIEND" ? "Referral: friend's first order" : "Referral reward"}
+          </div>
+        ) : null}
+      </TableCell>
       <TableCell className="min-w-44 max-w-64 whitespace-normal">
         <div className="font-medium">{p.title}</div>
         {p.description ? <div className="line-clamp-1 text-xs text-muted-foreground">{p.description}</div> : null}
@@ -122,6 +130,9 @@ function PromotionRow({ promotion: p, now, onEdit }: { promotion: Promotion; now
         <StateChip state={promotionState(p, now)} />
       </TableCell>
       <TableCell className="text-right">
+        {p.kind !== "PUBLIC" ? (
+          <SystemPromotionSwitch promotion={p} />
+        ) : (
         <div className="flex justify-end gap-1">
           <Button size="icon-sm" variant="ghost" aria-label={`Edit ${p.code}`} onClick={onEdit}>
             <Pencil />
@@ -139,7 +150,37 @@ function PromotionRow({ promotion: p, now, onEdit }: { promotion: Promotion; now
             onConfirm={() => remove.mutateAsync(undefined)}
           />
         </div>
+        )}
       </TableCell>
     </TableRow>
+  );
+}
+
+/**
+ * Referral promotions are created by the system: their terms cannot be edited or deleted (the API answers
+ * SYSTEM_PROMOTION), only switched off and on. Switching off the friend promotion stops new referral discounts.
+ */
+function SystemPromotionSwitch({ promotion: p }: { promotion: Promotion }) {
+  const toggle = useApiMutation(
+    (isActive: boolean) =>
+      explainErrors(unwrap(api.PATCH("/v1/admin/promotions/{id}", { params: { path: { id: p.id } }, body: { isActive } })), {
+        SYSTEM_PROMOTION: "Referral promotions can only be switched on or off.",
+      }),
+    {
+      invalidate: [["promotions"]],
+      success: (_r, on) => (on ? `${p.code} switched on` : `${p.code} switched off`),
+    },
+  );
+  const checked = toggle.isPending ? Boolean(toggle.variables) : p.isActive;
+  return (
+    <label className="inline-flex items-center justify-end gap-2 text-xs text-muted-foreground">
+      System
+      <Switch
+        checked={checked}
+        disabled={toggle.isPending}
+        aria-label={`${p.code} ${checked ? "on" : "off"}`}
+        onCheckedChange={(on) => toggle.mutate(on)}
+      />
+    </label>
   );
 }

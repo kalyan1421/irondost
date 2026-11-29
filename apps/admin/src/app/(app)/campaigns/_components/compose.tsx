@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send, Smartphone, Users } from "lucide-react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormField } from "@/components/form-field";
 import { ImageUpload } from "@/components/image-upload";
@@ -125,12 +125,20 @@ export function ComposeCampaign() {
     },
   );
 
-  // TODO(WP1 clientRequestId): send one id per compose attempt, reused on retries, so a retry cannot send twice.
+  // One id per notification, reused when the same content is sent again: the server returns the campaign it already
+  // created for that id instead of sending twice. Changed content gets a new id, so an edit is never swallowed.
+  const attempt = useRef<{ content: string; id: string } | null>(null);
+  function requestIdFor(content: string): string {
+    if (attempt.current?.content !== content) attempt.current = { content, id: crypto.randomUUID() };
+    return attempt.current.id;
+  }
   const send = useApiMutation(
-    () =>
-      explainErrors(unwrap(api.POST("/v1/admin/campaigns", { body: { ...payload(), scheduledAt } })), {
+    () => {
+      const body = { ...payload(), scheduledAt };
+      return explainErrors(unwrap(api.POST("/v1/admin/campaigns", { body: { ...body, clientRequestId: requestIdFor(JSON.stringify(body)) } })), {
         SCHEDULE_IN_PAST: TOO_EARLY,
-      }),
+      });
+    },
     {
       invalidate: [["campaigns"]],
       success: (c) => (c.status === "SCHEDULED" ? "Scheduled. You can cancel it below until it goes out." : "Sending now. Progress shows below."),
@@ -140,6 +148,7 @@ export function ComposeCampaign() {
         setImageUrl("");
         setSubmitted(false);
         setMaybeSent(false);
+        attempt.current = null;
       },
     },
   );
@@ -316,7 +325,7 @@ export function ComposeCampaign() {
               <Alert variant="destructive">
                 <AlertDescription>
                   The connection dropped before the server answered, so this notification may already be going out. Check “Sent and
-                  scheduled” below before sending it again.
+                  scheduled” below. Sending it again unchanged is safe: if the first attempt got through, it is not sent twice.
                 </AlertDescription>
               </Alert>
             ) : null}
@@ -347,7 +356,7 @@ export function ComposeCampaign() {
             {maybeSent ? (
               <>
                 {" "}
-                <b>The last attempt may already have gone out. Sending again can reach customers twice.</b>
+                <b>The last attempt may already have gone out. Unchanged, it is not sent twice; if you edited it, this is a new notification.</b>
               </>
             ) : null}
           </>

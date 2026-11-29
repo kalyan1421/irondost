@@ -27,13 +27,19 @@ interface Photo {
   url: string;
 }
 
-/**
- * Saved photos come back as URLs only. Keys look like `intake/<uuid>.webp` and the URL ends with the key, so the key
- * is read back from it to keep those photos when the count is saved again (the API deletes photos left out).
- */
+/** Fallback for an API without `photoKeys`: keys look like `intake/<uuid>.webp` and each URL ends with its key. */
 function keyFromUrl(url: string): string | null {
   const m = /(intake\/[^/?#]+)(?:[?#].*)?$/.exec(url);
   return m ? m[1] : null;
+}
+
+/**
+ * Saved photos with their storage keys, so saving the count again keeps them (the API deletes photos left out).
+ * The admin view sends `photoKeys` in the same order as `photoUrls`.
+ */
+function savedPhotos(intake: OrderIntake | null): Photo[] {
+  if (!intake) return [];
+  return intake.photoUrls.map((url, i) => ({ key: intake.photoKeys?.[i] ?? keyFromUrl(url), url }));
 }
 
 function bookedPieces(order: Order): number {
@@ -125,7 +131,7 @@ function IntakeForm({
   const booked = bookedPieces(order);
   const [count, setCount] = useState(intake?.count ?? booked);
   const [note, setNote] = useState(intake?.note ?? "");
-  const [photos, setPhotos] = useState<Photo[]>(() => (intake?.photoUrls ?? []).map((url) => ({ key: keyFromUrl(url), url })));
+  const [photos, setPhotos] = useState<Photo[]>(() => savedPhotos(intake));
   const [uploading, setUploading] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
 
