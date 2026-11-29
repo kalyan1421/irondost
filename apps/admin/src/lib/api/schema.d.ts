@@ -416,6 +416,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Promotions, newest first. Referrers' personal reward codes (one per delivered referral) are left out unless asked for,
+         *     so the list stays short; GET /v1/admin/referrals shows them with their referral.
+         */
         get: operations["AdminPromotionsController_list"];
         put?: never;
         post: operations["AdminPromotionsController_create"];
@@ -2542,6 +2546,8 @@ export interface components {
             note: string | null;
             /** @description Full-size photo URLs, oldest first. */
             photoUrls: string[];
+            /** @description Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again. */
+            photoKeys?: string[];
             /** Format: date-time */
             recordedAt: string;
             /** @description Staff member who recorded it. Admin view only. */
@@ -3179,9 +3185,14 @@ export interface components {
             link?: string | null;
             /**
              * Format: date-time
-             * @description Send later; leave empty to send now
+             * @description Send later; leave empty to send now. A time more than a minute in the past is refused (SCHEDULE_IN_PAST).
              */
             scheduledAt?: string | null;
+            /**
+             * Format: uuid
+             * @description A new UUID per "Send" press. Retrying the same request with the same value returns the campaign it already created (nothing is sent twice).
+             */
+            clientRequestId?: string;
             /** @description Mobile number of the customer to send the test to, e.g. +919876543210 */
             phone: string;
         };
@@ -3203,9 +3214,14 @@ export interface components {
             link?: string | null;
             /**
              * Format: date-time
-             * @description Send later; leave empty to send now
+             * @description Send later; leave empty to send now. A time more than a minute in the past is refused (SCHEDULE_IN_PAST).
              */
             scheduledAt?: string | null;
+            /**
+             * Format: uuid
+             * @description A new UUID per "Send" press. Retrying the same request with the same value returns the campaign it already created (nothing is sent twice).
+             */
+            clientRequestId?: string;
         };
         RateOrderDto: {
             /** @example 5 */
@@ -4231,7 +4247,10 @@ export interface operations {
     };
     AdminPromotionsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Include referrers’ personal reward codes (newest 500) */
+                includeRewards?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
