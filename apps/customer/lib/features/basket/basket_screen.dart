@@ -626,10 +626,17 @@ class _Footer extends StatelessWidget {
                   children: [summary, const SizedBox(height: IdSpace.s2), button],
                 )
               : Row(
+                  // The button may shrink and wrap its label (long in Telugu); otherwise it keeps its own width,
+                  // at the right.
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(child: summary),
-                    const SizedBox(width: IdSpace.s3),
-                    button,
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: IdSpace.s3),
+                        child: button,
+                      ),
+                    ),
                   ],
                 ),
         ),

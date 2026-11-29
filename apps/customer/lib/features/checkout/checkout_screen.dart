@@ -9,6 +9,7 @@ import '../../core/phone.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/alert_sheet.dart';
 import '../../design/widgets/choice_card.dart';
@@ -329,7 +330,7 @@ class _Where extends ConsumerWidget {
           value: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(address.label, style: t.title),
+              Text(addressLabelText(context.l10n, address.label), style: t.title),
               Text(
                 [
                   address.formatted,

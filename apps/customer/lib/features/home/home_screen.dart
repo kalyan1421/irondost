@@ -15,6 +15,7 @@ import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/service_art.dart';
@@ -91,7 +92,7 @@ class HomeScreen extends ConsumerWidget {
             title: Semantics(
               button: true,
               label: context.l10n.homeScreenAddressSemantics(
-                address?.label ?? '',
+                address == null ? '' : addressLabelText(context.l10n, address.label),
               ),
               excludeSemantics: true,
               child: InkWell(
@@ -117,7 +118,7 @@ class HomeScreen extends ConsumerWidget {
                               address == null
                                   ? context.l10n.homeScreenAddAddress
                                   : [
-                                      address.label,
+                                      addressLabelText(context.l10n, address.label),
                                       if (_area(address) != null)
                                         _area(address)!,
                                     ].join(' · '),

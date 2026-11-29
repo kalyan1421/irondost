@@ -124,7 +124,7 @@ class QuoteBill extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(context.l10n.quoteBillToPay, style: t.titleLg),
+                    Flexible(child: Text(context.l10n.quoteBillToPay, style: t.titleLg)),
                     Text(
                       rupees(q.totalPaise),
                       style: t.titleLg.copyWith(fontFeatures: figures),
