@@ -144,6 +144,13 @@ void main() {
       expect(c.read(referralCodeProvider), 'RAVI50');
     });
 
+    test('a tapped in-app banner keeps what its link carried too', () async {
+      final c = await open();
+      final route = openedPushRoute(c.read(linkOpenerProvider), const PushMessage(data: {'type': 'campaign', 'link': '/r/meena7'}));
+      expect(route, Routes.home);
+      expect(c.read(referralCodeProvider), 'MEENA7');
+    });
+
     test('starting the app by tapping a notification opens it too', () async {
       push = _FakePush()..launch = onTheWay;
       final c = ProviderContainer(overrides: [...await basketOverrides(), pushSourceProvider.overrideWithValue(push)]);
