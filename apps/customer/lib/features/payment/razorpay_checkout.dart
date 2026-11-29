@@ -6,6 +6,7 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../l10n/l10n.dart';
 
 /// How a Razorpay Checkout session ended, as far as the device knows. Only the server's signature
 /// check turns [CheckoutPaid] into a recorded payment.
@@ -65,7 +66,7 @@ class SdkRazorpayCheckout implements RazorpayCheckout {
         final signature = r.signature;
         finish(
           paymentId == null || orderId == null || signature == null
-              ? const CheckoutFailed(code: Razorpay.UNKNOWN_ERROR, message: 'Razorpay did not return the payment details.')
+              ? const CheckoutFailed(code: Razorpay.UNKNOWN_ERROR, message: 'Razorpay did not return the payment details.') // l10n-ignore: internal detail, never shown
               : CheckoutPaid(paymentId: paymentId, orderId: orderId, signature: signature),
         );
       })
@@ -80,7 +81,7 @@ class SdkRazorpayCheckout implements RazorpayCheckout {
       'amount': params.amountPaise,
       'currency': params.currency.json,
       'name': 'IronDost',
-      'description': 'Order ${params.orderNumber}',
+      'description': appStrings.razorpayCheckoutDescription(params.orderNumber),
       'prefill': {
         'contact': params.prefill.contact,
         if (params.prefill.name != null) 'name': params.prefill.name,

@@ -7,6 +7,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
+import '../../l10n/l10n.dart';
 import '../offers/promotions.dart';
 import 'basket.dart';
 import 'quote.dart';
@@ -41,7 +42,7 @@ class _PromoSheetState extends ConsumerState<_PromoSheet> {
   Future<void> _apply(String raw) async {
     final code = raw.trim().toUpperCase();
     if (code.isEmpty) {
-      setState(() => _error = 'Enter a code.');
+      setState(() => _error = context.l10n.promoSheetEnterCode);
       return;
     }
     setState(() {
@@ -54,7 +55,8 @@ class _PromoSheetState extends ConsumerState<_PromoSheet> {
       final quote = await ref.read(quoteRepositoryProvider).quote(basket.items, code);
       error = promoErrorText(quote.promoError, shortfallPaise: quote.promoShortfallPaise);
     } on ApiFailure catch (e) {
-      error = e.isConnectivity ? "You're offline. Check your connection and try again." : "Couldn't check the code. Please try again.";
+      if (!mounted) return;
+      error = e.isConnectivity ? context.l10n.promoSheetOffline : context.l10n.promoSheetCheckFailed;
     }
     if (!mounted) return;
     if (error == null) {
@@ -84,10 +86,10 @@ class _PromoSheetState extends ConsumerState<_PromoSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(header: true, child: Text('Apply a code', style: t.titleLg)),
+              Semantics(header: true, child: Text(context.l10n.promoSheetTitle, style: t.titleLg)),
               const SizedBox(height: IdSpace.s4),
               IdTextField(
-                label: 'Promo code',
+                label: context.l10n.promoSheetFieldLabel,
                 controller: _code,
                 error: _error,
                 autofocus: true,
@@ -101,13 +103,13 @@ class _PromoSheetState extends ConsumerState<_PromoSheet> {
                 onSubmitted: _apply,
                 trailing: _checking
                     ? const Padding(padding: EdgeInsets.only(right: IdSpace.s3), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                    : TextButton(onPressed: () => _apply(_code.text), child: const Text('Apply')),
+                    : TextButton(onPressed: () => _apply(_code.text), child: Text(context.l10n.promoSheetApply)),
               ),
               if (applied != null)
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IdButton.text(
-                    label: 'Remove $applied',
+                    label: context.l10n.promoSheetRemove(applied),
                     onPressed: _checking
                         ? null
                         : () {
@@ -118,7 +120,7 @@ class _PromoSheetState extends ConsumerState<_PromoSheet> {
                 ),
               if (promos.isNotEmpty) ...[
                 const SizedBox(height: IdSpace.s6),
-                Semantics(header: true, child: Text('Available for you', style: t.labelSm.copyWith(color: context.colors.textMuted))),
+                Semantics(header: true, child: Text(context.l10n.promoSheetAvailable, style: t.labelSm.copyWith(color: context.colors.textMuted))),
                 const SizedBox(height: IdSpace.s3),
                 for (final promo in promos) ...[
                   _PromoRow(promo: promo, subtotalPaise: subtotal, onApply: _checking ? null : () => _apply(promo.code)),
@@ -160,12 +162,12 @@ class _PromoRow extends StatelessWidget {
                 if (usable)
                   Text(promoTerms(promo), style: t.caption.copyWith(color: c.textMuted))
                 else
-                  Text('Add ${rupees(short)} more to use this', style: t.caption.copyWith(color: c.warning)),
+                  Text(context.l10n.promoSheetAddMore(rupees(short)), style: t.caption.copyWith(color: c.warning)),
               ],
             ),
           ),
           const SizedBox(width: IdSpace.s3),
-          IdButton.tonal(label: 'Apply', onPressed: usable ? onApply : null),
+          IdButton.tonal(label: context.l10n.promoSheetApply, onPressed: usable ? onApply : null),
         ],
       ),
     );

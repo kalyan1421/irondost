@@ -15,6 +15,7 @@ import '../../design/widgets/item_stepper.dart';
 import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/service_art.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../catalogue/catalogue.dart';
 import '../catalogue/item_row.dart';
 import 'basket.dart';
@@ -46,7 +47,7 @@ class BasketScreen extends ConsumerWidget {
         centerTitle: false,
         toolbarHeight: 72,
         titleSpacing: Navigator.canPop(context) ? 0 : IdSpace.s5,
-        title: Text('Basket', style: context.text.display.copyWith(fontSize: 32, height: 1.2)),
+        title: Text(context.l10n.basketScreenTitle, style: context.text.display.copyWith(fontSize: 32, height: 1.2)),
       ),
       body: basket.isEmpty
           ? const _EmptyBasket()
@@ -75,7 +76,7 @@ class BasketScreen extends ConsumerWidget {
                   ],
                   const SizedBox(height: IdSpace.s3),
                   Text(
-                    'The final amount changes only if the count differs at pickup.',
+                    context.l10n.basketScreenFinalAmountNote,
                     style: context.text.caption.copyWith(
                       color: context.colors.textMuted,
                     ),
@@ -106,7 +107,7 @@ class _FreeTravelHint extends StatelessWidget {
       opacity: loading ? 0.5 : 1,
       child: Text(
         keepLastWordsTogether(
-          'Add ${rupees(shortfallPaise)} more of clothes and travel is free.',
+          context.l10n.basketScreenFreeTravelHint(rupees(shortfallPaise)),
         ),
         style: context.text.body,
       ),
@@ -225,7 +226,7 @@ class _Items extends ConsumerWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: IdButton.text(
-              label: 'Add more items',
+              label: context.l10n.basketScreenAddMoreItems,
               icon: LucideIcons.plus,
               onPressed: () =>
                   context.canPop() ? context.pop() : context.push(Routes.book),
@@ -277,9 +278,9 @@ class _BasketRow extends ConsumerWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Removed ${line.name}'),
+                content: Text(context.l10n.basketScreenRemoved(line.name)),
                 action: SnackBarAction(
-                  label: 'Undo',
+                  label: context.l10n.basketScreenUndo,
                   onPressed: () => basket.add(line.id),
                 ),
               ),
@@ -352,13 +353,13 @@ class _PromoRow extends ConsumerWidget {
         ),
         child: Semantics(
           button: true,
-          label: 'Apply a promo code',
+          label: context.l10n.basketScreenApplyPromo,
           excludeSemantics: true,
           child: Row(
             children: [
               Icon(LucideIcons.badgePercent, size: IdSize.iconMd, color: c.textMuted),
               const SizedBox(width: IdSpace.s3),
-              Expanded(child: Text('Apply a promo code', style: t.title)),
+              Expanded(child: Text(context.l10n.basketScreenApplyPromo, style: t.title)),
               Icon(
                 LucideIcons.chevronRight,
                 size: IdSize.iconSm,
@@ -408,7 +409,7 @@ class _PromoRow extends ConsumerWidget {
                   ],
                 ),
               ),
-              IdButton.text(label: 'Change', onPressed: open),
+              IdButton.text(label: context.l10n.basketScreenChange, onPressed: open),
             ],
           ),
         ),
@@ -434,22 +435,18 @@ class _PromoRow extends ConsumerWidget {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  children: [
-                    TextSpan(
-                      text: code,
-                      style: t.body.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(
-                      text: applied
-                          ? ' applied. You save ${rupees(quote!.discountPaise)}.'
-                          : ' · checking…',
-                    ),
-                  ],
+                  children: _withBold(
+                    applied
+                        ? context.l10n.basketScreenPromoApplied(_mark, rupees(quote!.discountPaise))
+                        : context.l10n.basketScreenPromoChecking(_mark),
+                    code!,
+                    t.body.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 style: t.body,
               ),
             ),
-            IdButton.text(label: 'Change', onPressed: open),
+            IdButton.text(label: context.l10n.basketScreenChange, onPressed: open),
           ],
         ),
       ),
@@ -510,17 +507,11 @@ class _MinOrderNotice extends StatelessWidget {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  children: [
-                    const TextSpan(text: 'Add '),
-                    TextSpan(
-                      text: rupees(shortfallPaise),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(
-                      text:
-                          ' more to book. The minimum order is ${rupees(minOrderPaise)}.',
-                    ),
-                  ],
+                  children: _withBold(
+                    context.l10n.basketScreenMinOrder(_mark, rupees(minOrderPaise)),
+                    rupees(shortfallPaise),
+                    const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 style: t.body,
               ),
@@ -549,11 +540,11 @@ class _QuoteFailure extends ConsumerWidget {
             const SizedBox(width: IdSpace.s3),
             Expanded(
               child: Text(
-                "Couldn't work out the total. Check your connection.",
+                context.l10n.basketScreenQuoteFailed,
                 style: t.body,
               ),
             ),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.commonTryAgain)),
           ],
         ),
       ),
@@ -579,14 +570,14 @@ class _Footer extends StatelessWidget {
     final IdButton button;
     if (short != null && !loading) {
       button = IdButton(
-        label: 'Add ${rupees(short)} more',
+        label: context.l10n.basketScreenAddMore(rupees(short)),
         expand: stacked,
         onPressed: () =>
             context.canPop() ? context.pop() : context.push(Routes.book),
       );
     } else {
       button = IdButton(
-        label: 'Choose pickup time',
+        label: context.l10n.basketScreenChoosePickupTime,
         expand: stacked,
         onPressed: q != null && q.canPlaceOrder && !loading
             ? () => context.push(Routes.schedule)
@@ -597,13 +588,13 @@ class _Footer extends StatelessWidget {
     // total stays, muted, until the server answers.
     final total = q == null ? '—' : rupees(q.totalPaise);
     final summary = Semantics(
-      label: q == null ? 'Total not known yet' : 'Total $total',
+      label: q == null ? context.l10n.basketScreenTotalUnknown : context.l10n.basketScreenTotalSemantics(total),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Total', style: t.label.copyWith(color: c.textMuted)),
+          Text(context.l10n.basketScreenTotal, style: t.label.copyWith(color: c.textMuted)),
           Text(
             total,
             style: t.titleLg.copyWith(
@@ -691,20 +682,20 @@ class _EmptyBasket extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Your basket is empty',
+                  context.l10n.basketScreenEmptyTitle,
                   style: t.titleLg,
                   textAlign: TextAlign.center,
                 ),
               ),
               const SizedBox(height: IdSpace.s2),
               Text(
-                'Add the clothes you want ironed, washed or dry-cleaned. A rough count is fine.',
+                context.l10n.basketScreenEmptyBody,
                 style: t.bodyLg.copyWith(color: c.textMuted),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: IdSpace.s4),
               IdButton(
-                label: 'Choose items',
+                label: context.l10n.basketScreenChooseItems,
                 onPressed: () => context.canPop()
                     ? context.pop()
                     : context.push(Routes.book),
@@ -715,4 +706,18 @@ class _EmptyBasket extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Stands in for the part of a message that is drawn in bold, so the translation decides where it goes.
+const _mark = '\u{E000}';
+
+/// [message] (holding [_mark] once) as spans, with [bold] in [style] where the mark is.
+List<TextSpan> _withBold(String message, String bold, TextStyle style) {
+  final i = message.indexOf(_mark);
+  if (i < 0) return [TextSpan(text: message)];
+  return [
+    if (i > 0) TextSpan(text: message.substring(0, i)),
+    TextSpan(text: bold, style: style),
+    if (i + _mark.length < message.length) TextSpan(text: message.substring(i + _mark.length)),
+  ];
 }

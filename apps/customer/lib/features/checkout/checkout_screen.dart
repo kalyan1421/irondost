@@ -17,6 +17,7 @@ import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/review_row.dart';
+import '../../l10n/l10n.dart';
 import '../schedule/schedule_screen.dart';
 import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
@@ -76,20 +77,20 @@ class CheckoutScreen extends ConsumerWidget {
         final change = await showIdAlert(
           context,
           icon: LucideIcons.clock,
-          title: 'That time just closed',
-          body: "That pickup or delivery time isn't available any more. Pick another time. Your basket and code are kept, and you haven't been charged.",
-          primaryLabel: 'Pick another time',
-          secondaryLabel: 'Close',
+          title: context.l10n.checkoutScreenSlotClosedTitle,
+          body: context.l10n.checkoutScreenSlotClosedBody,
+          primaryLabel: context.l10n.checkoutScreenPickAnotherTime,
+          secondaryLabel: context.l10n.commonClose,
         );
         if (change == true && context.mounted) context.pop();
       case CheckoutProblem.slotFull:
         final change = await showIdAlert(
           context,
           icon: LucideIcons.calendarX,
-          title: 'That pickup time just filled up',
-          body: "Someone else booked the last place. Pick another time. Your basket and code are kept, and you haven't been charged.",
-          primaryLabel: 'Pick another time',
-          secondaryLabel: 'Close',
+          title: context.l10n.checkoutScreenSlotFullTitle,
+          body: context.l10n.checkoutScreenSlotFullBody,
+          primaryLabel: context.l10n.checkoutScreenPickAnotherTime,
+          secondaryLabel: context.l10n.commonClose,
         );
         if (change == true && context.mounted) context.pop();
       case CheckoutProblem.notServiceable:
@@ -97,19 +98,22 @@ class CheckoutScreen extends ConsumerWidget {
         final change = await showIdAlert(
           context,
           icon: LucideIcons.mapPinOff,
-          title: "We're not in ${address?.area ?? address?.city ?? 'this area'} yet",
-          body: 'Choose another address to book. You have not been charged.',
-          primaryLabel: 'Choose another address',
-          secondaryLabel: 'Close',
+          title: switch (address?.area ?? address?.city) {
+            final area? => context.l10n.checkoutScreenNotServedTitle(area),
+            null => context.l10n.checkoutScreenNotServedTitleNoArea,
+          },
+          body: context.l10n.checkoutScreenNotServedBody,
+          primaryLabel: context.l10n.checkoutScreenChooseAnotherAddress,
+          secondaryLabel: context.l10n.commonClose,
         );
         if (change == true && context.mounted) await showAddressPicker(context);
       case CheckoutProblem.itemsChanged:
         await showIdAlert(
           context,
           icon: LucideIcons.shirt,
-          title: 'Some items are no longer available',
-          body: "We've taken them out of your basket. Have a look before you book. You haven't been charged.",
-          primaryLabel: 'Review basket',
+          title: context.l10n.checkoutScreenItemsGoneTitle,
+          body: context.l10n.checkoutScreenItemsGoneBody,
+          primaryLabel: context.l10n.checkoutScreenReviewBasket,
         );
         if (context.mounted) {
           context.pop();
@@ -119,9 +123,9 @@ class CheckoutScreen extends ConsumerWidget {
         await showIdAlert(
           context,
           icon: LucideIcons.badgePercent,
-          title: 'Your basket changed',
-          body: "A price or code isn't the same as before. Have a look at your basket. You haven't been charged.",
-          primaryLabel: 'Review basket',
+          title: context.l10n.checkoutScreenBasketChangedTitle,
+          body: context.l10n.checkoutScreenBasketChangedBody,
+          primaryLabel: context.l10n.checkoutScreenReviewBasket,
         );
         if (context.mounted) {
           context.pop();
@@ -131,9 +135,9 @@ class CheckoutScreen extends ConsumerWidget {
         await showIdAlert(
           context,
           icon: LucideIcons.circleAlert,
-          title: 'Your account is paused',
-          body: "We can't take new orders right now. Please contact IronDost support.",
-          primaryLabel: 'OK',
+          title: context.l10n.checkoutScreenPausedTitle,
+          body: context.l10n.checkoutScreenPausedBody,
+          primaryLabel: context.l10n.commonOk,
           tone: StateTone.danger,
         );
       case CheckoutProblem.phoneRequired:
@@ -143,9 +147,9 @@ class CheckoutScreen extends ConsumerWidget {
         await showIdAlert(
           context,
           icon: LucideIcons.imageOff,
-          title: "We couldn't use your photos",
-          body: 'We took them off your booking. Add them again, or book without them. You have not been charged.',
-          primaryLabel: 'OK',
+          title: context.l10n.checkoutScreenPhotosRefusedTitle,
+          body: context.l10n.checkoutScreenPhotosRefusedBody,
+          primaryLabel: context.l10n.commonOk,
         );
       case CheckoutProblem.offline || CheckoutProblem.failed:
         // Shown inline above the button; nothing to ask.
@@ -172,7 +176,7 @@ class CheckoutScreen extends ConsumerWidget {
         onPressed: () =>
             context.canPop() ? context.pop() : context.go(Routes.home),
       ),
-      title: Text('Checkout', style: context.text.titleLg),
+      title: Text(context.l10n.checkoutScreenTitle, style: context.text.titleLg),
     );
 
     if (basket.isEmpty && !checkout.placing) {
@@ -180,10 +184,10 @@ class CheckoutScreen extends ConsumerWidget {
         appBar: appBar,
         body: StateView(
           icon: LucideIcons.shoppingBag,
-          title: 'Your basket is empty',
-          body: 'Add something to book a pickup.',
+          title: context.l10n.checkoutScreenEmptyTitle,
+          body: context.l10n.checkoutScreenEmptyBody,
           primary: IdButton(
-            label: 'Choose items',
+            label: context.l10n.checkoutScreenChooseItems,
             onPressed: () => context.go(Routes.book),
           ),
         ),
@@ -194,10 +198,10 @@ class CheckoutScreen extends ConsumerWidget {
         appBar: appBar,
         body: StateView(
           icon: LucideIcons.clock,
-          title: 'Choose a pickup time first',
-          body: "We'll show your address, bill and payment options after that.",
+          title: context.l10n.checkoutScreenNoScheduleTitle,
+          body: context.l10n.checkoutScreenNoScheduleBody,
           primary: IdButton(
-            label: 'Choose pickup time',
+            label: context.l10n.checkoutScreenChoosePickupTime,
             onPressed: () =>
                 context.canPop() ? context.pop() : context.go(Routes.home),
           ),
@@ -225,14 +229,14 @@ class CheckoutScreen extends ConsumerWidget {
         children: [
           Semantics(
             header: true,
-            child: Text('Your estimate', style: context.text.titleLg),
+            child: Text(context.l10n.checkoutScreenEstimate, style: context.text.titleLg),
           ),
           if (quote.hasError && !quoting)
             _QuoteFailure(onRetry: () => ref.invalidate(quoteProvider))
           else
             QuoteBill(quote: q, loading: quoting, pieces: basket.count, referralCode: ref.watch(referralCodeProvider)),
           Text(
-            'Your partner confirms the final count at pickup.',
+            context.l10n.checkoutScreenFinalCountNote,
             style: context.text.caption.copyWith(
               color: context.colors.textMuted,
             ),
@@ -275,29 +279,29 @@ class _ContactNumber extends ConsumerWidget {
     };
     final phone = profile?.phone;
     return ReviewRow(
-      label: 'Contact number',
+      label: context.l10n.checkoutScreenContactNumber,
       value: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             phone == null
-                ? 'Add a number before booking'
+                ? context.l10n.checkoutScreenAddNumberFirst
                 : IndianPhone.display(phone),
             style: context.text.title,
           ),
           Text(
-            'Your pickup partner calls this number.',
+            context.l10n.checkoutScreenPartnerCalls,
             style: context.text.caption.copyWith(
               color: context.colors.textMuted,
             ),
           ),
         ],
       ),
-      actionLabel: phone == null ? 'Add contact number' : 'Change contact number',
+      actionLabel: phone == null ? context.l10n.checkoutScreenAddContactNumber : context.l10n.checkoutScreenChangeContactNumber,
       // A number that signs the customer in is fixed; one typed here can be corrected.
       action: phone == null || profile?.phoneVerified == false
           ? IdButton.text(
-              label: phone == null ? 'Add number' : 'Change',
+              label: phone == null ? context.l10n.checkoutScreenAddNumber : context.l10n.checkoutScreenChange,
               onPressed: ref.watch(checkoutProvider.select((s) => s.placing))
                   ? null
                   : () => context.push<bool>(Routes.addPhone),
@@ -321,7 +325,7 @@ class _Where extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ReviewRow(
-          label: 'Pickup address',
+          label: context.l10n.checkoutScreenPickupAddress,
           value: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -336,26 +340,26 @@ class _Where extends ConsumerWidget {
             ],
           ),
           action: IdButton.text(
-            label: 'Change',
+            label: context.l10n.checkoutScreenChange,
             onPressed: () => showAddressPicker(context),
           ),
         ),
         ReviewRow(
-          label: 'Pickup',
+          label: context.l10n.checkoutScreenPickup,
           value: Text(
             slotSummary(schedule.pickup!, today: schedule.today),
             style: t.body,
           ),
-          action: IdButton.text(label: 'Change', onPressed: changePickup),
+          action: IdButton.text(label: context.l10n.checkoutScreenChange, onPressed: changePickup),
         ),
         ReviewRow(
-          label: 'Delivery',
+          label: context.l10n.checkoutScreenDelivery,
           value: Text(
             slotSummary(schedule.delivery!, today: schedule.today),
             style: t.body,
           ),
           action: IdButton.text(
-            label: 'Change',
+            label: context.l10n.checkoutScreenChange,
             onPressed: () => showDeliverySheet(context),
           ),
         ),
@@ -366,11 +370,19 @@ class _Where extends ConsumerWidget {
 
 /// Quick phrases for the note. Only things that are about the pickup, never promises about how the
 /// clothes are handled: care requests are typed in the customer's own words.
+/// The phrase goes into the note in English (staff read it); the chip shows it in the customer's language.
 const _noteSuggestions = [
-  'Call before arriving',
-  'Leave with security',
-  "Don't ring the bell",
+  'Call before arriving', // l10n-ignore: sent in the note; shown via _suggestionLabel
+  'Leave with security', // l10n-ignore: sent in the note; shown via _suggestionLabel
+  "Don't ring the bell", // l10n-ignore: sent in the note; shown via _suggestionLabel
 ];
+
+String _suggestionLabel(AppLocalizations l10n, String phrase) => switch (phrase) {
+  'Call before arriving' => l10n.checkoutScreenCallBeforeArriving, // l10n-ignore: lookup key
+  'Leave with security' => l10n.checkoutScreenLeaveWithSecurity, // l10n-ignore: lookup key
+  "Don't ring the bell" => l10n.checkoutScreenDontRingBell, // l10n-ignore: lookup key
+  _ => phrase,
+};
 
 /// An optional note for the pickup. It is sent as the order's `instructions` and shown to staff on
 /// the order page.
@@ -415,11 +427,11 @@ class _NoteState extends ConsumerState<_Note> {
       childrenPadding: const EdgeInsets.only(bottom: IdSpace.s4),
       shape: const Border(),
       collapsedShape: const Border(),
-      title: Text('Note for your pickup (optional)', style: context.text.title),
+      title: Text(context.l10n.checkoutScreenNoteTitle, style: context.text.title),
       subtitle:
           ref.watch(checkoutProvider.select((s) => s.instructions.isNotEmpty))
           ? Text(
-              'Note added',
+              context.l10n.checkoutScreenNoteAdded,
               style: context.text.caption.copyWith(
                 color: context.colors.textMuted,
               ),
@@ -428,9 +440,9 @@ class _NoteState extends ConsumerState<_Note> {
       children: [
         IdTextField(
           key: const PageStorageKey('pickup-note-input'),
-          label: 'Pickup note',
-          hint: 'e.g. Call before arriving',
-          help: 'IronDost sees this with your order.',
+          label: context.l10n.checkoutScreenNoteLabel,
+          hint: context.l10n.checkoutScreenNoteHint,
+          help: context.l10n.checkoutScreenNoteHelp,
           controller: _controller,
           enabled: !placing,
           minLines: 2,
@@ -447,7 +459,7 @@ class _NoteState extends ConsumerState<_Note> {
           children: [
             for (final phrase in _noteSuggestions)
               _Suggestion(
-                label: phrase,
+                label: _suggestionLabel(context.l10n, phrase),
                 onTap: placing ? null : () => _add(phrase),
               ),
           ],
@@ -469,7 +481,7 @@ class _Suggestion extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: 'Add "$label" to the note',
+      label: context.l10n.checkoutScreenAddToNote(label),
       excludeSemantics: true,
       enabled: onTap != null,
       child: Material(
@@ -532,7 +544,7 @@ class _NotServed extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                "We're not in ${address.area ?? address.city} yet. Choose another address to book.",
+                context.l10n.checkoutScreenNotServed(address.area ?? address.city),
                 style: t.body,
               ),
             ),
@@ -557,11 +569,11 @@ class _QuoteFailure extends StatelessWidget {
           const SizedBox(width: IdSpace.s3),
           Expanded(
             child: Text(
-              "Couldn't work out the total. Check your connection.",
+              context.l10n.checkoutScreenQuoteFailed,
               style: context.text.body,
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Try again')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonTryAgain)),
         ],
       ),
     );
@@ -597,11 +609,14 @@ class _Footer extends StatelessWidget {
     final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final methods = [
-      ChoiceCard(dense: true, title: 'Pay online', selected: online, onTap: () => onChooseMethod(PaymentMethod.online)),
-      ChoiceCard(dense: true, title: 'Cash on delivery', selected: !online, onTap: () => onChooseMethod(PaymentMethod.cod)),
+      ChoiceCard(dense: true, title: context.l10n.checkoutScreenPayOnline, selected: online, onTap: () => onChooseMethod(PaymentMethod.online)),
+      ChoiceCard(dense: true, title: context.l10n.checkoutScreenCashOnDelivery, selected: !online, onTap: () => onChooseMethod(PaymentMethod.cod)),
     ];
-    final amount = totalPaise == null ? '' : ' ${rupees(totalPaise!)}';
-    final label = online ? 'Pay$amount' : 'Place order$amount';
+    final l10n = context.l10n;
+    final amount = totalPaise == null ? null : rupees(totalPaise!);
+    final label = online
+        ? (amount == null ? l10n.checkoutScreenPay : l10n.checkoutScreenPayAmount(amount))
+        : (amount == null ? l10n.checkoutScreenPlaceOrder : l10n.checkoutScreenPlaceOrderAmount(amount));
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.surface,
@@ -625,8 +640,8 @@ class _Footer extends StatelessWidget {
                   liveRegion: true,
                   child: Text(
                     offline
-                        ? "You're offline. Nothing was charged. Check your connection and try again."
-                        : "Couldn't place your order. Nothing was charged. Please try again.",
+                        ? context.l10n.checkoutScreenOffline
+                        : context.l10n.checkoutScreenFailed,
                     style: t.caption.copyWith(color: c.danger),
                     textAlign: TextAlign.center,
                   ),
@@ -637,7 +652,7 @@ class _Footer extends StatelessWidget {
               if (!keyboardUp) ...[
                 Semantics(
                   header: true,
-                  child: Text('Pay with', style: t.labelSm),
+                  child: Text(context.l10n.checkoutScreenPayWith, style: t.labelSm),
                 ),
                 const SizedBox(height: IdSpace.s2),
                 if (stacked)
@@ -678,8 +693,8 @@ class _Footer extends StatelessWidget {
                   Flexible(
                     child: Text(
                       online
-                          ? 'Secure payment by Razorpay'
-                          : 'You pay in cash when your clothes are delivered',
+                          ? context.l10n.checkoutScreenSecureRazorpay
+                          : context.l10n.checkoutScreenCashNote,
                       style: t.caption.copyWith(color: c.textMuted),
                       textAlign: TextAlign.center,
                     ),
