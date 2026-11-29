@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/routes.dart';
 import '../../core/order_timeline.dart';
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/order_timeline.dart';
@@ -79,21 +80,21 @@ class StageActionButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (action) {
         StageAction.approvePrice => IdButton(
-            label: 'Review the new price',
+            label: context.l10n.orderStageReviewPrice,
             icon: LucideIcons.badgeIndianRupee,
             onPressed: () => showPriceApproval(context, order),
           ),
         // Orders cannot be edited after booking, so the note goes to the team on WhatsApp with the order number.
         StageAction.careNote => IdButton.tonal(
-            label: hasCareNote(order) ? 'Add to your care note' : 'Add a care note',
+            label: hasCareNote(order) ? context.l10n.orderStageAddToCareNote : context.l10n.orderStageAddCareNote,
             icon: LucideIcons.notebookPen,
             onPressed: () {
               final support = Support.of(ref);
-              Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: '${order.orderNumber} care note');
+              Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: '${order.orderNumber} care note'); // l10n-ignore: WhatsApp text for the support team, English like the rest of Support's message
             },
           ),
         StageAction.reportIssue => IdButton.outline(
-            label: 'Report an issue',
+            label: context.l10n.orderStageReportIssue,
             icon: LucideIcons.messageSquareWarning,
             onPressed: () => context.push(Routes.report(order.id)),
           ),

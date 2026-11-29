@@ -26,9 +26,12 @@ List<String> findHardcodedStrings(List<String> dirs) {
   final found = <String>[];
   for (final dir in dirs) {
     final root = Directory(dir);
-    if (!root.existsSync()) continue;
-    final files = root.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart') && !f.path.endsWith('.g.dart')).toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
+    final files = FileSystemEntity.isFileSync(dir)
+        ? [File(dir)]
+        : root.existsSync()
+            ? (root.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart') && !f.path.endsWith('.g.dart')).toList()
+              ..sort((a, b) => a.path.compareTo(b.path)))
+            : <File>[];
     for (final file in files) {
       final path = file.path.replaceAll(r'\', '/');
       if (_skipFiles.any(path.endsWith)) continue;

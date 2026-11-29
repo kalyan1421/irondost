@@ -7,16 +7,26 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/slot_picker.dart';
+import '../../l10n/l10n.dart';
 import 'order_repository.dart';
 import 'orders_list.dart';
 
 /// Why customers cancel, as the design lists them. Optional: the order can be cancelled without one.
+/// These English words are what the API stores (the team reads them); the sheet shows [cancelReasonLabel].
 const cancelReasons = [
-  "I won't be at home",
-  'I booked by mistake',
-  "The time doesn't suit me",
-  'Something else',
+  "I won't be at home", // l10n-ignore: sent to the API; shown via cancelReasonLabel
+  'I booked by mistake', // l10n-ignore: sent to the API; shown via cancelReasonLabel
+  "The time doesn't suit me", // l10n-ignore: sent to the API; shown via cancelReasonLabel
+  'Something else', // l10n-ignore: sent to the API; shown via cancelReasonLabel
 ];
+
+/// [cancelReasons][index] in the language on screen.
+String cancelReasonLabel(AppLocalizations l10n, int index) => [
+  l10n.cancelOrderReasonNotHome,
+  l10n.cancelOrderReasonMistake,
+  l10n.cancelOrderReasonTime,
+  l10n.cancelOrderReasonOther,
+][index];
 
 /// Whether an order can still be cancelled by the customer: until the clothes are picked up.
 bool canCancel(OrderDto o) =>
@@ -25,12 +35,12 @@ bool canCancel(OrderDto o) =>
 /// Why a cancel did not go through, in words for the customer.
 String cancelFailureText(ApiFailure e) {
   if (e.isConnectivity) {
-    return "You're offline. Nothing was cancelled. Check your connection and try again.";
+    return appStrings.cancelOrderErrorOffline;
   }
   if (e.code == 'INVALID_TRANSITION') {
-    return 'Your clothes have already been picked up, so this order can no longer be cancelled. Call us if you need help.';
+    return appStrings.cancelOrderErrorPickedUp;
   }
-  return "Couldn't cancel the order. Please try again.";
+  return appStrings.cancelOrderErrorGeneric;
 }
 
 /// "Cancel this order?" Resolves true once the order is cancelled.
@@ -86,6 +96,7 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
     final t = context.text;
     final o = widget.order;
     final paid = o.paidPaise > 0;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -101,17 +112,17 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
           children: [
             Semantics(
               header: true,
-              child: Text('Cancel this order?', style: t.titleLg),
+              child: Text(l10n.cancelOrderTitle, style: t.titleLg),
             ),
             const SizedBox(height: IdSpace.s1),
             Text(
-              'Tell us why (optional). It helps us improve.',
+              l10n.cancelOrderSubtitle,
               style: t.bodyLg.copyWith(color: c.textMuted),
             ),
             const SizedBox(height: IdSpace.s4),
-            for (final reason in cancelReasons) ...[
+            for (final (i, reason) in cancelReasons.indexed) ...[
               ReasonTile(
-                label: reason,
+                label: cancelReasonLabel(l10n, i),
                 selected: _reason == reason,
                 onTap: _cancelling
                     ? null
@@ -140,8 +151,8 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
                   Expanded(
                     child: Text(
                       paid
-                          ? 'You paid ${rupees(o.paidPaise)} online. After cancellation, contact support to confirm the refund status.'
-                          : "Nothing has been charged, so there's nothing to refund.",
+                          ? l10n.cancelOrderPaidNote(rupees(o.paidPaise))
+                          : l10n.cancelOrderNothingCharged,
                       style: t.body,
                     ),
                   ),
@@ -157,14 +168,14 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
             ],
             const SizedBox(height: IdSpace.s4),
             IdButton.danger(
-              label: 'Cancel order',
+              label: l10n.cancelOrderConfirm,
               expand: true,
               loading: _cancelling,
               onPressed: _cancel,
             ),
             const SizedBox(height: IdSpace.s2),
             IdButton.outline(
-              label: 'Keep order',
+              label: l10n.cancelOrderKeep,
               expand: true,
               onPressed: _cancelling
                   ? null

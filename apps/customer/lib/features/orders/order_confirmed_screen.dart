@@ -12,6 +12,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/numbered_steps.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../push/push_handler.dart';
 import 'order_repository.dart';
 
@@ -82,14 +83,14 @@ class OrderConfirmedScreen extends ConsumerWidget {
                                 header: true,
                                 liveRegion: true,
                                 child: Text(
-                                  'Pickup booked',
+                                  context.l10n.orderConfirmedTitle,
                                   style: t.headline,
                                   textAlign: TextAlign.center,
                                 ),
                               ),
                               const SizedBox(height: IdSpace.s3),
                               Text(
-                                "${_when(order)} We'll tell you when they're on the way.",
+                                _when(context.l10n, order),
                                 style: t.bodyLg.copyWith(color: c.textMuted),
                                 textAlign: TextAlign.center,
                               ),
@@ -113,7 +114,7 @@ class OrderConfirmedScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     IdButton(
-                      label: 'Track order',
+                      label: context.l10n.orderConfirmedTrack,
                       onPressed: () => _leave(context, ref, () {
                         // The Orders tab underneath, so Back from the order lands somewhere sensible.
                         context.go(Routes.orders);
@@ -122,7 +123,7 @@ class OrderConfirmedScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: IdSpace.s1),
                     IdButton.text(
-                      label: 'Back to home',
+                      label: context.l10n.orderConfirmedBackHome,
                       onPressed: () =>
                           _leave(context, ref, () => context.go(Routes.home)),
                     ),
@@ -148,13 +149,15 @@ class OrderConfirmedScreen extends ConsumerWidget {
     if (context.mounted) go();
   }
 
-  /// "A partner will come today between 4 and 8 PM."
-  static String _when(OrderDto o) {
+  /// "A partner will come today between 4 and 8 PM. We'll tell you when they're on the way."
+  static String _when(AppLocalizations l10n, OrderDto o) {
     final today = istToday();
-    final day = o.pickupDate == today ? 'today' : 'on ${dayLong(o.pickupDate)}';
-    final window = windowFromLabel(o.pickupSlotLabel)
-        .replaceFirst(' – ', ' and ');
-    return 'A partner will come $day between $window.';
+    final hours = windowFromLabel(o.pickupSlotLabel);
+    final cut = hours.indexOf(' – ');
+    final window = cut < 0 ? hours : l10n.orderConfirmedWindow(hours.substring(0, cut), hours.substring(cut + 3));
+    return o.pickupDate == today
+        ? l10n.orderConfirmedWhenToday(window)
+        : l10n.orderConfirmedWhenDay(dayLong(o.pickupDate), window);
   }
 }
 
@@ -196,12 +199,12 @@ class _Summary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Kv(
-                  'Pickup',
+                  context.l10n.orderConfirmedPickup,
                   '${dayLong(order.pickupDate, today: today)}, ${windowFromLabel(order.pickupSlotLabel)}',
                 ),
                 const SizedBox(height: IdSpace.s3),
                 _Kv(
-                  'Delivery',
+                  context.l10n.orderConfirmedDelivery,
                   '${dayLong(order.deliveryDate, today: today)}, ${windowFromLabel(order.deliverySlotLabel)}',
                 ),
               ],
@@ -224,23 +227,23 @@ class _Summary extends StatelessWidget {
 class _NextSteps extends StatelessWidget {
   const _NextSteps();
 
-  static const _steps = [
-    ('Collected and counted', 'Your partner counts your clothes at pickup.'),
-    ('Ironed at our workshop', 'Track each step from the Orders tab.'),
-    ('Brought back to you', 'A partner delivers in the window you chose.'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final steps = [
+      (l10n.orderConfirmedStep1Title, l10n.orderConfirmedStep1Body),
+      (l10n.orderConfirmedStep2Title, l10n.orderConfirmedStep2Body),
+      (l10n.orderConfirmedStep3Title, l10n.orderConfirmedStep3Body),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           header: true,
-          child: Text('What happens next', style: context.text.title),
+          child: Text(l10n.orderConfirmedNextTitle, style: context.text.title),
         ),
         const SizedBox(height: IdSpace.s2),
-        const NumberedSteps(steps: _steps),
+        NumberedSteps(steps: steps),
       ],
     );
   }
@@ -279,16 +282,16 @@ class _PaymentChip extends StatelessWidget {
             c.successSoft,
             c.success,
             LucideIcons.check,
-            'Paid ${rupees(order.paidPaise)}',
+            context.l10n.orderConfirmedPaid(rupees(order.paidPaise)),
           )
         : cash
         ? (
             c.surfaceSoft,
             c.textMuted,
             null,
-            'Pay ${rupees(order.totalPaise)} at delivery',
+            context.l10n.orderConfirmedPayAtDelivery(rupees(order.totalPaise)),
           )
-        : (c.warningSoft, c.warning, null, 'Payment pending');
+        : (c.warningSoft, c.warning, null, context.l10n.orderConfirmedPaymentPending);
     return Container(
       constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsets.symmetric(

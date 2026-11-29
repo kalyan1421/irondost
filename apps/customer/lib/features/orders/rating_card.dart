@@ -11,6 +11,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import 'order_milestones.dart';
 import 'order_repository.dart';
 
@@ -44,14 +45,12 @@ const lowRating = 3;
 /// The report text a low rating starts with: "Rated 2★: collar still creased".
 String ratingReportText(int stars, String? comment) {
   final note = comment?.trim() ?? '';
-  return note.isEmpty ? 'Rated $stars★' : 'Rated $stars★: $note';
+  return note.isEmpty ? appStrings.ratingCardReport(stars) : appStrings.ratingCardReportWithNote(stars, note);
 }
 
 /// Report a problem for [orderId], prefilled as a quality complaint with [text].
 String reportAfterRating(String orderId, String text) =>
     '${Routes.report(orderId)}?category=QUALITY&text=${Uri.encodeQueryComponent(text)}';
-
-String _starWord(int n) => n == 1 ? '1 star' : '$n stars';
 
 /// "How did we do?": five stars and an optional comment for a delivered order. [focus] scrolls the card into view once
 /// (the delivered push opens the order with `?rate=1`).
@@ -103,9 +102,9 @@ class _RatingCardState extends ConsumerState<RatingCard> {
       setState(() {
         _saving = false;
         _error = switch (e.code) {
-          'RATING_CLOSED' => 'Ratings close 14 days after delivery.',
-          _ when e.isConnectivity => "You're offline. Check your connection and try again.",
-          _ => "Couldn't save your rating. Please try again.",
+          'RATING_CLOSED' => context.l10n.ratingCardErrorClosed,
+          _ when e.isConnectivity => context.l10n.ratingCardErrorOffline,
+          _ => context.l10n.ratingCardErrorSave,
         };
       });
       return;
@@ -117,10 +116,11 @@ class _RatingCardState extends ConsumerState<RatingCard> {
     });
     final router = GoRouter.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     ref.invalidate(orderProvider(order.id));
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(stars <= lowRating ? 'Thanks. Tell us what went wrong.' : 'Thanks for rating us!')));
+      ..showSnackBar(SnackBar(content: Text(stars <= lowRating ? l10n.ratingCardThanksLow : l10n.ratingCardThanks)));
     if (stars <= lowRating) {
       unawaited(router.push(reportAfterRating(order.id, ratingReportText(stars, comment))));
     } else {
@@ -132,6 +132,7 @@ class _RatingCardState extends ConsumerState<RatingCard> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
+    final l10n = context.l10n;
     // Until the order comes back with its rating (and the card goes), the card says it was saved.
     if (_saved) {
       return IdCard(
@@ -141,7 +142,7 @@ class _RatingCardState extends ConsumerState<RatingCard> {
             children: [
               Icon(LucideIcons.circleCheck, color: c.success),
               const SizedBox(width: IdSpace.s2),
-              Expanded(child: Text('Thanks for rating this order.', style: t.title)),
+              Expanded(child: Text(l10n.ratingCardSaved, style: t.title)),
             ],
           ),
         ),
@@ -151,15 +152,15 @@ class _RatingCardState extends ConsumerState<RatingCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text('How did we do?', style: t.title)),
-          Text('Rate this order. It helps us improve.', style: t.body.copyWith(color: c.textMuted)),
+          Semantics(header: true, child: Text(l10n.ratingCardTitle, style: t.title)),
+          Text(l10n.ratingCardSubtitle, style: t.body.copyWith(color: c.textMuted)),
           const SizedBox(height: IdSpace.s3),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var n = 1; n <= 5; n++)
                 IconButton(
-                  tooltip: 'Rate ${_starWord(n)}',
+                  tooltip: l10n.ratingCardRateTooltip(n),
                   isSelected: n <= _stars,
                   iconSize: 32,
                   onPressed: _saving ? null : () => setState(() => _stars = n),
@@ -178,11 +179,11 @@ class _RatingCardState extends ConsumerState<RatingCard> {
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: _stars <= lowRating ? 'What went wrong? (optional)' : 'Anything to add? (optional)',
+                labelText: _stars <= lowRating ? l10n.ratingCardCommentLow : l10n.ratingCardCommentHigh,
               ),
             ),
             const SizedBox(height: IdSpace.s2),
-            IdButton(label: 'Submit rating', expand: true, loading: _saving, onPressed: _saving ? null : _save),
+            IdButton(label: l10n.ratingCardSubmit, expand: true, loading: _saving, onPressed: _saving ? null : _save),
           ],
           if (_error != null) ...[
             const SizedBox(height: IdSpace.s2),
@@ -206,11 +207,11 @@ class RatedLine extends StatelessWidget {
     final t = context.text;
     final stars = rating.stars.toInt();
     return Semantics(
-      label: 'You rated this order ${_starWord(stars)}',
+      label: context.l10n.ratingCardRatedSemantics(stars),
       excludeSemantics: true,
       child: Row(
         children: [
-          Text('Your rating', style: t.bodyLg.copyWith(color: c.textMuted)),
+          Text(context.l10n.ratingCardYourRating, style: t.bodyLg.copyWith(color: c.textMuted)),
           const Spacer(),
           for (var n = 1; n <= 5; n++)
             Icon(n <= stars ? Icons.star_rounded : Icons.star_outline_rounded, size: IdSize.iconMd, color: n <= stars ? c.warning : c.textMuted),

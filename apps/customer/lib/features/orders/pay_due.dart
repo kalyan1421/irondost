@@ -11,16 +11,17 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/choice_card.dart';
 import '../../design/widgets/id_button.dart';
+import '../../l10n/l10n.dart';
 import 'order_repository.dart';
 import 'orders_list.dart';
 
 /// "Pay ₹180 for ID001042": what is still owed on an order, paid online now or left for cash at delivery.
 Future<void> showPayDueSheet(BuildContext context, OrderDto order) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _PayDueSheet(order: order),
-    );
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _PayDueSheet(order: order),
+);
 
 class _PayDueSheet extends ConsumerStatefulWidget {
   const _PayDueSheet({required this.order});
@@ -58,15 +59,16 @@ class _PayDueSheetState extends ConsumerState<_PayDueSheet> {
       refreshOrders(ref);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
+      final ok = context.l10n.payDueCashOk(rupees(order.amountDuePaise));
       Navigator.pop(context);
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('OK. Pay ${rupees(order.amountDuePaise)} in cash when your clothes are delivered.')));
+        ..showSnackBar(SnackBar(content: Text(ok)));
     } on ApiFailure catch (e) {
       if (mounted) {
         setState(() {
           _working = false;
-          _error = e.isConnectivity ? "You're offline. Please try again." : "Couldn't switch to cash on delivery. Please try again.";
+          _error = e.isConnectivity ? context.l10n.payDueErrorOffline : context.l10n.payDueErrorCash;
         });
       }
     }
@@ -78,6 +80,9 @@ class _PayDueSheetState extends ConsumerState<_PayDueSheet> {
     final t = context.text;
     final o = widget.order;
     final due = rupees(o.amountDuePaise);
+    final l10n = context.l10n;
+    final title = l10n.payDueTitle(due, o.orderNumber);
+    final at = title.indexOf(o.orderNumber);
     final delivery = keepWindowTogether('${dayLong(o.deliveryDate, today: istToday())}, ${windowFromLabel(o.deliverySlotLabel)}');
 
     return SafeArea(
@@ -89,36 +94,59 @@ class _PayDueSheetState extends ConsumerState<_PayDueSheet> {
           children: [
             Semantics(
               header: true,
-              child: Text.rich(TextSpan(text: 'Pay $due for ', children: [TextSpan(text: o.orderNumber, style: t.orderId.copyWith(fontSize: 18))]), style: t.titleLg),
+              child: Text.rich(
+                at < 0
+                    ? TextSpan(text: title)
+                    : TextSpan(
+                        text: title.substring(0, at),
+                        children: [
+                          TextSpan(text: o.orderNumber, style: t.orderId.copyWith(fontSize: 18)),
+                          if (at + o.orderNumber.length < title.length) TextSpan(text: title.substring(at + o.orderNumber.length)),
+                        ],
+                      ),
+                style: t.titleLg,
+              ),
             ),
             const SizedBox(height: IdSpace.s1),
-            Text(
-              '${piecesLabel(o)}. Delivery $delivery.',
-              style: t.bodyLg.copyWith(color: c.textMuted),
-            ),
+            Text(l10n.payDueSubtitle(piecesLabel(o), delivery), style: t.bodyLg.copyWith(color: c.textMuted)),
             const SizedBox(height: IdSpace.s4),
-            ChoiceCard(icon: LucideIcons.smartphone, title: 'Pay online now', description: 'UPI, cards and netbanking', selected: _online, onTap: _working ? () {} : () => setState(() => _online = true)),
+            ChoiceCard(
+              icon: LucideIcons.smartphone,
+              title: l10n.payDueOnlineTitle,
+              description: l10n.payDueOnlineBody,
+              selected: _online,
+              onTap: _working ? () {} : () => setState(() => _online = true),
+            ),
             const SizedBox(height: IdSpace.s2),
             ChoiceCard(
               icon: LucideIcons.banknote,
-              title: 'Cash at delivery',
-              description: 'Pay your partner when the clothes come back',
+              title: l10n.payDueCashTitle,
+              description: l10n.payDueCashBody,
               selected: !_online,
               onTap: _working ? () {} : () => setState(() => _online = false),
             ),
             if (_error != null) ...[
               const SizedBox(height: IdSpace.s3),
-              Semantics(liveRegion: true, child: Text(_error!, style: t.body.copyWith(color: c.danger))),
+              Semantics(
+                liveRegion: true,
+                child: Text(_error!, style: t.body.copyWith(color: c.danger)),
+              ),
             ],
             const SizedBox(height: IdSpace.s4),
-            IdButton(label: _online ? 'Pay $due' : 'Pay $due in cash at delivery', expand: true, loading: _working, onPressed: _go),
+            IdButton(label: _online ? l10n.payDuePayOnline(due) : l10n.payDuePayCash(due), expand: true, loading: _working, onPressed: _go),
             const SizedBox(height: IdSpace.s2),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(_online ? LucideIcons.shieldCheck : LucideIcons.banknote, size: IdSize.iconSm, color: c.textMuted),
                 const SizedBox(width: 6),
-                Flexible(child: Text(_online ? 'Secure payment by Razorpay' : 'You pay in cash when your clothes are delivered', style: t.caption.copyWith(color: c.textMuted), textAlign: TextAlign.center)),
+                Flexible(
+                  child: Text(
+                    _online ? l10n.payDueSecure : l10n.payDueCashNote,
+                    style: t.caption.copyWith(color: c.textMuted),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               ],
             ),
           ],
