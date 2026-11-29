@@ -1065,7 +1065,18 @@
     "/v1/admin/promotions": {
       "get": {
         "operationId": "AdminPromotionsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "includeRewards",
+            "required": false,
+            "in": "query",
+            "description": "Include referrers’ personal reward codes (newest 500)",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1086,6 +1097,7 @@
             "bearer": []
           }
         ],
+        "summary": "Promotions, newest first. Referrers' personal reward codes (one per delivered referral) are left out unless asked for,\nso the list stays short; GET /v1/admin/referrals shows them with their referral.",
         "tags": [
           "admin · promotions"
         ]
@@ -7932,6 +7944,13 @@
               "type": "string"
             }
           },
+          "photoKeys": {
+            "description": "Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "recordedAt": {
             "format": "date-time",
             "type": "string"
@@ -10181,7 +10200,12 @@
             "format": "date-time",
             "type": "string",
             "nullable": true,
-            "description": "Send later; leave empty to send now"
+            "description": "Send later; leave empty to send now. A time more than a minute in the past is refused (SCHEDULE_IN_PAST)."
+          },
+          "clientRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A new UUID per \"Send\" press. Retrying the same request with the same value returns the campaign it already created (nothing is sent twice)."
           },
           "phone": {
             "type": "string",
@@ -10253,7 +10277,12 @@
             "format": "date-time",
             "type": "string",
             "nullable": true,
-            "description": "Send later; leave empty to send now"
+            "description": "Send later; leave empty to send now. A time more than a minute in the past is refused (SCHEDULE_IN_PAST)."
+          },
+          "clientRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A new UUID per \"Send\" press. Retrying the same request with the same value returns the campaign it already created (nothing is sent twice)."
           }
         },
         "required": [
