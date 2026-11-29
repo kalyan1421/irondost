@@ -14,6 +14,9 @@ OrderIntakeDto _$OrderIntakeDtoFromJson(Map<String, dynamic> json) =>
           .map((e) => e as String)
           .toList(),
       recordedAt: DateTime.parse(json['recordedAt'] as String),
+      photoKeys: (json['photoKeys'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       recordedBy: json['recordedBy'] == null
           ? null
           : StaffRefDto.fromJson(json['recordedBy'] as Map<String, dynamic>),
@@ -24,6 +27,7 @@ Map<String, dynamic> _$OrderIntakeDtoToJson(OrderIntakeDto instance) =>
       'count': instance.count,
       'note': instance.note,
       'photoUrls': instance.photoUrls,
+      'photoKeys': instance.photoKeys,
       'recordedAt': instance.recordedAt.toIso8601String(),
       'recordedBy': instance.recordedBy,
     };

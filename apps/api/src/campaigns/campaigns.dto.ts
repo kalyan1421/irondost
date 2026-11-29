@@ -9,6 +9,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   Min,
@@ -87,13 +88,23 @@ export class CreateCampaignDto extends CampaignAudienceDto {
   @MaxLength(300)
   link?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, type: Date, description: 'Send later; leave empty to send now' })
+  @ApiPropertyOptional({ nullable: true, type: Date, description: 'Send later; leave empty to send now. A time more than a minute in the past is refused (SCHEDULE_IN_PAST).' })
   @IsOptional()
   @Transform(blankToNull)
   @ValidateIf((_, v) => v !== null)
   @Type(() => Date)
   @IsDate()
   scheduledAt?: Date | null;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'A new UUID per "Send" press. Retrying the same request with the same value returns the campaign it already created ' +
+      '(nothing is sent twice).',
+  })
+  @IsOptional()
+  @IsUUID()
+  clientRequestId?: string;
 }
 
 /** A one-off preview of the message to one customer's phone, before sending it to everyone. */

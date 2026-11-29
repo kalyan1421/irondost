@@ -15,6 +15,7 @@ class OrderIntakeDto {
     required this.note,
     required this.photoUrls,
     required this.recordedAt,
+    this.photoKeys,
     this.recordedBy,
   });
   
@@ -25,6 +26,9 @@ class OrderIntakeDto {
 
   /// Full-size photo URLs, oldest first.
   final List<String> photoUrls;
+
+  /// Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again.
+  final List<String>? photoKeys;
   final DateTime recordedAt;
 
   /// Staff member who recorded it. Admin view only.

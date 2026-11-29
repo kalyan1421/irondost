@@ -2,21 +2,21 @@ import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdo
 import { PgBoss } from 'pg-boss';
 import { APP_ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
-import { JobScheduler, type JobHandler, type ScheduleOptions } from './job-scheduler.js';
+import { JobScheduler, type JobHandler, type ScheduleOptions, type WorkerOptions } from './job-scheduler.js';
 
 /** pg-boss keeps jobs in the `pgboss` schema of the main database, so there is no Redis to run. */
 @Injectable()
 export class PgBossScheduler extends JobScheduler implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(PgBossScheduler.name);
-  private readonly handlers = new Map<string, JobHandler<object>>();
+  private readonly handlers = new Map<string, { handler: JobHandler<object>; options: WorkerOptions }>();
   private boss: PgBoss | null = null;
 
   constructor(@Inject(APP_ENV) private readonly env: Env) {
     super();
   }
 
-  register<T extends object>(queue: string, handler: JobHandler<T>): void {
-    this.handlers.set(queue, handler as JobHandler<object>);
+  register<T extends object>(queue: string, handler: JobHandler<T>, options: WorkerOptions = {}): void {
+    this.handlers.set(queue, { handler: handler as JobHandler<object>, options });
   }
 
   async onApplicationBootstrap(): Promise<void> {
@@ -27,9 +27,10 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
     const boss = new PgBoss({ connectionString: this.env.DATABASE_URL, schema: 'pgboss', max: this.env.DATABASE_POOL_MAX });
     boss.on('error', (err: unknown) => this.logger.error(`pg-boss: ${String(err)}`));
     await boss.start();
-    for (const [queue, handler] of this.handlers) {
+    for (const [queue, { handler, options }] of this.handlers) {
       await boss.createQueue(queue);
-      await boss.work<object>(queue, { pollingIntervalSeconds: this.env.JOBS_POLL_SECONDS }, async (jobs) => {
+      const pollingIntervalSeconds = Math.max(options.pollSeconds ?? 0, this.env.JOBS_POLL_SECONDS);
+      await boss.work<object>(queue, { pollingIntervalSeconds }, async (jobs) => {
         for (const job of jobs) await handler(job.data);
       });
     }

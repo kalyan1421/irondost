@@ -20,6 +20,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
+import { MaxCodePoints } from '../common/validators.js';
 import { customerPhone } from '../common/phone.js';
 import { fromDbDate } from '../common/time.js';
 import type { Order, OrderAdjustment, OrderCarePhoto, OrderEvent, OrderIntakePhoto, OrderItem, OrderRating, Payment, Refund, User } from '../generated/prisma/client.js';
@@ -166,7 +167,7 @@ export class RecordIntakeDto {
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @MaxLength(INTAKE_NOTE_MAX)
+  @MaxCodePoints(INTAKE_NOTE_MAX)
   note?: string;
 
   @ApiProperty({
@@ -487,6 +488,8 @@ export class OrderIntakeDto {
   @ApiProperty({ nullable: true, type: String }) note!: string | null;
   /** Full-size photo URLs, oldest first. */
   @ApiProperty({ type: [String] }) photoUrls!: string[];
+  /** Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again. */
+  @ApiPropertyOptional({ type: [String] }) photoKeys?: string[];
   @ApiProperty() recordedAt!: Date;
   /** Staff member who recorded it. Admin view only. */
   @ApiPropertyOptional({ type: StaffRefDto, nullable: true }) recordedBy?: StaffRefDto | null;
@@ -664,7 +667,12 @@ function toIntakeDto(o: OrderWithRelations, viewer: ActorKind): OrderIntakeDto |
     note: o.intakeNote,
     photoUrls: (o.intakePhotos ?? []).map((p) => intakePhotoUrl(p.key)),
     recordedAt: o.intakeAt,
-    ...(viewer === 'ADMIN' ? { recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null } : {}),
+    ...(viewer === 'ADMIN'
+      ? {
+          photoKeys: (o.intakePhotos ?? []).map((p) => p.key),
+          recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null,
+        }
+      : {}),
   };
 }
 
