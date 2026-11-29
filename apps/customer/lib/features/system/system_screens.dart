@@ -14,6 +14,7 @@ import '../../design/widgets/surfaces.dart';
 import '../auth/session.dart';
 import '../startup/startup.dart';
 import '../support/support.dart';
+import '../../l10n/l10n.dart';
 
 /// Shown while the app checks the API and the saved sign-in. If that takes a while (the API wakes slowly after a quiet
 /// spell), it says so instead of leaving a bare logo.
@@ -58,7 +59,7 @@ class _LaunchScreenState extends State<LaunchScreen> {
               child: Semantics(
                 liveRegion: true,
                 child: Text(
-                  'Getting things ready. The first open can take a minute.',
+                  context.l10n.systemScreensGettingReady,
                   textAlign: TextAlign.center,
                   style: context.text.body.copyWith(color: c.textMuted),
                 ),
@@ -96,10 +97,10 @@ class UnavailableScreen extends ConsumerWidget {
       body: offline
           ? StateView(
               icon: LucideIcons.wifiOff,
-              title: "You're offline",
-              body: 'Check your Wi-Fi or mobile data, then try again.',
+              title: context.l10n.systemScreensOfflineTitle,
+              body: context.l10n.systemScreensOfflineBody,
               primary: IdButton(
-                label: 'Try again',
+                label: context.l10n.commonTryAgain,
                 icon: LucideIcons.refreshCw,
                 loading: retrying,
                 expand: true,
@@ -109,17 +110,17 @@ class UnavailableScreen extends ConsumerWidget {
           : StateView(
               icon: LucideIcons.cloudOff,
               tone: StateTone.primary,
-              title: "We'll be right back",
-              body: "IronDost isn't responding right now. We can't check your order status. Please try again in a few minutes.",
+              title: context.l10n.systemScreensDownTitle,
+              body: context.l10n.systemScreensDownBody,
               primary: IdButton(
-                label: 'Try again',
+                label: context.l10n.commonTryAgain,
                 icon: LucideIcons.refreshCw,
                 loading: retrying,
                 expand: true,
                 onPressed: retry,
               ),
               secondary: IdButton.outline(
-                label: 'Call ${IndianPhone.display(Support.fallbackPhone)}',
+                label: context.l10n.systemScreensCall(IndianPhone.display(Support.fallbackPhone)),
                 icon: LucideIcons.phone,
                 expand: true,
                 onPressed: () => Support.dial(Support.fallbackPhone, context: context),
@@ -150,9 +151,9 @@ class UpdateScreen extends ConsumerWidget {
       }
       if (!opened && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Couldn’t open the update link. Contact support for help updating.',
+              context.l10n.systemScreensUpdateLinkFailed,
             ),
           ),
         );
@@ -164,18 +165,18 @@ class UpdateScreen extends ConsumerWidget {
       body: StateView(
         icon: LucideIcons.download,
         tone: StateTone.primary,
-        title: 'Update to continue',
-        body: version?.message ?? 'This version of IronDost is no longer supported. Install the latest version to continue.',
+        title: context.l10n.systemScreensUpdateTitle,
+        body: version?.message ?? context.l10n.systemScreensUpdateBody,
         caption: storeUrl == null
-            ? 'The update link is unavailable. Contact support for help.'
-            : 'You have ${startup!.installedVersion} · Latest is ${version!.latestVersion}',
+            ? context.l10n.systemScreensUpdateLinkUnavailable
+            : context.l10n.systemScreensVersions(startup!.installedVersion, version!.latestVersion),
         primary: IdButton(
-          label: 'Update now',
+          label: context.l10n.systemScreensUpdateNow,
           expand: true,
           onPressed: storeUrl == null ? null : openStore,
         ),
         secondary: IdButton.outline(
-          label: 'Contact support',
+          label: context.l10n.systemScreensContactSupport,
           expand: true,
           onPressed: () => Support.dial(Support.of(ref).phone, context: context),
         ),
@@ -196,10 +197,10 @@ class PausedScreen extends ConsumerWidget {
       body: StateView(
         icon: LucideIcons.circlePause,
         tone: StateTone.warning,
-        title: 'Your account is paused',
-        body: "You can't book pickups right now. Call or email us and we'll sort it out.",
+        title: context.l10n.systemScreensPausedTitle,
+        body: context.l10n.systemScreensPausedBody,
         primary: IdButton(
-          label: 'Call ${IndianPhone.display(support.phone)}',
+          label: context.l10n.systemScreensCall(IndianPhone.display(support.phone)),
           icon: LucideIcons.phone,
           expand: true,
           onPressed: () => Support.dial(support.phone, context: context, fallback: support),
@@ -207,13 +208,13 @@ class PausedScreen extends ConsumerWidget {
         secondary: support.email == null
             ? null
             : IdButton.outline(
-                label: 'Email support',
+                label: context.l10n.systemScreensEmailSupport,
                 icon: LucideIcons.mail,
                 expand: true,
                 onPressed: () => Support.mail(support.email!, context: context, fallback: support),
               ),
         tertiary: IdButton.text(
-          label: 'Log out',
+          label: context.l10n.systemScreensLogOut,
           expand: true,
           onPressed: () => ref.read(sessionProvider.notifier).signOut(),
         ),

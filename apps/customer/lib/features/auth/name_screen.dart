@@ -5,6 +5,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
+import '../../l10n/l10n.dart';
 import 'session.dart';
 
 /// Shown once after the first sign-in, until the customer has a name.
@@ -47,10 +48,10 @@ class _NameScreenState extends ConsumerState<NameScreen> {
     final email = _email.text.trim();
     setState(() {
       _nameError = name.length < 2
-          ? 'Enter your name, as your partner should call you.'
+          ? context.l10n.editProfileNameError
           : null;
       _emailError = email.isNotEmpty && !_emailPattern.hasMatch(email)
-          ? 'Enter a valid email, like you@example.com.'
+          ? context.l10n.editProfileEmailError
           : null;
     });
     if (_nameError != null || _emailError != null) return;
@@ -67,8 +68,8 @@ class _NameScreenState extends ConsumerState<NameScreen> {
         SnackBar(
           content: Text(
             failure.isConnectivity
-                ? "You're offline. Check your connection and try again."
-                : "We couldn't save that. Try again.",
+                ? context.l10n.accountOffline
+                : context.l10n.editProfileSaveFailed,
           ),
         ),
       );
@@ -97,7 +98,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                 child: Row(
                   children: [
                     Text(
-                      'Step 1 of 2',
+                      context.l10n.nameScreenStep,
                       style: t.caption.copyWith(color: c.textMuted),
                     ),
                     const SizedBox(width: IdSpace.s3),
@@ -127,18 +128,18 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                     Semantics(
                       header: true,
                       child: Text(
-                        'What should we call you?',
+                        context.l10n.nameScreenTitle,
                         style: t.headline,
                       ),
                     ),
                     const SizedBox(height: IdSpace.s2),
                     Text(
-                      'Your partner uses your name at pickup.',
+                      context.l10n.nameScreenSubtitle,
                       style: t.bodyLg.copyWith(color: c.textMuted),
                     ),
                     const SizedBox(height: 28),
                     IdTextField(
-                      label: 'Full name',
+                      label: context.l10n.editProfileFullName,
                       controller: _name,
                       error: _nameError,
                       autofocus: true,
@@ -148,10 +149,10 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                     ),
                     const SizedBox(height: IdSpace.s5),
                     IdTextField(
-                      label: 'Email (optional)',
+                      label: context.l10n.editProfileEmailLabel,
                       controller: _email,
-                      hint: 'you@example.com',
-                      help: 'For receipts. We never send marketing without asking.',
+                      hint: 'you@example.com', // l10n-ignore: example address
+                      help: context.l10n.nameScreenEmailHelp,
                       error: _emailError,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.done,
@@ -171,14 +172,14 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                 child: Column(
                   children: [
                     IdButton(
-                      label: 'Continue',
+                      label: context.l10n.commonContinue,
                       expand: true,
                       loading: _saving,
                       onPressed: _save,
                     ),
                     const SizedBox(height: IdSpace.s2),
                     IdButton.text(
-                      label: 'Use a different account',
+                      label: context.l10n.nameScreenDifferentAccount,
                       expand: true,
                       onPressed: _saving
                           ? null

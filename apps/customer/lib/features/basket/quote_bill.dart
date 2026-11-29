@@ -5,6 +5,7 @@ import '../../core/money.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../referral/referral.dart';
 
 /// The server's bill for a basket: items, discount, travel charge and what to pay. Dimmed while a new
@@ -66,7 +67,7 @@ class QuoteBill extends StatelessWidget {
       // First price still on its way.
       return IdCard(
         child: Semantics(
-          label: 'Working out the bill',
+          label: context.l10n.quoteBillWorkingOut,
           child: ExcludeSemantics(
             child: Column(
               children: [
@@ -98,15 +99,15 @@ class QuoteBill extends StatelessWidget {
       opacity: loading ? 0.5 : 1,
       child: IdCard(
         child: Semantics(
-          label: 'Bill, to pay ${rupees(q.totalPaise)}',
+          label: context.l10n.quoteBillSemantics(rupees(q.totalPaise)),
           child: Column(
             children: [
-              row(q.lines.every((l) => l.unit == ItemUnit.piece) ? 'Items ($pieces)' : 'Items', rupees(q.subtotalPaise)),
+              row(q.lines.every((l) => l.unit == ItemUnit.piece) ? context.l10n.quoteBillItemsCount(pieces) : context.l10n.quoteBillItems, rupees(q.subtotalPaise)),
               if (q.lines.any((l) => l.unit != ItemUnit.piece)) Text(quantitySummary(q.lines.map((l) => (l.unit, l.quantity))), style: t.caption),
               if (q.discountPaise > 0) ...[
                 const SizedBox(height: 10),
                 row(
-                  q.referralApplied ? "Friend's code applied" : (q.promoCode ?? 'Discount'),
+                  q.referralApplied ? context.l10n.quoteBillFriendCodeApplied : (q.promoCode ?? context.l10n.quoteBillDiscount),
                   '−${rupees(q.discountPaise)}',
                   color: c.success,
                   weight: FontWeight.w600,
@@ -114,7 +115,7 @@ class QuoteBill extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               row(
-                'Travel charge',
+                context.l10n.quoteBillTravelCharge,
                 travelChargeLabel(q.deliveryFeePaise),
                 color: c.textMuted,
               ),
@@ -127,7 +128,7 @@ class QuoteBill extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('To pay', style: t.titleLg),
+                    Flexible(child: Text(context.l10n.quoteBillToPay, style: t.titleLg)),
                     Text(
                       rupees(q.totalPaise),
                       style: t.titleLg.copyWith(fontFeatures: figures),
@@ -161,5 +162,5 @@ String? referralNote(QuoteDto q, String? referralCode, {QuoteDtoReferralError? r
   if (referralCode == null) return referralErrorText(rejection);
   if (q.referralApplied) return null;
   if (referralErrorText(q.referralError) case final error?) return error;
-  return "Your friend's code takes ₹50 off when your first order is ₹200 or more.";
+  return appStrings.quoteBillReferralNote;
 }

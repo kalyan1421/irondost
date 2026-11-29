@@ -10,6 +10,7 @@ import '../../data/api/export.dart';
 import '../theme.dart';
 import 'service_art.dart';
 import 'surfaces.dart';
+import '../../l10n/l10n.dart';
 
 /// An order in the list. Active orders show pickup and delivery windows and a Track (or Pay now)
 /// action; finished ones show what happened to the money and a Details action. A pickup whose window passed with
@@ -46,13 +47,14 @@ class OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
+    final l10n = context.l10n;
     final missed = pickupMissed(order);
     final reschedule = missed && order.canReschedule && onReschedule != null;
     final due = !_finished && !missed && canPayNow(order);
     final today = istToday();
 
     final summary = _finished
-        ? '${order.status == OrderStatus.cancelled ? 'Cancelled${order.pickedUpAt == null ? ' before pickup' : ''}' : itemsBrief(order)}'
+        ? '${order.status == OrderStatus.cancelled ? (order.pickedUpAt == null ? l10n.orderCardCancelledBeforePickup : l10n.orderCardCancelled) : itemsBrief(order)}'
               ' · ${istDayLabel((order.status == OrderStatus.cancelled ? order.cancelledAt : order.deliveredAt) ?? order.updatedAt)}'
         : itemsBrief(order);
     final statusLabel = orderStatusLabel(order);
@@ -91,10 +93,10 @@ class OrderCard extends StatelessWidget {
         children: [
           Text(
             reschedule
-                ? 'Pick a new time'
+                ? l10n.orderCardPickNewTime
                 : due && onPay != null
-                ? 'Pay now'
-                : (_finished || missed ? 'Details' : 'Track'),
+                ? l10n.orderCardPayNow
+                : (_finished || missed ? l10n.orderCardDetails : l10n.orderCardTrack),
           ),
           const SizedBox(width: 2),
           const Icon(LucideIcons.chevronRight, size: IdSize.iconSm),
@@ -174,18 +176,18 @@ class OrderCard extends StatelessWidget {
                   builder: (context) {
                     // The hours stay together: "11 AM – 4 PM" never splits as "11 AM – 4 / PM".
                     final pickup = order.pickedUpAt != null
-                        ? _Kv('Picked up', istDayLabel(order.pickedUpAt!))
+                        ? _Kv(l10n.orderCardPickedUp, istDayLabel(order.pickedUpAt!))
                         : _Kv(
-                            missed ? 'Pickup missed' : 'Pickup',
+                            missed ? l10n.orderCardPickupMissed : l10n.orderCardPickup,
                             keepWindowTogether('${dayLong(order.pickupDate, today: today)}, ${windowFromLabel(order.pickupSlotLabel)}'),
                           );
                     // A missed pickup's delivery date is no longer an estimate: it follows the new pickup.
                     final delivery = missed
-                        ? const _Kv('Delivery', 'After the new pickup')
+                        ? _Kv(l10n.orderCardDelivery, l10n.orderCardAfterNewPickup)
                         : _Kv(
                             deliveryEstimateMissed(order)
-                                ? 'Delivery estimate missed'
-                                : 'Delivery',
+                                ? l10n.orderCardDeliveryEstimateMissed
+                                : l10n.orderCardDelivery,
                             keepWindowTogether('${dayLong(order.deliveryDate, today: today)}, ${windowFromLabel(order.deliverySlotLabel)}'),
                           );
                     // Side by side until large text leaves each half too narrow to read, then one above the other.
@@ -225,7 +227,7 @@ class OrderCard extends StatelessWidget {
                       padding: const EdgeInsets.only(right: IdSpace.s3),
                     ),
                     icon: const Icon(LucideIcons.repeat, size: IdSize.iconSm),
-                    label: const Text('Book again'),
+                    label: Text(l10n.orderCardBookAgain),
                   ),
                   details,
                 ],
@@ -273,15 +275,15 @@ class _PaymentChip extends StatelessWidget {
     final c = context.colors;
     final paid = order.paymentStatus == PaymentStatus.paid;
     final (bg, fg, icon, text) = paid
-        ? (c.successSoft, c.success, LucideIcons.check, 'Paid')
+        ? (c.successSoft, c.success, LucideIcons.check, context.l10n.orderCardPaid)
         : due
         ? (
             c.warningSoft,
             c.warning,
             null,
-            '${rupees(order.amountDuePaise)} due',
+            context.l10n.orderCardDue(rupees(order.amountDuePaise)),
           )
-        : (c.surfaceSoft, c.textMuted, null, 'Pay at delivery');
+        : (c.surfaceSoft, c.textMuted, null, context.l10n.orderCardPayAtDelivery);
     return Container(
       constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

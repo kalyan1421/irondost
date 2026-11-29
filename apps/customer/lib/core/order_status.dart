@@ -1,4 +1,5 @@
 import '../data/api/export.dart';
+import '../l10n/l10n.dart';
 
 /// Chip tones from the design system's "Order status" page.
 enum StatusTone { info, accent, success, warning, neutral }
@@ -6,16 +7,16 @@ enum StatusTone { info, accent, success, warning, neutral }
 /// Customer-facing words for each API status. Internal dispatch steps are never mentioned.
 extension OrderStatusCopy on OrderStatus {
   String get customerLabel => switch (this) {
-        OrderStatus.pending => 'Booked',
-        OrderStatus.pickupAssigned => 'Partner assigned',
-        OrderStatus.pickedUp => 'Picked up',
-        OrderStatus.processing => 'Being cleaned',
-        OrderStatus.readyForDelivery => 'Checked and ready',
-        OrderStatus.deliveryAssigned => 'Out for delivery soon',
-        OrderStatus.outForDelivery => 'Out for delivery',
-        OrderStatus.delivered => 'Delivered',
-        OrderStatus.cancelled => 'Cancelled',
-        OrderStatus.$unknown => 'Updating',
+        OrderStatus.pending => appStrings.orderStatusBooked,
+        OrderStatus.pickupAssigned => appStrings.orderStatusPartnerAssigned,
+        OrderStatus.pickedUp => appStrings.orderStatusPickedUp,
+        OrderStatus.processing => appStrings.orderStatusBeingCleaned,
+        OrderStatus.readyForDelivery => appStrings.orderStatusCheckedAndReady,
+        OrderStatus.deliveryAssigned => appStrings.orderStatusOutForDeliverySoon,
+        OrderStatus.outForDelivery => appStrings.orderStatusOutForDelivery,
+        OrderStatus.delivered => appStrings.orderStatusDelivered,
+        OrderStatus.cancelled => appStrings.orderStatusCancelled,
+        OrderStatus.$unknown => appStrings.orderStatusUpdating,
       };
 
   StatusTone get tone => switch (this) {

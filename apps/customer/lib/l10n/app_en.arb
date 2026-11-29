@@ -1,0 +1,3910 @@
+{
+  "@@locale": "en",
+  "accountTitle": "Profile",
+  "@accountTitle": {
+    "description": "Title of the Account tab."
+  },
+  "accountNoMobile": "No mobile number yet",
+  "@accountNoMobile": {
+    "description": "Under the name on the Account tab when there is no phone and no email."
+  },
+  "accountEditProfile": "Edit profile",
+  "@accountEditProfile": {
+    "description": "Tooltip of the pencil button on the Account tab."
+  },
+  "accountSavedAddresses": "Saved addresses",
+  "accountNotifications": "Notifications",
+  "accountUnreadNew": "{count} new",
+  "@accountUnreadNew": {
+    "description": "Unread notifications count beside the Notifications row.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountNotificationSettings": "Notification settings",
+  "accountOffers": "Offers and codes",
+  "accountInvite": "Invite friends",
+  "accountInviteValue": "Give ₹50, get ₹50",
+  "@accountInviteValue": {
+    "description": "Referral reward beside the Invite friends row."
+  },
+  "accountReports": "Your reports",
+  "@accountReports": {
+    "description": "Account row: problems the customer reported about orders."
+  },
+  "accountHelp": "Help and support",
+  "accountLogOut": "Log out",
+  "@accountLogOut": {
+    "description": "Account row and the confirm button in the log-out sheet."
+  },
+  "accountDeleteAccount": "Delete account",
+  "@accountDeleteAccount": {
+    "description": "Account row that opens the delete-account sheet."
+  },
+  "accountLogOutTitle": "Log out of IronDost?",
+  "accountLogOutBody": "You'll need to sign in again to see your orders, and this phone stops getting order updates.",
+  "accountStaySignedIn": "Stay signed in",
+  "accountAddPhoneTitle": "Add mobile number",
+  "@accountAddPhoneTitle": {
+    "description": "Banner for Google sign-ins with no phone number."
+  },
+  "accountAddPhoneBody": "So the pickup partner can call you.",
+  "accountAddPhoneSemantics": "Add mobile number. So the pickup partner can call you.",
+  "@accountAddPhoneSemantics": {
+    "description": "Screen-reader label of the add-mobile banner: its title and line together."
+  },
+  "deleteAccountOffline": "You're offline. Your account has not been deleted. Check your connection and try again.",
+  "deleteAccountFailed": "Couldn't delete your account. It's still active. Please try again.",
+  "deleteAccountBlockedTitle": "Finish your orders first",
+  "@deleteAccountBlockedTitle": {
+    "description": "Delete-account sheet title when orders are still in progress."
+  },
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBlockedBody": "{count, plural, =1{You have 1 order in progress. You can delete your account once it's delivered or cancelled.} other{You have {count} orders in progress. You can delete your account once they're delivered or cancelled.}}",
+  "@deleteAccountBlockedBody": {
+    "description": "count = orders still in progress.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountBody": "This removes your name, phone number and addresses. Past orders stay in our records without your details.",
+  "deleteAccountEverywhere": "You'll be signed out on every device. This can't be undone.",
+  "deleteAccountViewOrders": "View orders",
+  "deleteAccountConfirm": "Delete account",
+  "@deleteAccountConfirm": {
+    "description": "Red confirm button in the delete-account sheet."
+  },
+  "deleteAccountKeep": "Keep my account",
+  "legalContentTerms": "Terms of service",
+  "@legalContentTerms": {
+    "description": "Account menu row; the policy itself stays in English."
+  },
+  "legalContentPrivacy": "Privacy policy",
+  "@legalContentPrivacy": {
+    "description": "Account menu row; the policy itself stays in English."
+  },
+  "legalContentCancellation": "Cancellation & refunds",
+  "@legalContentCancellation": {
+    "description": "Account menu row; the policy itself stays in English."
+  },
+  "editProfileNameError": "Enter your name, as your partner should call you.",
+  "@editProfileNameError": {
+    "description": "Error under the name field; 'partner' is the pickup partner."
+  },
+  "editProfileEmailError": "Enter a valid email, like you@example.com.",
+  "editProfileSaved": "Profile saved",
+  "accountOffline": "You're offline. Check your connection and try again.",
+  "@accountOffline": {
+    "description": "Used on the sign-in and profile screens when there is no connection."
+  },
+  "editProfileSaveFailed": "We couldn't save that. Try again.",
+  "editProfileTitle": "Edit profile",
+  "editProfileFullName": "Full name",
+  "editProfileEmailLabel": "Email (optional)",
+  "editProfileEmailHelp": "For receipts.",
+  "editProfileSaveChanges": "Save changes",
+  "editProfileMobileNumber": "Mobile number",
+  "editProfileNoPhone": "Not added yet. Your pickup partner calls this number, so it is needed before you book.",
+  "editProfilePartnerCalls": "Your pickup partner calls this number.",
+  "editProfileAddMobile": "Add mobile number",
+  "editProfileChangeMobile": "Change mobile number",
+  "editProfileLockedSemantics": "Mobile number, {phone}, cannot be changed",
+  "@editProfileLockedSemantics": {
+    "description": "Screen-reader label of the locked phone field. phone = the number as shown.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "editProfileLockedHelp": "Your number signs you in. Contact support to change it.",
+  "editProfileContactSupport": "Contact support",
+  "helpFaqReturnQ": "When will my clothes come back?",
+  "helpFaqReturnA": "You choose an available delivery window at checkout. Delivery slots allow at least {hours} hours after pickup.",
+  "@helpFaqReturnA": {
+    "description": "hours = minimum turnaround in hours (e.g. 20).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "helpFaqChangeQ": "Can I change or cancel a pickup?",
+  "helpFaqChangeA": "You can change the time or cancel in the app until your clothes are picked up: open the order and tap Change pickup time (up to two times) or Cancel order. After pickup, call us.",
+  "@helpFaqChangeA": {
+    "description": "Names the order screen's 'Change pickup time' and 'Cancel order' buttons; keep them matching those buttons."
+  },
+  "helpFaqDamageQ": "What if an item is damaged or missing?",
+  "helpFaqDamageA": "Tell us within 48 hours of delivery. Call or email with your order number and we'll look into it and offer a repair, a replacement or a refund.",
+  "helpFaqRefundQ": "How do refunds work?",
+  "helpFaqRefundA": "Contact support after cancellation or to report a service issue. Approved refunds go back to your original payment method, usually within 7–14 business days.",
+  "helpTitle": "Help and support",
+  "helpTalkToUs": "Talk to us",
+  "@helpTalkToUs": {
+    "description": "Section heading above WhatsApp / call / email."
+  },
+  "helpWhatsapp": "Chat on WhatsApp",
+  "helpWhatsappDetail": "Usually the quickest reply",
+  "helpCallUs": "Call us",
+  "helpEmailUs": "Email us",
+  "helpCommonQuestions": "Common questions",
+  "helpHowItWorks": "How it works",
+  "helpCancellation": "Cancellation and refunds",
+  "@helpCancellation": {
+    "description": "Help row that opens the cancellation policy (which stays English)."
+  },
+  "addressFormHome": "Home",
+  "@addressFormHome": {
+    "description": "Address label chip. The saved label value stays English; only the chip text changes."
+  },
+  "addressFormWork": "Work",
+  "@addressFormWork": {
+    "description": "Address label chip."
+  },
+  "addressFormOther": "Other",
+  "@addressFormOther": {
+    "description": "Address label chip; choosing it shows a field to name the address."
+  },
+  "addressFormHouseError": "Enter your flat or house number.",
+  "addressFormStreetError": "Enter your street or road.",
+  "addressFormCityError": "Enter your city.",
+  "addressFormStateError": "Enter your state.",
+  "addressFormPincodeError": "Enter a 6-digit PIN code.",
+  "addressFormLabelError": "Give this address a name, like Parents.",
+  "addressFormSavedTellMe": "Address saved. We'll get in touch when we start picking up from {place}.",
+  "@addressFormSavedTellMe": {
+    "description": "place = the area or city name of the address.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "addressFormSavedTellMeFailed": "Address saved. {problem} You can ask again from Home.",
+  "@addressFormSavedTellMeFailed": {
+    "description": "problem = a full sentence saying why the 'tell me' request failed. 'Home' is the Home tab.",
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "addressFormSaveRejected": "We couldn't save that address. Check the details and try again.",
+  "addressFormSomethingWrong": "Something went wrong. Please try again.",
+  "addressFormDeleteTitle": "Delete this address?",
+  "addressFormDeleteBody": "Past orders keep it. You can add it again any time.",
+  "addressFormDelete": "Delete address",
+  "addressFormKeep": "Keep address",
+  "addressFormDeleteFailed": "We couldn't delete that address. Try again.",
+  "addressFormEditTitle": "Edit address",
+  "addressFormDetailsTitle": "Address details",
+  "addressFormThisArea": "this area",
+  "@addressFormThisArea": {
+    "description": "Stands in for a place name when none is known: \"We're not in this area yet\"."
+  },
+  "addressFormHouseNo": "Flat or house number",
+  "addressFormBuilding": "Building or apartment",
+  "addressFormLandmark": "Landmark (optional)",
+  "addressFormLandmarkHelp": "Helps your partner find you faster.",
+  "addressFormIncomplete": "We couldn't read the full address. Fill in what's missing.",
+  "addressFormStreet": "Street or road",
+  "addressFormCity": "City",
+  "addressFormState": "State",
+  "addressFormPincode": "PIN code",
+  "addressFormSaveAs": "Save as",
+  "@addressFormSaveAs": {
+    "description": "Heading above the Home / Work / Other chips."
+  },
+  "addressFormNameThis": "Name this address",
+  "addressFormNameHint": "e.g. Parents",
+  "addressFormDefault": "Use as my default address",
+  "addressFormDefaultLocked": "This is your default pickup address. Choose another default from a different address.",
+  "addressFormSaveAddress": "Save address",
+  "addressFormPickupLocation": "Pickup location",
+  "addressFormChange": "Change",
+  "@addressFormChange": {
+    "description": "Button that goes back to the map to move the pin."
+  },
+  "addressFormNotHereYet": "We're not in {place} yet. {consent}",
+  "@addressFormNotHereYet": {
+    "description": "place = area/city name; consent = a full sentence about notifying the customer.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "consent": {
+        "type": "String"
+      }
+    }
+  },
+  "addressesTitle": "Saved addresses",
+  "addressesOffline": "You're offline. Check your connection.",
+  "addressesLoadFailed": "Couldn't load your addresses.",
+  "addressesAddNew": "Add new address",
+  "addressesPickUpFrom": "Pick up from",
+  "@addressesPickUpFrom": {
+    "description": "Title of the sheet on Home that picks which saved address to book from."
+  },
+  "mapPinTitle": "Pickup address",
+  "mapPinUseLocation": "Use my current location",
+  "mapPinSearchPlace": "Search for a place",
+  "@mapPinSearchPlace": {
+    "description": "Screen-reader label of the search box on the map."
+  },
+  "mapPinSearchHint": "Search area, street or building",
+  "mapPinStepOnboarding": "Step 2 of 2 · Pickup address",
+  "mapPinFinding": "Finding you…",
+  "mapPinWhere": "Where should we pick up?",
+  "mapPinServiceOff": "Location services are off on this phone.",
+  "mapPinBlocked": "Location is blocked for IronDost in Settings.",
+  "mapPinLocationOff": "Location is off, so search for your address instead.",
+  "mapPinTurnOn": "Turn on",
+  "@mapPinTurnOn": {
+    "description": "Button that opens the phone's location settings."
+  },
+  "mapPinIntro": "Search for your address or use your current location.",
+  "mapPinSearchAddress": "Search address",
+  "mapPinNotHereTitle": "We're not in {place} yet",
+  "@mapPinNotHereTitle": {
+    "description": "place = area/city name, or 'this area'.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "mapPinNotHereBody": "We can't pick up from here yet. Choose another location to book a pickup. You can still save this address for later.",
+  "mapPinChangeLocation": "Change location",
+  "mapPinTellMe": "Tell me when you're here",
+  "@mapPinTellMe": {
+    "description": "Asks IronDost to notify the customer when the service reaches this area."
+  },
+  "mapPinSaveForLater": "Save for later",
+  "mapPinMoveMap": "Move the map so the pin sits on your building.",
+  "mapPinSearchAgain": "Not the right place? Search again to change it.",
+  "mapPinConfirm": "Confirm location",
+  "placeSearchClear": "Clear",
+  "@placeSearchClear": {
+    "description": "Tooltip of the x button in the search box."
+  },
+  "placeSearchIdle": "Type at least 3 letters of your area, street or building.",
+  "placeSearchFailed": "Couldn’t search. Check your connection and try again.",
+  "placeSearchNoMatches": "No matches. Try the nearest street or landmark, then move the pin.",
+  "placeSelectedLocation": "Selected location",
+  "@placeSelectedLocation": {
+    "description": "Title of a picked map spot when no street or area name is known."
+  },
+  "welcomeHeadline": "Fresh clothes, back at your door.",
+  "welcomeBody": "Laundry washed in our own machines, plus ironing and dry cleaning. Picked up and delivered.",
+  "welcomeCareTitle": "Choose your pickup and delivery times.",
+  "welcomeCareBody": "Pay online or in cash at delivery.",
+  "welcomeGetStarted": "Get started",
+  "googleSignInUnavailable": "Google sign-in isn't available in this version yet. Use your mobile number instead.",
+  "googleSignInFailed": "We couldn't sign you in with Google. Try again, or use your mobile number.",
+  "googleSignInContinue": "Continue with Google",
+  "googleSignInOr": "or",
+  "@googleSignInOr": {
+    "description": "Small divider between signing in with a mobile number and with Google."
+  },
+  "phoneScreenInvalid": "Enter a 10-digit mobile number.",
+  "phoneScreenSendFailed": "We couldn't send a code. Try again in a minute.",
+  "phoneScreenTitle": "Enter your mobile number",
+  "phoneScreenSubtitle": "We'll send a 6-digit code to verify it.",
+  "phoneScreenHelp": "Your pickup partner will call this number if needed.",
+  "phoneScreenSendCode": "Send code",
+  "otpScreenStaff": "This number belongs to an IronDost staff account. Sign in with another number.",
+  "otpScreenLockedTitle": "Too many tries",
+  "otpScreenLockedBody": "To keep your account safe, we've paused codes for {phone}. You can ask for a new one in a little while.",
+  "@otpScreenLockedBody": {
+    "description": "phone = the number with +91.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpScreenDifferentNumber": "Use a different number",
+  "otpScreenIncorrect": "That code is incorrect. Check the SMS and try again.",
+  "otpScreenExpired": "This code has expired. Tap Resend code for a new one.",
+  "@otpScreenExpired": {
+    "description": "Names the 'Resend code' button (otpScreenResend)."
+  },
+  "otpScreenCheckFailed": "We couldn't check the code. Try again.",
+  "otpScreenTitle": "Enter the code",
+  "otpScreenSentTo": "Sent by SMS to {phone}.",
+  "@otpScreenSentTo": {
+    "description": "phone = the number with +91. A 'Change' button follows.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpScreenChange": "Change",
+  "@otpScreenChange": {
+    "description": "Button after 'Sent by SMS to …' that goes back to change the number."
+  },
+  "otpScreenCodeLabel": "6-digit code",
+  "otpScreenResend": "Resend code",
+  "otpScreenResendIn": "Resend code in {time}",
+  "@otpScreenResendIn": {
+    "description": "time = countdown like 0:42.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpScreenHintIos": "When the SMS arrives, tap the code above your keyboard.",
+  "otpScreenHintAndroid": "We fill the code in for you when the SMS arrives.",
+  "otpScreenVerify": "Verify",
+  "addPhoneSaveFailed": "We couldn't save your number. Try again.",
+  "addPhoneChangeTitle": "Change your mobile number",
+  "addPhoneAddTitle": "Add your mobile number",
+  "addPhoneSubtitle": "Your pickup partner calls this number if needed.",
+  "addPhoneSave": "Save number",
+  "nameScreenStep": "Step 1 of 2",
+  "nameScreenTitle": "What should we call you?",
+  "nameScreenSubtitle": "Your partner uses your name at pickup.",
+  "nameScreenEmailHelp": "For receipts. We never send marketing without asking.",
+  "nameScreenDifferentAccount": "Use a different account",
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsLoadFailed": "Couldn't load notifications",
+  "notificationsTryLater": "Please try again in a moment.",
+  "notificationsEmptyTitle": "You're all caught up",
+  "notificationsEmptyBody": "Updates on your orders and payments will appear here.",
+  "notificationsEarlier": "Earlier",
+  "@notificationsEarlier": {
+    "description": "Inbox section heading after 'Today'."
+  },
+  "notificationsLoadMoreFailed": "Couldn't load more. Try again",
+  "notificationsRowSemantics": "{state, select, unread{Unread. } other{}}{title}. {body}. {time}",
+  "@notificationsRowSemantics": {
+    "description": "Screen-reader label of an inbox row. state = 'unread' or 'read'; title/body come from the server; time is e.g. '2h ago'.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsLoading": "Loading notifications",
+  "notificationSettingsTitle": "Notification settings",
+  "notificationSettingsLoadFailed": "Couldn't load your settings",
+  "notificationSettingsLoading": "Loading your settings",
+  "notificationSettingsOffers": "Offers and news",
+  "notificationSettingsOffersDetail": "Discounts and new services.",
+  "notificationSettingsOrders": "Order updates (always on)",
+  "notificationSettingsOrdersDetail": "Pickup, delivery, payments and your reports. Needed to run your orders.",
+  "notificationSettingsAlwaysOn": "Always on",
+  "@notificationSettingsAlwaysOn": {
+    "description": "Screen-reader label of the lock icon on the order-updates row."
+  },
+  "notificationSettingsStopAll": "To stop all notifications, turn them off for IronDost in your phone's settings.",
+  "quotePromoNotFound": "We couldn't find that code. Check the spelling.",
+  "@quotePromoNotFound": {
+    "description": "Why a promo code did not apply."
+  },
+  "quotePromoExpired": "This code has expired.",
+  "quotePromoLimitReached": "You've already used this code.",
+  "quotePromoBelowMin": "Your basket is below the minimum for this code.",
+  "quotePromoAddMore": "Add {amount} more to use this code.",
+  "@quotePromoAddMore": {
+    "description": "amount: rupees still missing, e.g. ₹40.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "quotePromoUnusable": "This code can't be used right now.",
+  "quoteBillWorkingOut": "Working out the bill",
+  "@quoteBillWorkingOut": {
+    "description": "Screen-reader label while the first price loads."
+  },
+  "quoteBillSemantics": "Bill, to pay {amount}",
+  "@quoteBillSemantics": {
+    "description": "Screen-reader label of the bill card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteBillItemsCount": "Items ({count})",
+  "@quoteBillItemsCount": {
+    "description": "Bill line: items and the number of pieces.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quoteBillItems": "Items",
+  "@quoteBillItems": {
+    "description": "Bill line when the basket has pairs, sets or kg."
+  },
+  "quoteBillFriendCodeApplied": "Friend's code applied",
+  "@quoteBillFriendCodeApplied": {
+    "description": "Bill line for the referral discount."
+  },
+  "quoteBillDiscount": "Discount",
+  "quoteBillTravelCharge": "Travel charge",
+  "@quoteBillTravelCharge": {
+    "description": "Bill line: the pickup and delivery fee."
+  },
+  "quoteBillToPay": "To pay",
+  "@quoteBillToPay": {
+    "description": "Bill total line."
+  },
+  "quoteBillReferralNote": "Your friend's code takes ₹50 off when your first order is ₹200 or more.",
+  "@quoteBillReferralNote": {
+    "description": "Under the bill when the friend's code did not apply yet."
+  },
+  "promoSheetEnterCode": "Enter a code.",
+  "promoSheetOffline": "You're offline. Check your connection and try again.",
+  "promoSheetCheckFailed": "Couldn't check the code. Please try again.",
+  "promoSheetTitle": "Apply a code",
+  "@promoSheetTitle": {
+    "description": "Title of the promo code sheet."
+  },
+  "promoSheetFieldLabel": "Promo code",
+  "promoSheetApply": "Apply",
+  "@promoSheetApply": {
+    "description": "Short button that applies a promo code."
+  },
+  "promoSheetRemove": "Remove {code}",
+  "@promoSheetRemove": {
+    "description": "code: the promo code applied, e.g. WELCOME50.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "promoSheetAvailable": "Available for you",
+  "@promoSheetAvailable": {
+    "description": "Header over the list of running offers."
+  },
+  "promoSheetAddMore": "Add {amount} more to use this",
+  "@promoSheetAddMore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenTitle": "Basket",
+  "basketScreenFinalAmountNote": "The final amount changes only if the count differs at pickup.",
+  "basketScreenFreeTravelHint": "Add {amount} more of clothes and travel is free.",
+  "@basketScreenFreeTravelHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenAddMoreItems": "Add more items",
+  "basketScreenRemoved": "Removed {name}",
+  "@basketScreenRemoved": {
+    "description": "Snackbar after the last piece of an item is removed. name: item name from the price list.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenUndo": "Undo",
+  "@basketScreenUndo": {
+    "description": "Snackbar action that puts the item back."
+  },
+  "basketScreenApplyPromo": "Apply a promo code",
+  "basketScreenChange": "Change",
+  "@basketScreenChange": {
+    "description": "Button that opens the promo code sheet again."
+  },
+  "basketScreenPromoApplied": "{code} applied. You save {amount}.",
+  "@basketScreenPromoApplied": {
+    "description": "code is shown in bold.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenPromoChecking": "{code} · checking…",
+  "@basketScreenPromoChecking": {
+    "description": "code is shown in bold.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenMinOrder": "Add {amount} more to book. The minimum order is {minimum}.",
+  "@basketScreenMinOrder": {
+    "description": "amount is shown in bold.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenQuoteFailed": "Couldn't work out the total. Check your connection.",
+  "basketScreenAddMore": "Add {amount} more",
+  "@basketScreenAddMore": {
+    "description": "Footer button while under the minimum order.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenChoosePickupTime": "Choose pickup time",
+  "basketScreenTotalUnknown": "Total not known yet",
+  "@basketScreenTotalUnknown": {
+    "description": "Screen-reader label."
+  },
+  "basketScreenTotalSemantics": "Total {amount}",
+  "@basketScreenTotalSemantics": {
+    "description": "Screen-reader label.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "basketScreenTotal": "Total",
+  "basketScreenEmptyTitle": "Your basket is empty",
+  "basketScreenEmptyBody": "Add the clothes you want ironed, washed or dry-cleaned. A rough count is fine.",
+  "basketScreenChooseItems": "Choose items",
+  "careNoteStainOnGarment": "Stain on a garment",
+  "@careNoteStainOnGarment": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteDelicateFabric": "Delicate fabric",
+  "@careNoteDelicateFabric": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteEmbroidery": "Embroidery or beadwork",
+  "@careNoteEmbroidery": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteColourMayRun": "Colour may run",
+  "@careNoteColourMayRun": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteColoursMayRun": "Colours may run",
+  "@careNoteColoursMayRun": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteWashSeparately": "Wash separately",
+  "@careNoteWashSeparately": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteWashWhitesSeparately": "Wash whites separately",
+  "@careNoteWashWhitesSeparately": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteNoSoftener": "No fabric softener",
+  "@careNoteNoSoftener": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteGentleWash": "Gentle wash",
+  "@careNoteGentleWash": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteHeavilySoiled": "Heavily soiled",
+  "@careNoteHeavilySoiled": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteStarch": "Starch",
+  "@careNoteStarch": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNoteFoldNoHang": "Fold, do not hang",
+  "@careNoteFoldNoHang": {
+    "description": "Care note prompt chip. Tapping it adds the English phrase to the note, for the workshop."
+  },
+  "careNotePhotosOpenFailed": "Could not open your photos. You can still book without a photo.",
+  "careNotePhotoTooBig": "That photo is bigger than 8 MB. Choose a smaller one.",
+  "careNotePhotoRejected": "That photo could not be added. Choose another, or book without one.",
+  "careNoteUploadOffline": "You're offline. Your photo is kept here. Reconnect, then try the upload again.",
+  "careNoteUploadFailed": "The photo did not upload. Try again, or remove it.",
+  "careNotePhotosRefused": "We couldn't use your photos, so they were taken off. Add them again if you still want them with this order.",
+  "careNoteSectionTitle": "Anything we should know about your clothes?",
+  "careNoteSectionIntro": "This is for the team who clean them. The pickup note below is for your pickup partner.",
+  "careNoteSectionAddPhrase": "Add \"{phrase}\" to the care note",
+  "@careNoteSectionAddPhrase": {
+    "description": "Screen-reader label of a prompt chip.",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "careNoteSectionLabel": "Care note",
+  "careNoteSectionHint": "e.g. Red silk saree, stain on the sleeve",
+  "careNoteSectionPhotosHeader": "Photos (optional, up to {max})",
+  "@careNoteSectionPhotosHeader": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "careNoteSectionAddPhotos": "Add photos",
+  "careNoteSectionAddMorePhotos": "Add more photos",
+  "careNoteSectionUploading": "Uploading your photo…",
+  "careNoteSectionRetryUpload": "Try the upload again",
+  "careNoteSectionUploadOrRemove": "Upload or remove this photo to book.",
+  "careNoteSectionStainDisclaimer": "We will try to remove stains but cannot promise it.",
+  "careNoteSectionPhoto": "Photo {number}",
+  "@careNoteSectionPhoto": {
+    "description": "Screen-reader label of a photo tile.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "careNoteSectionPhotoNotSent": "Photo {number}, not sent yet",
+  "@careNoteSectionPhotoNotSent": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "careNoteSectionRemove": "Remove {label}",
+  "@careNoteSectionRemove": {
+    "description": "Tooltip on the x of a photo tile. label: \"Photo 1\" etc.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutScreenSlotClosedTitle": "That time just closed",
+  "checkoutScreenSlotClosedBody": "That pickup or delivery time isn't available any more. Pick another time. Your basket and code are kept, and you haven't been charged.",
+  "checkoutScreenPickAnotherTime": "Pick another time",
+  "checkoutScreenSlotFullTitle": "That pickup time just filled up",
+  "checkoutScreenSlotFullBody": "Someone else booked the last place. Pick another time. Your basket and code are kept, and you haven't been charged.",
+  "checkoutScreenNotServedTitle": "We're not in {area} yet",
+  "@checkoutScreenNotServedTitle": {
+    "description": "area: the address's area or city name.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutScreenNotServedTitleNoArea": "We're not in this area yet",
+  "checkoutScreenNotServedBody": "Choose another address to book. You have not been charged.",
+  "checkoutScreenChooseAnotherAddress": "Choose another address",
+  "checkoutScreenItemsGoneTitle": "Some items are no longer available",
+  "checkoutScreenItemsGoneBody": "We've taken them out of your basket. Have a look before you book. You haven't been charged.",
+  "checkoutScreenReviewBasket": "Review basket",
+  "checkoutScreenBasketChangedTitle": "Your basket changed",
+  "checkoutScreenBasketChangedBody": "A price or code isn't the same as before. Have a look at your basket. You haven't been charged.",
+  "checkoutScreenPausedTitle": "Your account is paused",
+  "checkoutScreenPausedBody": "We can't take new orders right now. Please contact IronDost support.",
+  "checkoutScreenPhotosRefusedTitle": "We couldn't use your photos",
+  "checkoutScreenPhotosRefusedBody": "We took them off your booking. Add them again, or book without them. You have not been charged.",
+  "checkoutScreenTitle": "Checkout",
+  "checkoutScreenEmptyTitle": "Your basket is empty",
+  "checkoutScreenEmptyBody": "Add something to book a pickup.",
+  "checkoutScreenChooseItems": "Choose items",
+  "checkoutScreenNoScheduleTitle": "Choose a pickup time first",
+  "checkoutScreenNoScheduleBody": "We'll show your address, bill and payment options after that.",
+  "checkoutScreenChoosePickupTime": "Choose pickup time",
+  "checkoutScreenEstimate": "Your estimate",
+  "@checkoutScreenEstimate": {
+    "description": "Header over the bill on checkout."
+  },
+  "checkoutScreenFinalCountNote": "Your partner confirms the final count at pickup.",
+  "checkoutScreenContactNumber": "Contact number",
+  "checkoutScreenAddNumberFirst": "Add a number before booking",
+  "checkoutScreenPartnerCalls": "Your pickup partner calls this number.",
+  "checkoutScreenAddContactNumber": "Add contact number",
+  "@checkoutScreenAddContactNumber": {
+    "description": "Screen-reader label of the row action."
+  },
+  "checkoutScreenChangeContactNumber": "Change contact number",
+  "@checkoutScreenChangeContactNumber": {
+    "description": "Screen-reader label of the row action."
+  },
+  "checkoutScreenAddNumber": "Add number",
+  "checkoutScreenChange": "Change",
+  "checkoutScreenPickupAddress": "Pickup address",
+  "checkoutScreenPickup": "Pickup",
+  "checkoutScreenDelivery": "Delivery",
+  "checkoutScreenCallBeforeArriving": "Call before arriving",
+  "@checkoutScreenCallBeforeArriving": {
+    "description": "Pickup note suggestion chip. Tapping it adds the English phrase to the note, for staff."
+  },
+  "checkoutScreenLeaveWithSecurity": "Leave with security",
+  "@checkoutScreenLeaveWithSecurity": {
+    "description": "Pickup note suggestion chip. Tapping it adds the English phrase to the note, for staff."
+  },
+  "checkoutScreenDontRingBell": "Don't ring the bell",
+  "@checkoutScreenDontRingBell": {
+    "description": "Pickup note suggestion chip. Tapping it adds the English phrase to the note, for staff."
+  },
+  "checkoutScreenNoteTitle": "Note for your pickup (optional)",
+  "checkoutScreenNoteAdded": "Note added",
+  "checkoutScreenNoteLabel": "Pickup note",
+  "checkoutScreenNoteHint": "e.g. Call before arriving",
+  "checkoutScreenNoteHelp": "IronDost sees this with your order.",
+  "checkoutScreenAddToNote": "Add \"{phrase}\" to the note",
+  "@checkoutScreenAddToNote": {
+    "description": "Screen-reader label of a suggestion chip.",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutScreenNotServed": "We're not in {area} yet. Choose another address to book.",
+  "@checkoutScreenNotServed": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutScreenQuoteFailed": "Couldn't work out the total. Check your connection.",
+  "checkoutScreenPayOnline": "Pay online",
+  "@checkoutScreenPayOnline": {
+    "description": "Payment method card (half width)."
+  },
+  "checkoutScreenCashOnDelivery": "Cash on delivery",
+  "@checkoutScreenCashOnDelivery": {
+    "description": "Payment method card (half width)."
+  },
+  "checkoutScreenPay": "Pay",
+  "checkoutScreenPayAmount": "Pay {amount}",
+  "@checkoutScreenPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutScreenPlaceOrder": "Place order",
+  "checkoutScreenPlaceOrderAmount": "Place order {amount}",
+  "@checkoutScreenPlaceOrderAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutScreenOffline": "You're offline. Nothing was charged. Check your connection and try again.",
+  "checkoutScreenFailed": "Couldn't place your order. Nothing was charged. Please try again.",
+  "checkoutScreenPayWith": "Pay with",
+  "checkoutScreenSecureRazorpay": "Secure payment by Razorpay",
+  "checkoutScreenCashNote": "You pay in cash when your clothes are delivered",
+  "scheduleAboutHours": "{hours, plural, =1{about 1 hour} other{about {hours} hours}}",
+  "@scheduleAboutHours": {
+    "description": "How long a service takes.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleEverythingTakes": "Everything takes {duration}. Delivery times start after that.",
+  "@scheduleEverythingTakes": {
+    "description": "duration: \"about 20 hours\".",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleServiceTakes": "{service} takes {duration}",
+  "@scheduleServiceTakes": {
+    "description": "First part of the turnaround note. service: category name from the server.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleServiceHours": "{service} {hours} hours",
+  "@scheduleServiceHours": {
+    "description": "Later parts of the turnaround note, joined with commas. service: category name, lower case.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleTurnaroundSummary": "{parts}. Delivery times start after the slowest service in your basket.",
+  "@scheduleTurnaroundSummary": {
+    "description": "parts: \"Ironing takes about 20 hours, laundry 48 hours\".",
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleTodayFullOrClosed": "Today's pickups are full or closed.",
+  "scheduleTodayClosed": "Today's pickups have closed.",
+  "scheduleScreenTitle": "Pickup and delivery",
+  "scheduleScreenWhenCollect": "When should we collect?",
+  "scheduleScreenWindowNote": "Your partner arrives within the window you pick.",
+  "scheduleScreenPickupDate": "Pickup date",
+  "scheduleScreenFull": "Full",
+  "@scheduleScreenFull": {
+    "description": "Tag on a pickup window with no places left."
+  },
+  "scheduleScreenClosed": "Closed",
+  "@scheduleScreenClosed": {
+    "description": "Tag on a pickup window that has closed."
+  },
+  "scheduleScreenDelivery": "Delivery",
+  "scheduleScreenListAnd": "{rest} and {last}",
+  "@scheduleScreenListAnd": {
+    "description": "Joins window names: \"Morning, Afternoon and Evening\". rest is already comma-joined.",
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenClosedToday": "{count, plural, =1{{names} is closed for today.} other{{names} are closed for today.}}",
+  "@scheduleScreenClosedToday": {
+    "description": "names: \"Morning and Afternoon\"; count: how many windows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenClosedOn": "{count, plural, =1{{names} is closed for {day}.} other{{names} are closed for {day}.}}",
+  "@scheduleScreenClosedOn": {
+    "description": "day: \"Sat 3 Oct\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenDayFull": "Every pickup time on {day} is full.",
+  "@scheduleScreenDayFull": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenDayNoneOpen": "No pickups are open on {day}.",
+  "@scheduleScreenDayNoneOpen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenCheckBack": "{what} We'll open more times soon. Please check back.",
+  "@scheduleScreenCheckBack": {
+    "description": "what: a sentence such as \"Today's pickups have closed.\"",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenEarliestIs": "{what} The earliest is {slot}.",
+  "@scheduleScreenEarliestIs": {
+    "description": "slot: \"Sat, 7 – 11 AM\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenPickEarliest": "Pick {day}, {window}",
+  "@scheduleScreenPickEarliest": {
+    "description": "Button. day: \"Tomorrow\" or \"Sat\"; window: \"7 – 11 AM\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenFindingDelivery": "Finding delivery times",
+  "@scheduleScreenFindingDelivery": {
+    "description": "Screen-reader label while loading."
+  },
+  "scheduleScreenDeliveryLoadFailed": "Couldn't load delivery times.",
+  "scheduleScreenNoDelivery": "No delivery times are open after that pickup. Try another pickup time.",
+  "scheduleScreenEarliestDelivery": "Earliest available delivery",
+  "scheduleScreenYourDelivery": "Your delivery choice",
+  "scheduleScreenChange": "Change",
+  "scheduleScreenOrderTakes": "This order takes {duration}, so earlier windows aren't available.",
+  "@scheduleScreenOrderTakes": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenBasketTakes": "Your basket takes {duration}, so earlier windows aren't available.",
+  "@scheduleScreenBasketTakes": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleScreenDeliveryTime": "Delivery time",
+  "scheduleScreenDeliveryDate": "Delivery date",
+  "scheduleScreenTooSoon": "Too soon",
+  "@scheduleScreenTooSoon": {
+    "description": "Tag on a delivery window before the turnaround allows."
+  },
+  "scheduleScreenLoading": "Loading pickup times",
+  "@scheduleScreenLoading": {
+    "description": "Screen-reader label while loading."
+  },
+  "scheduleScreenLoadFailed": "Couldn't load pickup times",
+  "scheduleScreenOffline": "You're offline. Check your connection and try again.",
+  "scheduleScreenTryLater": "Please try again in a moment.",
+  "scheduleScreenNothingOpenTitle": "No pickup times open right now",
+  "scheduleScreenNothingOpenBody": "We'll open more times soon. Call us if you need a pickup today.",
+  "scheduleScreenCall": "Call {phone}",
+  "@scheduleScreenCall": {
+    "description": "phone: support number, e.g. 79934 34932.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentScreenCashSnack": "OK. You'll pay in cash when your clothes are delivered.",
+  "paymentScreenCashFailed": "Couldn't switch to cash on delivery. Please try again.",
+  "paymentScreenSecureRazorpay": "Secure payment by Razorpay",
+  "paymentScreenOrder": "Order",
+  "paymentScreenAmount": "Amount",
+  "paymentScreenPreparingTitle": "Getting your payment ready",
+  "paymentScreenPreparingBody": "One moment. Please keep the app open.",
+  "paymentScreenInCheckoutTitle": "Complete your payment",
+  "paymentScreenInCheckoutBody": "Finish in the payment window. Please keep the app open.",
+  "paymentScreenConfirmingTitle": "Confirming your payment",
+  "paymentScreenConfirmingBody": "This takes a few seconds. Please keep the app open.",
+  "paymentScreenDeclinedTitle": "Payment didn't go through",
+  "paymentScreenDeclinedBody": "Your bank or Razorpay declined it. If money was debited, contact support before trying again.",
+  "paymentScreenCancelledTitle": "Payment cancelled",
+  "paymentScreenCancelledBody": "You closed the payment window. If money was debited, contact support.",
+  "paymentScreenOfflineTitle": "No connection",
+  "paymentScreenOfflineBody": "We couldn’t reach IronDost. Check your connection. If money was debited, contact support before trying again.",
+  "paymentScreenUnavailableTitle": "Online payment isn't available",
+  "paymentScreenUnavailableBody": "You can pay cash at delivery instead, or try again a little later.",
+  "paymentScreenOrderCancelledTitle": "This order was cancelled",
+  "paymentScreenOrderCancelledBody": "There's nothing to pay.",
+  "paymentScreenOtherTitle": "We couldn't confirm the payment",
+  "paymentScreenOtherBody": "If money was debited, contact support before trying again. You can try again or pay cash at delivery.",
+  "paymentScreenBackToOrder": "Back to order",
+  "paymentScreenBackToHome": "Back to home",
+  "paymentScreenTryAgainAmount": "Try again · {amount}",
+  "@paymentScreenTryAgainAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentScreenPayCash": "Pay cash at delivery instead",
+  "paymentScreenStillBookedToday": "Your pickup is still booked for today, {window}. Order {order}.",
+  "@paymentScreenStillBookedToday": {
+    "description": "window: \"4 – 8 PM\"; order: order number, shown in bold.",
+    "placeholders": {
+      "window": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentScreenStillBookedOn": "Your pickup is still booked for {day}, {window}. Order {order}.",
+  "@paymentScreenStillBookedOn": {
+    "description": "day: \"Sat 3 Oct\"; order shown in bold.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentScreenStillConfirmingTitle": "We're still confirming",
+  "paymentScreenStillConfirmingBody": "We haven’t confirmed this payment yet. Check again or contact support if it stays pending. Don’t pay again while we check.",
+  "paymentScreenCheckAgain": "Check again",
+  "paymentScreenGoToOrders": "Go to my orders",
+  "paymentReceiptScreenTitle": "Payment receipt",
+  "paymentReceiptScreenBackToOrder": "Back to order",
+  "paymentReceiptScreenCouldNotConfirm": "Couldn't confirm this payment",
+  "paymentReceiptScreenCheckOrderFirst": "Check the order before trying another payment.",
+  "paymentReceiptScreenCheckAgain": "Check again",
+  "paymentReceiptScreenChecking": "Checking payment",
+  "@paymentReceiptScreenChecking": {
+    "description": "Screen-reader label of the spinner."
+  },
+  "paymentReceiptScreenCheckPaymentTitle": "Check your order payment",
+  "paymentReceiptScreenRefundActivity": "This order has refund activity. Open the order for the current status.",
+  "paymentReceiptScreenStillDue": "{amount} is still due. This page does not confirm a completed payment.",
+  "@paymentReceiptScreenStillDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReceiptScreenFullyPaid": "Order fully paid",
+  "paymentReceiptScreenAmountPaid": "{amount} paid",
+  "@paymentReceiptScreenAmountPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReceiptScreenThanks": "Thanks! Order {order} is fully paid. Nothing to pay at the door.",
+  "@paymentReceiptScreenThanks": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReceiptScreenTotalReceived": "Total received: {amount}",
+  "@paymentReceiptScreenTotalReceived": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReceiptScreenCash": "Cash",
+  "paymentReceiptScreenOnline": "Online",
+  "razorpayCheckoutDescription": "Order {number}",
+  "@razorpayCheckoutDescription": {
+    "description": "Shown in the Razorpay payment window. number: order number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTryAgain": "Try again",
+  "@commonTryAgain": {
+    "description": "Button that retries a failed load or action."
+  },
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDone": "Done",
+  "commonClose": "Close",
+  "commonContinue": "Continue",
+  "commonAdd": "Add",
+  "commonEdit": "Edit",
+  "commonRemove": "Remove",
+  "commonBack": "Back",
+  "commonOk": "OK",
+  "commonYes": "Yes",
+  "commonNo": "No",
+  "commonToday": "Today",
+  "@commonToday": {
+    "description": "Date label: today."
+  },
+  "commonTomorrow": "Tomorrow",
+  "commonCheckConnection": "Check your connection and try again.",
+  "commonCouldNotSave": "Couldn't save. Check your connection and try again.",
+  "commonFree": "Free",
+  "@commonFree": {
+    "description": "A bill line with no charge, e.g. the travel charge."
+  },
+  "commonAm": "AM",
+  "@commonAm": {
+    "description": "Before noon, after a clock time: 7 AM."
+  },
+  "commonPm": "PM",
+  "@commonPm": {
+    "description": "After noon, after a clock time: 4 PM."
+  },
+  "languageTitle": "Language",
+  "@languageTitle": {
+    "description": "Account row and screen title for choosing the app language."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Always shown in English so English readers can find it."
+  },
+  "languageTelugu": "తెలుగు",
+  "@languageTelugu": {
+    "description": "Always shown in Telugu script so Telugu readers can find it."
+  },
+  "languageIntro": "Choose the language for the app. Order messages from our team, bills and policies stay in English for now.",
+  "languageCurrentEnglish": "English",
+  "@languageCurrentEnglish": {
+    "description": "The value shown on the Account row when English is in use."
+  },
+  "languageCurrentTelugu": "తెలుగు",
+  "homeScreenNotifications": "Notifications",
+  "@homeScreenNotifications": {
+    "description": "Tooltip on the Home bell button when nothing is unread."
+  },
+  "homeScreenNotificationsUnread": "Notifications, {count} unread",
+  "@homeScreenNotificationsUnread": {
+    "description": "Tooltip on the Home bell button with the unread count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeScreenAddressSemantics": "Pickup address {label}. Tap to change.",
+  "@homeScreenAddressSemantics": {
+    "description": "Screen reader label for the Home header address picker. label is the saved address name (Home, Work) or empty.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenPickupAndDelivery": "Pickup and delivery",
+  "@homeScreenPickupAndDelivery": {
+    "description": "Small caption above the selected address in the Home header."
+  },
+  "homeScreenAddAddress": "Add an address",
+  "@homeScreenAddAddress": {
+    "description": "Home header when no address is saved yet."
+  },
+  "homeScreenEverythingForClothes": "Everything for your clothes",
+  "@homeScreenEverythingForClothes": {
+    "description": "Home section heading above the four service tiles."
+  },
+  "homeScreenNotInAreaYet": "We’re not in {place} yet",
+  "@homeScreenNotInAreaYet": {
+    "description": "Home heading when the selected address is outside the service area. place is an area or city name.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenChooseAnotherAddress": "Choose another address to book a pickup.",
+  "homeScreenChangeAddress": "Change address",
+  "homeScreenCouldNotLoadActive": "Couldn’t load active orders.",
+  "homeScreenLoadingActive": "Loading active orders",
+  "@homeScreenLoadingActive": {
+    "description": "Screen reader label on the placeholder while active orders load."
+  },
+  "homeScreenMissedPickup": "Missed pickup",
+  "@homeScreenMissedPickup": {
+    "description": "Active order card title when the pickup window passed and nobody came."
+  },
+  "homeScreenWasDue": "Was due {when}",
+  "@homeScreenWasDue": {
+    "description": "Under 'Missed pickup'. when is a day and time window, e.g. 'Today, 10 AM – 12 PM'.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenPickupWhen": "Pickup · {when}",
+  "@homeScreenPickupWhen": {
+    "description": "Active order card: when the pickup is. when is a day and time window.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenDeliveryWhen": "Delivery · {when}",
+  "@homeScreenDeliveryWhen": {
+    "description": "Active order card: when the delivery is. when is a day and time window.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenDeliveryMissedWhen": "Delivery estimate missed · {when}",
+  "@homeScreenDeliveryMissedWhen": {
+    "description": "Active order card when the delivery estimate has passed. when is a day and time window.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenMissedPickupSemantics": "Missed pickup for order {orderNumber}. Pick a new time",
+  "@homeScreenMissedPickupSemantics": {
+    "description": "Screen reader label of the button on a missed-pickup order card.",
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenTrackOrderSemantics": "Track order {orderNumber}",
+  "@homeScreenTrackOrderSemantics": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenPickNewTime": "Pick a new time",
+  "@homeScreenPickNewTime": {
+    "description": "Button on a missed-pickup card: choose a new pickup time."
+  },
+  "homeScreenTrack": "Track",
+  "@homeScreenTrack": {
+    "description": "Button on the active order card that opens the order."
+  },
+  "homeScreenViewAllActive": "View all {count} active orders",
+  "@homeScreenViewAllActive": {
+    "description": "Shown only when there are 2 or more active orders.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeScreenRepeatLast": "{count, plural, =1{Repeat last order · 1 item} other{Repeat last order · {count} items}}",
+  "@homeScreenRepeatLast": {
+    "description": "Button that puts the last delivered order's items back in the basket.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeScreenSearchSemantics": "Search items and services",
+  "homeScreenSearchPrompt": "What needs freshening today?",
+  "@homeScreenSearchPrompt": {
+    "description": "Big search pill on Home; tapping it opens item search. One line only."
+  },
+  "homeScreenWashedAndIroned": "washed & ironed",
+  "@homeScreenWashedAndIroned": {
+    "description": "Under a big shirt price on the offer panel: the laundry shirt price."
+  },
+  "homeScreenPerShirt": "per shirt",
+  "@homeScreenPerShirt": {
+    "description": "Under a big shirt price on the offer panel: the ironing shirt price."
+  },
+  "homeScreenJustForYou": "just for you",
+  "@homeScreenJustForYou": {
+    "description": "Playful italic line on the Home offer panel."
+  },
+  "homeScreenUseCode": "USE\nCODE",
+  "@homeScreenUseCode": {
+    "description": "Two short stacked words beside the promo code on the Home offer panel. Keep the line break."
+  },
+  "homeScreenTermsApply": "*T&C apply",
+  "@homeScreenTermsApply": {
+    "description": "Footnote on the Home offer panel; the asterisk matches the one after the price."
+  },
+  "homeScreenPromoSemantics": "{title}. {terms}. Code {code}",
+  "@homeScreenPromoSemantics": {
+    "description": "Screen reader label of the Home offer panel. title comes from the server; terms is like 'Up to ₹100 · Min. order ₹299'.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "terms": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenPromoSemanticsShirt": "{title}. {terms}. Code {code}. Shirt {price}",
+  "@homeScreenPromoSemanticsShirt": {
+    "description": "As homeScreenPromoSemantics, with the shirt price shown on the panel.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "terms": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenOffersOn": "Offers on",
+  "@homeScreenOffersOn": {
+    "description": "Small eyebrow on the Laundry tile while an offer is running."
+  },
+  "homeScreenOwnMachines": "Own machines",
+  "@homeScreenOwnMachines": {
+    "description": "Small eyebrow on the Laundry tile: we wash in our own machines."
+  },
+  "homeScreenLaundry": "Laundry",
+  "@homeScreenLaundry": {
+    "description": "The Laundry service: Home tile title and the service under a popular price."
+  },
+  "homeScreenWashIronFold": "Wash & iron, fold",
+  "homeScreenAPiece": "{price} a piece",
+  "@homeScreenAPiece": {
+    "description": "Laundry tile price line, e.g. '₹25 a piece'.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenAtYourDoor": "At your door",
+  "@homeScreenAtYourDoor": {
+    "description": "Small eyebrow on the Carpets tile."
+  },
+  "homeScreenCarpets": "Carpets",
+  "homeScreenDeepClean": "Deep clean",
+  "homeScreenPressedAndNeat": "Pressed and neat",
+  "@homeScreenPressedAndNeat": {
+    "description": "Small eyebrow on the Ironing tile."
+  },
+  "homeScreenIroning": "Ironing",
+  "homeScreenShirtsTrousers": "Shirts, trousers",
+  "homeScreenShirtPrice": "Shirt {price}",
+  "@homeScreenShirtPrice": {
+    "description": "Ironing tile price line, e.g. 'Shirt ₹15'.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenSilkAndCotton": "Silk and cotton",
+  "@homeScreenSilkAndCotton": {
+    "description": "Small eyebrow on the Saree tile."
+  },
+  "homeScreenSaree": "Saree",
+  "homeScreenPartyWearToo": "Party wear too",
+  "homeScreenPopularPrices": "Popular prices",
+  "@homeScreenPopularPrices": {
+    "description": "Home section heading over four item prices."
+  },
+  "homeScreenFullRateCard": "Full rate card",
+  "@homeScreenFullRateCard": {
+    "description": "Link beside 'Popular prices' that opens the full price list."
+  },
+  "homeScreenDoorstepSemantics": "Book a pickup. Doorstep laundry, the price is shown first.",
+  "homeScreenDoorstepLaundry": "DOORSTEP LAUNDRY",
+  "@homeScreenDoorstepLaundry": {
+    "description": "Big all-caps banner heading on Home."
+  },
+  "homeScreenPriceShownFirst": "@ price shown first!",
+  "@homeScreenPriceShownFirst": {
+    "description": "Line under DOORSTEP LAUNDRY: you see the price before you book."
+  },
+  "homeScreenOpensExplanation": "Opens the full explanation",
+  "@homeScreenOpensExplanation": {
+    "description": "Screen reader hint on the How it works card."
+  },
+  "homeScreenHowItWorks": "How it works",
+  "homeScreenStepBook": "Book in the app",
+  "homeScreenStepPickUp": "We pick up at your door",
+  "homeScreenStepDelivered": "Delivered back, fresh",
+  "homeScreenMadeForHyderabad": "Made for Hyderabad homes",
+  "homeScreenPickupsAroundLbNagar": "Pickups around LB Nagar",
+  "@homeScreenPickupsAroundLbNagar": {
+    "description": "Footer line; LB Nagar is a Hyderabad locality."
+  },
+  "offerBannersUnavailable": "This offer link is unavailable. See Offers for current promotions.",
+  "offerBannersOffers": "Offers",
+  "@offerBannersOffers": {
+    "description": "Home section heading over the offer picture carousel."
+  },
+  "offerBannersViewAll": "View all",
+  "offerBannersOffer": "Offer",
+  "@offerBannersOffer": {
+    "description": "Screen reader name of an offer picture that has no title."
+  },
+  "offerBannersSlideSemantics": "{title}, {page} of {count}",
+  "@offerBannersSlideSemantics": {
+    "description": "Screen reader label of one offer picture in a carousel.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offerBannersPosition": "{page} of {count}",
+  "@offerBannersPosition": {
+    "description": "Carousel position under the offer pictures, e.g. '2 of 3'.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offerBannersViewOffer": "View offer",
+  "offerBannersPrevious": "Previous offer",
+  "offerBannersNext": "Next offer",
+  "firstPickupTitle": "Ready for your first pickup?",
+  "@firstPickupTitle": {
+    "description": "Home checklist card for a new customer."
+  },
+  "firstPickupAllSet": "All set. Book whenever you like.",
+  "firstPickupStepsToGo": "{count, plural, =1{1 step to go} other{{count} steps to go}}",
+  "@firstPickupStepsToGo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstPickupReady": "Ready for your first pickup",
+  "firstPickupProgress": "{done} of {total} ready for your first pickup",
+  "@firstPickupProgress": {
+    "description": "Compact checklist line, e.g. '3 of 4 ready for your first pickup'.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "firstPickupActionAddress": "Add address",
+  "@firstPickupActionAddress": {
+    "description": "Short button for the next checklist step."
+  },
+  "firstPickupActionNotifications": "Turn on",
+  "@firstPickupActionNotifications": {
+    "description": "Short button: turn on notifications."
+  },
+  "firstPickupActionBasket": "Add items",
+  "firstPickupActionSlot": "Pick a time",
+  "firstPickupActionCareNote": "Add care note",
+  "firstPickupLabelAddress": "Address saved",
+  "firstPickupLabelNotifications": "Notifications on",
+  "firstPickupLabelBasket": "Basket started",
+  "firstPickupLabelSlot": "Time window picked",
+  "firstPickupLabelCareNote": "Care note",
+  "firstPickupOptional": " (optional)",
+  "@firstPickupOptional": {
+    "description": "After a checklist row name; keep the leading space."
+  },
+  "firstPickupRowDone": "{name}, done",
+  "@firstPickupRowDone": {
+    "description": "Screen reader label of a checklist row.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firstPickupRowNotDone": "{name}, not done yet",
+  "@firstPickupRowNotDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firstPickupRowOptionalDone": "{name}, optional, done",
+  "@firstPickupRowOptionalDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firstPickupRowOptionalNotDone": "{name}, optional, not done yet",
+  "@firstPickupRowOptionalNotDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "howItWorksTitle": "How it works",
+  "howItWorksPickupTitle": "Pickup and count",
+  "howItWorksPickupBody": "Your partner collects your clothes and counts them. The bill follows that count.",
+  "howItWorksWorkTitle": "We do the work",
+  "howItWorksWorkBody": "We iron, wash or dry-clean them as you chose.",
+  "howItWorksBackTitle": "Back to you",
+  "howItWorksBackBody": "A partner brings them back in the window you picked. Delivery takes about {hours} hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.",
+  "@howItWorksBackBody": {
+    "description": "Restates the Terms of service; keep the meaning exact. hours is the minimum turnaround, e.g. 20.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "howItWorksCareHeading": "Looking after your clothes",
+  "howItWorksCareBody": "We take reasonable care of your garments.",
+  "howItWorksCareStains": "Tell us about stains, delicate fabrics and expensive embellishments when you hand over your clothes.",
+  "howItWorksCareReport": "Report any damage or missing item within 48 hours of delivery. We will inspect it and offer a repair, a replacement or a refund.",
+  "howItWorksMindHeading": "Changing your mind",
+  "howItWorksMindBeforePickup": "Before pickup: cancel free in the app.",
+  "howItWorksMindAfterPickup": "After pickup, before ironing starts: call us.",
+  "howItWorksMindStarted": "Once ironing has started, the order can't be cancelled or refunded.",
+  "howItWorksCancellationPolicy": "Cancellation and refunds",
+  "@howItWorksCancellationPolicy": {
+    "description": "Row opening the cancellation policy (the policy itself stays English)."
+  },
+  "howItWorksTerms": "Terms of service",
+  "bookingEntryNotInArea": "We’re not in {place} yet. Choose another address to book.",
+  "@bookingEntryNotInArea": {
+    "description": "Snackbar when booking from an address outside the service area. place is an area or city.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueBackIn": "Back in about {hours} h",
+  "@catalogueBackIn": {
+    "description": "Price list header: how long a service takes. h = hours.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogueScreenTitle": "Choose items",
+  "catalogueScreenSearch": "Search items",
+  "catalogueScreenRoughCount": "A rough count is fine.",
+  "catalogueScreenPartnerConfirms": "Your partner confirms it at pickup.",
+  "catalogueStatesLoading": "Loading prices",
+  "catalogueStatesCouldNotLoad": "Couldn't load prices",
+  "catalogueStatesOfflineBody": "Check your connection and try again. Items already in your basket are kept.",
+  "catalogueStatesErrorBody": "Please try again in a moment. Items already in your basket are kept.",
+  "catalogueStatesEmptyTitle": "No services right now",
+  "catalogueStatesEmptyBody": "No services are available to book. Check again for the latest prices.",
+  "catalogueStatesCheckAgain": "Check again",
+  "itemRowItemLimit": "You can add up to {max} of one item.",
+  "@itemRowItemLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "itemRowBasketFull": "A basket holds up to {max} different items.",
+  "@itemRowBasketFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "itemRowWas": " · was {price}",
+  "@itemRowWas": {
+    "description": "After an offer price: the old price. Keep the leading space and dot, e.g. '₹15 · was ₹20'.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "itemRowWasSemantics": "{price}, was {oldPrice}",
+  "@itemRowWasSemantics": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "oldPrice": {
+        "type": "String"
+      }
+    }
+  },
+  "searchScreenHint": "Search shirt, saree, bedsheet…",
+  "searchScreenClear": "Clear search",
+  "searchScreenLoading": "Prices are loading…",
+  "searchScreenNoMatch": "No items match \"{query}\"",
+  "@searchScreenNoMatch": {
+    "description": "query is what the customer typed.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchScreenTryDifferent": "Try a different word, like shirt or saree. Need something we don't list? Call us and we'll help.",
+  "searchScreenCall": "Call {phone}",
+  "@searchScreenCall": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "searchScreenPopular": "Popular",
+  "@searchScreenPopular": {
+    "description": "Heading over item-name chips when a search finds nothing."
+  },
+  "offersScreenTitle": "Offers",
+  "offersScreenLoading": "Loading offers",
+  "offersScreenCouldNotLoad": "Couldn’t load offers",
+  "offersScreenTryLater": "Please try again in a moment.",
+  "offersScreenEmptyTitle": "No offers right now",
+  "offersScreenEmptyBody": "Available offers will appear here. Pull down to check again.",
+  "promoCodeCopied": "Code {code} copied. Apply it in your basket.",
+  "@promoCodeCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "promoCodeSemantics": "Code {code}",
+  "@promoCodeSemantics": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "promoCodeCopySemantics": "Copy code {code}",
+  "@promoCodeCopySemantics": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionsUpTo": "Up to {amount}",
+  "@promotionsUpTo": {
+    "description": "Offer term: the most it takes off, e.g. 'Up to ₹100'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionsMinOrder": "Min. order {amount}",
+  "@promotionsMinOrder": {
+    "description": "Offer term: smallest order it works on, e.g. 'Min. order ₹299'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionsValidTill": "Valid till {date}",
+  "@promotionsValidTill": {
+    "description": "Offer term, e.g. 'Valid till 31 Oct'.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionsPerCustomer": "{count, plural, =1{Once per customer} =2{Twice per customer} other{{count} times per customer}}",
+  "@promotionsPerCustomer": {
+    "description": "Offer term: how many times one customer can use it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "promotionsPercentOff": "{value}% off",
+  "@promotionsPercentOff": {
+    "description": "Offer badge, e.g. '20% off'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionsAmountOff": "{amount} off",
+  "@promotionsAmountOff": {
+    "description": "Offer badge, e.g. '₹50 off'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionsOffer": "Offer",
+  "@promotionsOffer": {
+    "description": "Offer badge when the discount type is unknown."
+  },
+  "inviteScreenTitle": "Invite friends",
+  "inviteScreenCouldNotLoad": "Couldn't load your invite",
+  "inviteScreenLoading": "Loading your invite",
+  "inviteScreenCodeCopied": "Code {code} copied",
+  "@inviteScreenCodeCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteScreenHeadline": "Give {give}, get {get}",
+  "@inviteScreenHeadline": {
+    "description": "Invite headline, e.g. 'Give ₹50, get ₹50'.",
+    "placeholders": {
+      "give": {
+        "type": "String"
+      },
+      "get": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteScreenExplainer": "Your friend gets {give} off their first order of {minOrder} or more. When that order is delivered, you get a {get} code for your next order.",
+  "@inviteScreenExplainer": {
+    "placeholders": {
+      "give": {
+        "type": "String"
+      },
+      "minOrder": {
+        "type": "String"
+      },
+      "get": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteScreenYourCode": "Your code",
+  "inviteScreenShare": "Share invite",
+  "inviteScreenCopyCode": "Copy code",
+  "inviteScreenFriends": "{count, plural, =1{1 friend} other{{count} friends}}",
+  "@inviteScreenFriends": {
+    "description": "Used as {friends} in inviteScreenStats.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteScreenRewards": "{count, plural, =1{1 reward} other{{count} rewards}}",
+  "@inviteScreenRewards": {
+    "description": "Used as {rewards} in inviteScreenStats.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteScreenStats": "{friends} used your code · {rewards} earned",
+  "@inviteScreenStats": {
+    "description": "e.g. '2 friends used your code · 1 reward earned'.",
+    "placeholders": {
+      "friends": {
+        "type": "String"
+      },
+      "rewards": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteScreenRewardCodes": "Your reward codes",
+  "inviteScreenFinePrint": "One reward per friend, for their first order only. Reward codes are for one order and are not exchangeable for cash.",
+  "inviteScreenUsed": "Used",
+  "@inviteScreenUsed": {
+    "description": "A reward code that has been used."
+  },
+  "inviteScreenExpired": "Expired",
+  "inviteScreenRewardStatus": "{amount} off · use by {date}",
+  "@inviteScreenRewardStatus": {
+    "description": "An unused reward code, e.g. '₹50 off · use by Sat 3 Oct'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteScreenCopyRewardCode": "Copy code {code}",
+  "@inviteScreenCopyRewardCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "referralNotFound": "We couldn't find your friend's code.",
+  "referralSelf": "That's your own invite code. Share it with friends instead.",
+  "referralNotFirstOrder": "A friend's code works on your first order only.",
+  "referralPhoneUsed": "A friend's code has already been used with this mobile number.",
+  "referralUnknown": "Your friend's code can't be used on this order.",
+  "areaInterestConsent": "We'll use the mobile number on your account to get in touch when we start picking up from {place}. Nothing else.",
+  "@areaInterestConsent": {
+    "description": "place is an area or city outside the service area.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "areaInterestConsentPhone": "We'll use the number you signed in with, {phone}, to get in touch when we start picking up from {place}. Nothing else.",
+  "@areaInterestConsentPhone": {
+    "description": "phone is the customer's mobile number, kept on one line.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "areaInterestOffline": "You're offline. Check your connection and try again.",
+  "areaInterestPhoneRequired": "Add your mobile number first, so we know where to reach you.",
+  "areaInterestNowServed": "Good news: we pick up from this address now. You can book a pickup.",
+  "areaInterestFailed": "We couldn't save that. Please try again.",
+  "tellMeCardThanks": "Thanks. We'll get in touch when we start picking up from {place}.",
+  "@tellMeCardThanks": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "tellMeCardAddMobile": "Add your mobile number",
+  "tellMeCardTellMe": "Tell me when you're here",
+  "@tellMeCardTellMe": {
+    "description": "Button for an address outside the service area: let me know when you start serving it."
+  },
+  "tellMeCardNeedMobile": "We need a mobile number to reach you when we start picking up from {place}.",
+  "@tellMeCardNeedMobile": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStageReviewPrice": "Review the new price",
+  "@orderStageReviewPrice": {
+    "description": "Button on the current order stage when the workshop changed the price."
+  },
+  "orderStageAddToCareNote": "Add to your care note",
+  "@orderStageAddToCareNote": {
+    "description": "Button: add more to the care note (opens WhatsApp)."
+  },
+  "orderStageAddCareNote": "Add a care note",
+  "@orderStageAddCareNote": {
+    "description": "Button: send the workshop a care note (opens WhatsApp)."
+  },
+  "orderStageReportIssue": "Report an issue",
+  "@orderStageReportIssue": {
+    "description": "Button on the current order stage."
+  },
+  "careNoteViewTitle": "Your care note",
+  "@careNoteViewTitle": {
+    "description": "Card heading: the note and photos the customer left for the workshop."
+  },
+  "careNoteViewPhotoLabel": "Photo {index} of {total}",
+  "@careNoteViewPhotoLabel": {
+    "description": "Screen-reader label of a care-note photo.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "careNoteViewTapToEnlarge": "{label}, tap to enlarge",
+  "@careNoteViewTapToEnlarge": {
+    "description": "Screen-reader label of a photo thumbnail. label is e.g. 'Photo 1 of 3'.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "careNoteViewClosePhoto": "Close photo",
+  "@careNoteViewClosePhoto": {
+    "description": "Tooltip of the close button on a full-screen photo."
+  },
+  "intakeReceiptPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "@intakeReceiptPieces": {
+    "description": "Number of clothes the pickup partner counted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intakeReceiptHeadline": "Counted at pickup · {pieces} · {time}",
+  "@intakeReceiptHeadline": {
+    "description": "Heading of the pickup count card. pieces: '14 pieces'; time: '7:42 PM' or 'Sat 3 Oct, 7:42 PM'.",
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "intakeReceiptPhotoLabel": "Pickup photo {index} of {total}",
+  "@intakeReceiptPhotoLabel": {
+    "description": "Screen-reader label of a photo the pickup partner took.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "refundListTitle": "{count, plural, =1{Refund} other{Refunds}}",
+  "@refundListTitle": {
+    "description": "Heading above an order's refunds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refundListFailed": "The refund did not complete. Contact support.",
+  "@refundListFailed": {
+    "description": "Under a failed refund."
+  },
+  "orderBillTitle": "Items and bill",
+  "@orderBillTitle": {
+    "description": "Title of the bill screen."
+  },
+  "orderBillLoadFailed": "Couldn't load this bill",
+  "orderBillSavedCopy": "Showing a saved bill. It may be out of date.",
+  "@orderBillSavedCopy": {
+    "description": "Shown when the bill could not be refreshed."
+  },
+  "orderBillItems": "Items",
+  "@orderBillItems": {
+    "description": "Heading of the items list, and the subtotal line of the bill."
+  },
+  "orderBillCountedAtPickup": "Counted at pickup",
+  "@orderBillCountedAtPickup": {
+    "description": "Next to the Items heading once the clothes were picked up."
+  },
+  "orderBillPickedUp": "Picked up {day}",
+  "@orderBillPickedUp": {
+    "description": "Bill header date. day: 'Thu 1 Oct'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBillDelivered": "Delivered {day}",
+  "@orderBillDelivered": {
+    "description": "Bill header date. day: 'Thu 1 Oct'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBillPickupMissed": "Pickup missed on {day}",
+  "@orderBillPickupMissed": {
+    "description": "Bill header date. day: 'Thu 1 Oct'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBillDelivery": "Delivery {day}",
+  "@orderBillDelivery": {
+    "description": "Bill header: the booked delivery day. day: 'Thu 1 Oct'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBillPaid": "Paid",
+  "@orderBillPaid": {
+    "description": "Pill on the bill header."
+  },
+  "orderBillRefundActivity": "Refund activity",
+  "@orderBillRefundActivity": {
+    "description": "Pill on the bill header when money was refunded."
+  },
+  "orderBillAmountDue": "{amount} due",
+  "@orderBillAmountDue": {
+    "description": "Pill on the bill header. amount: '₹240'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderBillUnpaid": "Unpaid",
+  "@orderBillUnpaid": {
+    "description": "Pill on the bill header."
+  },
+  "orderBillItemsCount": "Items ({count})",
+  "@orderBillItemsCount": {
+    "description": "Subtotal line with the number of pieces.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderBillDiscount": "Discount",
+  "@orderBillDiscount": {
+    "description": "Bill line when no offer code is recorded."
+  },
+  "orderBillTravelCharge": "Travel charge",
+  "@orderBillTravelCharge": {
+    "description": "Bill line."
+  },
+  "orderBillTravelKept": "Kept: partner had already travelled",
+  "@orderBillTravelKept": {
+    "description": "Under the travel charge of a cancelled order."
+  },
+  "orderBillTotal": "Total",
+  "@orderBillTotal": {
+    "description": "Bill total line."
+  },
+  "orderBillRefunded": "Refunded",
+  "@orderBillRefunded": {
+    "description": "Bill line."
+  },
+  "orderBillRefundPending": "Refund pending",
+  "@orderBillRefundPending": {
+    "description": "Bill line."
+  },
+  "orderBillDue": "Due",
+  "@orderBillDue": {
+    "description": "Bill line: amount still owed."
+  },
+  "orderDetailTitle": "Order",
+  "@orderDetailTitle": {
+    "description": "Title of the order page while it loads."
+  },
+  "orderDetailAppBarTitle": "Order {number}",
+  "@orderDetailAppBarTitle": {
+    "description": "Title of the order page. number: 'HYD-1042', drawn in the order-number style.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailChangePickupTime": "Change pickup time",
+  "orderDetailChatOnWhatsApp": "Chat on WhatsApp",
+  "orderDetailReportProblem": "Report a problem",
+  "orderDetailReports": "Reports for this order",
+  "@orderDetailReports": {
+    "description": "List row: the problems the customer reported on this order."
+  },
+  "orderDetailHelpTooltip": "Get help with this order",
+  "@orderDetailHelpTooltip": {
+    "description": "Tooltip of the help icon in the app bar."
+  },
+  "orderDetailBookAgain": "Book again",
+  "@orderDetailBookAgain": {
+    "description": "Footer button on a cancelled order."
+  },
+  "orderDetailBookSameAgain": "Book the same again",
+  "@orderDetailBookSameAgain": {
+    "description": "Footer button on a delivered order."
+  },
+  "orderDetailPay": "Pay {amount}",
+  "@orderDetailPay": {
+    "description": "Footer button. amount: '₹240'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailPayOnline": "Pay {amount} online",
+  "@orderDetailPayOnline": {
+    "description": "Footer button on a cash order. amount: '₹240'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailCancelOrder": "Cancel order",
+  "orderDetailFreeToCancel": "Free to cancel until your clothes are picked up.",
+  "orderDetailPickedUp": "Picked up",
+  "@orderDetailPickedUp": {
+    "description": "Label of a summary line; the value is a date and time."
+  },
+  "orderDetailCount": "Count",
+  "@orderDetailCount": {
+    "description": "Label of a summary line; the value is '14 pieces'."
+  },
+  "orderDetailPaid": "Paid",
+  "@orderDetailPaid": {
+    "description": "Label of a summary line."
+  },
+  "orderDetailPaymentDue": "Payment due",
+  "@orderDetailPaymentDue": {
+    "description": "Label of a summary line."
+  },
+  "orderDetailAmountDue": "{amount} due",
+  "@orderDetailAmountDue": {
+    "description": "Pill. amount: '₹240'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailItemsAndBill": "Items and bill",
+  "@orderDetailItemsAndBill": {
+    "description": "List row that opens the bill."
+  },
+  "orderDetailSomethingWrong": "Something wrong with an item?",
+  "@orderDetailSomethingWrong": {
+    "description": "List row on a delivered order."
+  },
+  "orderDetailTravelKept": "Travel charge kept: partner had already travelled",
+  "@orderDetailTravelKept": {
+    "description": "Notice on a cancelled order."
+  },
+  "orderDetailWasBookedFor": "Was booked for",
+  "@orderDetailWasBookedFor": {
+    "description": "Label of a summary line on a cancelled order; the value is the pickup day and window."
+  },
+  "orderDetailAmount": "Amount",
+  "@orderDetailAmount": {
+    "description": "Label of a summary line."
+  },
+  "orderDetailNothingCharged": "{amount} · nothing charged",
+  "@orderDetailNothingCharged": {
+    "description": "Value on a cancelled unpaid order. amount: '₹240'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailKeptForTravel": "Kept for travel",
+  "@orderDetailKeptForTravel": {
+    "description": "Label of a summary line on a cancelled order."
+  },
+  "orderDetailDeliveryPartner": "Delivery partner",
+  "orderDetailPickupPartner": "Pickup partner",
+  "orderDetailPartnerComing": "Coming to pick up your clothes",
+  "@orderDetailPartnerComing": {
+    "description": "Under the partner's name."
+  },
+  "orderDetailPartnerWillBring": "Will bring your clothes back",
+  "@orderDetailPartnerWillBring": {
+    "description": "Under the partner's name."
+  },
+  "orderDetailPartnerBringing": "Bringing your clothes back",
+  "@orderDetailPartnerBringing": {
+    "description": "Under the partner's name."
+  },
+  "orderDetailPartnerPickedUp": "Picked up your clothes",
+  "@orderDetailPartnerPickedUp": {
+    "description": "Under the partner's name."
+  },
+  "orderDetailDueSwitchToCash": "Not paid yet. You can also switch to cash on delivery.",
+  "@orderDetailDueSwitchToCash": {
+    "description": "Under the Pay button of an online order."
+  },
+  "orderDetailDuePayDriver": "Or pay {name} in cash at the door.",
+  "@orderDetailDuePayDriver": {
+    "description": "Under the Pay button. name: the delivery partner's first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailDuePayPartner": "Or pay the partner in cash when your clothes come back.",
+  "@orderDetailDuePayPartner": {
+    "description": "Under the Pay button."
+  },
+  "orderDetailCancelledSnack": "Order {number} cancelled",
+  "@orderDetailCancelledSnack": {
+    "description": "Snackbar. number: 'HYD-1042'.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailReplaceBasketTitle": "Replace your basket?",
+  "orderDetailReplaceBasketBody": "Your basket already has items. This order's items will take their place.",
+  "orderDetailReplace": "Replace",
+  "@orderDetailReplace": {
+    "description": "Confirms replacing the basket."
+  },
+  "orderDetailHelpTitle": "Need help with this order?",
+  "orderDetailHelpBody": "Mention {number} and we'll find it straight away.",
+  "@orderDetailHelpBody": {
+    "description": "number: the order number, 'HYD-1042'.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailCallNumber": "Call {phone}",
+  "@orderDetailCallNumber": {
+    "description": "Button. phone: '79934 34932'.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailEmail": "Email {email}",
+  "@orderDetailEmail": {
+    "description": "Button. email: the support address.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailDelivered": "Delivered",
+  "@orderDetailDelivered": {
+    "description": "Heading of a delivered order."
+  },
+  "orderDetailDeliveredBy": "by {name}",
+  "@orderDetailDeliveredBy": {
+    "description": "After the delivery time: who delivered. name: the partner's full name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailCancelledChip": "Cancelled",
+  "@orderDetailCancelledChip": {
+    "description": "Small pill on a cancelled order."
+  },
+  "orderDetailCancelledByStaff": "This order was cancelled",
+  "orderDetailCancelledByYou": "You cancelled this order",
+  "orderDetailPickupRunningLate": "Pickup running late",
+  "orderDetailEstimateMissed": "Delivery estimate missed: {day}, {window}. Contact support for an update.",
+  "@orderDetailEstimateMissed": {
+    "description": "day: 'Sat 3 Oct'; window: '4 – 8 PM'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailWindow": "Window {day}, {window}",
+  "@orderDetailWindow": {
+    "description": "Late pickup: the booked window. day: 'today', 'tomorrow' or 'Sat 3 Oct'; window: '4 – 8 PM'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailPickupWhen": "Pickup {day}, {window}",
+  "@orderDetailPickupWhen": {
+    "description": "day: 'today', 'tomorrow' or 'Sat 3 Oct'; window: '4 – 8 PM'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailArriving": "Arriving {day}, {window}",
+  "@orderDetailArriving": {
+    "description": "Delivery on its way. day: 'today', 'tomorrow' or 'Sat 3 Oct'; window: '4 – 8 PM'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailBackBy": "Back by {day}, {window}",
+  "@orderDetailBackBy": {
+    "description": "When the clothes come back. day: 'Today' or 'Sat 3 Oct'; window: '4 – 8 PM'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailStep": "Step {step} of 5",
+  "@orderDetailStep": {
+    "description": "Order progress, above the status.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "orderDetailCallUs": "Call us",
+  "orderDetailDelayedNear": "All our partners nearby are busy. We're still trying and will call you if we can't make it by {time} {day}.",
+  "@orderDetailDelayedNear": {
+    "description": "Late pickup notice. time: '4 PM' (end of the window); day: 'today' or 'tomorrow'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailDelayedFar": "All our partners nearby are busy. We're still trying and will call you if we can't make it by {time} on {day}.",
+  "@orderDetailDelayedFar": {
+    "description": "Late pickup notice. time: '4 PM' (end of the window); day: 'Wed 4 Nov'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailMissedTitle": "We missed your pickup",
+  "orderDetailMissedWhen": "on {day}, {window}",
+  "@orderDetailMissedWhen": {
+    "description": "Under 'We missed your pickup'. day: 'Sat 3 Oct'; window: '4 – 8 PM'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailMissedCanReschedule": "Sorry, no partner reached you in time. Pick a new time and we'll come then.",
+  "orderDetailMissedNoReschedule": "Sorry, no partner reached you in time. Message or call us and we'll sort it out.",
+  "orderDetailPickNewTime": "Pick a new time",
+  "orderDetailCancelAndRefund": "Cancel and refund {amount}",
+  "@orderDetailCancelAndRefund": {
+    "description": "Button. amount: '₹240'.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailWhatsAppUs": "WhatsApp us",
+  "orderDetailYourPartner": "Your partner",
+  "@orderDetailYourPartner": {
+    "description": "Partner card heading before anyone accepted, and the name when none is recorded."
+  },
+  "orderDetailPartnerPendingBody": "You'll see your partner's name and number here once they accept.",
+  "orderDetailCallPartner": "Call {name}",
+  "@orderDetailCallPartner": {
+    "description": "Tooltip of the call button. name: the partner's first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailViewBillSemantics": "View bill. {pieces}, {total}",
+  "@orderDetailViewBillSemantics": {
+    "description": "Screen-reader label of the bill card. pieces: '14 pieces'; total: '₹240'.",
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailViewBill": "View bill",
+  "orderDetailLoadFailed": "Couldn't load this order",
+  "orderDetailOffline": "You're offline. Check your connection and try again.",
+  "orderDetailTryLater": "Please try again in a moment.",
+  "rescheduleOrderChangesLeft": "{count, plural, =1{1 change left} other{{count} changes left}}",
+  "@rescheduleOrderChangesLeft": {
+    "description": "Order detail row: how many more times the pickup/delivery time can be changed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rescheduleOrderErrorOffline": "You're offline. Nothing was changed. Check your connection and try again.",
+  "rescheduleOrderErrorNotAllowed": "This order can't be changed any more. Your clothes may already be picked up. Call us if you need help.",
+  "rescheduleOrderErrorLimit": "You've used all the changes for this order. Call us if you need another.",
+  "rescheduleOrderErrorUnchanged": "That's already the time for this order.",
+  "rescheduleOrderErrorGeneric": "Couldn't change the time. Please try again.",
+  "rescheduleOrderDeliveryChanged": "Delivery time changed",
+  "@rescheduleOrderDeliveryChanged": {
+    "description": "Snackbar after the delivery time of an order was changed."
+  },
+  "rescheduleOrderPickupChanged": "Pickup time changed",
+  "@rescheduleOrderPickupChanged": {
+    "description": "Snackbar after the pickup time of an order was changed."
+  },
+  "rescheduleOrderTimeRefused": "That time isn't available any more. Please pick another.",
+  "rescheduleOrderSlotFull": "That pickup time just filled up. Please pick another. Your current time is unchanged.",
+  "rescheduleOrderTitle": "Change pickup time",
+  "@rescheduleOrderTitle": {
+    "description": "Screen title for rescheduling an order."
+  },
+  "rescheduleOrderBookedFor": "Booked for",
+  "@rescheduleOrderBookedFor": {
+    "description": "Small label above the order's current pickup and delivery times."
+  },
+  "rescheduleOrderCurrentPickup": "Pickup {when}",
+  "@rescheduleOrderCurrentPickup": {
+    "description": "The order's current pickup time.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Sat 3 Oct, 4 – 8 PM"
+      }
+    }
+  },
+  "rescheduleOrderCurrentDelivery": "Delivery {when}",
+  "@rescheduleOrderCurrentDelivery": {
+    "description": "The order's current delivery time.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Mon 5 Oct, 4 – 8 PM"
+      }
+    }
+  },
+  "rescheduleOrderTimesLeft": "{count, plural, =1{You can change this time 1 more time.} other{You can change this time {count} more times.}}",
+  "@rescheduleOrderTimesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rescheduleOrderDeliveryKept": "Your delivery time stays as booked.",
+  "rescheduleOrderDeliveryMoved": "Your delivery moved to {when} so it comes after the new pickup. You can pick another time.",
+  "@rescheduleOrderDeliveryMoved": {
+    "description": "Shown when moving the pickup also pushed the delivery later.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Mon 5 Oct, 4 – 8 PM"
+      }
+    }
+  },
+  "rescheduleOrderReview": "Review change",
+  "@rescheduleOrderReview": {
+    "description": "Button: opens the confirmation of the new time."
+  },
+  "rescheduleOrderPickDifferent": "Pick a different time to continue.",
+  "rescheduleOrderStartedTitle": "The time can't be changed now",
+  "rescheduleOrderStartedBody": "The time can only be changed before your clothes are picked up. Call us if you need help.",
+  "rescheduleOrderUsedTitle": "You've used all your changes",
+  "rescheduleOrderUsedBody": "{count, plural, =1{You've already changed this time once. Call us if you need another change.} other{You've already changed this time {count} times. Call us if you need another change.}}",
+  "@rescheduleOrderUsedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rescheduleOrderClosedTitle": "The time can't be changed",
+  "rescheduleOrderClosedBody": "Call us if you need help with this order.",
+  "rescheduleOrderCallUs": "Call us",
+  "@rescheduleOrderCallUs": {
+    "description": "Button that phones IronDost support."
+  },
+  "rescheduleOrderBackToOrder": "Back to order",
+  "rescheduleOrderPickup": "Pickup",
+  "@rescheduleOrderPickup": {
+    "description": "Small label above the new pickup time in the confirmation sheet."
+  },
+  "rescheduleOrderDelivery": "Delivery",
+  "@rescheduleOrderDelivery": {
+    "description": "Small label above the new delivery time in the confirmation sheet."
+  },
+  "rescheduleOrderWas": "Was {when}",
+  "@rescheduleOrderWas": {
+    "description": "The old time, under the new one.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Sat 3 Oct, 4 – 8 PM"
+      }
+    }
+  },
+  "rescheduleOrderConfirmPickupTitle": "Change your pickup time?",
+  "rescheduleOrderConfirmDeliveryTitle": "Change your delivery time?",
+  "rescheduleOrderPricesSame": "Your prices stay the same.",
+  "rescheduleOrderDeliveryStays": "Delivery stays {when}.",
+  "@rescheduleOrderDeliveryStays": {
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Mon 5 Oct, 4 – 8 PM"
+      }
+    }
+  },
+  "rescheduleOrderPartnerAssigned": "A partner is already assigned. We'll tell them and find a partner for the new time.",
+  "@rescheduleOrderPartnerAssigned": {
+    "description": "Partner = the pickup partner who collects the clothes."
+  },
+  "rescheduleOrderLastChange": "This is your last change for this order.",
+  "rescheduleOrderChangesAfter": "{count, plural, =1{You can change it once more after this.} other{You can change it {count} more times after this.}}",
+  "@rescheduleOrderChangesAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rescheduleOrderConfirm": "Confirm change",
+  "rescheduleOrderKeepCurrent": "Keep current time",
+  "priceApprovalTitlePending": "Your total needs your OK",
+  "@priceApprovalTitlePending": {
+    "description": "Card title: the shop recounted the clothes and asks the customer to approve a new total."
+  },
+  "priceApprovalTitleApproved": "New total approved",
+  "priceApprovalTitleDeclined": "New total declined",
+  "priceApprovalTitleExpired": "Price request expired",
+  "priceApprovalTitleOther": "Price request",
+  "priceApprovalBodyPending": "Your accepted bill stays unchanged until you approve.",
+  "priceApprovalBodyApproved": "The approved bill now applies.",
+  "priceApprovalBodyOther": "Your original bill stands.",
+  "priceApprovalReviewButton": "Review price change",
+  "priceApprovalErrorChanged": "This request changed or expired. Close and refresh the order for the current bill.",
+  "priceApprovalErrorSave": "Could not save your decision. Your accepted bill has not been changed by this screen. Try again.",
+  "priceApprovalSheetTitle": "Review the new total",
+  "priceApprovalWhatChanged": "What changed",
+  "priceApprovalDecideBy": "Decide by {deadline}. If you decline or do not respond, the original bill stands. Our team will contact you about the item count.",
+  "@priceApprovalDecideBy": {
+    "placeholders": {
+      "deadline": {
+        "type": "String",
+        "example": "Thu 1 Oct, 6:30 PM"
+      }
+    }
+  },
+  "priceApprovalStatusApproved": "This request was approved. Open the order for your current bill.",
+  "priceApprovalStatusDeclined": "This request was declined. Open the order for your current bill.",
+  "priceApprovalStatusExpired": "This request expired. Open the order for your current bill.",
+  "priceApprovalStatusOther": "This request is no longer waiting for your decision. Open the order for your current bill.",
+  "priceApprovalApprove": "Approve {amount}",
+  "@priceApprovalApprove": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      }
+    }
+  },
+  "priceApprovalDecline": "Decline new total",
+  "priceApprovalUnitPairs": " pairs",
+  "@priceApprovalUnitPairs": {
+    "description": "Suffix after a quantity, with its leading space: '2 pairs'. Keep the leading space."
+  },
+  "priceApprovalUnitSets": " sets",
+  "@priceApprovalUnitSets": {
+    "description": "Suffix after a quantity, with its leading space: '2 sets'. Keep the leading space."
+  },
+  "priceApprovalTagNew": "New",
+  "@priceApprovalTagNew": {
+    "description": "Small tag on an item added to the bill."
+  },
+  "priceApprovalTagRemoved": "Removed",
+  "@priceApprovalTagRemoved": {
+    "description": "Small tag on an item taken off the bill."
+  },
+  "priceApprovalItems": "Items",
+  "@priceApprovalItems": {
+    "description": "Bill row: the items' subtotal."
+  },
+  "priceApprovalDiscount": "Discount",
+  "priceApprovalTravelCharge": "Travel charge",
+  "priceApprovalAcceptedTotal": "Accepted total",
+  "priceApprovalIncrease": "Increase",
+  "priceApprovalDecrease": "Decrease",
+  "priceApprovalNewTotal": "New total",
+  "priceApprovalAmountWas": "{amount}, was {previous}",
+  "@priceApprovalAmountWas": {
+    "description": "Screen-reader label for a changed bill amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "Free"
+      },
+      "previous": {
+        "type": "String",
+        "example": "₹30"
+      }
+    }
+  },
+  "orderConfirmedTitle": "Pickup booked",
+  "orderConfirmedWhenToday": "A partner will come today between {window}. We'll tell you when they're on the way.",
+  "@orderConfirmedWhenToday": {
+    "description": "After booking. window is orderConfirmedWindow, e.g. '4 and 8 PM'.",
+    "placeholders": {
+      "window": {
+        "type": "String",
+        "example": "4 and 8 PM"
+      }
+    }
+  },
+  "orderConfirmedWhenDay": "A partner will come on {day} between {window}. We'll tell you when they're on the way.",
+  "@orderConfirmedWhenDay": {
+    "description": "After booking a later day.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Mon 5 Jan"
+      },
+      "window": {
+        "type": "String",
+        "example": "7 and 11 AM"
+      }
+    }
+  },
+  "orderConfirmedWindow": "{from} and {to}",
+  "@orderConfirmedWindow": {
+    "description": "A pickup time window inside orderConfirmedWhen…: '4 and 8 PM', '11 AM and 4 PM'.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "4"
+      },
+      "to": {
+        "type": "String",
+        "example": "8 PM"
+      }
+    }
+  },
+  "orderConfirmedTrack": "Track order",
+  "orderConfirmedBackHome": "Back to home",
+  "orderConfirmedPickup": "Pickup",
+  "orderConfirmedDelivery": "Delivery",
+  "orderConfirmedStep1Title": "Collected and counted",
+  "orderConfirmedStep1Body": "Your partner counts your clothes at pickup.",
+  "orderConfirmedStep2Title": "Ironed at our workshop",
+  "orderConfirmedStep2Body": "Track each step from the Orders tab.",
+  "orderConfirmedStep3Title": "Brought back to you",
+  "orderConfirmedStep3Body": "A partner delivers in the window you chose.",
+  "orderConfirmedNextTitle": "What happens next",
+  "orderConfirmedPaid": "Paid {amount}",
+  "@orderConfirmedPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      }
+    }
+  },
+  "orderConfirmedPayAtDelivery": "Pay {amount} at delivery",
+  "@orderConfirmedPayAtDelivery": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      }
+    }
+  },
+  "orderConfirmedPaymentPending": "Payment pending",
+  "ordersScreenTitle": "Orders",
+  "ordersScreenFilterLabel": "Order filter",
+  "@ordersScreenFilterLabel": {
+    "description": "Screen-reader label for the Active / Past tabs."
+  },
+  "ordersScreenActiveCount": "Active ({count})",
+  "@ordersScreenActiveCount": {
+    "description": "Tab with the number of active orders.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersScreenActive": "Active",
+  "ordersScreenPast": "Past",
+  "ordersScreenLoadError": "Couldn't load your orders",
+  "ordersScreenOffline": "You're offline. Check your connection and try again.",
+  "ordersScreenTryLater": "Please try again in a moment.",
+  "ordersScreenNoActiveTitle": "No active orders",
+  "ordersScreenNoActiveBody": "Your ongoing pickups appear here. Start a new pickup from Home.",
+  "ordersScreenGoHome": "Go to Home",
+  "ordersScreenNoPastTitle": "No past orders yet",
+  "ordersScreenNoPastBody": "Delivered and cancelled orders show up here.",
+  "ordersScreenLoadMoreFailed": "Couldn't load more. Try again",
+  "ordersScreenLoading": "Loading your orders",
+  "ratingCardReport": "Rated {stars}★",
+  "@ratingCardReport": {
+    "description": "Start of the problem report after a low rating.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingCardReportWithNote": "Rated {stars}★: {note}",
+  "@ratingCardReportWithNote": {
+    "description": "Start of the problem report after a low rating, with the customer's comment.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingCardRateTooltip": "{count, plural, =1{Rate 1 star} other{Rate {count} stars}}",
+  "@ratingCardRateTooltip": {
+    "description": "Tooltip on each star button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingCardRatedSemantics": "{count, plural, =1{You rated this order 1 star} other{You rated this order {count} stars}}",
+  "@ratingCardRatedSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingCardErrorClosed": "Ratings close 14 days after delivery.",
+  "ratingCardErrorOffline": "You're offline. Check your connection and try again.",
+  "ratingCardErrorSave": "Couldn't save your rating. Please try again.",
+  "ratingCardThanksLow": "Thanks. Tell us what went wrong.",
+  "ratingCardThanks": "Thanks for rating us!",
+  "ratingCardSaved": "Thanks for rating this order.",
+  "ratingCardTitle": "How did we do?",
+  "ratingCardSubtitle": "Rate this order. It helps us improve.",
+  "ratingCardCommentLow": "What went wrong? (optional)",
+  "ratingCardCommentHigh": "Anything to add? (optional)",
+  "ratingCardSubmit": "Submit rating",
+  "ratingCardYourRating": "Your rating",
+  "cancelOrderReasonNotHome": "I won't be at home",
+  "cancelOrderReasonMistake": "I booked by mistake",
+  "cancelOrderReasonTime": "The time doesn't suit me",
+  "cancelOrderReasonOther": "Something else",
+  "cancelOrderErrorOffline": "You're offline. Nothing was cancelled. Check your connection and try again.",
+  "cancelOrderErrorPickedUp": "Your clothes have already been picked up, so this order can no longer be cancelled. Call us if you need help.",
+  "cancelOrderErrorGeneric": "Couldn't cancel the order. Please try again.",
+  "cancelOrderTitle": "Cancel this order?",
+  "cancelOrderSubtitle": "Tell us why (optional). It helps us improve.",
+  "cancelOrderPaidNote": "You paid {amount} online. After cancellation, contact support to confirm the refund status.",
+  "@cancelOrderPaidNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      }
+    }
+  },
+  "cancelOrderNothingCharged": "Nothing has been charged, so there's nothing to refund.",
+  "cancelOrderConfirm": "Cancel order",
+  "cancelOrderKeep": "Keep order",
+  "payDueCashOk": "OK. Pay {amount} in cash when your clothes are delivered.",
+  "@payDueCashOk": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹180"
+      }
+    }
+  },
+  "payDueErrorOffline": "You're offline. Please try again.",
+  "payDueErrorCash": "Couldn't switch to cash on delivery. Please try again.",
+  "payDueTitle": "Pay {amount} for {orderNumber}",
+  "@payDueTitle": {
+    "description": "Sheet title; the order number is shown in the order-ID style.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹180"
+      },
+      "orderNumber": {
+        "type": "String",
+        "example": "ID001042"
+      }
+    }
+  },
+  "payDueSubtitle": "{pieces}. Delivery {when}.",
+  "@payDueSubtitle": {
+    "placeholders": {
+      "pieces": {
+        "type": "String",
+        "example": "6 items"
+      },
+      "when": {
+        "type": "String",
+        "example": "Mon 5 Oct, 4 – 8 PM"
+      }
+    }
+  },
+  "payDueOnlineTitle": "Pay online now",
+  "payDueOnlineBody": "UPI, cards and netbanking",
+  "payDueCashTitle": "Cash at delivery",
+  "payDueCashBody": "Pay your partner when the clothes come back",
+  "payDuePayOnline": "Pay {amount}",
+  "@payDuePayOnline": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹180"
+      }
+    }
+  },
+  "payDuePayCash": "Pay {amount} in cash at delivery",
+  "@payDuePayCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹180"
+      }
+    }
+  },
+  "payDueSecure": "Secure payment by Razorpay",
+  "@payDueSecure": {
+    "description": "Razorpay is a brand name; keep it in English."
+  },
+  "payDueCashNote": "You pay in cash when your clothes are delivered",
+  "quantitiesPerPiece": "per piece",
+  "@quantitiesPerPiece": {
+    "description": "Price unit after a rate: ₹15 per piece."
+  },
+  "quantitiesPerPair": "per pair",
+  "@quantitiesPerPair": {
+    "description": "Price unit after a rate."
+  },
+  "quantitiesPerSet": "per set",
+  "@quantitiesPerSet": {
+    "description": "Price unit after a rate."
+  },
+  "quantitiesPerKg": "per kg (whole kg increments)",
+  "@quantitiesPerKg": {
+    "description": "Price unit after a rate; weight is rounded to whole kilos."
+  },
+  "quantitiesPerUnit": "per unit",
+  "@quantitiesPerUnit": {
+    "description": "Price unit after a rate, for an unknown unit."
+  },
+  "quantitiesItems": "{count, plural, =1{{quantity} item} other{{quantity} items}}",
+  "@quantitiesItems": {
+    "description": "Number of pieces. quantity is the number as text; count picks the form.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "quantitiesPairs": "{count, plural, =1{{quantity} pair} other{{quantity} pairs}}",
+  "@quantitiesPairs": {
+    "description": "Number of pairs. quantity is the number as text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "quantitiesSets": "{count, plural, =1{{quantity} set} other{{quantity} sets}}",
+  "@quantitiesSets": {
+    "description": "Number of sets. quantity is the number as text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "quantitiesKg": "{quantity} kg",
+  "@quantitiesKg": {
+    "description": "Weight: 3 kg, 2.5 kg.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "quantitiesUnits": "{quantity} units",
+  "@quantitiesUnits": {
+    "description": "Count of an unknown unit.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStatusBooked": "Booked",
+  "@orderStatusBooked": {
+    "description": "Order status chip."
+  },
+  "orderStatusPartnerAssigned": "Partner assigned",
+  "@orderStatusPartnerAssigned": {
+    "description": "Order status: a pickup partner has been given the order."
+  },
+  "orderStatusPickedUp": "Picked up",
+  "@orderStatusPickedUp": {
+    "description": "Order status."
+  },
+  "orderStatusBeingCleaned": "Being cleaned",
+  "@orderStatusBeingCleaned": {
+    "description": "Order status: clothes are being washed/ironed."
+  },
+  "orderStatusCheckedAndReady": "Checked and ready",
+  "@orderStatusCheckedAndReady": {
+    "description": "Order status: checked by hand, ready for delivery."
+  },
+  "orderStatusOutForDeliverySoon": "Out for delivery soon",
+  "@orderStatusOutForDeliverySoon": {
+    "description": "Order status: a delivery partner is assigned."
+  },
+  "orderStatusOutForDelivery": "Out for delivery",
+  "@orderStatusOutForDelivery": {
+    "description": "Order status."
+  },
+  "orderStatusDelivered": "Delivered",
+  "@orderStatusDelivered": {
+    "description": "Order status."
+  },
+  "orderStatusCancelled": "Cancelled",
+  "@orderStatusCancelled": {
+    "description": "Order status."
+  },
+  "orderStatusUpdating": "Updating",
+  "@orderStatusUpdating": {
+    "description": "Order status the app does not know yet."
+  },
+  "orderMissedLabel": "Missed pickup",
+  "@orderMissedLabel": {
+    "description": "Status chip: the pickup window passed and nothing was collected."
+  },
+  "orderMissedHeadlinePickNewTime": "Missed pickup · pick a new time",
+  "@orderMissedHeadlinePickNewTime": {
+    "description": "Home card headline for a missed pickup that can be moved."
+  },
+  "orderMissedHeadlineContactUs": "Missed pickup · contact us",
+  "@orderMissedHeadlineContactUs": {
+    "description": "Home card headline for a missed pickup that cannot be moved."
+  },
+  "orderMissedPickNewTime": "Pick a new time",
+  "@orderMissedPickNewTime": {
+    "description": "Button on a missed pickup card."
+  },
+  "orderMissedTrack": "Track",
+  "@orderMissedTrack": {
+    "description": "Button on an active order card: open the order."
+  },
+  "slotsMorning": "Morning",
+  "@slotsMorning": {
+    "description": "Pickup slot name."
+  },
+  "slotsAfternoon": "Afternoon",
+  "@slotsAfternoon": {
+    "description": "Pickup slot name."
+  },
+  "slotsEvening": "Evening",
+  "@slotsEvening": {
+    "description": "Pickup slot name."
+  },
+  "slotsSlot": "Slot",
+  "@slotsSlot": {
+    "description": "Pickup slot name when the app does not know it."
+  },
+  "slotsTodayInSentence": "today",
+  "@slotsTodayInSentence": {
+    "description": "Lower-case \"today\" used in the middle of a sentence (\"Pickup today, 4 – 8 PM\")."
+  },
+  "slotsTomorrowInSentence": "tomorrow",
+  "@slotsTomorrowInSentence": {
+    "description": "Lower-case \"tomorrow\" used in the middle of a sentence."
+  },
+  "orderTextPaidOnlineAndCash": "Paid online and in cash",
+  "@orderTextPaidOnlineAndCash": {
+    "description": "How a finished order was paid."
+  },
+  "orderTextPaidInCash": "Paid in cash",
+  "@orderTextPaidInCash": {
+    "description": "How a finished order was paid."
+  },
+  "orderTextPaidOnline": "Paid online",
+  "@orderTextPaidOnline": {
+    "description": "How a finished order was paid."
+  },
+  "orderTextPaymentReceived": "Payment received",
+  "@orderTextPaymentReceived": {
+    "description": "A paid order with no payment record to say how."
+  },
+  "orderTextRefundMethodOnline": "Original online payment",
+  "@orderTextRefundMethodOnline": {
+    "description": "Where a refund goes: back to the online payment."
+  },
+  "orderTextRefundMethodCash": "Cash",
+  "@orderTextRefundMethodCash": {
+    "description": "Where a refund goes."
+  },
+  "orderTextRefundMethodBank": "Bank transfer",
+  "@orderTextRefundMethodBank": {
+    "description": "Where a refund goes."
+  },
+  "orderTextRefundMethodOther": "Refund",
+  "@orderTextRefundMethodOther": {
+    "description": "Where a refund goes, when unknown."
+  },
+  "orderTextRefundPending": "Pending",
+  "@orderTextRefundPending": {
+    "description": "Refund row status."
+  },
+  "orderTextRefundCompleted": "Completed",
+  "@orderTextRefundCompleted": {
+    "description": "Refund row status."
+  },
+  "orderTextRefundFailed": "Failed",
+  "@orderTextRefundFailed": {
+    "description": "Refund row status."
+  },
+  "orderTextRefundUnknown": "Confirm with support",
+  "@orderTextRefundUnknown": {
+    "description": "Refund row status the app does not know."
+  },
+  "orderTextRefundGap": "{amount} has no confirmed refund. Contact support for the current status.",
+  "@orderTextRefundGap": {
+    "description": "amount is money like ₹120.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTextRefundedSentence": "{amount} refunded.",
+  "@orderTextRefundedSentence": {
+    "description": "Sentence in a refund summary. amount is money like ₹120.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTextRefundPendingSentence": "{amount} refund pending.",
+  "@orderTextRefundPendingSentence": {
+    "description": "Sentence in a refund summary.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTextNothingCharged": "Nothing charged",
+  "@orderTextNothingCharged": {
+    "description": "Money note on a cancelled order that was never paid."
+  },
+  "orderTextTravelChargeKept": "Travel charge kept",
+  "@orderTextTravelChargeKept": {
+    "description": "Money note on a cancelled order: the partner had already travelled."
+  },
+  "orderTextRefunded": "{amount} refunded",
+  "@orderTextRefunded": {
+    "description": "Short money note on an order card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTextRefundPendingShort": "Refund pending",
+  "@orderTextRefundPendingShort": {
+    "description": "Short money note on an order card."
+  },
+  "orderTextDue": "{amount} due",
+  "@orderTextDue": {
+    "description": "Short money note: amount still to pay.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTextPaid": "Paid",
+  "@orderTextPaid": {
+    "description": "Short money note."
+  },
+  "orderTimelineBooked": "Booked",
+  "@orderTimelineBooked": {
+    "description": "Order timeline step 1."
+  },
+  "orderTimelinePickedUp": "Picked up",
+  "@orderTimelinePickedUp": {
+    "description": "Order timeline step 2."
+  },
+  "orderTimelineCleaning": "Cleaning",
+  "@orderTimelineCleaning": {
+    "description": "Order timeline step 3."
+  },
+  "orderTimelineOutForDelivery": "Out for delivery",
+  "@orderTimelineOutForDelivery": {
+    "description": "Order timeline step 4."
+  },
+  "orderTimelineDelivered": "Delivered",
+  "@orderTimelineDelivered": {
+    "description": "Order timeline step 5."
+  },
+  "orderTimelinePickupMissedOn": "Pickup missed on {day}",
+  "@orderTimelinePickupMissedOn": {
+    "description": "day is like \"Wed 4 Nov\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineLookingSince": "Looking for a partner since {time}",
+  "@orderTimelineLookingSince": {
+    "description": "time is like \"Thu 1 Oct, 9:12 AM\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineFindingPartner": "Finding a partner near you",
+  "orderTimelinePartnerAssigned": "Partner assigned",
+  "@orderTimelinePartnerAssigned": {
+    "description": "Timeline note: a partner has been given the order."
+  },
+  "orderTimelineCounted": "{pieces} counted",
+  "@orderTimelineCounted": {
+    "description": "pieces is like \"17 items\".",
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineBeingCleaned": "Being cleaned",
+  "orderTimelineCheckedReady": "Checked by hand · ready for delivery",
+  "orderTimelineCheckedAt": "Checked by hand {time}",
+  "@orderTimelineCheckedAt": {
+    "description": "time is like \"Thu 1 Oct, 9:12 AM\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineOnTheWay": "On the way",
+  "@orderTimelineOnTheWay": {
+    "description": "Timeline note: the delivery partner is coming."
+  },
+  "orderTimelineYourPartnerLeftAt": "Your partner left at {time}",
+  "@orderTimelineYourPartnerLeftAt": {
+    "description": "time is a clock time like \"9:12 AM\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineNamedPartnerLeftAt": "{name} left at {time}",
+  "@orderTimelineNamedPartnerLeftAt": {
+    "description": "name is the partner's first name; time like \"9:12 AM\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineNowMissed": "We missed your pickup on {day}",
+  "@orderTimelineNowMissed": {
+    "description": "day is like \"Wed 4 Nov\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineNowStillFinding": "We're still finding a partner for your pickup",
+  "orderTimelineNowLiningUp": "We're lining up a partner to collect your clothes",
+  "orderTimelineNowPartnerOnWay": "Your partner is on the way to collect your clothes",
+  "orderTimelineNowToWorkshop": "Your clothes are on their way to our workshop",
+  "orderTimelineNowBeingWashed": "Your clothes are being washed, ironed and cared for",
+  "orderTimelineNowCheckedPacked": "Every piece has been checked by hand and packed",
+  "orderTimelineNowBringingBack": "A partner will bring your clothes back soon",
+  "orderTimelineNowOnWayBack": "Your clothes are on their way back to you",
+  "orderTimelineNowDelivered": "Delivered: fresh clothes, ready to wear",
+  "orderTimelineNowCancelled": "This order was cancelled",
+  "orderTimelineNowUpdating": "We're updating this order",
+  "addressCardDefault": "Default",
+  "@addressCardDefault": {
+    "description": "Chip on the customer's main saved address."
+  },
+  "addressCardNotInArea": "Not in our area yet",
+  "@addressCardNotInArea": {
+    "description": "Chip on an address outside the service area."
+  },
+  "addressCardEditTooltip": "Edit {label} address",
+  "@addressCardEditTooltip": {
+    "description": "Pencil button. label is the address name the customer gave, e.g. Home.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "cartBarItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@cartBarItemCount": {
+    "description": "Pieces in the basket, on the bar at the bottom.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartBarReviewBasket": "Review basket",
+  "@cartBarReviewBasket": {
+    "description": "Button on the basket bar."
+  },
+  "idSelectFieldChooseOne": "Choose one",
+  "@idSelectFieldChooseOne": {
+    "description": "Placeholder in an empty picker field."
+  },
+  "itemStepperAddName": "Add {name}",
+  "@itemStepperAddName": {
+    "description": "Screen reader label of the Add button. name is the item, e.g. Shirt.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemStepperInBasket": "{name}, {quantity} in basket",
+  "@itemStepperInBasket": {
+    "description": "Screen reader label of the quantity control.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "itemStepperRemoveOne": "Remove one {name}",
+  "@itemStepperRemoveOne": {
+    "description": "Screen reader label of the minus button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemStepperAddOne": "Add one {name}",
+  "@itemStepperAddOne": {
+    "description": "Screen reader label of the plus button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCardCancelled": "Cancelled",
+  "@orderCardCancelled": {
+    "description": "Summary line of a cancelled order card, before the date."
+  },
+  "orderCardCancelledBeforePickup": "Cancelled before pickup",
+  "@orderCardCancelledBeforePickup": {
+    "description": "Summary line of an order cancelled before pickup, before the date."
+  },
+  "orderCardPickNewTime": "Pick a new time",
+  "@orderCardPickNewTime": {
+    "description": "Order card action for a missed pickup."
+  },
+  "orderCardPayNow": "Pay now",
+  "@orderCardPayNow": {
+    "description": "Order card action."
+  },
+  "orderCardDetails": "Details",
+  "@orderCardDetails": {
+    "description": "Order card action on a finished order."
+  },
+  "orderCardTrack": "Track",
+  "@orderCardTrack": {
+    "description": "Order card action on an active order."
+  },
+  "orderCardPickedUp": "Picked up",
+  "@orderCardPickedUp": {
+    "description": "Label above the pickup date on an order card."
+  },
+  "orderCardPickupMissed": "Pickup missed",
+  "@orderCardPickupMissed": {
+    "description": "Label above the pickup date on an order card."
+  },
+  "orderCardPickup": "Pickup",
+  "@orderCardPickup": {
+    "description": "Label above the pickup date on an order card."
+  },
+  "orderCardDelivery": "Delivery",
+  "@orderCardDelivery": {
+    "description": "Label above the delivery date on an order card."
+  },
+  "orderCardAfterNewPickup": "After the new pickup",
+  "@orderCardAfterNewPickup": {
+    "description": "Delivery date of a missed pickup."
+  },
+  "orderCardDeliveryEstimateMissed": "Delivery estimate missed",
+  "@orderCardDeliveryEstimateMissed": {
+    "description": "Label above a delivery window that has passed."
+  },
+  "orderCardBookAgain": "Book again",
+  "@orderCardBookAgain": {
+    "description": "Order card action: same items in a new basket."
+  },
+  "orderCardPaid": "Paid",
+  "@orderCardPaid": {
+    "description": "Payment chip on an order card."
+  },
+  "orderCardDue": "{amount} due",
+  "@orderCardDue": {
+    "description": "Payment chip. amount is money like ₹180.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCardPayAtDelivery": "Pay at delivery",
+  "@orderCardPayAtDelivery": {
+    "description": "Payment chip on a cash order."
+  },
+  "orderTimelineProgressComplete": "Order progress, complete",
+  "@orderTimelineProgressComplete": {
+    "description": "Screen reader label of the timeline when all steps are done."
+  },
+  "orderTimelineProgressStep": "Order progress, step {step} of {total}: {title}",
+  "@orderTimelineProgressStep": {
+    "description": "Screen reader label of the timeline. title is the step name.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTimelineEstimated": "Estimated · {when}",
+  "@orderTimelineEstimated": {
+    "description": "Under a future timeline step. when is like \"Sat 3 Oct, 4 – 8 PM\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "otpInputLabel": "Verification code, {count} digits",
+  "@otpInputLabel": {
+    "description": "Screen reader label of the OTP boxes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "policyLinksAgree": "By continuing, you agree to our",
+  "@policyLinksAgree": {
+    "description": "Above two links: Terms of service, Privacy policy."
+  },
+  "policyLinksTerms": "Terms of service",
+  "@policyLinksTerms": {
+    "description": "Link to the terms."
+  },
+  "policyLinksPrivacy": "Privacy policy",
+  "@policyLinksPrivacy": {
+    "description": "Link to the privacy policy."
+  },
+  "reviewRowChange": "Change {thing}",
+  "@reviewRowChange": {
+    "description": "Screen reader label of a row's change button. thing is the row label in lower case, e.g. \"address\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "slotPickerTodayDate": "Today, {date}",
+  "@slotPickerTodayDate": {
+    "description": "Screen reader label of today's date chip. date is like \"Sat 3 Oct\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "slotPickerClosed": "Closed",
+  "@slotPickerClosed": {
+    "description": "After the hours of a time window that cannot be booked."
+  },
+  "surfacesLogoTagline": "IronDost. Wash, iron, deliver.",
+  "@surfacesLogoTagline": {
+    "description": "Screen reader label of the logo with its tagline. Keep IronDost in English."
+  },
+  "idButtonLoading": "{label}, loading",
+  "@idButtonLoading": {
+    "description": "Screen reader label of a busy button. label is the button text.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "issuesLateDelivery": "Late delivery",
+  "@issuesLateDelivery": {
+    "description": "Problem type a customer can report."
+  },
+  "issuesMissedPickup": "Missed pickup",
+  "@issuesMissedPickup": {
+    "description": "Problem type."
+  },
+  "issuesDamaged": "Damaged garment",
+  "@issuesDamaged": {
+    "description": "Problem type."
+  },
+  "issuesMissing": "Missing garment",
+  "@issuesMissing": {
+    "description": "Problem type."
+  },
+  "issuesQuality": "Cleaning or ironing quality",
+  "@issuesQuality": {
+    "description": "Problem type."
+  },
+  "issuesBilling": "Bill or payment",
+  "@issuesBilling": {
+    "description": "Problem type."
+  },
+  "issuesPartner": "Pickup or delivery partner",
+  "@issuesPartner": {
+    "description": "Problem type."
+  },
+  "issuesOther": "Something else",
+  "@issuesOther": {
+    "description": "Problem type."
+  },
+  "issuesStatusOpen": "Open",
+  "@issuesStatusOpen": {
+    "description": "Status of a problem report."
+  },
+  "issuesStatusSeen": "Seen by our team",
+  "@issuesStatusSeen": {
+    "description": "Status of a problem report."
+  },
+  "issuesStatusResolved": "Resolved",
+  "@issuesStatusResolved": {
+    "description": "Status of a problem report."
+  },
+  "issuesStatusRejected": "Closed with an explanation",
+  "@issuesStatusRejected": {
+    "description": "Status of a problem report the team declined."
+  },
+  "issuesStatusUnknown": "Check with support",
+  "@issuesStatusUnknown": {
+    "description": "Status of a problem report the app does not know."
+  },
+  "issueScreensMaybeSent": "Your last report may have been sent. Retry the same report to confirm it, or check Your reports.",
+  "@issueScreensMaybeSent": {
+    "description": "\"Your reports\" is the name of a screen."
+  },
+  "issueScreensCouldNotOpenPhotos": "Could not open photos. You can still send a report without a photo.",
+  "issueScreensPhotoTooBig": "Choose a photo smaller than 8 MB.",
+  "issueScreensUploadingPercent": "Uploading photo {percent}%",
+  "@issueScreensUploadingPercent": {
+    "description": "percent is 0–100.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "issueScreensUploading": "Uploading photo…",
+  "issueScreensUploadStopped": "Photo upload stopped. Retry or remove the pending photo before sending.",
+  "issueScreensChooseType": "Choose a problem type.",
+  "@issueScreensChooseType": {
+    "description": "Field error."
+  },
+  "issueScreensDescribe": "Describe the problem.",
+  "@issueScreensDescribe": {
+    "description": "Field error."
+  },
+  "issueScreensNeedsCorrection": "The report needs a correction. Your draft is kept.",
+  "issueScreensCouldNotConfirm": "Could not confirm this report. Retry sends the same details without creating a duplicate. You can also check Your reports.",
+  "issueScreensReportTitle": "Report a problem",
+  "@issueScreensReportTitle": {
+    "description": "Screen title."
+  },
+  "issueScreensOrderLoadTitle": "Couldn't load this order",
+  "issueScreensOrderLoadBody": "Try again before sending a report.",
+  "issueScreensTellUs": "Tell us what happened",
+  "@issueScreensTellUs": {
+    "description": "Heading of the report form."
+  },
+  "issueScreensProblemType": "Problem type",
+  "@issueScreensProblemType": {
+    "description": "Field label."
+  },
+  "issueScreensWhatWentWrong": "What went wrong?",
+  "@issueScreensWhatWentWrong": {
+    "description": "Title of the sheet listing problem types."
+  },
+  "issueScreensWhatHappened": "What happened?",
+  "@issueScreensWhatHappened": {
+    "description": "Field label for the description."
+  },
+  "issueScreensWhatHappenedHelp": "Include the garment and any details that help us check.",
+  "issueScreensPhotosLabel": "Photos (optional, up to 5)",
+  "issueScreensSelectedPhoto": "Selected garment photo",
+  "@issueScreensSelectedPhoto": {
+    "description": "Screen reader label of a photo thumbnail."
+  },
+  "issueScreensUploadedPhoto": "Uploaded photo {number}",
+  "@issueScreensUploadedPhoto": {
+    "description": "number counts from 1.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "issueScreensRemoveUploadedPhoto": "Remove uploaded photo {number}",
+  "@issueScreensRemoveUploadedPhoto": {
+    "description": "Button tooltip. number counts from 1.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "issueScreensPendingPhoto": "Pending photo: {fileName}",
+  "@issueScreensPendingPhoto": {
+    "description": "fileName is the photo file name.",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "issueScreensRemovePendingPhoto": "Remove pending photo",
+  "@issueScreensRemovePendingPhoto": {
+    "description": "Button tooltip."
+  },
+  "issueScreensAddPhotos": "Add photos",
+  "issueScreensStopUpload": "Stop upload",
+  "issueScreensRetryUpload": "Retry photo upload",
+  "issueScreensFollowReplies": "You can follow replies and the status under Your reports.",
+  "@issueScreensFollowReplies": {
+    "description": "\"Your reports\" is the name of a screen."
+  },
+  "issueScreensPendingBlocksSend": "Upload or remove pending photos to send.",
+  "issueScreensSendReport": "Send report",
+  "issueScreensRetrySameReport": "Retry same report",
+  "issueScreensYourReports": "Your reports",
+  "@issueScreensYourReports": {
+    "description": "Screen title: the problems the customer reported."
+  },
+  "issueScreensReportsLoadTitle": "Couldn't load reports",
+  "issueScreensNoReportsTitle": "No reports yet",
+  "issueScreensNoReportsBody": "Open an order and choose Report a problem if you need help with it.",
+  "@issueScreensNoReportsBody": {
+    "description": "\"Report a problem\" is a button name on the order."
+  },
+  "issueScreensReport": "Report",
+  "@issueScreensReport": {
+    "description": "Fallback name of a report with an unknown problem type."
+  },
+  "issueScreensPrevious": "Previous",
+  "@issueScreensPrevious": {
+    "description": "Button: previous page of reports."
+  },
+  "issueScreensNext": "Next",
+  "@issueScreensNext": {
+    "description": "Button: next page of reports."
+  },
+  "issueScreensReplyFailed": "Could not send your reply. Your text is kept. Try again.",
+  "issueScreensReportDetails": "Report details",
+  "@issueScreensReportDetails": {
+    "description": "Screen title."
+  },
+  "issueScreensReportLoadTitle": "Couldn't load this report",
+  "issueScreensReportLoadBody": "It may be unavailable or your connection may be offline.",
+  "issueScreensReportId": "Report {id}",
+  "@issueScreensReportId": {
+    "description": "id is the report's reference.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "issueScreensFirstResponse": "First response target: {time}",
+  "@issueScreensFirstResponse": {
+    "description": "time is like \"Thu 1 Oct, 9:12 AM\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "issueScreensEvidencePhoto": "Garment evidence photo",
+  "@issueScreensEvidencePhoto": {
+    "description": "Screen reader label of a photo on a report."
+  },
+  "issueScreensPhotoLoadFailed": "Photo could not load. Pull to refresh or try again later.",
+  "issueScreensNoReplies": "No replies yet. Your report is saved.",
+  "issueScreensTeam": "IronDost team",
+  "@issueScreensTeam": {
+    "description": "Sender of a staff message. Keep IronDost in English."
+  },
+  "issueScreensYou": "You",
+  "@issueScreensYou": {
+    "description": "Sender of the customer's own message."
+  },
+  "issueScreensResolution": "Resolution: {note}",
+  "@issueScreensResolution": {
+    "description": "note is written by staff.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "issueScreensRemedy": "Agreed remedy: {amount}. Any refund shows under Refunds on the order.",
+  "@issueScreensRemedy": {
+    "description": "amount is money like ₹120.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "issueScreensReplyLabel": "Reply to the team",
+  "@issueScreensReplyLabel": {
+    "description": "Field label."
+  },
+  "issueScreensSendReply": "Send reply",
+  "issueScreensRefresh": "Refresh report",
+  "supportNoPhoneApp": "Couldn't open the phone app",
+  "supportNoEmailApp": "Couldn't open the email app",
+  "supportNoWhatsapp": "Couldn't open WhatsApp",
+  "@supportNoWhatsapp": {
+    "description": "Keep WhatsApp in English."
+  },
+  "supportCopyHint": "Copy the contact and use another app, or try the other support channel.",
+  "supportCopyContact": "Copy contact",
+  "@supportCopyContact": {
+    "description": "Button: copies the phone number or email address."
+  },
+  "supportContactCopied": "Contact copied",
+  "@supportContactCopied": {
+    "description": "Snackbar after copying."
+  },
+  "supportEmailSupport": "Email support",
+  "supportCallSupport": "Call support",
+  "notificationChannelsOrderUpdates": "Order updates",
+  "@notificationChannelsOrderUpdates": {
+    "description": "Android notification channel name, shown in the phone's settings."
+  },
+  "notificationChannelsOrderUpdatesDescription": "Pickup, ironing, delivery and payment updates for your orders.",
+  "@notificationChannelsOrderUpdatesDescription": {
+    "description": "Android notification channel description, shown in the phone's settings."
+  },
+  "notificationChannelsOffers": "Offers",
+  "@notificationChannelsOffers": {
+    "description": "Android notification channel name."
+  },
+  "notificationChannelsOffersDescription": "Discounts and offers from IronDost.",
+  "@notificationChannelsOffersDescription": {
+    "description": "Android notification channel description. Keep IronDost in English."
+  },
+  "notificationPermissionTitle": "Know when we're at your door",
+  "@notificationPermissionTitle": {
+    "description": "Heading of the screen asking to allow notifications."
+  },
+  "notificationPermissionBody": "Get pickup, delivery and order updates. Notifications may also include available offers. You can turn them off in your device settings.",
+  "notificationPermissionTurnOn": "Turn on notifications",
+  "notificationPermissionNotNow": "Not now",
+  "notificationPermissionPreviewApp": "IronDost · now",
+  "@notificationPermissionPreviewApp": {
+    "description": "Header of an example notification. Keep IronDost in English."
+  },
+  "notificationPermissionPreviewBody": "Your partner is on the way to collect your clothes.",
+  "@notificationPermissionPreviewBody": {
+    "description": "Text of an example notification."
+  },
+  "appShellHome": "Home",
+  "@appShellHome": {
+    "description": "Bottom tab."
+  },
+  "appShellOrders": "Orders",
+  "@appShellOrders": {
+    "description": "Bottom tab."
+  },
+  "appShellBasket": "Basket",
+  "@appShellBasket": {
+    "description": "Bottom tab."
+  },
+  "appShellProfile": "Profile",
+  "@appShellProfile": {
+    "description": "Bottom tab."
+  },
+  "appShellTabWithBadge": "{count, plural, =1{{tab}, 1 item} other{{tab}, {count} items}}",
+  "@appShellTabWithBadge": {
+    "description": "Screen reader label of a bottom tab with a count badge. tab is the tab name.",
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appShellView": "View",
+  "@appShellView": {
+    "description": "Action on the banner for a notification that arrives while the app is open."
+  },
+  "offlineBannerMessage": "You're offline. Some things may be out of date.",
+  "offlineBannerRetry": "Retry",
+  "@offlineBannerRetry": {
+    "description": "Short button on the offline banner."
+  },
+  "systemScreensGettingReady": "Getting things ready. The first open can take a minute.",
+  "systemScreensOfflineTitle": "You're offline",
+  "systemScreensOfflineBody": "Check your Wi-Fi or mobile data, then try again.",
+  "systemScreensDownTitle": "We'll be right back",
+  "systemScreensDownBody": "IronDost isn't responding right now. We can't check your order status. Please try again in a few minutes.",
+  "systemScreensCall": "Call {phone}",
+  "@systemScreensCall": {
+    "description": "phone is the support number, e.g. 79934 34932.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "systemScreensUpdateLinkFailed": "Couldn’t open the update link. Contact support for help updating.",
+  "systemScreensUpdateTitle": "Update to continue",
+  "systemScreensUpdateBody": "This version of IronDost is no longer supported. Install the latest version to continue.",
+  "systemScreensUpdateLinkUnavailable": "The update link is unavailable. Contact support for help.",
+  "systemScreensVersions": "You have {installed} · Latest is {latest}",
+  "@systemScreensVersions": {
+    "description": "App version numbers, e.g. 2.1.0.",
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "systemScreensUpdateNow": "Update now",
+  "systemScreensContactSupport": "Contact support",
+  "systemScreensPausedTitle": "Your account is paused",
+  "systemScreensPausedBody": "You can't book pickups right now. Call or email us and we'll sort it out.",
+  "systemScreensEmailSupport": "Email support",
+  "systemScreensLogOut": "Log out"
+}

@@ -7,6 +7,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_sheet.dart';
 import '../../design/widgets/numbered_steps.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../account/legal_content.dart';
 import '../startup/startup.dart';
 
@@ -24,6 +25,7 @@ Future<void> showHowItWorks(BuildContext context, WidgetRef ref) {
   return showIdSheet<void>(
     context,
     builder: (sheet) {
+      final l = sheet.l10n;
       void openPolicy(LegalDoc doc) {
         Navigator.pop(sheet);
         if (context.mounted) context.push(Routes.legal(doc.slug));
@@ -35,54 +37,39 @@ Future<void> showHowItWorks(BuildContext context, WidgetRef ref) {
         children: [
           Semantics(
             header: true,
-            child: Text('How it works', style: sheet.text.titleLg),
+            child: Text(l.howItWorksTitle, style: sheet.text.titleLg),
           ),
           const SizedBox(height: IdSpace.s3),
           NumberedSteps(
             steps: [
-              (
-                'Pickup and count',
-                'Your partner collects your clothes and counts them. The bill follows that count.',
-              ),
-              (
-                'We do the work',
-                'We iron, wash or dry-clean them as you chose.',
-              ),
-              (
-                'Back to you',
-                'A partner brings them back in the window you picked. Delivery takes about $hours hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.',
-              ),
+              (l.howItWorksPickupTitle, l.howItWorksPickupBody),
+              (l.howItWorksWorkTitle, l.howItWorksWorkBody),
+              (l.howItWorksBackTitle, l.howItWorksBackBody(hours)),
             ],
           ),
           const SizedBox(height: IdSpace.s5),
-          const _Heading('Looking after your clothes'),
-          Text(
-            'We take reasonable care of your garments.',
-            style: sheet.text.body,
-          ),
+          _Heading(l.howItWorksCareHeading),
+          Text(l.howItWorksCareBody, style: sheet.text.body),
           const SizedBox(height: IdSpace.s2),
-          const _Bullets([
-            'Tell us about stains, delicate fabrics and expensive embellishments when you hand over your clothes.',
-            'Report any damage or missing item within 48 hours of delivery. We will inspect it and offer a repair, a replacement or a refund.',
-          ]),
+          _Bullets([l.howItWorksCareStains, l.howItWorksCareReport]),
           const SizedBox(height: IdSpace.s5),
-          const _Heading('Changing your mind'),
-          const _Bullets([
-            'Before pickup: cancel free in the app.',
-            'After pickup, before ironing starts: call us.',
-            "Once ironing has started, the order can't be cancelled or refunded.",
+          _Heading(l.howItWorksMindHeading),
+          _Bullets([
+            l.howItWorksMindBeforePickup,
+            l.howItWorksMindAfterPickup,
+            l.howItWorksMindStarted,
           ]),
           const SizedBox(height: IdSpace.s5),
           IdListGroup(
             children: [
               IdListRow(
                 icon: LegalDoc.cancellation.icon,
-                label: 'Cancellation and refunds',
+                label: l.howItWorksCancellationPolicy,
                 onTap: () => openPolicy(LegalDoc.cancellation),
               ),
               IdListRow(
                 icon: LegalDoc.terms.icon,
-                label: 'Terms of service',
+                label: l.howItWorksTerms,
                 onTap: () => openPolicy(LegalDoc.terms),
               ),
             ],
@@ -98,33 +85,39 @@ Future<void> showHowItWorks(BuildContext context, WidgetRef ref) {
 const howItWorksSources = <(LegalDoc, String)>[
   (
     LegalDoc.terms,
-    'Your pickup partner counts them at pickup, and the bill follows that count.',
+    'Your pickup partner counts them at pickup, and the bill follows that count.', // l10n-ignore: policy text, not shown
   ),
   (
     LegalDoc.terms,
-    'We collect your clothes, iron, wash or dry-clean them as you chose, and deliver them back.',
+    'We collect your clothes, iron, wash or dry-clean them as you chose, and deliver them back.', // l10n-ignore: policy text, not shown
   ),
   (
     LegalDoc.terms,
-    'depending on the service and our workload. The delivery window you pick is our target, not a guarantee.',
-  ),
-  (LegalDoc.terms, 'We take reasonable care of your garments.'),
-  (
-    LegalDoc.terms,
-    'Tell us about stains, delicate fabrics and expensive embellishments when you hand over your clothes.',
+    'depending on the service and our workload. The delivery window you pick is our target, not a guarantee.', // l10n-ignore: policy text, not shown
   ),
   (
     LegalDoc.terms,
-    'Report any damage or missing item within 48 hours of delivery. We will inspect it and offer a repair, a replacement or a refund.',
+    'We take reasonable care of your garments.', // l10n-ignore: policy text, not shown
   ),
-  (LegalDoc.cancellation, 'Before pickup: cancel free in the app.'),
   (
-    LegalDoc.cancellation,
-    "After pickup, before ironing starts: call us and we'll cancel with a full refund.",
+    LegalDoc.terms,
+    'Tell us about stains, delicate fabrics and expensive embellishments when you hand over your clothes.', // l10n-ignore: policy text, not shown
+  ),
+  (
+    LegalDoc.terms,
+    'Report any damage or missing item within 48 hours of delivery. We will inspect it and offer a repair, a replacement or a refund.', // l10n-ignore: policy text, not shown
   ),
   (
     LegalDoc.cancellation,
-    "Once ironing has started: the order can't be cancelled or refunded.",
+    'Before pickup: cancel free in the app.', // l10n-ignore: policy text, not shown
+  ),
+  (
+    LegalDoc.cancellation,
+    "After pickup, before ironing starts: call us and we'll cancel with a full refund.", // l10n-ignore: policy text, not shown
+  ),
+  (
+    LegalDoc.cancellation,
+    "Once ironing has started: the order can't be cancelled or refunded.", // l10n-ignore: policy text, not shown
   ),
 ];
 

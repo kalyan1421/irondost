@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// A plain labelled value with an optional action. Reflows when text needs more room.
 class ReviewRow extends StatelessWidget {
@@ -20,7 +21,7 @@ class ReviewRow extends StatelessWidget {
     final labelledAction = action == null
         ? null
         : Semantics(
-            label: actionLabel ?? 'Change ${label.toLowerCase()}',
+            label: actionLabel ?? context.l10n.reviewRowChange(label.toLowerCase()),
             button: true,
             excludeSemantics: true,
             child: action!,

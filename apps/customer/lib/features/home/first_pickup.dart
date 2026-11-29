@@ -7,6 +7,7 @@ import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
 import '../basket/basket.dart';
 import '../checkout/care_note.dart';
@@ -131,13 +132,13 @@ class FirstPickupCard extends ConsumerWidget {
           children: [
             Semantics(
               header: true,
-              child: Text('Ready for your first pickup?', style: t.titleLg),
+              child: Text(context.l10n.firstPickupTitle, style: t.titleLg),
             ),
             const SizedBox(height: IdSpace.s1),
             Text(
               left == 0
-                  ? 'All set. Book whenever you like.'
-                  : '$left ${left == 1 ? 'step' : 'steps'} to go',
+                  ? context.l10n.firstPickupAllSet
+                  : context.l10n.firstPickupStepsToGo(left),
               style: t.body.copyWith(color: c.textMuted),
             ),
             const SizedBox(height: IdSpace.s3),
@@ -197,8 +198,8 @@ class _Compact extends StatelessWidget {
               header: true,
               child: Text(
                 allSet
-                    ? 'Ready for your first pickup'
-                    : '$done of $of ready for your first pickup',
+                    ? context.l10n.firstPickupReady
+                    : context.l10n.firstPickupProgress(done, of),
                 style: t.body.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
@@ -207,7 +208,7 @@ class _Compact extends StatelessWidget {
             TextButton(
               onPressed: onNext,
               child: Text(
-                _Row.action(step.step),
+                _Row.action(context.l10n, step.step),
                 style: t.label.copyWith(color: c.primary),
               ),
             ),
@@ -223,31 +224,36 @@ class _Row extends StatelessWidget {
   final VoidCallback onTap;
 
   /// The button for a step that is still to do, in the compact card.
-  static String action(FirstPickupStep s) => switch (s) {
-    FirstPickupStep.address => 'Add address',
-    FirstPickupStep.notifications => 'Turn on',
-    FirstPickupStep.basket => 'Add items',
-    FirstPickupStep.slot => 'Pick a time',
-    FirstPickupStep.careNote => 'Add care note',
+  static String action(AppLocalizations l, FirstPickupStep s) => switch (s) {
+    FirstPickupStep.address => l.firstPickupActionAddress,
+    FirstPickupStep.notifications => l.firstPickupActionNotifications,
+    FirstPickupStep.basket => l.firstPickupActionBasket,
+    FirstPickupStep.slot => l.firstPickupActionSlot,
+    FirstPickupStep.careNote => l.firstPickupActionCareNote,
   };
 
-  static String label(FirstPickupStep s) => switch (s) {
-    FirstPickupStep.address => 'Address saved',
-    FirstPickupStep.notifications => 'Notifications on',
-    FirstPickupStep.basket => 'Basket started',
-    FirstPickupStep.slot => 'Time window picked',
-    FirstPickupStep.careNote => 'Care note',
+  static String label(AppLocalizations l, FirstPickupStep s) => switch (s) {
+    FirstPickupStep.address => l.firstPickupLabelAddress,
+    FirstPickupStep.notifications => l.firstPickupLabelNotifications,
+    FirstPickupStep.basket => l.firstPickupLabelBasket,
+    FirstPickupStep.slot => l.firstPickupLabelSlot,
+    FirstPickupStep.careNote => l.firstPickupLabelCareNote,
   };
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final name = label(item.step);
+    final l = context.l10n;
+    final name = label(l, item.step);
     return Semantics(
       button: true,
-      label:
-          '$name${item.optional ? ', optional' : ''}, ${item.done ? 'done' : 'not done yet'}',
+      label: switch ((item.optional, item.done)) {
+        (false, true) => l.firstPickupRowDone(name),
+        (false, false) => l.firstPickupRowNotDone(name),
+        (true, true) => l.firstPickupRowOptionalDone(name),
+        (true, false) => l.firstPickupRowOptionalNotDone(name),
+      },
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -278,7 +284,7 @@ class _Row extends StatelessWidget {
                     children: [
                       if (item.optional)
                         TextSpan(
-                          text: ' (optional)',
+                          text: l.firstPickupOptional,
                           style: t.body.copyWith(color: c.textMuted),
                         ),
                     ],

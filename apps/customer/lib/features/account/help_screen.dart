@@ -7,6 +7,7 @@ import '../../app/routes.dart';
 import '../../core/phone.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../home/how_it_works.dart';
 import '../startup/startup.dart';
 import '../support/support.dart';
@@ -25,23 +26,12 @@ class HelpScreen extends ConsumerWidget {
         (ref.watch(startupProvider).value?.config.minTurnaroundHours ?? 20)
             .toInt();
 
+    final l10n = context.l10n;
     final faqs = [
-      (
-        'When will my clothes come back?',
-        'You choose an available delivery window at checkout. Delivery slots allow at least $hours hours after pickup.',
-      ),
-      (
-        'Can I change or cancel a pickup?',
-        'You can change the time or cancel in the app until your clothes are picked up: open the order and tap Change pickup time (up to two times) or Cancel order. After pickup, call us.',
-      ),
-      (
-        'What if an item is damaged or missing?',
-        "Tell us within 48 hours of delivery. Call or email with your order number and we'll look into it and offer a repair, a replacement or a refund.",
-      ),
-      (
-        'How do refunds work?',
-        'Contact support after cancellation or to report a service issue. Approved refunds go back to your original payment method, usually within 7–14 business days.',
-      ),
+      (l10n.helpFaqReturnQ, l10n.helpFaqReturnA(hours)),
+      (l10n.helpFaqChangeQ, l10n.helpFaqChangeA),
+      (l10n.helpFaqDamageQ, l10n.helpFaqDamageA),
+      (l10n.helpFaqRefundQ, l10n.helpFaqRefundA),
     ];
 
     Widget heading(String text) => Padding(
@@ -58,18 +48,18 @@ class HelpScreen extends ConsumerWidget {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.account),
         ),
-        title: Text('Help and support', style: t.titleLg),
+        title: Text(l10n.helpTitle, style: t.titleLg),
       ),
       body: ListView(
         padding: const EdgeInsets.all(IdSpace.s5),
         children: [
-          heading('Talk to us'),
+          heading(l10n.helpTalkToUs),
           IdListGroup(
             children: [
               _ContactRow(
                 icon: LucideIcons.messageCircle,
-                title: 'Chat on WhatsApp',
-                detail: 'Usually the quickest reply',
+                title: l10n.helpWhatsapp,
+                detail: l10n.helpWhatsappDetail,
                 onTap: () => Support.whatsapp(
                   support.phone,
                   context: context,
@@ -78,7 +68,7 @@ class HelpScreen extends ConsumerWidget {
               ),
               _ContactRow(
                 icon: LucideIcons.phone,
-                title: 'Call us',
+                title: l10n.helpCallUs,
                 detail: IndianPhone.display(support.phone),
                 onTap: () => Support.dial(
                   support.phone,
@@ -89,7 +79,7 @@ class HelpScreen extends ConsumerWidget {
               if (support.email != null)
                 _ContactRow(
                   icon: LucideIcons.mail,
-                  title: 'Email us',
+                  title: l10n.helpEmailUs,
                   detail: support.email!,
                   onTap: () => Support.mail(
                     support.email!,
@@ -100,7 +90,7 @@ class HelpScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: IdSpace.s5),
-          heading('Common questions'),
+          heading(l10n.helpCommonQuestions),
           IdListGroup(
             children: [
               for (final (i, (q, a)) in faqs.indexed)
@@ -112,23 +102,23 @@ class HelpScreen extends ConsumerWidget {
             children: [
               IdListRow(
                 icon: LucideIcons.info,
-                label: 'How it works',
+                label: l10n.helpHowItWorks,
                 onTap: () => showHowItWorks(context, ref),
               ),
               IdListRow(
                 icon: LegalDoc.cancellation.icon,
-                label: 'Cancellation and refunds',
+                label: l10n.helpCancellation,
                 onTap: () =>
                     context.push(Routes.legal(LegalDoc.cancellation.slug)),
               ),
               IdListRow(
                 icon: LegalDoc.terms.icon,
-                label: 'Terms of service',
+                label: l10n.legalContentTerms,
                 onTap: () => context.push(Routes.legal(LegalDoc.terms.slug)),
               ),
               IdListRow(
                 icon: LegalDoc.privacy.icon,
-                label: 'Privacy policy',
+                label: l10n.legalContentPrivacy,
                 onTap: () => context.push(Routes.legal(LegalDoc.privacy.slug)),
               ),
             ],

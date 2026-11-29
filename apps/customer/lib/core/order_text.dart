@@ -1,4 +1,5 @@
 import '../data/api/export.dart';
+import '../l10n/l10n.dart';
 import 'money.dart';
 import 'slots.dart';
 import 'quantities.dart';
@@ -14,7 +15,7 @@ String itemsBrief(OrderDto order) {
   final names = [for (final i in order.items) i.name.replaceAll(RegExp(r'\s*\(.*?\)'), '').trim()];
   if (names.isEmpty) return piecesLabel(order);
   final more = names.length - 2;
-  return '${piecesLabel(order)} · ${names.take(2).join(', ')}${more > 0 ? ' +$more' : ''}';
+  return '${piecesLabel(order)} · ${names.take(2).join(', ')}${more > 0 ? ' +$more' : ''}'; // l10n-ignore: separators around item names
 }
 
 int pieceCount(OrderDto order) =>
@@ -37,10 +38,10 @@ String paidHow(OrderDto o) {
   final payments = o.payments ?? const <OrderPaymentDto>[];
   final cash = payments.any((p) => p.provider == PaymentProvider.cash);
   final online = payments.any((p) => p.provider == PaymentProvider.razorpay);
-  if (cash && online) return 'Paid online and in cash';
-  if (cash) return 'Paid in cash';
-  if (online) return 'Paid online';
-  return 'Payment received';
+  if (cash && online) return appStrings.orderTextPaidOnlineAndCash;
+  if (cash) return appStrings.orderTextPaidInCash;
+  if (online) return appStrings.orderTextPaidOnline;
+  return appStrings.orderTextPaymentReceived;
 }
 
 num completedRefundPaise(OrderDto o) => (o.refunds ?? const <RefundDto>[])
@@ -52,17 +53,17 @@ num pendingRefundPaise(OrderDto o) {
 }
 
 String refundMethod(RefundMethod method) => switch (method) {
-  RefundMethod.razorpay => 'Original online payment',
-  RefundMethod.cash => 'Cash',
-  RefundMethod.bankTransfer => 'Bank transfer',
-  RefundMethod.$unknown => 'Refund',
+  RefundMethod.razorpay => appStrings.orderTextRefundMethodOnline,
+  RefundMethod.cash => appStrings.orderTextRefundMethodCash,
+  RefundMethod.bankTransfer => appStrings.orderTextRefundMethodBank,
+  RefundMethod.$unknown => appStrings.orderTextRefundMethodOther,
 };
 
 String refundState(RefundStatus status) => switch (status) {
-  RefundStatus.pending => 'Pending',
-  RefundStatus.processed => 'Completed',
-  RefundStatus.failed => 'Failed',
-  RefundStatus.$unknown => 'Confirm with support',
+  RefundStatus.pending => appStrings.orderTextRefundPending,
+  RefundStatus.processed => appStrings.orderTextRefundCompleted,
+  RefundStatus.failed => appStrings.orderTextRefundFailed,
+  RefundStatus.$unknown => appStrings.orderTextRefundUnknown,
 };
 
 /// The travel charge staff kept because the partner had already travelled: not refunded, so no refund accounts for it.
@@ -76,15 +77,15 @@ num unaccountedRefundPaise(OrderDto o) =>
 /// The one thing refund rows cannot say: paid money with no refund behind it. Null when every rupee is accounted for.
 String? refundGapNote(OrderDto o) {
   final gap = unaccountedRefundPaise(o);
-  return gap > 0 ? '${rupees(gap)} has no confirmed refund. Contact support for the current status.' : null;
+  return gap > 0 ? appStrings.orderTextRefundGap(rupees(gap)) : null;
 }
 
 String refundSummary(OrderDto o) {
   final completed = completedRefundPaise(o);
   final pending = pendingRefundPaise(o);
   return [
-    if (completed > 0) '${rupees(completed)} refunded.',
-    if (pending > 0) '${rupees(pending)} refund pending.',
+    if (completed > 0) appStrings.orderTextRefundedSentence(rupees(completed)),
+    if (pending > 0) appStrings.orderTextRefundPendingSentence(rupees(pending)),
     ?refundGapNote(o),
   ].join(' ');
 }
@@ -92,15 +93,15 @@ String refundSummary(OrderDto o) {
 /// What happened to the money on a finished order: "Paid online", "Paid in cash", "Nothing charged", "₹120 refunded".
 String settledNote(OrderDto o) {
   if (o.status == OrderStatus.cancelled) {
-    if (o.paidPaise <= 0) return 'Nothing charged';
+    if (o.paidPaise <= 0) return appStrings.orderTextNothingCharged;
     final owed = o.paidPaise - keptTravelPaise(o);
-    if (owed <= 0) return 'Travel charge kept';
+    if (owed <= 0) return appStrings.orderTextTravelChargeKept;
     return completedRefundPaise(o) >= owed
-        ? '${rupees(completedRefundPaise(o))} refunded'
-        : 'Refund pending';
+        ? appStrings.orderTextRefunded(rupees(completedRefundPaise(o)))
+        : appStrings.orderTextRefundPendingShort;
   }
   if (o.paymentStatus == PaymentStatus.paid) return paidHow(o);
-  return o.amountDuePaise > 0 ? '${rupees(o.amountDuePaise)} due' : 'Paid';
+  return o.amountDuePaise > 0 ? appStrings.orderTextDue(rupees(o.amountDuePaise)) : appStrings.orderTextPaid;
 }
 
 /// Presentation only: identifies an elapsed delivery window without changing dispatch state.

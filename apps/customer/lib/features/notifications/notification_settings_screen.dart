@@ -6,6 +6,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import 'notification_settings.dart';
 
 /// Account → Notification settings: an "Offers and news" switch, and order updates shown as always on.
@@ -16,16 +17,16 @@ class NotificationSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(notificationSettingsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text('Notification settings', style: context.text.titleLg)),
+      appBar: AppBar(title: Text(context.l10n.notificationSettingsTitle, style: context.text.titleLg)),
       body: switch (settings) {
         AsyncValue(:final value?) => _Settings(offers: value.offers),
         AsyncValue(hasError: true, isLoading: false) => StateView(
             icon: LucideIcons.cloudOff,
-            title: "Couldn't load your settings",
-            body: 'Check your connection and try again.',
-            primary: IdButton(label: 'Try again', onPressed: () => ref.invalidate(notificationSettingsProvider)),
+            title: context.l10n.notificationSettingsLoadFailed,
+            body: context.l10n.commonCheckConnection,
+            primary: IdButton(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(notificationSettingsProvider)),
           ),
-        _ => const Center(child: CircularProgressIndicator(semanticsLabel: 'Loading your settings')),
+        _ => Center(child: CircularProgressIndicator(semanticsLabel: context.l10n.notificationSettingsLoading)),
       },
     );
   }
@@ -46,7 +47,7 @@ class _Settings extends ConsumerWidget {
       if (!saved && context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text("Couldn't save. Check your connection and try again.")));
+          ..showSnackBar(SnackBar(content: Text(context.l10n.commonCouldNotSave)));
       }
     }
 
@@ -77,15 +78,15 @@ class _Settings extends ConsumerWidget {
         IdListGroup(
           children: [
             row(
-              title: 'Offers and news',
-              detail: 'Discounts and new services.',
+              title: context.l10n.notificationSettingsOffers,
+              detail: context.l10n.notificationSettingsOffersDetail,
               trailing: Switch(key: const Key('offers-switch'), value: offers, onChanged: toggle),
             ),
             row(
-              title: 'Order updates (always on)',
-              detail: 'Pickup, delivery, payments and your reports. Needed to run your orders.',
+              title: context.l10n.notificationSettingsOrders,
+              detail: context.l10n.notificationSettingsOrdersDetail,
               trailing: Semantics(
-                label: 'Always on',
+                label: context.l10n.notificationSettingsAlwaysOn,
                 child: Icon(LucideIcons.lock, size: IdSize.iconSm, color: c.textMuted),
               ),
             ),
@@ -93,7 +94,7 @@ class _Settings extends ConsumerWidget {
         ),
         const SizedBox(height: IdSpace.s4),
         Text(
-          "To stop all notifications, turn them off for IronDost in your phone's settings.",
+          context.l10n.notificationSettingsStopAll,
           style: t.caption.copyWith(color: c.textMuted),
         ),
       ],

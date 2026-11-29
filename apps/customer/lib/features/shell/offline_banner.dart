@@ -10,6 +10,7 @@ import '../home/banners.dart';
 import '../notifications/notifications.dart';
 import '../offers/promotions.dart';
 import '../orders/orders_list.dart';
+import '../../l10n/l10n.dart';
 
 /// A cheap question to the API. Its success or failure reaches [Reachability], which is all Retry needs.
 final connectionProbeProvider = Provider<Future<void> Function()>((ref) => () async {
@@ -75,11 +76,11 @@ class _OfflineBannerState extends ConsumerState<OfflineBanner> {
                     children: [
                       Icon(LucideIcons.wifiOff, size: IdSize.iconMd, color: c.textInverse),
                       const SizedBox(width: 10),
-                      Expanded(child: Text("You're offline. Some things may be out of date.", style: t.body.copyWith(color: c.textInverse))),
+                      Expanded(child: Text(context.l10n.offlineBannerMessage, style: t.body.copyWith(color: c.textInverse))),
                       TextButton(
                         onPressed: _retrying ? null : _retry,
                         style: TextButton.styleFrom(foregroundColor: c.inverseAccent, disabledForegroundColor: c.inverseAccent),
-                        child: _retrying ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Retry'),
+                        child: _retrying ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.offlineBannerRetry),
                       ),
                     ],
                   ),

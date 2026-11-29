@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/slots.dart';
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// A row of date chips: "TODAY 3", "SAT 4". Scrolls sideways when the days don't fit.
 class DateStrip extends StatelessWidget {
@@ -39,7 +40,7 @@ class DateStrip extends StatelessWidget {
               Semantics(
                 inMutuallyExclusiveGroup: true,
                 checked: date == selected,
-                label: '${date == today ? 'Today, ' : ''}${dayLong(date)}',
+                label: date == today ? context.l10n.slotPickerTodayDate(dayLong(date)) : dayLong(date),
                 excludeSemantics: true,
                 child: Material(
                   color: date == selected ? c.primarySoft : c.surface,
@@ -107,7 +108,7 @@ class SlotTile extends StatelessWidget {
     required this.selected,
     required this.enabled,
     required this.onTap,
-    this.closedNote = 'Closed',
+    this.closedNote,
   });
 
   final String name;
@@ -119,13 +120,14 @@ class SlotTile extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Appended to the hours when [enabled] is false: "Closed", "Too soon".
-  final String closedNote;
+  /// Defaults to "Closed".
+  final String? closedNote;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final detail = enabled ? window : '$window · $closedNote';
+    final detail = enabled ? window : '$window · ${closedNote ?? context.l10n.slotPickerClosed}';
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,

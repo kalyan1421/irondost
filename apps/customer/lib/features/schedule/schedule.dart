@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 import '../catalogue/catalogue.dart';
 
@@ -82,7 +83,7 @@ final basketTurnaroundHoursProvider = Provider<int?>((ref) {
 });
 
 /// "about 20 hours", "about 48 hours".
-String aboutHours(int hours) => hours == 1 ? 'about 1 hour' : 'about $hours hours';
+String aboutHours(int hours) => appStrings.scheduleAboutHours(hours);
 
 /// "Ironing takes about 20 hours, laundry 48 hours, dry cleaning 72 hours. Delivery times start after the slowest service
 /// in your basket." from the services on offer, fastest first. Null when there is nothing to compare.
@@ -90,13 +91,15 @@ String? turnaroundNote(List<CatalogCategoryDto> services) {
   final byHours = [...services]..sort((a, b) => a.turnaroundHours.compareTo(b.turnaroundHours));
   if (byHours.isEmpty) return null;
   if (byHours.every((c) => c.turnaroundHours == byHours.first.turnaroundHours)) {
-    return 'Everything takes ${aboutHours(byHours.first.turnaroundHours.toInt())}. Delivery times start after that.';
+    return appStrings.scheduleEverythingTakes(aboutHours(byHours.first.turnaroundHours.toInt()));
   }
   final parts = [
     for (final (i, c) in byHours.indexed)
-      i == 0 ? '${c.name} takes ${aboutHours(c.turnaroundHours.toInt())}' : '${c.name.toLowerCase()} ${c.turnaroundHours.toInt()} hours',
+      i == 0
+          ? appStrings.scheduleServiceTakes(c.name, aboutHours(c.turnaroundHours.toInt()))
+          : appStrings.scheduleServiceHours(c.name.toLowerCase(), c.turnaroundHours.toInt()),
   ];
-  return '${parts.join(', ')}. Delivery times start after the slowest service in your basket.';
+  return appStrings.scheduleTurnaroundSummary(parts.join(', '));
 }
 
 /// What the customer has tapped so far. Anything not chosen (or no longer open) falls back to the
@@ -210,7 +213,7 @@ class Schedule {
     if (pickupDate != earliestPickup?.date) return null;
     final windows = [for (final s in pickupSlots) if (s.date == day) s];
     if (windows.isEmpty || windows.any((s) => s.available)) return null;
-    return windows.any((s) => s.isFull) ? "Today's pickups are full or closed." : "Today's pickups have closed.";
+    return windows.any((s) => s.isFull) ? appStrings.scheduleTodayFullOrClosed : appStrings.scheduleTodayClosed;
   }
 
   /// Both windows chosen: ready to continue.

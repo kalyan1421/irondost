@@ -10,6 +10,7 @@ import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_sheet.dart';
 import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
 import '../notifications/notifications.dart';
@@ -48,7 +49,7 @@ class AccountScreen extends ConsumerWidget {
             title: Semantics(
               header: true,
               child: Text(
-                'Profile',
+                context.l10n.accountTitle,
                 style: t.display.copyWith(fontSize: 32, height: 1.2),
               ),
             ),
@@ -97,14 +98,14 @@ class AccountScreen extends ConsumerWidget {
                               )
                             else
                               Text(
-                                profile.email ?? 'No mobile number yet',
+                                profile.email ?? context.l10n.accountNoMobile,
                                 style: t.body.copyWith(color: c.textMuted),
                               ),
                           ],
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Edit profile',
+                        tooltip: context.l10n.accountEditProfile,
                         icon: const Icon(LucideIcons.pencil),
                         onPressed: () => context.push(Routes.editProfile),
                       ),
@@ -123,7 +124,7 @@ class AccountScreen extends ConsumerWidget {
                 children: [
                   IdListRow(
                     icon: LucideIcons.mapPin,
-                    label: 'Saved addresses',
+                    label: context.l10n.accountSavedAddresses,
                     value: ref
                         .watch(addressesProvider)
                         .value
@@ -133,34 +134,42 @@ class AccountScreen extends ConsumerWidget {
                   ),
                   IdListRow(
                     icon: LucideIcons.bell,
-                    label: 'Notifications',
-                    value: unread > 0 ? '$unread new' : null,
+                    label: context.l10n.accountNotifications,
+                    value: unread > 0 ? context.l10n.accountUnreadNew(unread) : null,
                     onTap: () => context.push(Routes.notifications),
                   ),
                   IdListRow(
                     icon: LucideIcons.bellRing,
-                    label: 'Notification settings',
+                    label: context.l10n.accountNotificationSettings,
                     onTap: () => context.push(Routes.notificationSettings),
                   ),
                   IdListRow(
+                    icon: LucideIcons.languages,
+                    label: context.l10n.languageTitle,
+                    value: Localizations.localeOf(context).languageCode == 'te'
+                        ? context.l10n.languageCurrentTelugu
+                        : context.l10n.languageCurrentEnglish,
+                    onTap: () => context.push(Routes.language),
+                  ),
+                  IdListRow(
                     icon: LucideIcons.badgePercent,
-                    label: 'Offers and codes',
+                    label: context.l10n.accountOffers,
                     onTap: () => context.push(Routes.offers),
                   ),
                   IdListRow(
                     icon: LucideIcons.gift,
-                    label: 'Invite friends',
-                    value: 'Give ₹50, get ₹50',
+                    label: context.l10n.accountInvite,
+                    value: context.l10n.accountInviteValue,
                     onTap: () => context.push(Routes.invite),
                   ),
                   IdListRow(
                     icon: LucideIcons.messageSquare,
-                    label: 'Your reports',
+                    label: context.l10n.accountReports,
                     onTap: () => context.push(Routes.issues),
                   ),
                   IdListRow(
                     icon: LucideIcons.circleQuestionMark,
-                    label: 'Help and support',
+                    label: context.l10n.accountHelp,
                     onTap: () => context.push(Routes.help),
                   ),
                 ],
@@ -181,12 +190,12 @@ class AccountScreen extends ConsumerWidget {
                 children: [
                   IdListRow(
                     icon: LucideIcons.logOut,
-                    label: 'Log out',
+                    label: context.l10n.accountLogOut,
                     onTap: () => _confirmLogOut(context, ref),
                   ),
                   IdListRow(
                     icon: LucideIcons.trash2,
-                    label: 'Delete account',
+                    label: context.l10n.accountDeleteAccount,
                     destructive: true,
                     onTap: () => confirmDeleteAccount(context, ref),
                   ),
@@ -195,7 +204,7 @@ class AccountScreen extends ConsumerWidget {
               const SizedBox(height: IdSpace.s4),
               if (version != null)
                 Text(
-                  'IronDost $version',
+                  'IronDost $version', // l10n-ignore: brand name and version number
                   style: t.caption.copyWith(color: c.textMuted),
                   textAlign: TextAlign.center,
                 ),
@@ -217,22 +226,22 @@ class AccountScreen extends ConsumerWidget {
           children: [
             Semantics(
               header: true,
-              child: Text('Log out of IronDost?', style: t.headline),
+              child: Text(sheet.l10n.accountLogOutTitle, style: t.headline),
             ),
             const SizedBox(height: IdSpace.s2),
             Text(
-              "You'll need to sign in again to see your orders, and this phone stops getting order updates.",
+              sheet.l10n.accountLogOutBody,
               style: t.bodyLg.copyWith(color: sheet.colors.textMuted),
             ),
             const SizedBox(height: IdSpace.s5),
             IdButton(
-              label: 'Log out',
+              label: sheet.l10n.accountLogOut,
               expand: true,
               onPressed: () => Navigator.pop(sheet, true),
             ),
             const SizedBox(height: IdSpace.s2),
             IdButton.outline(
-              label: 'Stay signed in',
+              label: sheet.l10n.accountStaySignedIn,
               expand: true,
               onPressed: () => Navigator.pop(sheet, false),
             ),
@@ -256,7 +265,7 @@ class _AddPhoneBanner extends StatelessWidget {
     final t = context.text;
     return Semantics(
       button: true,
-      label: 'Add mobile number. So the pickup partner can call you.',
+      label: context.l10n.accountAddPhoneSemantics,
       excludeSemantics: true,
       child: Material(
         color: c.offerSoft,
@@ -286,15 +295,15 @@ class _AddPhoneBanner extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Add mobile number', style: t.title),
+                      Text(context.l10n.accountAddPhoneTitle, style: t.title),
                       Text(
-                        'So the pickup partner can call you.',
+                        context.l10n.accountAddPhoneBody,
                         style: t.caption.copyWith(color: c.textMuted),
                       ),
                     ],
                   ),
                 ),
-                Text('Add', style: t.label.copyWith(color: c.primary)),
+                Text(context.l10n.commonAdd, style: t.label.copyWith(color: c.primary)),
               ],
             ),
           ),

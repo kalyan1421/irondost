@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/order_timeline.dart';
 import '../theme.dart';
 import 'service_art.dart';
+import '../../l10n/l10n.dart';
 
 /// The vertical progress list on an order: done steps filled with a tick, the current one ringed,
 /// later ones hollow, joined by a line that fills as steps complete. With [art], reached steps carry their picture: small
@@ -33,7 +34,9 @@ class OrderTimeline extends StatelessWidget {
     final current = steps.indexWhere((s) => s.state == ProgressState.current);
     return Semantics(
       container: true,
-      label: current < 0 ? 'Order progress, complete' : 'Order progress, step ${current + 1} of ${steps.length}: ${steps[current].title}',
+      label: current < 0
+          ? context.l10n.orderTimelineProgressComplete
+          : context.l10n.orderTimelineProgressStep(current + 1, steps.length, steps[current].title),
       child: Column(
         children: [
           for (final (i, step) in steps.indexed)
@@ -66,7 +69,7 @@ class OrderTimeline extends StatelessWidget {
                                 color: step.state == ProgressState.future ? c.textMuted : c.text,
                               ),
                             ),
-                            if (step.meta != null) Text(step.state == ProgressState.future ? 'Estimated · ${step.meta!}' : step.meta!, style: t.caption.copyWith(color: c.textMuted)),
+                            if (step.meta != null) Text(step.state == ProgressState.future ? context.l10n.orderTimelineEstimated(step.meta!) : step.meta!, style: t.caption.copyWith(color: c.textMuted)),
                             if (now != null && i == current) ...[
                               const SizedBox(height: IdSpace.s3),
                               now!,

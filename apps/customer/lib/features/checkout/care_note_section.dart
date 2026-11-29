@@ -8,6 +8,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/phrase_chip.dart';
+import '../../l10n/l10n.dart';
 import 'care_note.dart';
 import 'checkout.dart';
 
@@ -62,13 +63,13 @@ class _CareNoteSectionState extends ConsumerState<CareNoteSection> {
         Semantics(
           header: true,
           child: Text(
-            'Anything we should know about your clothes?',
+            context.l10n.careNoteSectionTitle,
             style: t.titleLg,
           ),
         ),
         const SizedBox(height: IdSpace.s1),
         Text(
-          'This is for the team who clean them. The pickup note below is for your pickup partner.',
+          context.l10n.careNoteSectionIntro,
           style: muted,
         ),
         const SizedBox(height: IdSpace.s4),
@@ -79,8 +80,8 @@ class _CareNoteSectionState extends ConsumerState<CareNoteSection> {
             children: [
               for (final phrase in prompts)
                 PhraseChip(
-                  label: phrase,
-                  semanticLabel: 'Add "$phrase" to the care note',
+                  label: carePromptLabel(context.l10n, phrase),
+                  semanticLabel: context.l10n.careNoteSectionAddPhrase(carePromptLabel(context.l10n, phrase)),
                   selected: care.note.contains(phrase),
                   onTap: placing ? null : () => _add(phrase),
                 ),
@@ -90,8 +91,8 @@ class _CareNoteSectionState extends ConsumerState<CareNoteSection> {
         ],
         IdTextField(
           key: const ValueKey('care-note-input'),
-          label: 'Care note',
-          hint: 'e.g. Red silk saree, stain on the sleeve',
+          label: context.l10n.careNoteSectionLabel,
+          hint: context.l10n.careNoteSectionHint,
           controller: _controller,
           enabled: !placing,
           minLines: 3,
@@ -104,7 +105,7 @@ class _CareNoteSectionState extends ConsumerState<CareNoteSection> {
         Semantics(
           header: true,
           child: Text(
-            'Photos (optional, up to $carePhotosMax)',
+            context.l10n.careNoteSectionPhotosHeader(carePhotosMax),
             style: t.labelSm,
           ),
         ),
@@ -120,7 +121,7 @@ class _CareNoteSectionState extends ConsumerState<CareNoteSection> {
         ],
         if (care.used < carePhotosMax)
           IdButton.outline(
-            label: care.used == 0 ? 'Add photos' : 'Add more photos',
+            label: care.used == 0 ? context.l10n.careNoteSectionAddPhotos : context.l10n.careNoteSectionAddMorePhotos,
             icon: LucideIcons.imagePlus,
             expand: true,
             onPressed: placing || care.uploading ? null : notifier.choosePhotos,
@@ -130,19 +131,19 @@ class _CareNoteSectionState extends ConsumerState<CareNoteSection> {
             padding: const EdgeInsets.only(top: IdSpace.s2),
             child: Semantics(
               liveRegion: true,
-              child: Text('Uploading your photo…', style: muted),
+              child: Text(context.l10n.careNoteSectionUploading, style: muted),
             ),
           ),
         if (!care.uploading && care.pending.isNotEmpty) ...[
           const SizedBox(height: IdSpace.s2),
           IdButton.outline(
-            label: 'Try the upload again',
+            label: context.l10n.careNoteSectionRetryUpload,
             icon: LucideIcons.refreshCw,
             expand: true,
             onPressed: placing ? null : notifier.uploadPending,
           ),
           const SizedBox(height: IdSpace.s2),
-          Text('Upload or remove this photo to book.', style: muted),
+          Text(context.l10n.careNoteSectionUploadOrRemove, style: muted),
         ],
         if (care.error != null) ...[
           const SizedBox(height: IdSpace.s2),
@@ -151,7 +152,7 @@ class _CareNoteSectionState extends ConsumerState<CareNoteSection> {
         const SizedBox(height: IdSpace.s2),
         // Said where the photos are added: a stain photo helps us look, it does not promise a result.
         Text(
-          'We will try to remove stains but cannot promise it.',
+          context.l10n.careNoteSectionStainDisclaimer,
           style: muted,
         ),
       ],
@@ -188,7 +189,7 @@ class _Photos extends StatelessWidget {
             for (final (i, url) in care.photos.indexed)
               _Tile(
                 size: size,
-                label: 'Photo ${i + 1}',
+                label: context.l10n.careNoteSectionPhoto(i + 1),
                 image: Image.network(
                   url,
                   fit: BoxFit.cover,
@@ -199,7 +200,7 @@ class _Photos extends StatelessWidget {
             for (final (i, path) in care.pending.indexed)
               _Tile(
                 size: size,
-                label: 'Photo ${care.photos.length + i + 1}, not sent yet',
+                label: context.l10n.careNoteSectionPhotoNotSent(care.photos.length + i + 1),
                 image: Image.file(
                   File(path),
                   fit: BoxFit.cover,
@@ -283,7 +284,7 @@ class _Tile extends StatelessWidget {
             top: 2,
             right: 2,
             child: IconButton(
-              tooltip: 'Remove $label',
+              tooltip: context.l10n.careNoteSectionRemove(label),
               onPressed: onRemove,
               icon: const Icon(LucideIcons.x),
               iconSize: 16,

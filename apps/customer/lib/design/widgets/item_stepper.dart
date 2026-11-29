@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Neutral quantity control; all actions have a full 48 dp touch target.
 class ItemStepper extends StatelessWidget {
@@ -23,10 +24,11 @@ class ItemStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final l10n = context.l10n;
     if (quantity == 0 && showAddWhenEmpty) {
       return Semantics(
         button: true,
-        label: 'Add $name',
+        label: l10n.itemStepperAddName(name),
         excludeSemantics: true,
         child: Material(
           color: c.surface,
@@ -40,7 +42,7 @@ class ItemStepper extends StatelessWidget {
                 vertical: IdSpace.s3,
               ),
               child: Text(
-                'Add',
+                l10n.commonAdd,
                 style: context.text.label.copyWith(color: c.primary),
               ),
             ),
@@ -50,7 +52,7 @@ class ItemStepper extends StatelessWidget {
     }
     return Semantics(
       container: true,
-      label: '$name, $quantity in basket',
+      label: l10n.itemStepperInBasket(name, quantity),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: c.primarySoft,
@@ -61,7 +63,7 @@ class ItemStepper extends StatelessWidget {
           children: [
             _StepButton(
               icon: LucideIcons.minus,
-              label: 'Remove one $name',
+              label: l10n.itemStepperRemoveOne(name),
               onTap: quantity > 0 ? onRemove : null,
             ),
             ExcludeSemantics(
@@ -79,7 +81,7 @@ class ItemStepper extends StatelessWidget {
             ),
             _StepButton(
               icon: LucideIcons.plus,
-              label: 'Add one $name',
+              label: l10n.itemStepperAddOne(name),
               onTap: canAdd ? onAdd : null,
               filled: true,
             ),

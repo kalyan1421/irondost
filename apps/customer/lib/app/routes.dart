@@ -79,6 +79,9 @@ abstract final class Routes {
   /// Which pushes the customer gets: offers can be turned off, order updates can't.
   static const notificationSettings = '/account/notifications';
 
+  /// English or Telugu.
+  static const language = '/account/language';
+
   /// Account: edit profile, help, policies.
   static const editProfile = '/profile/edit';
   static const help = '/help';

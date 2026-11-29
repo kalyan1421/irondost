@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Six boxes for the SMS code, driven by one hidden field so paste and SMS autofill work
 /// (`AutofillHints.oneTimeCode` on iOS). Calls [onCompleted] on the last digit.
@@ -72,7 +73,7 @@ class _OtpInputState extends State<OtpInput> {
         : -1;
 
     return Semantics(
-      label: 'Verification code, ${widget.length} digits',
+      label: context.l10n.otpInputLabel(widget.length),
       value: code.isEmpty ? null : code.split('').join(' '),
       textField: true,
       child: Stack(

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/money.dart';
 import '../theme.dart';
 import 'id_button.dart';
+import '../../l10n/l10n.dart';
 
 /// Pinned above the bottom edge once the basket has something in it: item count, running total
 /// and the button to the basket. Rises into place; nothing is reserved for it when the basket is empty.
@@ -26,7 +27,7 @@ class CartBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final countText = quantityLabel ?? '$count ${count == 1 ? 'item' : 'items'}';
+    final countText = quantityLabel ?? context.l10n.cartBarItemCount(count);
     return AnimatedSize(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -72,7 +73,7 @@ class CartBar extends StatelessWidget {
                       final stacked =
                           MediaQuery.textScalerOf(context).scale(1) > 1.3;
                       final button = IdButton(
-                        label: 'Review basket',
+                        label: context.l10n.cartBarReviewBasket,
                         icon: LucideIcons.chevronRight,
                         iconAtEnd: true,
                         expand: stacked,

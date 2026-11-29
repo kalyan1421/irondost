@@ -14,6 +14,7 @@ import '../orders/order_milestones.dart';
 import '../realtime/realtime.dart';
 import 'open_target.dart';
 import 'offline_banner.dart';
+import '../../l10n/l10n.dart';
 
 /// Bottom navigation: Home, Orders, Basket, Profile. Each tab keeps its own back stack;
 /// tapping the current tab returns it to its first screen.
@@ -89,10 +90,10 @@ class _PillNav extends StatelessWidget {
     final c = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final items = [
-      (LucideIcons.house, 'Home', 0),
-      (LucideIcons.package, 'Orders', 0),
-      (LucideIcons.shoppingBag, 'Basket', basketCount),
-      (LucideIcons.user, 'Profile', 0),
+      (LucideIcons.house, context.l10n.appShellHome, 0),
+      (LucideIcons.package, context.l10n.appShellOrders, 0),
+      (LucideIcons.shoppingBag, context.l10n.appShellBasket, basketCount),
+      (LucideIcons.user, context.l10n.appShellProfile, 0),
     ];
     return ColoredBox(
       color: dark ? c.bg : const Color(0xFFE6EFFC),
@@ -162,7 +163,7 @@ class _PillTab extends StatelessWidget {
     final c = context.colors;
     final fg = selected ? c.onPrimarySoft : c.textMuted;
     final semanticsLabel = badge > 0
-        ? '$label, $badge ${badge == 1 ? 'item' : 'items'}'
+        ? context.l10n.appShellTabWithBadge(label, badge)
         : label;
     return Semantics(
       button: true,
@@ -235,7 +236,7 @@ void _showBanner(BuildContext context, WidgetRef ref, PushMessage message) {
           ],
         ),
         action: SnackBarAction(
-          label: 'View',
+          label: context.l10n.appShellView,
           onPressed: () => openTarget(context, ref, openedPushRoute(ref.read(linkOpenerProvider), message)),
         ),
       ),

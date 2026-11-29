@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../referral/referral.dart';
 import 'basket.dart';
 
@@ -71,10 +72,10 @@ final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
 /// Why a promo code did not apply, in the customer's words. Null when it applied (or none was tried).
 String? promoErrorText(QuoteDtoPromoError? error, {num? shortfallPaise}) => switch (error) {
       null => null,
-      QuoteDtoPromoError.promoNotFound => "We couldn't find that code. Check the spelling.",
-      QuoteDtoPromoError.promoExpired => 'This code has expired.',
-      QuoteDtoPromoError.promoLimitReached => "You've already used this code.",
+      QuoteDtoPromoError.promoNotFound => appStrings.quotePromoNotFound,
+      QuoteDtoPromoError.promoExpired => appStrings.quotePromoExpired,
+      QuoteDtoPromoError.promoLimitReached => appStrings.quotePromoLimitReached,
       QuoteDtoPromoError.promoMinOrder =>
-        shortfallPaise == null ? 'Your basket is below the minimum for this code.' : 'Add ${rupees(shortfallPaise)} more to use this code.',
-      QuoteDtoPromoError.$unknown => "This code can't be used right now.",
+        shortfallPaise == null ? appStrings.quotePromoBelowMin : appStrings.quotePromoAddMore(rupees(shortfallPaise)),
+      QuoteDtoPromoError.$unknown => appStrings.quotePromoUnusable,
     };

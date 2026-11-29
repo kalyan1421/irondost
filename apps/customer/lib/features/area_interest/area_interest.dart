@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 
 /// "Tell me when you're here": asks IronDost to get in touch when it starts serving a saved address that is outside the
 /// service area. The API reads the place from the saved address and uses the signed-in number, so only the address id goes.
@@ -92,12 +93,12 @@ class TellMeController extends Notifier<TellMeState> {
 /// What the customer reads next to the button and under it, in plain words. The number is bound with no-break spaces, so it
 /// is never split across two lines.
 String tellMeConsent({required String place, String? phone}) => phone == null
-    ? "We'll use the mobile number on your account to get in touch when we start picking up from $place. Nothing else."
-    : "We'll use the number you signed in with, ${phone.replaceAll(' ', '\u00A0')}, to get in touch when we start picking up from $place. Nothing else.";
+    ? appStrings.areaInterestConsent(place)
+    : appStrings.areaInterestConsentPhone(phone.replaceAll(' ', '\u00A0'), place);
 
 String tellMeProblemText(TellMeProblem problem) => switch (problem) {
-      TellMeProblem.offline => "You're offline. Check your connection and try again.",
-      TellMeProblem.phoneRequired => 'Add your mobile number first, so we know where to reach you.',
-      TellMeProblem.nowServed => 'Good news: we pick up from this address now. You can book a pickup.',
-      TellMeProblem.failed => "We couldn't save that. Please try again.",
+      TellMeProblem.offline => appStrings.areaInterestOffline,
+      TellMeProblem.phoneRequired => appStrings.areaInterestPhoneRequired,
+      TellMeProblem.nowServed => appStrings.areaInterestNowServed,
+      TellMeProblem.failed => appStrings.areaInterestFailed,
     };

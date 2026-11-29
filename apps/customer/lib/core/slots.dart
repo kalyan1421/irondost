@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../data/api/export.dart';
+import '../l10n/l10n.dart';
 
 extension SlotAvailability on SlotOptionDto {
   /// The window is open but has no place left. It is shown, disabled, as "Full" (a closed window is just closed).
@@ -9,17 +10,17 @@ extension SlotAvailability on SlotOptionDto {
 
 /// "Morning", "Afternoon", "Evening".
 String slotName(TimeSlot slot) => switch (slot) {
-      TimeSlot.morning => 'Morning',
-      TimeSlot.noon => 'Afternoon',
-      TimeSlot.evening => 'Evening',
-      TimeSlot.$unknown => 'Slot',
+      TimeSlot.morning => appStrings.slotsMorning,
+      TimeSlot.noon => appStrings.slotsAfternoon,
+      TimeSlot.evening => appStrings.slotsEvening,
+      TimeSlot.$unknown => appStrings.slotsSlot,
     };
 
 /// Slots run on India time whatever the phone's zone is.
 DateTime _ist(DateTime instant) => instant.toUtc().add(const Duration(hours: 5, minutes: 30));
 
-String _clock(int hour, int minute) => minute == 0 ? '${hour % 12 == 0 ? 12 : hour % 12}' : '${hour % 12 == 0 ? 12 : hour % 12}:${minute.toString().padLeft(2, '0')}';
-String _meridiem(int hour) => hour < 12 ? 'AM' : 'PM';
+String _clock(int hour, int minute) => minute == 0 ? '${hour % 12 == 0 ? 12 : hour % 12}' : '${hour % 12 == 0 ? 12 : hour % 12}:${minute.toString().padLeft(2, '0')}'; // l10n-ignore: clock digits
+String _meridiem(int hour) => hour < 12 ? appStrings.commonAm : appStrings.commonPm;
 
 String _window(int startHour, int startMinute, int endHour, int endMinute) {
   final sameHalf = _meridiem(startHour) == _meridiem(endHour);
@@ -45,21 +46,25 @@ String windowFromLabel(String label) {
 /// PM"). The en dash needs more than a no-break space: Unicode allows a line break right after it,
 /// so it is wrapped in word joiners (U+2060, which draw nothing). Only for text that is displayed:
 /// the strings the API and the tests compare stay as they are.
-String keepWindowTogether(String text) => text
-    .replaceAll(' – ', '\u00A0\u2060–\u2060\u00A0')
-    .replaceAllMapped(RegExp(r'(\d) (AM|PM)'), (m) => '${m[1]}\u00A0${m[2]}');
+/// The AM/PM words are whatever the current language uses (Telugu keeps "AM"/"PM"), plus the English ones.
+String keepWindowTogether(String text) {
+  final meridiems = {'AM', 'PM', appStrings.commonAm, appStrings.commonPm}.map(RegExp.escape).join('|');
+  return text
+      .replaceAll(' – ', '\u00A0\u2060–\u2060\u00A0')
+      .replaceAllMapped(RegExp('(\\d) ($meridiems)'), (m) => '${m[1]}\u00A0${m[2]}');
+}
 
 /// "2026-10-03" as a calendar date. No time zone is involved: the API sends IST calendar days.
 DateTime _day(String isoDate) => DateTime.parse(isoDate);
 
 /// The date chip's top line: "Today", else "Sat".
-String dayChipTop(String isoDate, {required String today}) => isoDate == today ? 'Today' : DateFormat('E').format(_day(isoDate));
+String dayChipTop(String isoDate, {required String today}) => isoDate == today ? appStrings.commonToday : DateFormat('E').format(_day(isoDate));
 
 /// The date chip's number: "3".
 String dayChipNumber(String isoDate) => '${_day(isoDate).day}';
 
 /// "Sat 3 Oct" ("Today 3 Oct" for [today]).
-String dayLong(String isoDate, {String? today}) => isoDate == today ? 'Today' : DateFormat('EEE d MMM').format(_day(isoDate));
+String dayLong(String isoDate, {String? today}) => isoDate == today ? appStrings.commonToday : DateFormat('EEE d MMM').format(_day(isoDate));
 
 /// "Sat 3 Oct, 4 – 8 PM".
 String slotSummary(SlotOptionDto slot, {String? today}) => '${dayLong(slot.date, today: today)}, ${slotWindow(slot)}';
@@ -74,14 +79,14 @@ String istDayLabel(DateTime instant) => DateFormat('EEE d MMM').format(_ist(inst
 String istDateTimeLabel(DateTime instant) {
   final t = _ist(instant);
   final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
-  return '${DateFormat('EEE d MMM').format(t)}, $hour:${t.minute.toString().padLeft(2, '0')} ${_meridiem(t.hour)}';
+  return '${DateFormat('EEE d MMM').format(t)}, $hour:${t.minute.toString().padLeft(2, '0')} ${_meridiem(t.hour)}'; // l10n-ignore: clock digits
 }
 
 /// For the middle of a sentence: "today", "tomorrow", else "Sat 3 Oct". [today] is the India date, "2026-10-03".
 String dayPhrase(String isoDate, {required String today}) {
-  if (isoDate == today) return 'today';
+  if (isoDate == today) return appStrings.slotsTodayInSentence;
   final tomorrow = DateFormat('yyyy-MM-dd').format(DateTime.parse(today).add(const Duration(days: 1)));
-  return isoDate == tomorrow ? 'tomorrow' : dayLong(isoDate);
+  return isoDate == tomorrow ? appStrings.slotsTomorrowInSentence : dayLong(isoDate);
 }
 
 /// The time on a notification: "3:52 PM" today, "Thu, 5:41 PM" this week, "26 Sep" before that. India time.
@@ -89,7 +94,7 @@ String notificationTime(DateTime at, {DateTime? now}) {
   final t = _ist(at);
   final n = _ist(now ?? DateTime.now());
   final days = DateTime.utc(n.year, n.month, n.day).difference(DateTime.utc(t.year, t.month, t.day)).inDays;
-  final clock = '${t.hour % 12 == 0 ? 12 : t.hour % 12}:${t.minute.toString().padLeft(2, '0')} ${_meridiem(t.hour)}';
+  final clock = '${t.hour % 12 == 0 ? 12 : t.hour % 12}:${t.minute.toString().padLeft(2, '0')} ${_meridiem(t.hour)}'; // l10n-ignore: clock digits
   if (days <= 0) return clock;
   if (days < 7) return '${DateFormat('EEE').format(t)}, $clock';
   return DateFormat('d MMM').format(t);

@@ -15,9 +15,11 @@ import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/service_art.dart';
+import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
 import '../addresses/addresses_screen.dart';
 import '../area_interest/tell_me_card.dart';
@@ -67,8 +69,8 @@ class HomeScreen extends ConsumerWidget {
                   final unread = ref.watch(unreadCountProvider);
                   return IconButton(
                     tooltip: unread > 0
-                        ? 'Notifications, $unread unread'
-                        : 'Notifications',
+                        ? context.l10n.homeScreenNotificationsUnread(unread)
+                        : context.l10n.homeScreenNotifications,
                     onPressed: () => context.push(Routes.notifications),
                     style: IconButton.styleFrom(
                       backgroundColor: c.surface,
@@ -89,7 +91,9 @@ class HomeScreen extends ConsumerWidget {
             ],
             title: Semantics(
               button: true,
-              label: 'Pickup address ${address?.label ?? ''}. Tap to change.',
+              label: context.l10n.homeScreenAddressSemantics(
+                address == null ? '' : addressLabelText(context.l10n, address.label),
+              ),
               excludeSemantics: true,
               child: InkWell(
                 onTap: addresses.hasValue
@@ -104,7 +108,7 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Pickup and delivery',
+                        context.l10n.homeScreenPickupAndDelivery,
                         style: t.caption.copyWith(color: c.textMuted),
                       ),
                       Row(
@@ -112,9 +116,9 @@ class HomeScreen extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               address == null
-                                  ? 'Add an address'
+                                  ? context.l10n.homeScreenAddAddress
                                   : [
-                                      address.label,
+                                      addressLabelText(context.l10n, address.label),
                                       if (_area(address) != null)
                                         _area(address)!,
                                     ].join(' · '),
@@ -166,9 +170,9 @@ class HomeScreen extends ConsumerWidget {
                 const _SearchPill(),
                 const FirstPickupCard(),
                 const _PromoBanner(),
-                const HomeSection(
-                  title: 'Everything for your clothes',
-                  child: _ServiceTiles(),
+                HomeSection(
+                  title: context.l10n.homeScreenEverythingForClothes,
+                  child: const _ServiceTiles(),
                 ),
                 const _ActiveOrder(),
                 const _RepeatLast(),
@@ -211,16 +215,16 @@ class _OutOfArea extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'We’re not in ${address.area ?? address.city} yet',
+        context.l10n.homeScreenNotInAreaYet(address.area ?? address.city),
         style: context.text.title.copyWith(color: context.colors.warning),
       ),
       const SizedBox(height: IdSpace.s1),
       Text(
-        'Choose another address to book a pickup.',
+        context.l10n.homeScreenChooseAnotherAddress,
         style: context.text.body,
       ),
       IdButton.text(
-        label: 'Change address',
+        label: context.l10n.homeScreenChangeAddress,
         onPressed: () => showAddressPicker(context),
       ),
       const SizedBox(height: IdSpace.s2),
@@ -246,13 +250,13 @@ class _ActiveOrder extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Couldn’t load active orders.',
+                context.l10n.homeScreenCouldNotLoadActive,
                 style: context.text.body.copyWith(
                   color: context.colors.textMuted,
                 ),
               ),
               IdButton.text(
-                label: 'Try again',
+                label: context.l10n.commonTryAgain,
                 onPressed: () =>
                     ref.invalidate(ordersListProvider(Scope.active)),
               ),
@@ -264,7 +268,7 @@ class _ActiveOrder extends ConsumerWidget {
         return Padding(
           padding: const EdgeInsets.only(top: _innerGap),
           child: Semantics(
-            label: 'Loading active orders',
+            label: context.l10n.homeScreenLoadingActive,
             child: Container(height: 64, color: context.colors.surfaceSoft),
           ),
         );
@@ -316,7 +320,7 @@ class _ActiveOrder extends ConsumerWidget {
                     children: [
                       Text(
                         pickupLate
-                            ? 'Missed pickup'
+                            ? context.l10n.homeScreenMissedPickup
                             : order.status.customerLabel,
                         style: context.text.title.copyWith(
                           fontWeight: FontWeight.w700,
@@ -327,12 +331,12 @@ class _ActiveOrder extends ConsumerWidget {
                       Text(
                         keepWindowTogether(
                           pickupLate
-                              ? 'Was due $when'
-                              : '${waitingForPickup
-                                    ? 'Pickup'
-                                    : missed
-                                    ? 'Delivery estimate missed'
-                                    : 'Delivery'} · $when',
+                              ? context.l10n.homeScreenWasDue(when)
+                              : waitingForPickup
+                              ? context.l10n.homeScreenPickupWhen(when)
+                              : missed
+                              ? context.l10n.homeScreenDeliveryMissedWhen(when)
+                              : context.l10n.homeScreenDeliveryWhen(when),
                         ),
                         style: context.text.caption.copyWith(
                           color: context.colors.textMuted,
@@ -343,14 +347,22 @@ class _ActiveOrder extends ConsumerWidget {
                 ),
                 Semantics(
                   label: pickupLate
-                      ? 'Missed pickup for order ${order.orderNumber}. Pick a new time'
-                      : 'Track order ${order.orderNumber}',
+                      ? context.l10n.homeScreenMissedPickupSemantics(
+                          order.orderNumber,
+                        )
+                      : context.l10n.homeScreenTrackOrderSemantics(
+                          order.orderNumber,
+                        ),
                   excludeSemantics: true,
                   button: true,
                   child: TextButton(
                     onPressed: () =>
                         context.push(Routes.order(order.id), extra: order),
-                    child: Text(pickupLate ? 'Pick a new time' : 'Track'),
+                    child: Text(
+                      pickupLate
+                          ? context.l10n.homeScreenPickNewTime
+                          : context.l10n.homeScreenTrack,
+                    ),
                   ),
                 ),
               ],
@@ -359,7 +371,7 @@ class _ActiveOrder extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: IdButton.text(
-                  label: 'View all $total active orders',
+                  label: context.l10n.homeScreenViewAllActive(total.toInt()),
                   onPressed: () => context.go(Routes.orders),
                 ),
               ),
@@ -394,7 +406,7 @@ class _RepeatLast extends ConsumerWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: IdButton.text(
-        label: 'Repeat last order · $pieces ${pieces == 1 ? 'item' : 'items'}',
+        label: context.l10n.homeScreenRepeatLast(pieces),
         icon: LucideIcons.repeat,
         onPressed: () => bookAgain(context, ref, last),
       ),
@@ -480,7 +492,7 @@ class _SearchPillState extends ConsumerState<_SearchPill>
     const ring = 3.0;
     return Semantics(
       button: true,
-      label: 'Search items and services',
+      label: context.l10n.homeScreenSearchSemantics,
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -528,7 +540,7 @@ class _SearchPillState extends ConsumerState<_SearchPill>
                         const SizedBox(width: IdSpace.s3),
                         Expanded(
                           child: Text(
-                            'What needs freshening today?',
+                            context.l10n.homeScreenSearchPrompt,
                             style: context.text.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -560,14 +572,27 @@ class _PromoBanner extends ConsumerWidget {
         ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[];
     final laundryShirt = _shirtIn(laundryCategoryOf(categories));
     final shirt = laundryShirt ?? _ironingShirt(categories);
-    final priceLabel = laundryShirt != null ? 'washed & ironed' : 'per shirt';
+    final l = context.l10n;
+    final priceLabel = laundryShirt != null
+        ? l.homeScreenWashedAndIroned
+        : l.homeScreenPerShirt;
     final c = context.colors;
     final t = context.text;
     const white = Colors.white;
     final banner = Semantics(
       container: true,
-      label:
-          '${promo.title}. ${promoTerms(promo)}. Code ${promo.code}${shirt == null ? '' : '. Shirt ${rupees(shirt.effectivePricePaise)}'}',
+      label: shirt == null
+          ? l.homeScreenPromoSemantics(
+              promo.title,
+              promoTerms(promo),
+              promo.code,
+            )
+          : l.homeScreenPromoSemanticsShirt(
+              promo.title,
+              promoTerms(promo),
+              promo.code,
+              rupees(shirt.effectivePricePaise),
+            ),
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -659,7 +684,7 @@ class _PromoBanner extends ConsumerWidget {
                                     const SizedBox(width: IdSpace.s2),
                                     Flexible(
                                       child: Text(
-                                        'just for you',
+                                        l.homeScreenJustForYou,
                                         style: t.label.copyWith(
                                           color: white,
                                           fontStyle: FontStyle.italic,
@@ -705,7 +730,7 @@ class _PromoBanner extends ConsumerWidget {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          'USE\nCODE',
+                                          l.homeScreenUseCode,
                                           textAlign: TextAlign.end,
                                           style: t.labelSm.copyWith(
                                             color: white,
@@ -754,7 +779,7 @@ class _PromoBanner extends ConsumerWidget {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    '*T&C apply',
+                                    l.homeScreenTermsApply,
                                     style: t.caption.copyWith(color: white),
                                   ),
                                 ),
@@ -808,6 +833,7 @@ class _ServiceTiles extends ConsumerWidget {
     final laundry = laundryCategoryOf(categories);
     final laundryShirt = _shirtIn(laundry);
     final shirt = _ironingShirt(categories);
+    final l = context.l10n;
 
     void open(String key) =>
         startBooking(context, ref, service: _serviceFor(categories, key));
@@ -822,11 +848,15 @@ class _ServiceTiles extends ConsumerWidget {
               // Laundry, the main service: the biggest tile, first.
               _Tile(
                 art: ServiceArt.laundry,
-                eyebrow: hasOffer ? 'Offers on' : 'Own machines',
-                title: 'Laundry',
+                eyebrow: hasOffer
+                    ? l.homeScreenOffersOn
+                    : l.homeScreenOwnMachines,
+                title: l.homeScreenLaundry,
                 detail: laundryShirt == null
-                    ? 'Wash & iron, fold'
-                    : '${rupees(laundryShirt.effectivePricePaise)} a piece',
+                    ? l.homeScreenWashIronFold
+                    : l.homeScreenAPiece(
+                        rupees(laundryShirt.effectivePricePaise),
+                      ),
                 minHeight: 186,
                 artSize: 100,
                 onTap: () => startBooking(
@@ -838,9 +868,9 @@ class _ServiceTiles extends ConsumerWidget {
               const SizedBox(height: _innerGap),
               _Tile(
                 art: ServiceArt.carpets,
-                eyebrow: 'At your door',
-                title: 'Carpets',
-                detail: 'Deep clean',
+                eyebrow: l.homeScreenAtYourDoor,
+                title: l.homeScreenCarpets,
+                detail: l.homeScreenDeepClean,
                 minHeight: 144,
                 artSize: 84,
                 onTap: () => open('carpet'),
@@ -855,11 +885,11 @@ class _ServiceTiles extends ConsumerWidget {
             children: [
               _Tile(
                 art: ServiceArt.ironing,
-                eyebrow: 'Pressed and neat',
-                title: 'Ironing',
+                eyebrow: l.homeScreenPressedAndNeat,
+                title: l.homeScreenIroning,
                 detail: shirt == null
-                    ? 'Shirts, trousers'
-                    : 'Shirt ${rupees(shirt.effectivePricePaise)}',
+                    ? l.homeScreenShirtsTrousers
+                    : l.homeScreenShirtPrice(rupees(shirt.effectivePricePaise)),
                 minHeight: 130,
                 artSize: 96,
                 onTap: () => open('iron'),
@@ -867,9 +897,9 @@ class _ServiceTiles extends ConsumerWidget {
               const SizedBox(height: _innerGap),
               _Tile(
                 art: ServiceArt.saree,
-                eyebrow: 'Silk and cotton',
-                title: 'Saree',
-                detail: 'Party wear too',
+                eyebrow: l.homeScreenSilkAndCotton,
+                title: l.homeScreenSaree,
+                detail: l.homeScreenPartyWearToo,
                 minHeight: 200,
                 artSize: 110,
                 onTap: () => open('saree'),
@@ -1032,13 +1062,14 @@ class _PopularPrices extends ConsumerWidget {
     final items = _popularItems(categories);
     final serviceOf = {
       for (final c in categories)
-        for (final i in c.items) i.id: isLaundry(c) ? 'Laundry' : c.name,
+        for (final i in c.items)
+          i.id: isLaundry(c) ? context.l10n.homeScreenLaundry : c.name,
     };
     if (items.isEmpty) return const SizedBox.shrink();
     final c = context.colors;
     final t = context.text;
     return HomeSection(
-      title: 'Popular prices',
+      title: context.l10n.homeScreenPopularPrices,
       trailing: Semantics(
         button: true,
         child: InkWell(
@@ -1051,7 +1082,7 @@ class _PopularPrices extends ConsumerWidget {
               children: [
                 Flexible(
                   child: Text(
-                    'Full rate card',
+                    context.l10n.homeScreenFullRateCard,
                     style: t.body.copyWith(
                       color: c.textMuted,
                       fontWeight: FontWeight.w600,
@@ -1077,7 +1108,7 @@ class _PopularPrices extends ConsumerWidget {
               child: Semantics(
                 container: true,
                 label:
-                    '${item.name}, ${rupees(item.effectivePricePaise)}, ${serviceOf[item.id] ?? ''}',
+                    '${item.name}, ${rupees(item.effectivePricePaise)}, ${serviceOf[item.id] ?? ''}', // l10n-ignore: comma list of server item name, price and service
                 excludeSemantics: true,
                 child: Column(
                   children: [
@@ -1148,7 +1179,7 @@ class _DoorstepBanner extends ConsumerWidget {
     final shape = BorderRadius.circular(22);
     return Semantics(
       button: true,
-      label: 'Book a pickup. Doorstep laundry, the price is shown first.',
+      label: context.l10n.homeScreenDoorstepSemantics,
       excludeSemantics: true,
       child: Material(
         color: const Color(0xFF15358F),
@@ -1171,7 +1202,7 @@ class _DoorstepBanner extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'DOORSTEP LAUNDRY',
+                          context.l10n.homeScreenDoorstepLaundry,
                           style: t.titleLg.copyWith(
                             color: c.sun,
                             fontWeight: FontWeight.w800,
@@ -1179,7 +1210,7 @@ class _DoorstepBanner extends ConsumerWidget {
                         ),
                         const SizedBox(height: IdSpace.s1),
                         Text(
-                          '@ price shown first!',
+                          context.l10n.homeScreenPriceShownFirst,
                           style: t.title.copyWith(
                             color: Colors.white,
                             fontStyle: FontStyle.italic,
@@ -1228,7 +1259,7 @@ class _HowItWorksCard extends ConsumerWidget {
     );
     return Semantics(
       button: true,
-      hint: 'Opens the full explanation',
+      hint: context.l10n.homeScreenOpensExplanation,
       child: Material(
         color: c.surface,
         borderRadius: BorderRadius.circular(24),
@@ -1243,7 +1274,12 @@ class _HowItWorksCard extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text('How it works', style: t.titleLg)),
+                    Expanded(
+                      child: Text(
+                        context.l10n.homeScreenHowItWorks,
+                        style: t.titleLg,
+                      ),
+                    ),
                     Icon(
                       LucideIcons.chevronRight,
                       size: IdSize.iconSm,
@@ -1257,17 +1293,17 @@ class _HowItWorksCard extends ConsumerWidget {
                   children: [
                     step(
                       LucideIcons.smartphone,
-                      'Book in the app',
+                      context.l10n.homeScreenStepBook,
                       c.primarySoft,
                     ),
                     step(
                       LucideIcons.truck,
-                      'We pick up at your door',
+                      context.l10n.homeScreenStepPickUp,
                       const Color(0xFFD9F4FC),
                     ),
                     step(
                       LucideIcons.house,
-                      'Delivered back, fresh',
+                      context.l10n.homeScreenStepDelivered,
                       c.offerSoft,
                     ),
                   ],
@@ -1311,7 +1347,7 @@ class _TagLine extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '#FreshAtYourDoor',
+                      '#FreshAtYourDoor', // l10n-ignore: brand hashtag, hidden from screen readers
                       style: t.headline.copyWith(
                         fontSize: 34,
                         height: 1.05,
@@ -1333,7 +1369,7 @@ class _TagLine extends StatelessWidget {
                     const SizedBox(width: IdSpace.s2),
                     Expanded(
                       child: Text(
-                        'Made for Hyderabad homes',
+                        context.l10n.homeScreenMadeForHyderabad,
                         style: t.body.copyWith(color: c.textMuted),
                       ),
                     ),
@@ -1350,7 +1386,7 @@ class _TagLine extends StatelessWidget {
                     const SizedBox(width: IdSpace.s2),
                     Expanded(
                       child: Text(
-                        'Pickups around LB Nagar',
+                        context.l10n.homeScreenPickupsAroundLbNagar,
                         style: t.body.copyWith(color: c.textMuted),
                       ),
                     ),
@@ -1367,12 +1403,12 @@ class _TagLine extends StatelessWidget {
 
 /// Faint line drawings behind the footer: a shirt, a washer, a bag and a delivery bike on a dashed route.
 const _footerArt =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 190" fill="none" stroke="#C9D8F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 190" fill="none" stroke="#C9D8F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' // l10n-ignore: SVG markup
     '<path d="M0 170c60-26 120 18 190-8s130-10 200-28" stroke-dasharray="5 6"/>'
     '<path d="M18 20l-16 10 6 12 10-3v32h26V39l10 3 6-12-16-10a12 12 0 0 1-26 0z"/>'
-    '<rect x="296" y="14" width="54" height="64" rx="10"/><circle cx="323" cy="46" r="18"/><path d="M309 50c6-6 9 5 14 0s9 5 14 0"/>'
+    '<rect x="296" y="14" width="54" height="64" rx="10"/><circle cx="323" cy="46" r="18"/><path d="M309 50c6-6 9 5 14 0s9 5 14 0"/>' // l10n-ignore: SVG markup
     '<path d="M250 60h40l-4-18c-2-7-7-9-15-9h-6c-8 0-13 4-13 11z"/>'
-    '<circle cx="52" cy="150" r="11"/><circle cx="98" cy="150" r="11"/><path d="M52 150l14-26h20l10 26"/>'
+    '<circle cx="52" cy="150" r="11"/><circle cx="98" cy="150" r="11"/><path d="M52 150l14-26h20l10 26"/>' // l10n-ignore: SVG markup
     '<path d="M330 120h40v22h-40zM340 120v-10h20v10"/>'
     '</svg>';
 

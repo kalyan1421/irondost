@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
 
@@ -24,7 +25,7 @@ class OrderCareNote extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text('Your care note', style: t.title)),
+          Semantics(header: true, child: Text(context.l10n.careNoteViewTitle, style: t.title)),
           if (note.isNotEmpty) ...[const SizedBox(height: IdSpace.s2), Text(note, style: t.bodyLg)],
           if (photos.isNotEmpty) ...[
             const SizedBox(height: IdSpace.s3),
@@ -32,7 +33,7 @@ class OrderCareNote extends StatelessWidget {
               spacing: IdSpace.s2,
               runSpacing: IdSpace.s2,
               children: [
-                for (final (i, url) in photos.indexed) PhotoThumbnail(url: url, label: 'Photo ${i + 1} of ${photos.length}'),
+                for (final (i, url) in photos.indexed) PhotoThumbnail(url: url, label: context.l10n.careNoteViewPhotoLabel(i + 1, photos.length)),
               ],
             ),
           ],
@@ -54,7 +55,7 @@ class PhotoThumbnail extends StatelessWidget {
     return Semantics(
       button: true,
       image: true,
-      label: '$label, tap to enlarge',
+      label: context.l10n.careNoteViewTapToEnlarge(label),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(IdRadius.sm),
@@ -101,7 +102,7 @@ class _Viewer extends StatelessWidget {
             top: 0,
             right: 0,
             child: IconButton(
-              tooltip: 'Close photo',
+              tooltip: context.l10n.careNoteViewClosePhoto,
               icon: const Icon(LucideIcons.x),
               onPressed: () => Navigator.of(context).pop(),
               style: IconButton.styleFrom(backgroundColor: context.colors.surface),

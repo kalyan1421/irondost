@@ -11,7 +11,7 @@ typedef FontResolver = TextStyle Function(String family, TextStyle style);
 TextStyle plainFont(String family, TextStyle style) => style.copyWith(
   fontFamily: family,
   // Junction headings use Figtree for ₹ and other unsupported glyphs.
-  fontFamilyFallback: const ['Figtree'],
+  fontFamilyFallback: const ['Figtree'], // l10n-ignore: font name
 );
 
 /// The design system's named text styles, coloured for the current theme. Read with `context.text`.

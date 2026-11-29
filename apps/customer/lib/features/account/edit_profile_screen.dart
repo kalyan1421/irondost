@@ -9,6 +9,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
+import '../../l10n/l10n.dart';
 import '../auth/session.dart';
 
 /// Name and email can be changed. A mobile number that signs the customer in is shown but locked; one they typed at checkout
@@ -55,10 +56,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final email = _email.text.trim();
     setState(() {
       _nameError = name.length < 2
-          ? 'Enter your name, as your partner should call you.'
+          ? context.l10n.editProfileNameError
           : null;
       _emailError = email.isNotEmpty && !_emailPattern.hasMatch(email)
-          ? 'Enter a valid email, like you@example.com.'
+          ? context.l10n.editProfileEmailError
           : null;
     });
     if (_nameError != null || _emailError != null) return;
@@ -70,10 +71,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           .saveProfile(name: name, email: email);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
+      final saved = context.l10n.editProfileSaved;
       context.pop();
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Profile saved')));
+        ..showSnackBar(SnackBar(content: Text(saved)));
     } catch (e) {
       if (!mounted) return;
       final failure = ApiFailure.from(e);
@@ -81,8 +83,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         SnackBar(
           content: Text(
             failure.isConnectivity
-                ? "You're offline. Check your connection and try again."
-                : "We couldn't save that. Try again.",
+                ? context.l10n.accountOffline
+                : context.l10n.editProfileSaveFailed,
           ),
         ),
       );
@@ -119,7 +121,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.account),
         ),
-        title: Text('Edit profile', style: t.titleLg),
+        title: Text(context.l10n.editProfileTitle, style: t.titleLg),
       ),
       body: SafeArea(
         child: AutofillGroup(
@@ -154,7 +156,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                     const SizedBox(height: IdSpace.s6),
                     IdTextField(
-                      label: 'Full name',
+                      label: context.l10n.editProfileFullName,
                       controller: _name,
                       error: _nameError,
                       textCapitalization: TextCapitalization.words,
@@ -164,10 +166,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                     const SizedBox(height: IdSpace.s6),
                     IdTextField(
-                      label: 'Email (optional)',
+                      label: context.l10n.editProfileEmailLabel,
                       controller: _email,
-                      hint: 'you@example.com',
-                      help: 'For receipts.',
+                      hint: 'you@example.com', // l10n-ignore: example address
+                      help: context.l10n.editProfileEmailHelp,
                       error: _emailError,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.done,
@@ -187,7 +189,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   IdSpace.s4,
                 ),
                 child: IdButton(
-                  label: 'Save changes',
+                  label: context.l10n.editProfileSaveChanges,
                   expand: true,
                   loading: _saving,
                   onPressed: profile == null ? null : _save,
@@ -219,7 +221,7 @@ class _LockedPhone extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Mobile number',
+            context.l10n.editProfileMobileNumber,
             style: t.label.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
@@ -229,13 +231,13 @@ class _LockedPhone extends StatelessWidget {
           ],
           Text(
             phone == null
-                ? 'Not added yet. Your pickup partner calls this number, so it is needed before you book.'
-                : 'Your pickup partner calls this number.',
+                ? context.l10n.editProfileNoPhone
+                : context.l10n.editProfilePartnerCalls,
             style: t.caption.copyWith(color: c.textMuted),
           ),
           const SizedBox(height: IdSpace.s2),
           IdButton.outline(
-            label: phone == null ? 'Add mobile number' : 'Change mobile number',
+            label: phone == null ? context.l10n.editProfileAddMobile : context.l10n.editProfileChangeMobile,
             onPressed: () => context.push<bool>(Routes.addPhone),
           ),
         ],
@@ -246,13 +248,13 @@ class _LockedPhone extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Mobile number',
+          context.l10n.editProfileMobileNumber,
           style: t.label.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
         Semantics(
           readOnly: true,
-          label: 'Mobile number, $shown, cannot be changed',
+          label: context.l10n.editProfileLockedSemantics(shown),
           excludeSemantics: true,
           child: Container(
             height: IdSize.inputHeight,
@@ -273,12 +275,12 @@ class _LockedPhone extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4),
           child: Text(
-            'Your number signs you in. Contact support to change it.',
+            context.l10n.editProfileLockedHelp,
             style: t.caption.copyWith(color: c.textMuted),
           ),
         ),
         IdButton.text(
-          label: 'Contact support',
+          label: context.l10n.editProfileContactSupport,
           onPressed: () => context.push(Routes.help),
         ),
       ],

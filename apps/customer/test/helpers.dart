@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:irondost_customer/app/provider_retry.dart';
 import 'package:irondost_customer/design/theme.dart';
+import 'package:irondost_customer/l10n/l10n.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/account/account_repository.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
@@ -28,14 +29,28 @@ import 'package:irondost_customer/features/schedule/schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wraps [child] in the IronDost theme (no font downloads) and a ProviderScope.
-Widget themed(Widget child, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1}) => ProviderScope(
+/// [locale] is the app's language: English unless a test asks for Telugu (`Locale('te', 'IN')`).
+Widget themed(Widget child, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1, Locale locale = english}) => ProviderScope(
       retry: noAutomaticRetry,
       overrides: overrides,
-      child: MaterialApp(theme: buildTheme(brightness, font: plainFont), builder: _scaled(textScale), home: child),
+      child: MaterialApp(
+        theme: buildTheme(brightness, font: plainFont),
+        builder: _scaled(textScale),
+        home: child,
+        locale: locale,
+        supportedLocales: supportedAppLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
     );
 
-/// Makes the app's text [scale] times larger, as the phone's accessibility setting does.
-TransitionBuilder _scaled(double scale) => (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!);
+const english = Locale('en', 'IN');
+const telugu = Locale('te', 'IN');
+
+/// Makes the app's text [scale] times larger, as the phone's accessibility setting does, and keeps [appStrings] in
+/// the test's language.
+TransitionBuilder _scaled(double scale) => (context, child) => LocaleSync(
+      child: MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
+    );
 
 /// Like [themed] but with a real router, for screens that navigate. Each of [pages] is a path shown as plain text
 /// (its path), so a test can see where it ended up. [home] is the route the test starts on.
@@ -45,10 +60,17 @@ GoRouter testRouter(Map<String, Widget Function()> screens, {required String ini
       routes: [for (final e in screens.entries) GoRoute(path: e.key, builder: (_, _) => e.value())],
     );
 
-Widget themedRouter(GoRouter router, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1}) => ProviderScope(
+Widget themedRouter(GoRouter router, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1, Locale locale = english}) => ProviderScope(
       retry: noAutomaticRetry,
       overrides: overrides,
-      child: MaterialApp.router(theme: buildTheme(brightness, font: plainFont), builder: _scaled(textScale), routerConfig: router),
+      child: MaterialApp.router(
+        theme: buildTheme(brightness, font: plainFont),
+        builder: _scaled(textScale),
+        routerConfig: router,
+        locale: locale,
+        supportedLocales: supportedAppLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
     );
 
 /// An [AuthRepository] whose answers the test controls.

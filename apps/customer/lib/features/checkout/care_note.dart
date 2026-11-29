@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../auth/session.dart';
 import '../basket/basket.dart';
 import '../catalogue/catalogue.dart';
@@ -36,23 +37,41 @@ CareService? careServiceOf(String slug) {
   return null;
 }
 
-/// Short phrases that start a care note. Each is a plain request, never a promise about the result.
+/// Short phrases that start a care note. Each is a plain request, never a promise about the result. The phrase goes into
+/// the note in English (the workshop reads it); the chip shows it in the customer's language, see [carePromptLabel].
 const _prompts = {
   CareService.dryCleaning: [
-    'Stain on a garment',
-    'Delicate fabric',
-    'Embroidery or beadwork',
-    'Colour may run',
+    'Stain on a garment', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'Delicate fabric', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'Embroidery or beadwork', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'Colour may run', // l10n-ignore: sent in the note; shown via carePromptLabel
   ],
   CareService.washing: [
-    'Colours may run',
-    'Wash separately',
-    'Wash whites separately',
-    'No fabric softener',
-    'Gentle wash',
-    'Heavily soiled',
+    'Colours may run', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'Wash separately', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'Wash whites separately', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'No fabric softener', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'Gentle wash', // l10n-ignore: sent in the note; shown via carePromptLabel
+    'Heavily soiled', // l10n-ignore: sent in the note; shown via carePromptLabel
   ],
-  CareService.ironing: ['Starch', 'Fold, do not hang'],
+  CareService.ironing: ['Starch', 'Fold, do not hang'], // l10n-ignore: sent in the note; shown via carePromptLabel
+};
+
+/// The chip text for a prompt [phrase] from [carePromptsFor], in the language on screen.
+String carePromptLabel(AppLocalizations l10n, String phrase) => switch (phrase) {
+  'Stain on a garment' => l10n.careNoteStainOnGarment, // l10n-ignore: lookup key
+  'Delicate fabric' => l10n.careNoteDelicateFabric, // l10n-ignore: lookup key
+  'Embroidery or beadwork' => l10n.careNoteEmbroidery, // l10n-ignore: lookup key
+  'Colour may run' => l10n.careNoteColourMayRun, // l10n-ignore: lookup key
+  'Colours may run' => l10n.careNoteColoursMayRun, // l10n-ignore: lookup key
+  'Wash separately' => l10n.careNoteWashSeparately, // l10n-ignore: lookup key
+  'Wash whites separately' => l10n.careNoteWashWhitesSeparately, // l10n-ignore: lookup key
+  'No fabric softener' => l10n.careNoteNoSoftener, // l10n-ignore: lookup key
+  'Gentle wash' => l10n.careNoteGentleWash, // l10n-ignore: lookup key
+  'Heavily soiled' => l10n.careNoteHeavilySoiled, // l10n-ignore: lookup key
+  'Starch' => l10n.careNoteStarch, // l10n-ignore: lookup key
+  'Fold, do not hang' => l10n.careNoteFoldNoHang, // l10n-ignore: lookup key
+  _ => phrase,
 };
 
 /// The prompts for [services], dry cleaning first, then washing, then ironing. A basket with dry cleaning and washing
@@ -61,7 +80,7 @@ List<String> carePromptsFor(Set<CareService> services) => [
   for (final service in CareService.values)
     if (services.contains(service))
       for (final phrase in _prompts[service]!)
-        if (!(phrase == 'Colour may run' &&
+        if (!(phrase == 'Colour may run' && // l10n-ignore: compares the English key
             services.contains(CareService.washing)))
           phrase,
 ];
@@ -298,8 +317,7 @@ class CareNoteController extends Notifier<CareNoteState> {
     } on Object {
       await _prefs.remove(_pickingKey);
       state = state.copyWith(
-        error:
-            'Could not open your photos. You can still book without a photo.',
+        error: appStrings.careNotePhotosOpenFailed,
       );
     }
   }
@@ -320,7 +338,7 @@ class CareNoteController extends Notifier<CareNoteState> {
         if (bytes.length > _maxPhotoBytes) {
           _drop(path);
           state = state.copyWith(
-            error: 'That photo is bigger than 8 MB. Choose a smaller one.',
+            error: appStrings.careNotePhotoTooBig,
           );
           continue;
         }
@@ -372,14 +390,14 @@ class CareNoteController extends Notifier<CareNoteState> {
         }
       }
       state = state.copyWith(
-        error: failure.message ?? 'That photo could not be added. Choose another, or book without one.',
+        error: failure.message ?? appStrings.careNotePhotoRejected,
       );
       return;
     }
     state = state.copyWith(
       error: failure.isConnectivity
-          ? "You're offline. Your photo is kept here. Reconnect, then try the upload again."
-          : 'The photo did not upload. Try again, or remove it.',
+          ? appStrings.careNoteUploadOffline
+          : appStrings.careNoteUploadFailed,
     );
   }
 
@@ -412,7 +430,7 @@ class CareNoteController extends Notifier<CareNoteState> {
     state = state.copyWith(
       photos: const [],
       pending: const [],
-      error: "We couldn't use your photos, so they were taken off. Add them again if you still want them with this order.",
+      error: appStrings.careNotePhotosRefused,
     );
     unawaited(_save());
   }
