@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import 'login_controller.dart';
 
@@ -18,9 +19,9 @@ class GoogleSignInButton extends ConsumerWidget {
     final message = switch (failure) {
       // They closed the account picker themselves.
       AuthFailureKind.googleCancelled => null,
-      AuthFailureKind.googleUnavailable => "Google sign-in isn't available in this version yet. Use your mobile number instead.",
-      AuthFailureKind.network => "You're offline. Check your connection and try again.",
-      _ => "We couldn't sign you in with Google. Try again, or use your mobile number.",
+      AuthFailureKind.googleUnavailable => context.l10n.googleSignInUnavailable,
+      AuthFailureKind.network => context.l10n.accountOffline,
+      _ => context.l10n.googleSignInFailed,
     };
     if (message != null) {
       ScaffoldMessenger.of(context)
@@ -34,7 +35,7 @@ class GoogleSignInButton extends ConsumerWidget {
     final busy = ref.watch(loginProvider.select((s) => s.googleBusy));
     final phoneBusy = ref.watch(loginProvider.select((s) => s.busy));
     return IdButton.outline(
-      label: 'Continue with Google',
+      label: context.l10n.googleSignInContinue,
       expand: true,
       loading: busy,
       onPressed: phoneBusy ? null : () => _signIn(context, ref),
@@ -75,7 +76,7 @@ class OrDivider extends StatelessWidget {
         Expanded(child: Divider(color: c.border)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: IdSpace.s3),
-          child: Text('or', style: context.text.caption.copyWith(color: c.textMuted)),
+          child: Text(context.l10n.googleSignInOr, style: context.text.caption.copyWith(color: c.textMuted)),
         ),
         Expanded(child: Divider(color: c.border)),
       ],

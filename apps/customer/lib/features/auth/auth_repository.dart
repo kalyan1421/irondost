@@ -134,7 +134,7 @@ class FirebaseAuthRepository implements AuthRepository {
     final options = DefaultFirebaseOptions.currentPlatform;
     final isIos = defaultTargetPlatform == TargetPlatform.iOS;
     if (isIos && (options.iosClientId ?? '').isEmpty) {
-      throw const AuthFailure(AuthFailureKind.googleUnavailable, 'No iOS OAuth client in the Firebase config');
+      throw const AuthFailure(AuthFailureKind.googleUnavailable, 'No iOS OAuth client in the Firebase config'); // l10n-ignore: developer message
     }
     try {
       final google = GoogleSignIn.instance;
@@ -144,7 +144,7 @@ class FirebaseAuthRepository implements AuthRepository {
       }
       final account = await google.authenticate();
       final idToken = account.authentication.idToken;
-      if (idToken == null) throw const AuthFailure(AuthFailureKind.googleUnavailable, 'Google returned no ID token');
+      if (idToken == null) throw const AuthFailure(AuthFailureKind.googleUnavailable, 'Google returned no ID token'); // l10n-ignore: developer message
       await _auth.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
     } on GoogleSignInException catch (e) {
       throw _mapGoogle(e);
@@ -200,7 +200,7 @@ class DevAuthRepository implements AuthRepository {
   static const wrongCode = '000000';
 
   /// The account "Continue with Google" signs in as in dev mode.
-  static const googleEmail = 'dev.customer@example.com';
+  static const googleEmail = 'dev.customer@example.com'; // l10n-ignore: dev account
 
   String? _phone;
   String? _google;

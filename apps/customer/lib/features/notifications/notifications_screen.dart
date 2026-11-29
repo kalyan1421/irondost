@@ -11,6 +11,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
+import '../../l10n/l10n.dart';
 import '../shell/open_target.dart';
 import 'notifications.dart';
 
@@ -72,13 +73,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.home),
         ),
-        title: Text('Notifications', style: context.text.titleLg),
+        title: Text(context.l10n.notificationsTitle, style: context.text.titleLg),
         actions: [
           if ((list?.unread ?? 0) > 0)
             // With large text the label no longer fits beside the title, so it becomes an icon with the same name.
             if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
               IconButton(
-                tooltip: 'Mark all read',
+                tooltip: context.l10n.notificationsMarkAllRead,
                 icon: const Icon(LucideIcons.checkCheck),
                 onPressed: () =>
                     ref.read(notificationsProvider.notifier).markAllRead(),
@@ -87,7 +88,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               TextButton(
                 onPressed: () =>
                     ref.read(notificationsProvider.notifier).markAllRead(),
-                child: const Text('Mark all read'),
+                child: Text(context.l10n.notificationsMarkAllRead),
               ),
           // Off the screen edge, like every other header action.
           const SizedBox(width: IdSpace.s4),
@@ -112,21 +113,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       : LucideIcons.circleAlert,
                   tone: StateTone.danger,
                   announce: true,
-                  title: "Couldn't load notifications",
+                  title: context.l10n.notificationsLoadFailed,
                   body: ApiFailure.from(e).isConnectivity
-                      ? "You're offline. Check your connection and try again."
-                      : 'Please try again in a moment.',
+                      ? context.l10n.accountOffline
+                      : context.l10n.notificationsTryLater,
                   action: IdButton.tonal(
-                    label: 'Try again',
+                    label: context.l10n.commonTryAgain,
                     icon: LucideIcons.refreshCw,
                     onPressed: () => ref.invalidate(notificationsProvider),
                   ),
                 ),
           data: (list) => list.items.isEmpty
-              ? const ListStateView(
+              ? ListStateView(
                   icon: LucideIcons.bell,
-                  title: "You're all caught up",
-                  body: 'Updates on your orders and payments will appear here.',
+                  title: context.l10n.notificationsEmptyTitle,
+                  body: context.l10n.notificationsEmptyBody,
                 )
               : _Body(list: list, controller: _scroll, onOpen: _open),
         ),
@@ -192,14 +193,14 @@ class _Body extends ConsumerWidget {
         IdSpace.s6,
       ),
       children: [
-        if (today.isNotEmpty) ...section('Today', today, first: true),
+        if (today.isNotEmpty) ...section(context.l10n.commonToday, today, first: true),
         if (earlier.isNotEmpty)
-          ...section('Earlier', earlier, first: today.isEmpty),
+          ...section(context.l10n.notificationsEarlier, earlier, first: today.isEmpty),
         if (list.hasMore)
           list.moreFailed
               ? Center(
                   child: IdButton.text(
-                    label: "Couldn't load more. Try again",
+                    label: context.l10n.notificationsLoadMoreFailed,
                     icon: LucideIcons.refreshCw,
                     onPressed: () =>
                         ref.read(notificationsProvider.notifier).loadMore(),
@@ -235,8 +236,12 @@ class _Row extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label:
-          '${unread ? 'Unread. ' : ''}${n.title}. ${n.body}. ${notificationTime(n.createdAt)}',
+      label: context.l10n.notificationsRowSemantics(
+        unread ? 'unread' : 'read', // l10n-ignore: select value
+        n.title,
+        n.body,
+        notificationTime(n.createdAt),
+      ),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -364,7 +369,7 @@ class _Skeleton extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: 'Loading notifications',
+      label: context.l10n.notificationsLoading,
       child: ExcludeSemantics(
         child: ListView(
           physics: const NeverScrollableScrollPhysics(),

@@ -7,6 +7,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
+import '../../l10n/l10n.dart';
 import 'session.dart';
 
 /// Where a customer types the mobile number the pickup partner calls: from checkout the first time they book (a Google
@@ -38,7 +39,7 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
     if (_saving) return;
     final phone = IndianPhone.national(_controller.text);
     if (!IndianPhone.isValid(phone)) {
-      setState(() => _error = 'Enter a 10-digit mobile number.');
+      setState(() => _error = context.l10n.phoneScreenInvalid);
       return;
     }
     setState(() {
@@ -54,9 +55,9 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
       setState(() {
         _saving = false;
         _error = switch (failure.code) {
-          'INVALID_PHONE' => 'Enter a 10-digit mobile number.',
-          _ when failure.isConnectivity => "You're offline. Check your connection and try again.",
-          _ => "We couldn't save your number. Try again.",
+          'INVALID_PHONE' => context.l10n.phoneScreenInvalid,
+          _ when failure.isConnectivity => context.l10n.accountOffline,
+          _ => context.l10n.addPhoneSaveFailed,
         };
       });
     }
@@ -82,19 +83,19 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(changing ? 'Change your mobile number' : 'Add your mobile number', style: t.headline),
+                      child: Text(changing ? context.l10n.addPhoneChangeTitle : context.l10n.addPhoneAddTitle, style: t.headline),
                     ),
                     const SizedBox(height: IdSpace.s2),
                     Text(
-                      'Your pickup partner calls this number if needed.',
+                      context.l10n.addPhoneSubtitle,
                       style: t.bodyLg.copyWith(color: c.textMuted),
                     ),
                     const SizedBox(height: IdSpace.s8),
                     IdTextField(
-                      label: 'Mobile number',
+                      label: context.l10n.editProfileMobileNumber,
                       controller: _controller,
-                      prefixText: '+91',
-                      hint: '98765 43210',
+                      prefixText: '+91', // l10n-ignore: country code
+                      hint: '98765 43210', // l10n-ignore: example number
                       error: _error,
                       autofocus: true,
                       keyboardType: TextInputType.phone,
@@ -111,7 +112,7 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(IdSpace.s5, IdSpace.s3, IdSpace.s5, IdSpace.s4),
-                child: IdButton(label: 'Save number', expand: true, loading: _saving, onPressed: _save),
+                child: IdButton(label: context.l10n.addPhoneSave, expand: true, loading: _saving, onPressed: _save),
               ),
             ],
           ),
