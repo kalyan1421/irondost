@@ -83,7 +83,8 @@ class Analytics {
   /// the Play Store install referrer. The first source seen is kept; a later link with a campaign updates `c`.
   void recordSource({String? src, String? campaign}) {
     final s = _clean(src);
-    final c = _clean(campaign);
+    // A referral's campaign is the friend's code, which carries part of their name: record the kind, not the code.
+    final c = s == 'ref' ? 'referral' : _clean(campaign);
     if (s != null) unawaited(_sink.setUserProperty('src', s));
     if (c != null) unawaited(_sink.setUserProperty('c', c));
   }

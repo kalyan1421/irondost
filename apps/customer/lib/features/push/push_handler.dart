@@ -27,6 +27,13 @@ String routeForPush(PushMessage m) {
   return Routes.notifications;
 }
 
+/// [routeForPush] for a tapped notification, keeping what its link carried (source, campaign, a friend's code) the
+/// way the inbox does.
+String _openedRoute(Ref ref, PushMessage m) {
+  if (resolveLink(m.data['link']) case final AppLink link) ref.read(linkOpenerProvider).capture(link);
+  return routeForPush(m);
+}
+
 /// A push that arrived while the app was open, to be shown as a banner. Null when none is showing.
 final inAppPushProvider = NotifierProvider<InAppPush, PushMessage?>(InAppPush.new);
 
@@ -69,7 +76,7 @@ final pushHandlerProvider = Provider<void>((ref) {
       }
       ref.read(inAppPushProvider.notifier).show(m);
     }),
-    source.opened.listen((m) => ref.read(pushTapProvider.notifier).open(routeForPush(m))),
+    source.opened.listen((m) => ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m))),
   ];
   ref.onDispose(() {
     for (final s in subs) {
@@ -80,7 +87,7 @@ final pushHandlerProvider = Provider<void>((ref) {
   // The app was started by tapping a notification.
   unawaited(
     source.launchedBy().then((m) {
-      if (m != null) ref.read(pushTapProvider.notifier).open(routeForPush(m));
+      if (m != null) ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m));
     }, onError: (_) {}),
   );
 });

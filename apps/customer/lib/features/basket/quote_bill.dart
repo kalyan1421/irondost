@@ -16,6 +16,7 @@ class QuoteBill extends StatelessWidget {
     required this.loading,
     required this.pieces,
     this.referralCode,
+    this.referralRejection,
   });
 
   final QuoteDto? quote;
@@ -24,6 +25,9 @@ class QuoteBill extends StatelessWidget {
 
   /// The friend's code sent with the quote, if any: the bill says whether it applied.
   final String? referralCode;
+
+  /// Why a friend's code was dropped earlier in this visit, if it was.
+  final QuoteDtoReferralError? referralRejection;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +135,7 @@ class QuoteBill extends StatelessWidget {
                   ],
                 ),
               ),
-              if (referralNote(q, referralCode) case final note?) ...[
+              if (referralNote(q, referralCode, rejection: referralRejection) case final note?) ...[
                 const SizedBox(height: IdSpace.s3),
                 Semantics(
                   liveRegion: true,
@@ -149,11 +153,13 @@ class QuoteBill extends StatelessWidget {
   }
 }
 
-/// A line under the bill about the friend's code when it did not take ₹50 off: why not, or what it needs. Null when
-/// no code was sent, it applied, or a promo code is used instead.
-String? referralNote(QuoteDto q, String? referralCode) {
-  if (referralCode == null || q.referralApplied) return null;
+/// A line under the bill about the friend's code when it did not take ₹50 off: why not (also for a code dropped as
+/// [rejection]), or what it needs. Null when no code was sent, it applied, or any promo code was typed (the server
+/// then drops the friend's code).
+String? referralNote(QuoteDto q, String? referralCode, {QuoteDtoReferralError? rejection}) {
+  if (q.promoCode != null || q.promoError != null) return null;
+  if (referralCode == null) return referralErrorText(rejection);
+  if (q.referralApplied) return null;
   if (referralErrorText(q.referralError) case final error?) return error;
-  if (q.promoCode != null) return null;
   return "Your friend's code takes ₹50 off when your first order is ₹200 or more.";
 }

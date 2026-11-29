@@ -55,11 +55,37 @@ class ReferralCode extends Notifier<String?> {
     unawaited(ref.read(sharedPreferencesProvider).setString(_referralKey, clean));
   }
 
-  /// After an order has been placed with it.
+  /// After an order has been placed with it, or on sign-out.
   void clear() {
     state = null;
+    ref.read(referralRejectionProvider.notifier).set(null);
     unawaited(ref.read(sharedPreferencesProvider).remove(_referralKey));
   }
+
+  /// The quote said [code] can never apply: forget it, and say why once (in this visit's bills).
+  void reject(String code, QuoteDtoReferralError error) {
+    if (state != code) return;
+    state = null;
+    ref.read(referralRejectionProvider.notifier).set(error);
+    unawaited(ref.read(sharedPreferencesProvider).remove(_referralKey));
+  }
+}
+
+/// Errors that sending the same code again can never fix.
+bool isFinalReferralError(QuoteDtoReferralError? e) =>
+    e == QuoteDtoReferralError.referralNotFound ||
+    e == QuoteDtoReferralError.referralSelf ||
+    e == QuoteDtoReferralError.referralNotFirstOrder ||
+    e == QuoteDtoReferralError.referralPhoneUsed;
+
+/// Why the last friend's code was dropped, kept in memory only so the bill says it once rather than on every basket.
+final referralRejectionProvider = NotifierProvider<ReferralRejection, QuoteDtoReferralError?>(ReferralRejection.new);
+
+class ReferralRejection extends Notifier<QuoteDtoReferralError?> {
+  @override
+  QuoteDtoReferralError? build() => null;
+
+  void set(QuoteDtoReferralError? error) => state = error;
 }
 
 /// Why a friend's code did not apply, in the customer's words. Null when it applied (or none was sent).

@@ -66,6 +66,7 @@ void main() {
       final c = await container(referrer: 'utm_source=ref&utm_medium=get_page&utm_campaign=ravi50');
       await c.read(appOpenAnalyticsProvider.future);
       expect(c.read(referralCodeProvider), 'RAVI50');
+      expect(analytics.properties, {'src': 'ref', 'c': 'referral'}, reason: 'the code carries part of the friend\'s name');
     });
 
     test('address_saved when an address is added', () async {

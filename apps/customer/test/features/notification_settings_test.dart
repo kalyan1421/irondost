@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/notifications/notification_settings.dart';
@@ -10,6 +13,7 @@ class _Settings implements NotificationSettingsRepository {
   bool offers = true;
   bool loadFails = false;
   bool saveFails = false;
+  Completer<void>? hold;
   final saved = <bool>[];
 
   @override
@@ -21,6 +25,7 @@ class _Settings implements NotificationSettingsRepository {
   @override
   Future<NotificationSettingsDto> setOffers(bool value) async {
     saved.add(value);
+    if (hold != null) await hold!.future;
     if (saveFails) throw const ApiFailure(ApiFailureKind.offline);
     offers = value;
     return NotificationSettingsDto(offers: offers, orderUpdates: true);
@@ -67,6 +72,25 @@ void main() {
     expect(switchOn(tester), isTrue);
     expect(find.text("Couldn't save. Check your connection and try again."), findsOneWidget);
   });
+
+  for (final fails in [false, true]) {
+    test('leaving the screen while it saves (${fails ? 'failed' : 'saved'}) is harmless', () async {
+      final repo = _Settings()..hold = Completer<void>()..saveFails = fails;
+      final c = ProviderContainer(overrides: [notificationSettingsRepositoryProvider.overrideWithValue(repo)]);
+      addTearDown(c.dispose);
+      final sub = c.listen(notificationSettingsProvider, (_, _) {});
+      await c.read(notificationSettingsProvider.future);
+      final notifier = c.read(notificationSettingsProvider.notifier);
+
+      final saving = notifier.setOffers(false);
+      sub.close(); // the screen goes away; the autoDispose provider is disposed
+      await Future<void>.delayed(Duration.zero);
+      repo.hold!.complete();
+
+      expect(await saving, !fails);
+      expect(repo.saved, [false]);
+    });
+  }
 
   testWidgets('a failed load can be retried', (tester) async {
     final repo = _Settings()..loadFails = true..offers = false;

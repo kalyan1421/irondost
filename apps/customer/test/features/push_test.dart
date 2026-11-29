@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:irondost_customer/app/links.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/notifications/notifications.dart';
@@ -133,6 +134,14 @@ void main() {
       expect(c.read(pushTapProvider), Routes.order('o-1'));
       c.read(pushTapProvider.notifier).done();
       expect(c.read(pushTapProvider), isNull);
+    });
+
+    test('a tapped campaign keeps what its link carried, like the inbox does', () async {
+      final c = await open();
+      push.tap(const PushMessage(data: {'type': 'campaign', 'campaignId': 'c1', 'link': 'https://irondost.in/r/ravi50'}));
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(pushTapProvider), Routes.home);
+      expect(c.read(referralCodeProvider), 'RAVI50');
     });
 
     test('starting the app by tapping a notification opens it too', () async {

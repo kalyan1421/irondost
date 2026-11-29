@@ -6,6 +6,7 @@ import 'package:irondost_customer/app/links.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
+import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/basket/basket_screen.dart';
 import 'package:irondost_customer/features/basket/quote.dart';
@@ -45,6 +46,14 @@ class _Referrals implements ReferralRepository {
       ],
     );
   }
+}
+
+class _NoLinks implements LinkSource {
+  @override
+  Future<Uri?> initial() async => null;
+
+  @override
+  Stream<Uri> get stream => const Stream.empty();
 }
 
 Future<void> settle(WidgetTester tester) async {
@@ -146,6 +155,24 @@ void main() {
       expect(find.text("That's your own invite code. Share it with friends instead."), findsOneWidget);
     });
 
+    testWidgets('a code that can never apply is said once, then forgotten', (tester) async {
+      await pump(tester, basket: _bigBasket, referral: 'LATE');
+      expect(find.text("A friend's code works on your first order only."), findsOneWidget);
+      final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+      expect(c.read(referralCodeProvider), isNull);
+      expect(c.read(sharedPreferencesProvider).getString('referral.code.v1'), isNull);
+
+      // After an order (or sign-out) the reason goes too: the next basket says nothing about it.
+      c.read(referralCodeProvider.notifier).clear();
+      await tester.pumpAndSettle();
+      expect(find.text("A friend's code works on your first order only."), findsNothing);
+    });
+
+    testWidgets('says nothing about the code when a promo code is typed', (tester) async {
+      await pump(tester, basket: _smallBasket.replaceFirst('"promoCode":null', '"promoCode":"NOPE"'), referral: 'FRIEND1');
+      expect(find.textContaining("friend's code"), findsNothing);
+    });
+
     testWidgets('says what a code needs while the basket is under ₹200', (tester) async {
       await pump(tester, basket: _smallBasket, referral: 'FRIEND1');
       expect(find.text("Your friend's code takes ₹50 off when your first order is ₹200 or more."), findsOneWidget);
@@ -213,6 +240,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('PRIYA7K2Q'), findsOneWidget);
     });
+  });
+
+  test('signing out forgets the friend\'s code', () async {
+    final c = ProviderContainer(overrides: [
+      ...await basketOverrides(saved: {'referral.code.v1': 'FRIEND1'}),
+      linkSourceProvider.overrideWithValue(_NoLinks()),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(deepLinkListenerProvider, (_, _) {});
+    await c.read(sessionProvider.future);
+    expect(c.read(referralCodeProvider), 'FRIEND1');
+
+    c.read(sessionProvider.notifier).state = const AsyncData(SignedOut());
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(referralCodeProvider), isNull);
+    expect(c.read(sharedPreferencesProvider).getString('referral.code.v1'), isNull);
   });
 
   group('links', () {

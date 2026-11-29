@@ -335,15 +335,19 @@ class _CampaignImage extends StatelessWidget {
     borderRadius: BorderRadius.circular(IdRadius.md),
     child: AspectRatio(
       aspectRatio: 2,
-      child: Image.network(
+      child: LayoutBuilder(
+        builder: (context, box) => Image.network(
         url,
         fit: BoxFit.cover,
+        // Decode at the size it is shown, not the upload's full size.
+        cacheWidth: box.maxWidth.isFinite ? (box.maxWidth * MediaQuery.devicePixelRatioOf(context)).round() : null,
         excludeFromSemantics: true,
         loadingBuilder: (context, child, progress) => progress == null
             ? child
             : ColoredBox(color: context.colors.surfaceSoft),
         errorBuilder: (context, _, _) =>
             ColoredBox(color: context.colors.surfaceSoft),
+        ),
       ),
     ),
   );

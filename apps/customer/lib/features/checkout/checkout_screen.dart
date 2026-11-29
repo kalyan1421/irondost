@@ -230,7 +230,7 @@ class CheckoutScreen extends ConsumerWidget {
           if (quote.hasError && !quoting)
             _QuoteFailure(onRetry: () => ref.invalidate(quoteProvider))
           else
-            QuoteBill(quote: q, loading: quoting, pieces: basket.count, referralCode: ref.watch(referralCodeProvider)),
+            QuoteBill(quote: q, loading: quoting, pieces: basket.count, referralCode: ref.watch(referralCodeProvider), referralRejection: ref.watch(referralRejectionProvider)),
           Text(
             'Your partner confirms the final count at pickup.',
             style: context.text.caption.copyWith(
