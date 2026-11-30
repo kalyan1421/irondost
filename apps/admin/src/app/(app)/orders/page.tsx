@@ -43,6 +43,8 @@ function OrdersBoard() {
   const excludeCancelled = params.get('excludeCancelled') === '1';
   const approvalPending = params.get('approvalPending') === '1'; const unpaid = params.get('unpaid') === '1';
   const express = params.get("express") === "1";
+  // Orders where this partner holds the pickup or the delivery.
+  const driverId = params.get("driver") ?? "";
   const overdue = ['pickup', 'delivery'].includes(params.get('overdue') ?? '') ? params.get('overdue') as 'pickup' | 'delivery' : undefined;
   const [search, setSearch] = useState(params.get("q") ?? "");
   const q = useDebounced(search.trim(), 300);
@@ -80,6 +82,7 @@ function OrdersBoard() {
     ...(excludeCancelled ? { excludeCancelled: true } : {}), ...(approvalPending ? { approvalPending: true } : {}),
     ...(unpaid ? { unpaid: true } : {}), ...(overdue ? { overdue } : {}),
     ...(express ? { express: true } : {}),
+    ...(driverId ? { driverId } : {}),
   };
   const orders = useQuery({
     queryKey: ["orders", query],
@@ -87,8 +90,9 @@ function OrdersBoard() {
     placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
+  const drivers = useQuery({ queryKey: ["drivers"], queryFn: () => unwrap(api.GET("/v1/admin/drivers")) });
 
-  const filtered = Boolean(q || attention || refundDue || pickupFrom || pickupTo || singleStatus || createdFrom || createdTo || deliveryFrom || deliveryTo || excludeCancelled || approvalPending || unpaid || overdue || express);
+  const filtered = Boolean(driverId || q || attention || refundDue || pickupFrom || pickupTo || singleStatus || createdFrom || createdTo || deliveryFrom || deliveryTo || excludeCancelled || approvalPending || unpaid || overdue || express);
 
   return (
     <>
@@ -155,6 +159,26 @@ function OrdersBoard() {
               <Zap /> Express
             </Button>
             <Button variant={unpaid ? 'default' : 'outline'} aria-pressed={unpaid} onClick={() => update({ unpaid: unpaid ? null : '1', excludeCancelled: '1' })}>Balance due</Button>
+            <div className="grid gap-1">
+              <Label htmlFor="order-partner">Partner</Label>
+              <Select value={driverId || "any"} onValueChange={(v) => update({ driver: v === "any" ? null : v })}>
+                <SelectTrigger id="order-partner" className="w-44">
+                  <SelectValue placeholder="Any partner" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="any">Any partner</SelectItem>
+                  {(drivers.data ?? []).map((d) => (
+                    <SelectItem key={d.id} value={d.id}>
+                      {d.name ?? phone(d.phone)}
+                      {d.isActive ? "" : " (inactive)"}
+                    </SelectItem>
+                  ))}
+                  {driverId && drivers.data && !drivers.data.some((d) => d.id === driverId) ? (
+                    <SelectItem value={driverId}>Unknown partner</SelectItem>
+                  ) : null}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="grid gap-1"><Label htmlFor="order-overdue">Late orders</Label><Select value={overdue ?? 'none'} onValueChange={(v) => update({ overdue: v === 'none' ? null : v, tab: 'all', status: null })}><SelectTrigger id="order-overdue" className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">All timings</SelectItem><SelectItem value="pickup">Pickup overdue</SelectItem><SelectItem value="delivery">Return overdue</SelectItem></SelectContent></Select></div>
             {excludeCancelled ? <Button variant="secondary" onClick={() => update({ excludeCancelled: null })}>Cancelled excluded <X /></Button> : null}
             {singleStatus ? (

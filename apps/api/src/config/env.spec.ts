@@ -26,3 +26,32 @@ describe('TRUST_PROXY_HOPS', () => {
     expect(() => parseEnv({ ...base, TRUST_PROXY_HOPS: '50' })).toThrow(/TRUST_PROXY_HOPS/);
   });
 });
+
+describe('CORS_ORIGINS', () => {
+  const base = { DATABASE_URL: 'postgresql://x' };
+
+  it('always allows the partner web app, and its local dev server outside production', () => {
+    expect(parseEnv(base).CORS_ORIGINS).toEqual(['https://partner.irondost.in', 'https://irondost-partner.web.app', 'http://localhost:3003']);
+    expect(parseEnv({ ...base, CORS_ORIGINS: 'http://localhost:3000, http://localhost:3001' }).CORS_ORIGINS).toEqual([
+      'http://localhost:3000',
+      'http://localhost:3001',
+      'https://partner.irondost.in',
+      'https://irondost-partner.web.app',
+      'http://localhost:3003',
+    ]);
+  });
+
+  it('lists each origin once, and leaves localhost out in production', () => {
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      STORAGE_DRIVER: 'supabase',
+      SUPABASE_URL: 'https://x.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'k',
+      SUPABASE_STORAGE_BUCKET: 'b',
+      FIREBASE_SERVICE_ACCOUNT_BASE64: 'e30=',
+      CORS_ORIGINS: 'https://admin.irondost.in,https://partner.irondost.in',
+    };
+    expect(parseEnv(prod).CORS_ORIGINS).toEqual(['https://admin.irondost.in', 'https://partner.irondost.in', 'https://irondost-partner.web.app']);
+  });
+});

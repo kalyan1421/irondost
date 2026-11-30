@@ -475,11 +475,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeSelectedLocation => 'Selected location';
 
   @override
-  String get welcomeHeadline => 'Fresh clothes, back at your door.';
+  String get welcomeHeadline => 'Dry cleaning and Wash & Fold, at your door.';
 
   @override
   String get welcomeBody =>
-      'Laundry washed in our own machines, plus ironing and dry cleaning. Picked up and delivered.';
+      'Sarees, suits and blankets dry cleaned. Everyday clothes washed and folded. Ironing too. Picked up and delivered.';
 
   @override
   String get welcomeCareTitle => 'Choose your pickup and delivery times.';
@@ -4176,4 +4176,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderExpressBadgeSemantics => 'Express order, back the next day';
+
+  @override
+  String get deliveryCodeTitle => 'Delivery code';
+
+  @override
+  String get deliveryCodeHint => 'Share it with the partner at the door.';
+
+  @override
+  String deliveryCodeSemantics(String digits) {
+    return 'Delivery code $digits. Share it with the partner at the door.';
+  }
+
+  @override
+  String deliveryCodeCompact(String code) {
+    return 'Delivery code $code · share it at the door';
+  }
 }

@@ -9,6 +9,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { dateTime } from "@/lib/format";
 import { CheckAddressCard } from "./_components/check-address-card";
+import { DispatchCard } from "./_components/dispatch-card";
 import { SettingsForm } from "./_components/settings-form";
 
 export default function SettingsPage() {
@@ -42,6 +43,7 @@ export default function SettingsPage() {
           </div>
         ) : (
           <>
+            <DispatchCard key={`${settings.data.dispatchMode}:${settings.data.singlePartnerId}`} settings={settings.data} canEdit={isSuperAdmin} />
             <SettingsForm settings={settings.data} canEdit={isSuperAdmin} />
             <CheckAddressCard settings={settings.data} />
           </>

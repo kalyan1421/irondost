@@ -13,9 +13,9 @@ void main() {
 
   testWidgets('the first screen shows the same service artwork as home, and still the way in', (tester) async {
     await tester.pumpWidget(themed(const WelcomeScreen()));
-    expect(asset('assets/services/ironing-3d.png'), findsOneWidget);
-    expect(asset('assets/services/wash-and-iron-3d.png'), findsOneWidget);
-    expect(find.text('Fresh clothes, back at your door.'), findsOneWidget);
+    expect(asset('assets/services/dry-cleaning-3d.png'), findsOneWidget);
+    expect(asset('assets/services/wash-and-fold-3d.png'), findsOneWidget);
+    expect(find.text('Dry cleaning and Wash & Fold, at your door.'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
   });
 

@@ -950,6 +950,7 @@ extension on OrderDto {
     rating: rating,
     intake: intake,
     canRate: canRate,
+    deliveryCode: deliveryCode,
     paymentStatus: paymentStatus,
     events: events,
   );

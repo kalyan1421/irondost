@@ -14,9 +14,11 @@ import {
   CreateDriverDto,
   DeliverDto,
   DriverListItemDto,
+  DriverSummaryDto,
   LocationDto,
   OfferDto,
   SetOnlineDto,
+  SummaryQuery,
   TasksQuery,
   toOfferDto,
   UnassignDto,
@@ -56,7 +58,7 @@ export class DriverController {
   @Post('offers/:id/accept')
   @HttpCode(200)
   async accept(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<OrderDto> {
-    return toOrderDto((await this.dispatch.respond(user, id, true))!, 'DRIVER');
+    return toOrderDto((await this.dispatch.respond(user, id, true))!, 'DRIVER', new Date(), { driverId: user.id });
   }
 
   @Post('offers/:id/reject')
@@ -67,12 +69,18 @@ export class DriverController {
 
   @Get('tasks')
   async tasks(@CurrentUser() user: User, @Query() q: TasksQuery): Promise<OrderDto[]> {
-    return (await this.drivers.tasks(user.id, q.scope)).map((o) => toOrderDto(o, 'DRIVER'));
+    return (await this.drivers.tasks(user.id, q.scope)).map((o) => toOrderDto(o, 'DRIVER', new Date(), { driverId: user.id }));
+  }
+
+  /** The partner's day (IST, default today): pickups and deliveries done, and the cash to hand over. */
+  @Get('summary')
+  summary(@CurrentUser() user: User, @Query() q: SummaryQuery): Promise<DriverSummaryDto> {
+    return this.drivers.summary(user.id, q.date);
   }
 
   @Get('orders/:id')
   async order(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<OrderDto> {
-    return toOrderDto(await this.drivers.orderFor(user.id, id), 'DRIVER');
+    return toOrderDto(await this.drivers.orderFor(user.id, id), 'DRIVER', new Date(), { driverId: user.id });
   }
 
   /** Correct the item count at the doorstep before confirming pickup. */
@@ -86,21 +94,36 @@ export class DriverController {
     if (order.pickupDriverId !== user.id || order.status !== OrderStatus.PICKUP_ASSIGNED) {
       throw AppError.conflict('ITEMS_LOCKED', 'Items can only be changed at pickup');
     }
-    return toOrderDto(await this.orders.updateItems(id, dto.items, actorFor(user, 'DRIVER'), dto.note, dto.expectedRevision), 'DRIVER');
+    const updated = await this.orders.updateItems(id, dto.items, actorFor(user, 'DRIVER'), dto.note, dto.expectedRevision);
+    return toOrderDto(updated, 'DRIVER', new Date(), { driverId: user.id });
   }
 
   @Post('orders/:id/picked-up')
   @HttpCode(200)
   async pickedUp(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<OrderDto> {
-    return toOrderDto(await this.drivers.markPickedUp(user, id), 'DRIVER');
+    return toOrderDto(await this.drivers.markPickedUp(user, id), 'DRIVER', new Date(), { driverId: user.id });
+  }
+
+  /**
+   * Dropped at the workshop: PICKED_UP → PROCESSING, as staff do with "received at workshop". Only the order's pickup
+   * partner, and only while it is PICKED_UP; otherwise 409 NOT_ALLOWED.
+   */
+  @Post('orders/:id/at-workshop')
+  @HttpCode(200)
+  async atWorkshop(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<OrderDto> {
+    return toOrderDto(await this.drivers.markAtWorkshop(user, id), 'DRIVER', new Date(), { driverId: user.id });
   }
 
   @Post('orders/:id/out-for-delivery')
   @HttpCode(200)
   async outForDelivery(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<OrderDto> {
-    return toOrderDto(await this.drivers.startDelivery(user, id), 'DRIVER');
+    return toOrderDto(await this.drivers.startDelivery(user, id), 'DRIVER', new Date(), { driverId: user.id });
   }
 
+  /**
+   * Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong
+   * codes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).
+   */
   @Post('orders/:id/delivered')
   @HttpCode(200)
   async delivered(
@@ -108,7 +131,8 @@ export class DriverController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DeliverDto,
   ): Promise<OrderDto> {
-    return toOrderDto(await this.drivers.markDelivered(user, id, dto.collectedCash ?? false, dto.note), 'DRIVER');
+    const order = await this.drivers.markDelivered(user, id, dto.code, dto.collectedCash ?? false, dto.note);
+    return toOrderDto(order, 'DRIVER', new Date(), { driverId: user.id });
   }
 }
 
@@ -126,6 +150,13 @@ export class AdminDriversController {
   @Get('drivers')
   list(): Promise<DriverListItemDto[]> {
     return this.drivers.list();
+  }
+
+  /** A partner's day (IST, default today): the same shape as GET /v1/driver/summary. */
+  @Get('drivers/:id/summary')
+  async summary(@Param('id', ParseUUIDPipe) id: string, @Query() q: SummaryQuery): Promise<DriverSummaryDto> {
+    await this.drivers.requireDriver(id);
+    return this.drivers.summary(id, q.date);
   }
 
   @Post('drivers')

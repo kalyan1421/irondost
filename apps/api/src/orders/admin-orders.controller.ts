@@ -22,6 +22,7 @@ import {
   RecordIntakeDto,
 } from './order.dto.js';
 import { PaymentsService } from '../payments/payments.service.js';
+import { attemptsLeft } from './delivery-code.js';
 import { actorFor, orderRef, OrdersService } from './orders.service.js';
 
 @ApiTags('admin · orders')
@@ -94,17 +95,35 @@ export class AdminOrdersController {
     if (dto.keepTravelCharge && dto.status !== OrderStatus.CANCELLED) {
       throw AppError.badRequest('KEEP_ONLY_WITH_CANCEL', 'keepTravelCharge only applies when cancelling an order');
     }
+    const delivering = dto.status === OrderStatus.DELIVERED;
+    if ((dto.code !== undefined || dto.reason !== undefined) && !delivering) {
+      throw AppError.badRequest('CODE_ONLY_WITH_DELIVERY', 'code and reason only apply when marking an order delivered');
+    }
+    // Staff deliver with the customer's code or, when the customer cannot give it, with a reason that stays on the order.
+    // Both are checked inside the delivery (after the status rules), so a delivery that is not allowed yet still says so.
+    const withoutCodeReason = delivering && dto.code === undefined ? (dto.reason?.trim() ?? '') : null;
     // Cash taken at the door is recorded in the same transaction as the delivery, as the partner app does.
     let cashPaise = 0;
     const order = await this.orders.transition(id, dto.status, actorFor(actor, 'ADMIN'), {
-      note: dto.note,
+      note: withoutCodeReason ? [`Delivered without code: ${withoutCodeReason}`, dto.note?.trim()].filter(Boolean).join('. ') : dto.note,
       cancelReason: dto.status === OrderStatus.CANCELLED ? (dto.note ?? 'Cancelled by admin') : undefined,
       keepTravelCharge: dto.keepTravelCharge,
-      inTx: dto.collectedCash
-        ? async (tx) => {
-            cashPaise = await this.payments.recordCashInTx(tx, id, actor.id);
-          }
-        : undefined,
+      deliveredWithoutCodeReason: withoutCodeReason ?? undefined,
+      inTx:
+        dto.collectedCash || delivering
+          ? async (tx, before) => {
+              if (withoutCodeReason !== null && withoutCodeReason.length < 3) {
+                throw AppError.badRequest('REASON_REQUIRED', "Enter the customer's delivery code, or say why it is delivered without it");
+              }
+              // A wrong code from staff is refused but not counted: staff can always deliver with a reason instead.
+              if (delivering && dto.code !== undefined && before.deliveryCode !== dto.code) {
+                throw AppError.unprocessable('DELIVERY_CODE_WRONG', 'That code is not right. Check it with the customer, or deliver without it and give a reason.', {
+                  attemptsLeft: attemptsLeft(before.deliveryCodeAttempts),
+                });
+              }
+              if (dto.collectedCash) cashPaise = await this.payments.recordCashInTx(tx, id, actor.id);
+            }
+          : undefined,
     });
     if (cashPaise > 0) {
       this.events.emit(Events.PaymentCaptured, {
@@ -118,6 +137,7 @@ export class AdminOrdersController {
       note: dto.note,
       ...(cashPaise > 0 ? { cashCollectedPaise: cashPaise } : {}),
       ...(order.travelChargeKept ? { travelChargeKeptPaise: order.deliveryFeePaise } : {}),
+      ...(delivering ? (withoutCodeReason ? { deliveredWithoutCode: true, reason: withoutCodeReason } : { deliveredWithCode: true }) : {}),
     });
     return toOrderDto(order, 'ADMIN');
   }

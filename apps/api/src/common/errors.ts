@@ -34,4 +34,14 @@ export class AppError extends HttpException {
   static conflict(code: string, message: string, details?: Record<string, unknown>): AppError {
     return new AppError(HttpStatus.CONFLICT, code, message, details);
   }
+
+  /** 422: the request was understood but its content is wrong (e.g. a wrong delivery code). */
+  static unprocessable(code: string, message: string, details?: Record<string, unknown>): AppError {
+    return new AppError(HttpStatus.UNPROCESSABLE_ENTITY, code, message, details);
+  }
+
+  /** 423: the resource is locked (e.g. too many wrong delivery codes). */
+  static locked(code: string, message: string, details?: Record<string, unknown>): AppError {
+    return new AppError(HttpStatus.LOCKED, code, message, details);
+  }
 }

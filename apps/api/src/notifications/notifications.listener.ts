@@ -18,6 +18,7 @@ import {
 import { rupees } from '../common/money.js';
 import { ClientApp, DispatchLeg, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { deliveryCodeLine } from '../orders/delivery-code.js';
 import { partnerRescheduleCopy, staffRescheduleCopy } from '../orders/reschedule-copy.js';
 import { itemsChangedCopy } from './items-changed-copy.js';
 import { intakeCopy, referralRewardCopy } from './release-2-2-copy.js';
@@ -157,7 +158,7 @@ export class NotificationsListener {
       // An unassignment back to READY_FOR_DELIVERY is internal; don't repeat "ready" to the customer.
       const internal = e.to === OrderStatus.READY_FOR_DELIVERY && e.from !== OrderStatus.PROCESSING;
       if (copy && !internal && e.actorRole !== Role.CUSTOMER) {
-        const { title, body } = copy(e.orderNumber);
+        const { title, body } = await this.withDeliveryCode(e, copy(e.orderNumber));
         // The delivered push opens the order with the rating card in view.
         const link: Record<string, string> = e.to === OrderStatus.DELIVERED ? { link: `/orders/${e.orderId}?rate=1` } : {};
         await this.inboxAndPush([e.customerId], 'order_status', title, body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
@@ -190,6 +191,16 @@ export class NotificationsListener {
     } catch (err) {
       this.logger.error(err);
     }
+  }
+
+  /**
+   * "Out for delivery" carries the customer's delivery code, so even app versions without the code card can hand it over.
+   * Pushes are English only (no localized push copy exists yet); the app shows the code in Telugu too.
+   */
+  private async withDeliveryCode(e: OrderStatusChangedEvent, copy: { title: string; body: string }): Promise<{ title: string; body: string }> {
+    if (e.to !== OrderStatus.OUT_FOR_DELIVERY) return copy;
+    const order = await this.prisma.order.findUnique({ where: { id: e.orderId }, select: { deliveryCode: true } });
+    return order?.deliveryCode ? { ...copy, body: `${copy.body} ${deliveryCodeLine(order.deliveryCode)}` } : copy;
   }
 
   /** Staff changed the items (usually after counting the clothes): the customer is told what the total is now. */
