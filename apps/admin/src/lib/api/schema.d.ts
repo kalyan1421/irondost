@@ -1857,6 +1857,22 @@ export interface components {
             freeDeliveryAbovePaise: number | null;
             minTurnaroundHours: number;
             maxAdvanceDays: number;
+            expressEnabled: boolean;
+            /**
+             * @description Hours from pickup to the earliest delivery of an Express order.
+             * @example 24
+             */
+            expressTurnaroundHours: number;
+            /**
+             * @description The Express charge: this percent of the items subtotal (before any coupon) ...
+             * @example 50
+             */
+            expressSurchargePercent: number;
+            /**
+             * @description ... and at least this many paise.
+             * @example 3000
+             */
+            expressMinFeePaise: number;
             slots: components["schemas"]["SlotDefinitionDto"][];
         };
         /** @enum {string} */
@@ -2120,6 +2136,8 @@ export interface components {
             turnaroundHours: number;
             /** @description The category's own turnaround, null when it follows the business-wide minimum. For the admin form. */
             customTurnaroundHours: number | null;
+            /** @description Can be done Express. A basket can be Express only when every category in it allows it (and config.expressEnabled). */
+            expressAllowed: boolean;
             items: components["schemas"]["CatalogItemDto"][];
         };
         CreateCategoryDto: {
@@ -2137,6 +2155,11 @@ export interface components {
              * @example 48
              */
             turnaroundHours?: number | null;
+            /**
+             * @description This service can be done Express (next day). On for laundry and ironing; never for dry cleaning or home items.
+             * @default false
+             */
+            expressAllowed?: boolean;
         };
         UpdateCategoryDto: {
             /** @example Ironing */
@@ -2153,6 +2176,11 @@ export interface components {
              * @example 48
              */
             turnaroundHours?: number | null;
+            /**
+             * @description This service can be done Express (next day). On for laundry and ironing; never for dry cleaning or home items.
+             * @default false
+             */
+            expressAllowed?: boolean;
         };
         CreateItemDto: {
             categoryId: string;
@@ -2354,6 +2382,11 @@ export interface components {
              * @example RAVI7K2Q
              */
             referralCode?: string;
+            /**
+             * @description Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE.
+             * @default false
+             */
+            express?: boolean;
         };
         QuoteLineDto: {
             catalogItemId: string;
@@ -2369,6 +2402,10 @@ export interface components {
             discountPaise: number;
             /** @description The flat travel charge: 0 once the items total (before any coupon) reaches the free-from amount. */
             deliveryFeePaise: number;
+            /** @description The Express charge when the quote asked for Express; 0 otherwise. Included in totalPaise. */
+            expressFeePaise: number;
+            /** @description This basket can be booked as Express now (Express is on and every category in it allows it). */
+            expressAvailable: boolean;
             totalPaise: number;
             /** @description How much more of clothes (items total before any coupon) makes travel free. Null when travel is already free or there is no threshold. */
             freeTravelShortfallPaise: number | null;
@@ -2400,6 +2437,11 @@ export interface components {
              * @example RAVI7K2Q
              */
             referralCode?: string;
+            /**
+             * @description Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE.
+             * @default false
+             */
+            express?: boolean;
             /**
              * @description IST calendar date
              * @example 2026-10-05
@@ -2442,6 +2484,8 @@ export interface components {
             subtotalPaise: number;
             discountPaise: number;
             deliveryFeePaise: number;
+            /** @description The Express charge in the proposed total (0 when the order is not Express). */
+            expressFeePaise: number;
             itemsBefore: components["schemas"]["AdjustmentLineDto"][];
             itemsAfter: components["schemas"]["AdjustmentLineDto"][];
             /** Format: date-time */
@@ -2578,6 +2622,14 @@ export interface components {
             subtotalPaise: number;
             discountPaise: number;
             deliveryFeePaise: number;
+            /** @description Express (next-day) order: due back turnaroundHours (the Express hours) after pickup. */
+            isExpress: boolean;
+            /**
+             * @description The Express charge, part of totalPaise (total = subtotal − discount + delivery fee + Express charge). 0 when not Express.
+             *     Recomputed from the new subtotal when items change; an Express order stays Express even if a service that is not
+             *     Express-allowed is added after booking.
+             */
+            expressFeePaise: number;
             totalPaise: number;
             paidPaise: number;
             /** @description Sum of PENDING and PROCESSED refunds. */
@@ -2625,7 +2677,10 @@ export interface components {
             capacityOverrideReason?: string | null;
             /** @description The friend's referral code this (first) order was booked with. */
             referralCode: string | null;
-            /** @description Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2. */
+            /**
+             * @description Hours from pickup to the earliest delivery, from the slowest service in the order (the Express hours on an Express
+             *     order). Null on orders booked before 2.2.
+             */
             turnaroundHours: number | null;
             /**
              * @description Admin view only: the booked delivery is now sooner than the turnaround allows (items were changed after booking).
@@ -2672,6 +2727,11 @@ export interface components {
              * @example RAVI7K2Q
              */
             referralCode?: string;
+            /**
+             * @description Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE.
+             * @default false
+             */
+            express?: boolean;
             /**
              * @description IST calendar date
              * @example 2026-10-05
@@ -2739,6 +2799,10 @@ export interface components {
             deliveryFeePaise: number;
             /** @description The travel charge the order has now, so a screen can show it changing. */
             oldDeliveryFeePaise: number;
+            /** @description The Express charge on the new items (0 when the order is not Express). */
+            expressFeePaise: number;
+            /** @description The Express charge the order has now. */
+            oldExpressFeePaise: number;
             requiresApproval: boolean;
             lines: components["schemas"]["QuoteLineDto"][];
         };
@@ -3514,6 +3578,11 @@ export interface components {
             servicePincodes: string[];
             /** @description Pickups one window can hold; null means no limit. */
             pickupCapacityPerSlot: number | null;
+            expressEnabled: boolean;
+            expressTurnaroundHours: number;
+            expressSurchargePercent: number;
+            /** @description The smallest Express charge, in paise. */
+            expressMinFeePaise: number;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -3558,6 +3627,14 @@ export interface components {
              * @example 8
              */
             pickupCapacityPerSlot?: number | null;
+            /** @description Offer Express (next-day) orders. Keep off until the app version with Express is in the stores. */
+            expressEnabled?: boolean;
+            /** @description Hours from pickup to the earliest delivery of an Express order. */
+            expressTurnaroundHours?: number;
+            /** @description The Express charge, as a percent of the items subtotal before any coupon. */
+            expressSurchargePercent?: number;
+            /** @description The smallest Express charge, in paise. */
+            expressMinFeePaise?: number;
         };
         CreateStaffDto: {
             /** @example 9876543210 */
@@ -3673,6 +3750,8 @@ export interface operations {
                 categoryIds?: string;
                 pickupDate: string;
                 pickupSlot: components["schemas"]["TimeSlot"];
+                /** @description Windows for an Express order: delivery follows the pickup by the Express hours (config.expressTurnaroundHours). Needs categoryIds, Express switched on and every category Express-allowed; otherwise 400 EXPRESS_NOT_AVAILABLE. */
+                express?: boolean;
             };
             header?: never;
             path?: never;
@@ -4750,6 +4829,8 @@ export interface operations {
                 dispatchFailed?: boolean;
                 /** @description Only orders where the customer is owed money back (cancelled after paying, or overpaid) */
                 refundDue?: boolean;
+                /** @description Only Express (next-day) orders */
+                express?: boolean;
             };
             header?: never;
             path?: never;

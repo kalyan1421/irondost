@@ -50,7 +50,7 @@ export class AdminOrdersController {
   @Post('quote/:customerId')
   @HttpCode(200)
   quote(@Param('customerId', ParseUUIDPipe) customerId: string, @Body() dto: QuoteRequestDto): Promise<QuoteDto> {
-    return this.orders.quote(customerId, dto.items, dto.promoCode, dto.referralCode);
+    return this.orders.quote(customerId, dto.items, dto.promoCode, dto.referralCode, dto.express);
   }
 
   /** Place an order on a customer's behalf (phone orders). */

@@ -23,6 +23,11 @@ export class PublicConfigDto {
   @ApiProperty({ nullable: true, type: Number, description: 'Travel is free from this items total (before any coupon), in paise. Null = never free.' }) freeDeliveryAbovePaise!: number | null;
   @ApiProperty() minTurnaroundHours!: number;
   @ApiProperty() maxAdvanceDays!: number;
+  /** Express (next-day) orders are offered. A basket can be Express only when every category in it has expressAllowed. */
+  @ApiProperty() expressEnabled!: boolean;
+  @ApiProperty({ example: 24, description: 'Hours from pickup to the earliest delivery of an Express order.' }) expressTurnaroundHours!: number;
+  @ApiProperty({ example: 50, description: 'The Express charge: this percent of the items subtotal (before any coupon) ...' }) expressSurchargePercent!: number;
+  @ApiProperty({ example: 3000, description: '... and at least this many paise.' }) expressMinFeePaise!: number;
   @ApiProperty({ type: [SlotDefinitionDto] }) slots!: SlotDefinitionDto[];
 }
 
@@ -47,6 +52,10 @@ export class PublicConfigController {
       freeDeliveryAbovePaise: s.freeDeliveryAbovePaise,
       minTurnaroundHours: s.minTurnaroundHours,
       maxAdvanceDays: s.maxAdvanceDays,
+      expressEnabled: s.expressEnabled,
+      expressTurnaroundHours: s.expressTurnaroundHours,
+      expressSurchargePercent: s.expressSurchargePercent,
+      expressMinFeePaise: s.expressMinFeePaise,
       slots: SLOT_ORDER.map((slot) => ({ slot, label: slotLabel(slot) })),
     };
   }

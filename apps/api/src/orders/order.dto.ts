@@ -46,6 +46,7 @@ import { refundablePaise } from './refund-due.js';
 import { canReschedule, reschedulesRemaining } from './reschedule.js';
 import { canRate } from '../ratings/rating-rules.js';
 import { deliveryTooSoon } from '../scheduling/turnaround.js';
+import { adjustmentExpressFeePaise } from './express.js';
 
 // ───────────── Requests ─────────────
 
@@ -92,6 +93,17 @@ export class QuoteRequestDto {
   @IsString()
   @Matches(REFERRAL_CODE_PATTERN, { message: 'referralCode must be 1–32 letters, digits, "-" or "_"' })
   referralCode?: string;
+
+  @ApiPropertyOptional({
+    default: false,
+    description:
+      'Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of ' +
+      'config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. ' +
+      'Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  express?: boolean;
 }
 
 export class PlaceOrderDto extends QuoteRequestDto {
@@ -372,6 +384,11 @@ export class AdminOrdersQuery extends PageQueryDto {
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => value === 'true' || value === true)
   refundDue?: boolean;
+
+  @ApiPropertyOptional({ description: 'Only Express (next-day) orders' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => value === 'true' || value === true)
+  express?: boolean;
 }
 
 // ───────────── Responses ─────────────
@@ -391,6 +408,10 @@ export class QuoteDto {
   @ApiProperty() discountPaise!: number;
   /** The flat travel charge: 0 once the items total (before any coupon) reaches the free-from amount. */
   @ApiProperty() deliveryFeePaise!: number;
+  /** The Express charge when the quote asked for Express; 0 otherwise. Included in totalPaise. */
+  @ApiProperty() expressFeePaise!: number;
+  /** This basket can be booked as Express now (Express is on and every category in it allows it). */
+  @ApiProperty() expressAvailable!: boolean;
   @ApiProperty() totalPaise!: number;
   /** How much more of clothes (items total before any coupon) makes travel free. Null when travel is already free or there is no threshold. */
   @ApiProperty({ nullable: true, type: Number }) freeTravelShortfallPaise!: number | null;
@@ -519,6 +540,14 @@ export class OrderDto {
   @ApiProperty() subtotalPaise!: number;
   @ApiProperty() discountPaise!: number;
   @ApiProperty() deliveryFeePaise!: number;
+  /** Express (next-day) order: due back turnaroundHours (the Express hours) after pickup. */
+  @ApiProperty() isExpress!: boolean;
+  /**
+   * The Express charge, part of totalPaise (total = subtotal − discount + delivery fee + Express charge). 0 when not Express.
+   * Recomputed from the new subtotal when items change; an Express order stays Express even if a service that is not
+   * Express-allowed is added after booking.
+   */
+  @ApiProperty() expressFeePaise!: number;
   @ApiProperty() totalPaise!: number;
   @ApiProperty() paidPaise!: number;
   /** Sum of PENDING and PROCESSED refunds. */
@@ -560,7 +589,10 @@ export class OrderDto {
   @ApiPropertyOptional({ nullable: true, type: String }) capacityOverrideReason?: string | null;
   /** The friend's referral code this (first) order was booked with. */
   @ApiProperty({ nullable: true, type: String }) referralCode!: string | null;
-  /** Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2. */
+  /**
+   * Hours from pickup to the earliest delivery, from the slowest service in the order (the Express hours on an Express
+   * order). Null on orders booked before 2.2.
+   */
   @ApiProperty({ nullable: true, type: Number }) turnaroundHours!: number | null;
   /**
    * Admin view only: the booked delivery is now sooner than the turnaround allows (items were changed after booking).
@@ -592,6 +624,8 @@ export class OrderAdjustmentDto {
   @ApiProperty() subtotalPaise!: number;
   @ApiProperty() discountPaise!: number;
   @ApiProperty() deliveryFeePaise!: number;
+  /** The Express charge in the proposed total (0 when the order is not Express). */
+  @ApiProperty() expressFeePaise!: number;
   @ApiProperty({ type: () => [AdjustmentLineDto] }) itemsBefore!: AdjustmentLineDto[];
   @ApiProperty({ type: () => [AdjustmentLineDto] }) itemsAfter!: AdjustmentLineDto[];
   @ApiProperty() expiresAt!: Date;
@@ -617,6 +651,10 @@ export class ItemEditPreviewDto {
   @ApiProperty() deliveryFeePaise!: number;
   /** The travel charge the order has now, so a screen can show it changing. */
   @ApiProperty() oldDeliveryFeePaise!: number;
+  /** The Express charge on the new items (0 when the order is not Express). */
+  @ApiProperty() expressFeePaise!: number;
+  /** The Express charge the order has now. */
+  @ApiProperty() oldExpressFeePaise!: number;
   @ApiProperty() requiresApproval!: boolean;
   @ApiProperty({ type: [QuoteLineDto] }) lines!: QuoteLineDto[];
 }
@@ -685,6 +723,7 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     ...(o.adjustments ? { adjustments: o.adjustments.map((a) => ({
       id: a.id, status: a.status, reason: a.reason, oldTotalPaise: a.oldTotalPaise, newTotalPaise: a.newTotalPaise,
       subtotalPaise: a.subtotalPaise, discountPaise: a.discountPaise, deliveryFeePaise: a.deliveryFeePaise,
+      expressFeePaise: adjustmentExpressFeePaise(a),
       itemsBefore: a.itemsBefore as unknown as AdjustmentLineDto[], itemsAfter: a.itemsAfter as unknown as AdjustmentLineDto[],
       expiresAt: a.expiresAt, decidedAt: a.decidedAt, createdAt: a.createdAt,
     })) } : {}),
@@ -714,6 +753,8 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     subtotalPaise: o.subtotalPaise,
     discountPaise: o.discountPaise,
     deliveryFeePaise: o.deliveryFeePaise,
+    isExpress: o.isExpress,
+    expressFeePaise: o.expressFeePaise,
     totalPaise: o.totalPaise,
     paidPaise: o.paidPaise,
     refundedPaise: o.refundedPaise,
