@@ -11,8 +11,8 @@ const facts = [
   `Service area: within 6 km of LB Nagar Circle, Hyderabad, Telangana, India, in PIN codes ${localities.map((l) => l.pin).join(", ")} (${localities.map((l) => `${l.pin}: ${l.names.join(", ")}`).join("; ")}).`,
   "Pickup windows, every day: 7 am to 11 am, 11 am to 4 pm, 4 pm to 8 pm (India time).",
   "Pickup and drop is free on orders of ₹200 or more; orders below ₹200 pay a ₹30 pickup charge.",
-  "Clothes usually come back the next day. Payment online (UPI, card, netbanking) or cash at delivery.",
-  "Prices are per piece and shown in the app before the order is confirmed; the total changes only if the count at pickup differs.",
+  "Standard delivery: laundry (wash and iron, wash and fold) comes back in 2 days, dry cleaning in 4 days, ironing the next day. A mixed order follows its slowest service. Payment online (UPI, card, netbanking) or cash at delivery.",
+  "Prices are per piece and shown in the app before the order is confirmed. The customer enters the items in the app; if the workshop finds a different number of pieces, the app shows the change and the customer approves it before work starts.",
   `Book in the IronDost app (Google Play: ${site.playStoreUrl}${site.appStoreUrl ? `; App Store: ${site.appStoreUrl}` : ""}) or call or WhatsApp ${site.phone.display}.`,
 ];
 
