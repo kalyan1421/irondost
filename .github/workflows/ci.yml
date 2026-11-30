@@ -3,6 +3,7 @@ name: CI
 # Checks run on every pull request and push to main. On main, each app that changed is deployed after its own
 # checks pass: website to Firebase Hosting, API to Render (deploy hook). "Run workflow" deploys both.
 # The admin deploys through Vercel's own GitHub link (production from main, a preview for every pull request).
+# The partner app (apps/partner) is only checked here; it is deployed by hand to Firebase Hosting (apps/partner/README.md).
 # Secrets and setup: docs/ci-cd.md.
 
 on:
@@ -102,6 +103,31 @@ jobs:
       - run: pnpm --filter @laundry/admin exec tsc --noEmit
       - run: pnpm --filter @laundry/admin lint
       - run: pnpm --filter @laundry/admin build
+
+  partner:
+    name: Partner app (typed client, typecheck, lint, tests, build)
+    runs-on: ubuntu-latest
+    env:
+      # Same placeholder as the admin job: pnpm install runs apps/api's postinstall (prisma generate).
+      DATABASE_URL: postgresql://build:build@localhost:5432/build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The typed API client matches the contract
+        run: |
+          pnpm --filter @laundry/partner gen:api
+          git diff --exit-code apps/partner/src/lib/api/schema.d.ts
+      - name: Generate Next's route types (LayoutProps, PageProps) for a fresh checkout
+        run: pnpm --filter @laundry/partner exec next typegen
+      - run: pnpm --filter @laundry/partner exec tsc --noEmit
+      - run: pnpm --filter @laundry/partner lint
+      - run: pnpm --filter @laundry/partner test
+      - run: pnpm --filter @laundry/partner build
 
   customer:
     name: Customer app (analyze and tests)
