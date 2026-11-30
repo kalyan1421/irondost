@@ -24,6 +24,7 @@ import '../basket/basket.dart';
 import '../support/support.dart';
 import 'cancel_order.dart';
 import 'care_note_view.dart';
+import 'delivery_code_card.dart';
 import 'intake_receipt.dart';
 import 'order_repository.dart';
 import 'order_stage.dart';
@@ -263,6 +264,8 @@ class OrderDetailScreen extends ConsumerWidget {
     return [
       if (delayed) _DelayedNotice(order: order),
       // The notice or the missed hero already says what is going on, so the current stage keeps only its action.
+      // The partner asks for it at the door, so it comes first, above the stages.
+      if (deliveryCodeOf(order) case final code?) DeliveryCodeCard(code: code),
       OrderStages(order: order, actionOnly: delayed || missed),
       if (order.intake case final intake?) IntakeReceipt(intake: intake),
       if (partner != null)

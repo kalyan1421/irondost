@@ -4198,4 +4198,20 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get orderExpressBadgeSemantics =>
       'ఎక్స్‌ప్రెస్ ఆర్డర్, మరుసటి రోజు తిరిగి వస్తుంది';
+
+  @override
+  String get deliveryCodeTitle => 'డెలివరీ కోడ్';
+
+  @override
+  String get deliveryCodeHint => 'తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.';
+
+  @override
+  String deliveryCodeSemantics(String digits) {
+    return 'డెలివరీ కోడ్ $digits. తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.';
+  }
+
+  @override
+  String deliveryCodeCompact(String code) {
+    return 'డెలివరీ కోడ్ $code · తలుపు దగ్గర చెప్పండి';
+  }
 }

@@ -29,6 +29,7 @@ import '../catalogue/laundry.dart';
 import '../notifications/notifications.dart';
 import '../offers/promo_code.dart';
 import '../offers/promotions.dart';
+import '../orders/delivery_code_card.dart';
 import '../orders/order_detail_screen.dart' show bookAgain;
 import '../orders/orders_list.dart';
 import '../shell/scroll_header.dart';
@@ -372,6 +373,11 @@ class _ActiveOrder extends ConsumerWidget {
                 ),
               ],
             ),
+            if (deliveryCodeOf(order) case final code?)
+              Padding(
+                padding: const EdgeInsets.only(top: IdSpace.s2, right: IdSpace.s2),
+                child: DeliveryCodeLine(code: code),
+              ),
             if (total > 1)
               Align(
                 alignment: Alignment.centerLeft,

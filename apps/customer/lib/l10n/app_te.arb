@@ -1122,5 +1122,9 @@
   "orderBillExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
   "priceApprovalExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
   "orderExpressBadge": "ఎక్స్‌ప్రెస్",
-  "orderExpressBadgeSemantics": "ఎక్స్‌ప్రెస్ ఆర్డర్, మరుసటి రోజు తిరిగి వస్తుంది"
+  "orderExpressBadgeSemantics": "ఎక్స్‌ప్రెస్ ఆర్డర్, మరుసటి రోజు తిరిగి వస్తుంది",
+  "deliveryCodeTitle": "డెలివరీ కోడ్",
+  "deliveryCodeHint": "తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.",
+  "deliveryCodeSemantics": "డెలివరీ కోడ్ {digits}. తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.",
+  "deliveryCodeCompact": "డెలివరీ కోడ్ {code} · తలుపు దగ్గర చెప్పండి"
 }
