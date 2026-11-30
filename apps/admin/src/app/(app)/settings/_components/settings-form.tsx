@@ -5,12 +5,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { useForm, type UseFormRegister } from "react-hook-form";
+import { Controller, useForm, type UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { api, unwrap } from "@/lib/api/client";
 import { useApiMutation } from "@/lib/api/mutation";
 import type { components } from "@/lib/api/schema";
@@ -73,6 +74,10 @@ const schema = z.object({
   dispatchRetryMinutes: whole(1),
   driverMaxActiveLegs: whole(1),
   driverLocationMaxAgeMinutes: whole(1),
+  expressEnabled: z.boolean(),
+  expressTurnaroundHours: whole(1).refine((v) => Number(v) <= 168, "Enter 1 to 168 hours."),
+  expressSurchargePercent: whole(0).refine((v) => Number(v) <= 300, "Enter 0 to 300 percent."),
+  expressMinFeePaise: money,
   supportPhone: z
     .string()
     .trim()
@@ -113,6 +118,8 @@ const WHOLE_KEYS = [
   "dispatchRetryMinutes",
   "driverMaxActiveLegs",
   "driverLocationMaxAgeMinutes",
+  "expressTurnaroundHours",
+  "expressSurchargePercent",
 ] as const satisfies readonly Key[];
 
 function toValues(s: BusinessSettings): Values {
@@ -132,6 +139,10 @@ function toValues(s: BusinessSettings): Values {
     dispatchRetryMinutes: "",
     driverMaxActiveLegs: "",
     driverLocationMaxAgeMinutes: "",
+    expressEnabled: s.expressEnabled,
+    expressTurnaroundHours: "",
+    expressSurchargePercent: "",
+    expressMinFeePaise: paiseToInput(s.expressMinFeePaise),
     supportPhone: s.supportPhone ?? "",
     supportEmail: s.supportEmail ?? "",
     serviceCenterLatitude: s.serviceCenterLatitude?.toString() ?? "",
@@ -146,10 +157,11 @@ function toValues(s: BusinessSettings): Values {
 /** Only what differs from the saved settings, converted to API units. */
 function toPatch(v: Values, s: BusinessSettings): SettingsPatch {
   const patch: SettingsPatch = {};
-  for (const key of ["minOrderPaise", "deliveryFeePaise"] as const) {
+  for (const key of ["minOrderPaise", "deliveryFeePaise", "expressMinFeePaise"] as const) {
     const paise = toPaise(v[key]);
     if (paise !== null && paise !== s[key]) patch[key] = paise;
   }
+  if (v.expressEnabled !== s.expressEnabled) patch.expressEnabled = v.expressEnabled;
   const replyHours = v.issueFirstResponseHours === "" ? null : Number(v.issueFirstResponseHours);
   if (replyHours !== s.issueFirstResponseHours) patch.issueFirstResponseHours = replyHours;
   const freeAbove = v.freeDeliveryAbovePaise === "" ? null : toPaise(v.freeDeliveryAbovePaise);
@@ -246,6 +258,34 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
         inputMode: "numeric",
         placeholder: "No limit",
         hint: "How many orders still waiting for pickup (new, or with a partner assigned) one window can hold. A full window shows as Full to customers. Staff phone orders can still book into it with a reason. Leave empty for no limit.",
+      },
+    ],
+  },
+  {
+    title: "Express",
+    description:
+      "Next-day orders for an extra charge. Only services marked Express allowed in Catalogue can be booked as Express; a basket with dry cleaning or home items never can. Keep it off until the app version with Express is in the stores.",
+    fields: [
+      {
+        name: "expressTurnaroundHours",
+        label: "Express delivery after",
+        suffix: "hours",
+        inputMode: "numeric",
+        hint: "The earliest delivery slot of an Express order starts at least this many hours after the pickup slot starts. Default 24. Allowed: 1–168 hours.",
+      },
+      {
+        name: "expressSurchargePercent",
+        label: "Express charge",
+        suffix: "% of items",
+        inputMode: "numeric",
+        hint: "Added to the bill as a percent of the items total, counted before any coupon. Default 50%.",
+      },
+      {
+        name: "expressMinFeePaise",
+        label: "Smallest Express charge",
+        prefix: "₹",
+        inputMode: "decimal",
+        hint: "An Express order never pays less than this as its Express charge. Default ₹30.",
       },
     ],
   },
@@ -419,6 +459,29 @@ export function SettingsForm({ settings, canEdit }: { settings: BusinessSettings
               <CardDescription>{section.description}</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              {section.title === "Express" ? (
+                <div className="flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
+                  <div className="grid gap-0.5">
+                    <Label htmlFor="setting-expressEnabled">Offer Express</Label>
+                    <p id="setting-expressEnabled-hint" className="text-xs text-muted-foreground">
+                      When on, the app shows an Express switch on the schedule step for baskets that allow it. Existing orders keep what they were booked with.
+                    </p>
+                  </div>
+                  <Controller
+                    control={form.control}
+                    name="expressEnabled"
+                    render={({ field }) => (
+                      <Switch
+                        id="setting-expressEnabled"
+                        aria-describedby="setting-expressEnabled-hint"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  />
+                </div>
+              ) : null}
               {section.fields.map((field) => (
                 <SettingField key={field.name} def={field} register={form.register} error={errors[field.name]?.message} />
               ))}
