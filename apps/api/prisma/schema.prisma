@@ -108,6 +108,15 @@ enum RefundStatus {
   FAILED
 }
 
+/// How pickups and deliveries reach partners (admin Settings → Dispatch).
+/// OFFERS: online partners get offers and accept. MANUAL: staff assign every leg. SINGLE_PARTNER: every leg goes straight
+/// to BusinessSettings.singlePartnerId.
+enum DispatchMode {
+  OFFERS
+  MANUAL
+  SINGLE_PARTNER
+}
+
 enum DispatchLeg {
   PICKUP
   DELIVERY
@@ -230,6 +239,7 @@ model User {
   ratingsAsDelivery    OrderRating[]       @relation("RatingDeliveryDriver")
   intakesRecorded      Order[]             @relation("OrderIntakeBy")
   intakePhotos         OrderIntakePhoto[]
+  singlePartnerFor     BusinessSettings[]  @relation("SinglePartner")
 
   @@index([role, isActive])
   @@map("users")
@@ -473,6 +483,14 @@ model Order {
   intakeAt        DateTime? @map("intake_at")
   intakeById      String?   @map("intake_by_id") @db.Uuid
 
+  /// The customer's 4-digit delivery code (CHECK ^[0-9]{4}$). Set when the order is placed; the partner types it in to
+  /// mark Delivered. Null only on orders that were finished before codes existed.
+  deliveryCode               String? @map("delivery_code") @db.Char(4)
+  /// Wrong codes typed by the partner. 5 lock the code; staff then finish the delivery in admin (CHECK 0..100).
+  deliveryCodeAttempts       Int     @default(0) @map("delivery_code_attempts")
+  /// Why staff marked the order delivered without the code.
+  deliveredWithoutCodeReason String? @map("delivered_without_code_reason")
+
   cancelReason String?   @map("cancel_reason")
   pickedUpAt   DateTime? @map("picked_up_at")
   deliveredAt  DateTime? @map("delivered_at")
@@ -680,45 +698,52 @@ model PushDelivery {
 
 /// Single-row table (id = 1) of business rules editable from the admin.
 model BusinessSettings {
-  id                          Int      @id @default(1)
-  adjustmentExpiryHours       Int      @default(12) @map("adjustment_expiry_hours")
-  issueFirstResponseHours     Int?     @map("issue_first_response_hours")
-  minOrderPaise               Int      @default(0) @map("min_order_paise")
-  deliveryFeePaise            Int      @default(0) @map("delivery_fee_paise")
-  freeDeliveryAbovePaise      Int?     @map("free_delivery_above_paise")
+  id                          Int          @id @default(1)
+  adjustmentExpiryHours       Int          @default(12) @map("adjustment_expiry_hours")
+  issueFirstResponseHours     Int?         @map("issue_first_response_hours")
+  minOrderPaise               Int          @default(0) @map("min_order_paise")
+  deliveryFeePaise            Int          @default(0) @map("delivery_fee_paise")
+  freeDeliveryAbovePaise      Int?         @map("free_delivery_above_paise")
   /// Minimum hours from pickup slot start to delivery slot start.
-  minTurnaroundHours          Int      @default(20) @map("min_turnaround_hours")
+  minTurnaroundHours          Int          @default(20) @map("min_turnaround_hours")
   /// A pickup slot can be booked until this many minutes before it ends.
-  bookingCutoffMinutes        Int      @default(60) @map("booking_cutoff_minutes")
-  maxAdvanceDays              Int      @default(30) @map("max_advance_days")
+  bookingCutoffMinutes        Int          @default(60) @map("booking_cutoff_minutes")
+  maxAdvanceDays              Int          @default(30) @map("max_advance_days")
   /// Start looking for a driver this many minutes before the slot starts.
-  dispatchLeadMinutes         Int      @default(60) @map("dispatch_lead_minutes")
-  dispatchBatchSize           Int      @default(3) @map("dispatch_batch_size")
-  offerTimeoutSeconds         Int      @default(20) @map("offer_timeout_seconds")
-  dispatchRetryMinutes        Int      @default(5) @map("dispatch_retry_minutes")
-  driverMaxActiveLegs         Int      @default(3) @map("driver_max_active_legs")
+  dispatchLeadMinutes         Int          @default(60) @map("dispatch_lead_minutes")
+  dispatchBatchSize           Int          @default(3) @map("dispatch_batch_size")
+  offerTimeoutSeconds         Int          @default(20) @map("offer_timeout_seconds")
+  dispatchRetryMinutes        Int          @default(5) @map("dispatch_retry_minutes")
+  driverMaxActiveLegs         Int          @default(3) @map("driver_max_active_legs")
   /// Ignore drivers whose last location is older than this.
-  driverLocationMaxAgeMinutes Int      @default(15) @map("driver_location_max_age_minutes")
-  supportPhone                String?  @map("support_phone")
-  supportEmail                String?  @map("support_email")
+  driverLocationMaxAgeMinutes Int          @default(15) @map("driver_location_max_age_minutes")
+  supportPhone                String?      @map("support_phone")
+  supportEmail                String?      @map("support_email")
   /// Service area: a radius around the hub, a PIN code allow-list, or both.
   /// Centre and radius are set together (CHECK in migration); all null = no radius limit.
-  serviceCenterLatitude       Float?   @map("service_center_latitude")
-  serviceCenterLongitude      Float?   @map("service_center_longitude")
-  serviceRadiusKm             Float?   @map("service_radius_km")
+  serviceCenterLatitude       Float?       @map("service_center_latitude")
+  serviceCenterLongitude      Float?       @map("service_center_longitude")
+  serviceRadiusKm             Float?       @map("service_radius_km")
   /// When not empty, only these 6-digit PIN codes are served.
-  servicePincodes             String[] @default([]) @map("service_pincodes")
+  servicePincodes             String[]     @default([]) @map("service_pincodes")
   /// Pickups one window (a pickup date and slot) can hold: orders in PENDING or PICKUP_ASSIGNED count. Null = no cap. CHECK > 0 in migration.
-  pickupCapacityPerSlot       Int?     @default(8) @map("pickup_capacity_per_slot")
+  pickupCapacityPerSlot       Int?         @default(8) @map("pickup_capacity_per_slot")
   /// Express (next-day) service. Off until app 2.3 is in the stores; old apps never send `express`.
-  expressEnabled              Boolean  @default(false) @map("express_enabled")
+  expressEnabled              Boolean      @default(false) @map("express_enabled")
   /// Hours from pickup to the earliest delivery of an Express order (CHECK 1..168).
-  expressTurnaroundHours      Int      @default(24) @map("express_turnaround_hours")
+  expressTurnaroundHours      Int          @default(24) @map("express_turnaround_hours")
   /// The Express charge: this percent of the items subtotal before any coupon (CHECK 0..300) ...
-  expressSurchargePercent     Int      @default(50) @map("express_surcharge_percent")
+  expressSurchargePercent     Int          @default(50) @map("express_surcharge_percent")
   /// ... and never less than this many paise (CHECK >= 0).
-  expressMinFeePaise          Int      @default(3000) @map("express_min_fee_paise")
-  updatedAt                   DateTime @updatedAt @map("updated_at")
+  expressMinFeePaise          Int          @default(3000) @map("express_min_fee_paise")
+  /// How legs reach partners. Admin refuses SINGLE_PARTNER without an active partner; if that partner is later removed
+  /// (SET NULL) or turned off, dispatch falls back to staff assignment.
+  dispatchMode                DispatchMode @default(OFFERS) @map("dispatch_mode")
+  /// The partner who gets every leg in SINGLE_PARTNER mode. Kept (unused) in the other modes.
+  singlePartnerId             String?      @map("single_partner_id") @db.Uuid
+  updatedAt                   DateTime     @updatedAt @map("updated_at")
+
+  singlePartner User? @relation("SinglePartner", fields: [singlePartnerId], references: [id], onDelete: SetNull)
 
   @@map("business_settings")
 }
@@ -917,39 +942,39 @@ enum CampaignStatus {
 /// A push notification an admin sends to a group of customers (offers, news, reminders), with an optional image and
 /// a link the app opens on tap. Each recipient also gets an inbox row (notifications.type = 'campaign').
 model Campaign {
-  id             String           @id @default(uuid()) @db.Uuid
-  title          String
-  body           String
+  id              String           @id @default(uuid()) @db.Uuid
+  title           String
+  body            String
   /// Public https image shown in the notification and the inbox.
-  imageUrl       String?          @map("image_url")
+  imageUrl        String?          @map("image_url")
   /// In-app route (/offers, /orders/<id>, /catalogue …) or an https URL, opened on tap.
-  link           String?
-  audience       CampaignAudience
+  link            String?
+  audience        CampaignAudience
   /// AREA only: the PIN codes to target.
-  pincodes       String[]         @default([])
+  pincodes        String[]         @default([])
   /// INACTIVE only: no order in this many days.
-  inactiveDays   Int?             @map("inactive_days")
-  status         CampaignStatus   @default(SCHEDULED)
+  inactiveDays    Int?             @map("inactive_days")
+  status          CampaignStatus   @default(SCHEDULED)
   /// When it goes out. Set to the creation time for "send now".
-  scheduledAt    DateTime         @map("scheduled_at")
-  startedAt      DateTime?        @map("started_at")
-  sentAt         DateTime?        @map("sent_at")
+  scheduledAt     DateTime         @map("scheduled_at")
+  startedAt       DateTime?        @map("started_at")
+  sentAt          DateTime?        @map("sent_at")
   /// Customers in the audience when it was sent.
-  recipientCount Int              @default(0) @map("recipient_count")
+  recipientCount  Int              @default(0) @map("recipient_count")
   /// Recipients at least one of whose devices accepted the push.
-  deliveredCount Int              @default(0) @map("delivered_count")
+  deliveredCount  Int              @default(0) @map("delivered_count")
   /// Recipients whose devices all refused it.
-  failedCount    Int              @default(0) @map("failed_count")
+  failedCount     Int              @default(0) @map("failed_count")
   /// Recipients with no registered device (they still get the inbox row).
-  noDeviceCount  Int              @default(0) @map("no_device_count")
+  noDeviceCount   Int              @default(0) @map("no_device_count")
   /// Why sending stopped, when status is FAILED.
-  error          String?
+  error           String?
   /// One value per "Send" press, chosen by the admin app. A retried request with the same value gets the campaign the
   /// first one created instead of a second send.
-  clientRequestId String?         @unique @map("client_request_id") @db.Uuid
-  createdById    String           @map("created_by_id") @db.Uuid
-  createdAt      DateTime         @default(now()) @map("created_at")
-  updatedAt      DateTime         @updatedAt @map("updated_at")
+  clientRequestId String?          @unique @map("client_request_id") @db.Uuid
+  createdById     String           @map("created_by_id") @db.Uuid
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
 
   createdBy User @relation(fields: [createdById], references: [id])
 

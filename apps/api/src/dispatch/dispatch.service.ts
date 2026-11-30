@@ -13,11 +13,11 @@ import {
   type OrderStatusChangedEvent,
 } from '../events.js';
 import { Prisma, type BusinessSettings, type DispatchOffer, type Order, type User } from '../generated/prisma/client.js';
-import { DispatchLeg, OfferStatus, OrderStatus, Role } from '../generated/prisma/enums.js';
+import { DispatchLeg, DispatchMode, OfferStatus, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { JobScheduler } from '../jobs/job-scheduler.js';
 import type { OrderWithRelations } from '../orders/order.dto.js';
 import { ASSIGNED_STATUS, AWAITING_DRIVER } from '../orders/order-state.js';
-import { actorFor, OrdersService } from '../orders/orders.service.js';
+import { actorFor, OrdersService, SYSTEM_ACTOR } from '../orders/orders.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 
@@ -65,7 +65,15 @@ const ACTIVE_LEG_SQL = Prisma.sql`(
 )`;
 
 /**
- * Automatic driver assignment.
+ * Automatic driver assignment, in the mode staff chose (Settings → Dispatch):
+ *
+ * - OFFERS: rounds of offers, below.
+ * - MANUAL: no offers. Rounds still run at the usual time and flag the order "no partner" so staff assign one.
+ * - SINGLE_PARTNER: a new order's pickup, and its delivery once it is ready, go straight to the chosen partner (as a
+ *   staff assignment would, actor = system). Without an active chosen partner it behaves as MANUAL and flags the order
+ *   at once. Legs that come back unassigned (staff removed the partner) are left to staff, as in MANUAL.
+ *
+ * Staff can assign and unassign by hand in every mode.
  *
  * Each round offers the order leg to the nearest N available drivers at once;
  * the first to accept gets it (the database decides the race). A round ends
@@ -95,15 +103,25 @@ export class DispatchService implements OnModuleInit {
 
   @OnEvent(Events.OrderCreated, { async: true, suppressErrors: true })
   async onOrderCreated(e: OrderCreatedEvent): Promise<void> {
-    await this.scheduleLeg(e.orderId, DispatchLeg.PICKUP).catch((err) => this.logger.error(err));
+    try {
+      if ((await this.settings.get()).dispatchMode === DispatchMode.SINGLE_PARTNER) await this.assignSinglePartner(e.orderId, DispatchLeg.PICKUP);
+      else await this.scheduleLeg(e.orderId, DispatchLeg.PICKUP);
+    } catch (err) {
+      this.logger.error(err);
+    }
   }
 
   @OnEvent(Events.OrderStatusChanged, { async: true, suppressErrors: true })
   async onStatusChanged(e: OrderStatusChangedEvent): Promise<void> {
     try {
       if (e.to === OrderStatus.READY_FOR_DELIVERY) {
-        // Ready from the workshop: wait for the delivery slot. Unassigned: look again now.
-        await this.scheduleLeg(e.orderId, DispatchLeg.DELIVERY, e.from !== OrderStatus.PROCESSING);
+        const fromWorkshop = e.from === OrderStatus.PROCESSING;
+        // Ready from the workshop: the one partner gets it now, or wait for the delivery slot. Unassigned: look again now.
+        if (fromWorkshop && (await this.settings.get()).dispatchMode === DispatchMode.SINGLE_PARTNER) {
+          await this.assignSinglePartner(e.orderId, DispatchLeg.DELIVERY);
+        } else {
+          await this.scheduleLeg(e.orderId, DispatchLeg.DELIVERY, !fromWorkshop);
+        }
       } else if (e.to === OrderStatus.PENDING && e.from === OrderStatus.PICKUP_ASSIGNED) {
         await this.scheduleLeg(e.orderId, DispatchLeg.PICKUP, true);
       }
@@ -117,7 +135,41 @@ export class DispatchService implements OnModuleInit {
   async onRescheduled(e: OrderRescheduledEvent): Promise<void> {
     // A delivery-only move needs nothing here: the delivery leg is queued when the order is ready, from its dates then.
     if (!e.pickupChanged) return;
-    await this.scheduleLeg(e.orderId, DispatchLeg.PICKUP).catch((err) => this.logger.error(err));
+    try {
+      // The one partner was released for the old time; they get the new time straight back.
+      if (e.to === OrderStatus.PENDING && (await this.settings.get()).dispatchMode === DispatchMode.SINGLE_PARTNER) {
+        await this.assignSinglePartner(e.orderId, DispatchLeg.PICKUP);
+      } else {
+        await this.scheduleLeg(e.orderId, DispatchLeg.PICKUP);
+      }
+    } catch (err) {
+      this.logger.error(err);
+    }
+  }
+
+  /**
+   * SINGLE_PARTNER mode: gives the leg to the chosen partner now, as a staff assignment would (same events and pushes,
+   * actor = system). With no active chosen partner, falls back to MANUAL: a round runs now and flags the order for staff.
+   */
+  async assignSinglePartner(orderId: string, leg: DispatchLeg): Promise<void> {
+    const { singlePartnerId } = await this.settings.get();
+    const partner = singlePartnerId ? await this.prisma.user.findUnique({ where: { id: singlePartnerId } }) : null;
+    if (!partner || partner.role !== Role.DRIVER || !partner.isActive || partner.deletedAt) {
+      this.logger.warn(`One-partner dispatch has no active partner; order ${orderId} waits for staff`);
+      await this.scheduleLeg(orderId, leg, true);
+      return;
+    }
+    try {
+      await this.orders.transition(orderId, ASSIGNED_STATUS[leg], SYSTEM_ACTOR, {
+        driverId: partner.id,
+        note: `Assigned to ${partner.name ?? partner.phone} (one-partner dispatch)`,
+      });
+    } catch (err) {
+      // The order moved on first (cancelled, or staff assigned someone): nothing to do.
+      if (err instanceof AppError && (err.code === 'INVALID_TRANSITION' || err.code === 'ORDER_CHANGED')) return;
+      this.logger.error(err);
+      await this.scheduleLeg(orderId, leg, true);
+    }
   }
 
   /** Queue the first round for a leg, `dispatchLeadMinutes` before its slot starts (or now). */
@@ -168,7 +220,9 @@ export class DispatchService implements OnModuleInit {
         leg === DispatchLeg.PICKUP
           ? [order.pickupLatitude, order.pickupLongitude]
           : [order.deliveryLatitude, order.deliveryLongitude];
-      const candidates = await this.findCandidates(tx, lat, lng, skip.map((s) => s.driverId), settings, now);
+      // Only OFFERS mode offers. In the other modes a round just flags the order so staff assign a partner.
+      const candidates =
+        settings.dispatchMode === DispatchMode.OFFERS ? await this.findCandidates(tx, lat, lng, skip.map((s) => s.driverId), settings, now) : [];
 
       if (candidates.length === 0) {
         const firstFailure = order.dispatchFailedAt === null;

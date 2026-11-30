@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,7 +20,7 @@ const FORWARD: OrderStatus[] = ["PICKED_UP", "PROCESSING", "READY_FOR_DELIVERY",
 
 export function useChangeStatus(order: Order) {
   return useApiMutation(
-    (vars: { status: OrderStatus; note?: string; collectedCash?: boolean; keepTravelCharge?: boolean }) =>
+    (vars: { status: OrderStatus; note?: string; collectedCash?: boolean; keepTravelCharge?: boolean; code?: string; reason?: string }) =>
       unwrap(api.POST("/v1/admin/orders/{id}/status", { params: { path: { id: order.id } }, body: vars })),
     {
       invalidate: [["order", order.id], ["orders"], ["dashboard"]],
@@ -35,6 +36,11 @@ export function OrderActions({ order }: { order: Order }) {
   const [keepTravel, setKeepTravel] = useState(false);
   // Cash on delivery is normally collected at the door; an online order with a balance is not.
   const [collected, setCollected] = useState<boolean | null>(null);
+  // Delivered: the customer's 4-digit code, or a reason when they cannot give it.
+  const [code, setCode] = useState("");
+  const [noCodeReason, setNoCodeReason] = useState("");
+  const codeTyped = /^\d{4}$/.test(code);
+  const deliverReady = codeTyped || (code === "" && noCodeReason.trim().length >= 3);
 
   // READY_FOR_DELIVERY is only a forward step when coming from the workshop.
   const forward = order.allowedNextStatuses.filter(
@@ -101,10 +107,22 @@ export function OrderActions({ order }: { order: Order }) {
             title="Mark as delivered?"
             confirmLabel="Mark delivered"
             cancelLabel="Don't mark delivered"
-            onOpen={() => setCollected(null)}
-            confirmDisabled={due > 0 && collected === null}
+            onOpen={() => {
+              setCollected(null);
+              setCode("");
+              setNoCodeReason("");
+            }}
+            confirmDisabled={(due > 0 && collected === null) || !deliverReady}
             description={
-              due > 0 ? (
+              <span className="grid gap-3">
+                <DeliveryCodeFields
+                  order={order}
+                  code={code}
+                  onCode={setCode}
+                  reason={noCodeReason}
+                  onReason={setNoCodeReason}
+                />
+              {due > 0 ? (
                 <span className="grid gap-3">
                   <span>{rupees(due)} is still unpaid.</span>
                   {/* asChild: the dialog description is a <p>, so the group must be a span, not Radix's default div. */}
@@ -122,11 +140,18 @@ export function OrderActions({ order }: { order: Order }) {
                   <span>Choose what happened at the door. Record any later payment in the Payments panel.</span>
                 </span>
               ) : (
-                "The customer will be told their clothes have arrived."
-              )
+                <span>The customer will be told their clothes have arrived.</span>
+              )}
+              </span>
             }
             trigger={<Button>{ACTION_LABEL[s]}</Button>}
-            onConfirm={() => change.mutateAsync({ status: s, ...(due > 0 && collected ? { collectedCash: true } : {}) })}
+            onConfirm={() =>
+              change.mutateAsync({
+                status: s,
+                ...(due > 0 && collected ? { collectedCash: true } : {}),
+                ...(codeTyped ? { code } : { reason: noCodeReason.trim() }),
+              })
+            }
           />
         ) : (
           <Button key={s} disabled={change.isPending} onClick={() => change.mutate({ status: s })}>
@@ -135,5 +160,64 @@ export function OrderActions({ order }: { order: Order }) {
         ),
       )}
     </>
+  );
+}
+
+/**
+ * In the Mark delivered dialog: the customer's 4-digit delivery code, or, when they cannot give it (or the partner
+ * locked it with wrong tries), a reason that stays on the order.
+ */
+function DeliveryCodeFields({
+  order,
+  code,
+  onCode,
+  reason,
+  onReason,
+}: {
+  order: Order;
+  code: string;
+  onCode: (v: string) => void;
+  reason: string;
+  onReason: (v: string) => void;
+}) {
+  const withoutCode = code === "";
+  return (
+    <span className="grid gap-3 text-foreground">
+      {order.deliveryCodeLocked ? (
+        <span className="text-sm text-muted-foreground">
+          The partner typed 5 wrong codes, so the code is locked for them. Finish it here.
+        </span>
+      ) : null}
+      <span className="grid gap-1.5">
+        <Label htmlFor="deliver-code">Customer&apos;s delivery code</Label>
+        <Input
+          id="deliver-code"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={4}
+          placeholder="4 digits"
+          className="w-32 font-mono tracking-[0.3em]"
+          value={code}
+          onChange={(e) => onCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          aria-describedby="deliver-code-hint"
+        />
+        <span id="deliver-code-hint" className="text-xs text-muted-foreground">
+          Ask the customer for the code in their app. Leave it empty to mark delivered without the code.
+        </span>
+      </span>
+      {withoutCode ? (
+        <span className="grid gap-1.5">
+          <Label htmlFor="deliver-reason">Mark delivered without code: reason</Label>
+          <Textarea
+            id="deliver-reason"
+            placeholder="e.g. Customer could not find the code; confirmed by phone"
+            value={reason}
+            maxLength={300}
+            onChange={(e) => onReason(e.target.value)}
+          />
+          <span className="text-xs text-muted-foreground">Needed without the code (at least 3 characters). It stays on the order and in the audit log.</span>
+        </span>
+      ) : null}
+    </span>
   );
 }

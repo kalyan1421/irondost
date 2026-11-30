@@ -25,7 +25,7 @@ part 'order_dto.g.dart';
 class OrderDto {
   const OrderDto({
     required this.discountPaise,
-    required this.canRate,
+    required this.deliveryCode,
     required this.id,
     required this.orderNumber,
     required this.status,
@@ -43,14 +43,14 @@ class OrderDto {
     required this.carePhotoUrls,
     required this.items,
     required this.subtotalPaise,
-    required this.rating,
+    required this.intake,
     required this.deliveryFeePaise,
     required this.isExpress,
     required this.expressFeePaise,
     required this.totalPaise,
     required this.paidPaise,
     required this.refundedPaise,
-    required this.turnaroundHours,
+    required this.canRate,
     required this.travelChargeKept,
     required this.amountDuePaise,
     required this.promoCode,
@@ -61,26 +61,29 @@ class OrderDto {
     required this.deliveryDriver,
     required this.allowedNextStatuses,
     required this.dispatchFailedAt,
-    required this.intake,
+    required this.cancelReason,
     required this.pickedUpAt,
-    required this.deliveredAt,
+    required this.rating,
     required this.cancelledAt,
     required this.rescheduleCount,
     required this.reschedulesRemaining,
     required this.canReschedule,
     required this.createdAt,
     required this.updatedAt,
-    required this.cancelReason,
+    required this.turnaroundHours,
+    required this.deliveredAt,
     required this.referralCode,
-    this.payments,
     this.areaOverrideReason,
     this.capacityOverrideReason,
+    this.refunds,
     this.events,
-    this.refundablePaise,
     this.deliveryTooSoon,
+    this.deliveredWithoutCodeReason,
+    this.refundablePaise,
     this.revision,
     this.adjustments,
-    this.refunds,
+    this.deliveryCodeLocked,
+    this.payments,
   });
   
   factory OrderDto.fromJson(Map<String, Object?> json) => _$OrderDtoFromJson(json);
@@ -188,6 +191,17 @@ class OrderDto {
 
   /// Pieces and photos recorded at pickup. Null until staff record them.
   final OrderIntakeDto? intake;
+
+  /// The customer's 4-digit delivery code, which the partner types in to mark the order delivered. Admin: always.
+  /// Customer: only while the order is READY_FOR_DELIVERY, DELIVERY_ASSIGNED or OUT_FOR_DELIVERY (null otherwise).
+  /// Partner: always null.
+  final String? deliveryCode;
+
+  /// Admin and partner views: 5 wrong codes were typed, so only staff can mark it delivered now (in admin).
+  final bool? deliveryCodeLocked;
+
+  /// Admin view only: why staff marked the order delivered without the code. Null otherwise.
+  final String? deliveredWithoutCodeReason;
 
   Map<String, Object?> toJson() => _$OrderDtoToJson(this);
 }

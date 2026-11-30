@@ -4176,4 +4176,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderExpressBadgeSemantics => 'Express order, back the next day';
+
+  @override
+  String get deliveryCodeTitle => 'Delivery code';
+
+  @override
+  String get deliveryCodeHint => 'Share it with the partner at the door.';
+
+  @override
+  String deliveryCodeSemantics(String digits) {
+    return 'Delivery code $digits. Share it with the partner at the door.';
+  }
+
+  @override
+  String deliveryCodeCompact(String code) {
+    return 'Delivery code $code · share it at the door';
+  }
 }

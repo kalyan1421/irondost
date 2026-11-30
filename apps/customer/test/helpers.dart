@@ -572,6 +572,7 @@ OrderDto testOrder({
   int? turnaroundHours,
   bool isExpress = false,
   int expressFeePaise = 0,
+  String? deliveryCode,
 }) =>
     OrderDto(
       id: id,
@@ -631,6 +632,7 @@ OrderDto testOrder({
       rating: rating,
       canRate: canRate,
       intake: intake,
+      deliveryCode: deliveryCode,
       events: events,
       createdAt: DateTime.utc(2026, 10, 3, 12),
       updatedAt: DateTime.utc(2026, 10, 3, 12),

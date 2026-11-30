@@ -3,16 +3,24 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { normalizeIndianPhone } from '../common/phone.js';
-import { Events, type PaymentCapturedEvent } from '../events.js';
+import { addDays, isIsoDate, istDate, istInstant } from '../common/time.js';
+import { Events, type OrderUpdatedEvent, type PaymentCapturedEvent } from '../events.js';
 import type { User } from '../generated/prisma/client.js';
-import { OrderStatus, Role } from '../generated/prisma/enums.js';
+import { OrderStatus, PaymentProvider, PaymentRecordStatus, Role } from '../generated/prisma/enums.js';
+import { attemptsLeft, deliveryCodeLocked } from '../orders/delivery-code.js';
 import type { OrderWithRelations } from '../orders/order.dto.js';
 import { actorFor, ORDER_INCLUDE, orderRef, OrdersService } from '../orders/orders.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateDriverDto, DriverListItemDto, UpdateDriverDto } from './driver.dto.js';
+import type { CreateDriverDto, DriverListItemDto, DriverSummaryDto, DriverSummaryJobDto, UpdateDriverDto } from './driver.dto.js';
+
+function codeLocked(): AppError {
+  return AppError.locked('DELIVERY_CODE_LOCKED', 'Too many wrong codes. Call the shop: staff will finish this delivery.');
+}
 
 const ACTIVE_DELIVERY = [OrderStatus.DELIVERY_ASSIGNED, OrderStatus.OUT_FOR_DELIVERY];
+/** A pickup stays on the partner's list until they drop the clothes at the workshop. */
+const ACTIVE_PICKUP = [OrderStatus.PICKUP_ASSIGNED, OrderStatus.PICKED_UP];
 
 @Injectable()
 export class DriversService {
@@ -43,20 +51,23 @@ export class DriversService {
     });
   }
 
-  /** Active: legs to do now. History: legs this driver completed. */
+  /**
+   * Active: legs to do now: pickups assigned or picked up but not yet dropped at the workshop, and deliveries assigned or
+   * out for delivery. History: legs this driver finished (pickup done or delivered), and their orders that were cancelled.
+   */
   tasks(driverId: string, scope: 'active' | 'history'): Promise<OrderWithRelations[]> {
     const where =
       scope === 'active'
         ? {
             OR: [
-              { pickupDriverId: driverId, status: OrderStatus.PICKUP_ASSIGNED },
+              { pickupDriverId: driverId, status: { in: ACTIVE_PICKUP } },
               { deliveryDriverId: driverId, status: { in: ACTIVE_DELIVERY } },
             ],
           }
         : {
             OR: [
-              { pickupDriverId: driverId, status: { notIn: [OrderStatus.PICKUP_ASSIGNED] } },
-              { deliveryDriverId: driverId, status: OrderStatus.DELIVERED },
+              { pickupDriverId: driverId, status: { notIn: ACTIVE_PICKUP } },
+              { deliveryDriverId: driverId, status: { in: [OrderStatus.DELIVERED, OrderStatus.CANCELLED] } },
             ],
           };
     return this.prisma.order.findMany({
@@ -90,9 +101,63 @@ export class DriversService {
     });
   }
 
-  /** Marks delivered. If money is still due, the driver must confirm cash was collected. */
-  async markDelivered(driver: User, orderId: string, collectedCash: boolean, note?: string): Promise<OrderWithRelations> {
+  /**
+   * The pickup partner hands the bag in at the workshop: PICKED_UP → PROCESSING, the same step (events and customer
+   * push) as staff marking it received in admin. Only the order's pickup partner, and only while it is PICKED_UP.
+   */
+  async markAtWorkshop(driver: User, orderId: string): Promise<OrderWithRelations> {
+    const order = await this.prisma.order.findUnique({ where: { id: orderId }, select: { status: true, pickupDriverId: true } });
+    if (!order) throw AppError.notFound('Order');
+    if (order.pickupDriverId !== driver.id || order.status !== OrderStatus.PICKED_UP) {
+      throw AppError.conflict('NOT_ALLOWED', 'Only the partner who picked up this order can drop it at the workshop, once it is picked up');
+    }
+    try {
+      return await this.orders.transition(orderId, OrderStatus.PROCESSING, actorFor(driver, 'DRIVER'), {
+        expectDriverId: driver.id,
+        note: 'Dropped at the workshop by the partner',
+      });
+    } catch (err) {
+      // Staff marked it received a moment earlier.
+      if (err instanceof AppError && (err.code === 'ORDER_CHANGED' || err.code === 'INVALID_TRANSITION')) {
+        throw AppError.conflict('NOT_ALLOWED', 'This order is no longer waiting to be dropped at the workshop');
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * Checks the customer's delivery code before a delivery. A wrong code counts against the order (5 lock it); counting
+   * happens outside the delivery transaction so a refused delivery still records the try.
+   */
+  private async checkDeliveryCode(order: OrderWithRelations, code: string): Promise<void> {
+    if (deliveryCodeLocked(order)) throw codeLocked();
+    // Orders finished before codes existed have none; every order on its way back has one (set at booking, or backfilled).
+    if (order.deliveryCode === null || order.deliveryCode === code) return;
+    const { deliveryCodeAttempts: attempts } = await this.prisma.order.update({
+      where: { id: order.id },
+      data: { deliveryCodeAttempts: { increment: 1 } },
+      select: { deliveryCodeAttempts: true },
+    });
+    const left = attemptsLeft(attempts);
+    this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
+    throw AppError.unprocessable(
+      'DELIVERY_CODE_WRONG',
+      left > 0
+        ? `That code is not right. Ask the customer to check the order in the IronDost app. ${left} ${left === 1 ? 'try' : 'tries'} left.`
+        : 'That code is not right, and no tries are left. Call the shop: staff will finish this delivery.',
+      { attemptsLeft: left },
+    );
+  }
+
+  /**
+   * Marks delivered with the customer's 4-digit code. If money is still due, the driver must confirm cash was collected.
+   */
+  async markDelivered(driver: User, orderId: string, code: string, collectedCash: boolean, note?: string): Promise<OrderWithRelations> {
     const order = await this.orderFor(driver.id, orderId);
+    // The code is checked only when this partner could deliver now; otherwise the status rules refuse it below.
+    if (order.status === OrderStatus.OUT_FOR_DELIVERY && order.deliveryDriverId === driver.id) {
+      await this.checkDeliveryCode(order, code);
+    }
     const due = order.totalPaise - order.paidPaise;
     if (due > 0 && !collectedCash) {
       throw AppError.badRequest('PAYMENT_DUE', `₹${(due / 100).toFixed(2)} is still due. Collect cash or ask the customer to pay online.`, {
@@ -103,7 +168,12 @@ export class DriversService {
     const delivered = await this.orders.transition(orderId, OrderStatus.DELIVERED, actorFor(driver, 'DRIVER'), {
       expectDriverId: driver.id,
       note,
-      inTx: async (tx) => {
+      inTx: async (tx, before) => {
+        // Re-checked against the row the delivery moved, in case it changed since the check above (never counted here).
+        if (deliveryCodeLocked(before)) throw codeLocked();
+        if (before.deliveryCode !== null && before.deliveryCode !== code) {
+          throw AppError.unprocessable('DELIVERY_CODE_WRONG', 'That code is not right.', { attemptsLeft: attemptsLeft(before.deliveryCodeAttempts) });
+        }
         if (collectedCash) cashPaise = await this.payments.recordCashInTx(tx, orderId, driver.id);
       },
     });
@@ -115,6 +185,60 @@ export class DriversService {
       } satisfies PaymentCapturedEvent);
     }
     return delivered;
+  }
+
+  /**
+   * A partner's day in IST: pickups they marked picked up, deliveries they marked delivered, and the cash they recorded
+   * at those deliveries (to hand over at the shop). Jobs oldest first.
+   */
+  async summary(driverId: string, date?: string): Promise<DriverSummaryDto> {
+    const day = date ?? istDate(this.clock.now());
+    if (!isIsoDate(day)) throw AppError.badRequest('INVALID_DATE', 'date must be a real calendar date (YYYY-MM-DD)');
+    const range = { gte: istInstant(day, 0), lt: istInstant(addDays(day, 1), 0) };
+    const [events, cash] = await Promise.all([
+      this.prisma.orderEvent.findMany({
+        where: { actorId: driverId, toStatus: { in: [OrderStatus.PICKED_UP, OrderStatus.DELIVERED] }, createdAt: range },
+        select: { orderId: true, fromStatus: true, toStatus: true, createdAt: true, order: { select: { orderNumber: true } } },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
+      this.prisma.payment.findMany({
+        where: {
+          collectedById: driverId,
+          provider: PaymentProvider.CASH,
+          status: PaymentRecordStatus.CAPTURED,
+          capturedAt: range,
+        },
+        select: { orderId: true, amountPaise: true },
+      }),
+    ]);
+    const cashByOrder = new Map<string, number>();
+    for (const p of cash) cashByOrder.set(p.orderId, (cashByOrder.get(p.orderId) ?? 0) + p.amountPaise);
+    const jobs: DriverSummaryJobDto[] = events
+      // Only the status change itself: same-status lines are notes.
+      .filter((e) => e.fromStatus !== e.toStatus)
+      .map((e) => {
+        const leg = e.toStatus === OrderStatus.PICKED_UP ? 'PICKUP' : 'DELIVERY';
+        return {
+          orderId: e.orderId,
+          orderNumber: e.order.orderNumber,
+          leg,
+          doneAt: e.createdAt.toISOString(),
+          cashCollectedPaise: leg === 'DELIVERY' ? (cashByOrder.get(e.orderId) ?? 0) : 0,
+        };
+      });
+    return {
+      date: day,
+      pickupsDone: jobs.filter((j) => j.leg === 'PICKUP').length,
+      deliveriesDone: jobs.filter((j) => j.leg === 'DELIVERY').length,
+      cashCollectedPaise: cash.reduce((sum, p) => sum + p.amountPaise, 0),
+      jobs,
+    };
+  }
+
+  /** For staff: 404 unless the id is a delivery partner (active or not). */
+  async requireDriver(id: string): Promise<void> {
+    const driver = await this.prisma.user.findFirst({ where: { id, role: Role.DRIVER, deletedAt: null }, select: { id: true } });
+    if (!driver) throw AppError.notFound('Delivery partner');
   }
 
   // ───────────── Admin management ─────────────

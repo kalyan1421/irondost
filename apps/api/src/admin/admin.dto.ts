@@ -5,6 +5,7 @@ import {
   IsArray,
   IsBoolean,
   IsEmail,
+  IsEnum,
   IsIn,
   IsInt,
   IsLatitude,
@@ -22,7 +23,7 @@ import {
 } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
 import { blankToNull } from '../common/transforms.js';
-import { ReferralStatus, Role } from '../generated/prisma/enums.js';
+import { DispatchMode, ReferralStatus, Role } from '../generated/prisma/enums.js';
 import { UserDto } from '../users/user.dto.js';
 
 export class CustomersQuery extends PageQueryDto {
@@ -262,6 +263,28 @@ export class UpdateSettingsDto {
   @Min(0)
   @Max(10_000_000)
   expressMinFeePaise?: number;
+
+  @ApiPropertyOptional({
+    enum: DispatchMode,
+    enumName: 'DispatchMode',
+    description:
+      'OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every ' +
+      'pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode.',
+  })
+  @IsOptional()
+  @IsEnum(DispatchMode)
+  dispatchMode?: DispatchMode;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    format: 'uuid',
+    description: 'The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it.',
+  })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsUUID()
+  singlePartnerId?: string | null;
 }
 
 export class DashboardDto {
@@ -311,6 +334,8 @@ export class BusinessSettingsDto {
   @ApiProperty() expressTurnaroundHours!: number;
   @ApiProperty() expressSurchargePercent!: number;
   @ApiProperty({ description: 'The smallest Express charge, in paise.' }) expressMinFeePaise!: number;
+  @ApiProperty({ enum: DispatchMode, enumName: 'DispatchMode' }) dispatchMode!: DispatchMode;
+  @ApiProperty({ nullable: true, type: String, format: 'uuid' }) singlePartnerId!: string | null;
   @ApiProperty() updatedAt!: Date;
 }
 

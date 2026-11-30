@@ -8,7 +8,7 @@ part of 'order_dto.dart';
 
 OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
   discountPaise: json['discountPaise'] as num,
-  canRate: json['canRate'] as bool,
+  deliveryCode: json['deliveryCode'] as String?,
   id: json['id'] as String,
   orderNumber: json['orderNumber'] as String,
   status: OrderStatus.fromJson(json['status'] as String),
@@ -34,16 +34,16 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
       .map((e) => OrderItemDto.fromJson(e as Map<String, dynamic>))
       .toList(),
   subtotalPaise: json['subtotalPaise'] as num,
-  rating: json['rating'] == null
+  intake: json['intake'] == null
       ? null
-      : OrderRatingDto.fromJson(json['rating'] as Map<String, dynamic>),
+      : OrderIntakeDto.fromJson(json['intake'] as Map<String, dynamic>),
   deliveryFeePaise: json['deliveryFeePaise'] as num,
   isExpress: json['isExpress'] as bool,
   expressFeePaise: json['expressFeePaise'] as num,
   totalPaise: json['totalPaise'] as num,
   paidPaise: json['paidPaise'] as num,
   refundedPaise: json['refundedPaise'] as num,
-  turnaroundHours: json['turnaroundHours'] as num?,
+  canRate: json['canRate'] as bool,
   travelChargeKept: json['travelChargeKept'] as bool,
   amountDuePaise: json['amountDuePaise'] as num,
   promoCode: json['promoCode'] as String?,
@@ -64,15 +64,13 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
   dispatchFailedAt: json['dispatchFailedAt'] == null
       ? null
       : DateTime.parse(json['dispatchFailedAt'] as String),
-  intake: json['intake'] == null
-      ? null
-      : OrderIntakeDto.fromJson(json['intake'] as Map<String, dynamic>),
+  cancelReason: json['cancelReason'] as String?,
   pickedUpAt: json['pickedUpAt'] == null
       ? null
       : DateTime.parse(json['pickedUpAt'] as String),
-  deliveredAt: json['deliveredAt'] == null
+  rating: json['rating'] == null
       ? null
-      : DateTime.parse(json['deliveredAt'] as String),
+      : OrderRatingDto.fromJson(json['rating'] as Map<String, dynamic>),
   cancelledAt: json['cancelledAt'] == null
       ? null
       : DateTime.parse(json['cancelledAt'] as String),
@@ -81,24 +79,29 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
   canReschedule: json['canReschedule'] as bool,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
-  cancelReason: json['cancelReason'] as String?,
+  turnaroundHours: json['turnaroundHours'] as num?,
+  deliveredAt: json['deliveredAt'] == null
+      ? null
+      : DateTime.parse(json['deliveredAt'] as String),
   referralCode: json['referralCode'] as String?,
-  payments: (json['payments'] as List<dynamic>?)
-      ?.map((e) => OrderPaymentDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
   areaOverrideReason: json['areaOverrideReason'] as String?,
   capacityOverrideReason: json['capacityOverrideReason'] as String?,
+  refunds: (json['refunds'] as List<dynamic>?)
+      ?.map((e) => RefundDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
   events: (json['events'] as List<dynamic>?)
       ?.map((e) => OrderEventDto.fromJson(e as Map<String, dynamic>))
       .toList(),
-  refundablePaise: json['refundablePaise'] as num?,
   deliveryTooSoon: json['deliveryTooSoon'] as bool?,
+  deliveredWithoutCodeReason: json['deliveredWithoutCodeReason'] as String?,
+  refundablePaise: json['refundablePaise'] as num?,
   revision: json['revision'] as num?,
   adjustments: (json['adjustments'] as List<dynamic>?)
       ?.map((e) => OrderAdjustmentDto.fromJson(e as Map<String, dynamic>))
       .toList(),
-  refunds: (json['refunds'] as List<dynamic>?)
-      ?.map((e) => RefundDto.fromJson(e as Map<String, dynamic>))
+  deliveryCodeLocked: json['deliveryCodeLocked'] as bool?,
+  payments: (json['payments'] as List<dynamic>?)
+      ?.map((e) => OrderPaymentDto.fromJson(e as Map<String, dynamic>))
       .toList(),
 );
 
@@ -160,4 +163,7 @@ Map<String, dynamic> _$OrderDtoToJson(OrderDto instance) => <String, dynamic>{
   'rating': instance.rating,
   'canRate': instance.canRate,
   'intake': instance.intake,
+  'deliveryCode': instance.deliveryCode,
+  'deliveryCodeLocked': instance.deliveryCodeLocked,
+  'deliveredWithoutCodeReason': instance.deliveredWithoutCodeReason,
 };

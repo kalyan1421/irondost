@@ -38,7 +38,8 @@ export const TRANSITIONS: Readonly<Record<OrderStatus, Partial<Record<OrderStatu
     [S.CANCELLED]: ['CUSTOMER', 'ADMIN'],
   },
   [S.PICKED_UP]: {
-    [S.PROCESSING]: ['ADMIN'],
+    // Received at the workshop: staff in admin, or the pickup partner when they drop the bag off.
+    [S.PROCESSING]: ['ADMIN', 'DRIVER'],
     [S.CANCELLED]: ['ADMIN'],
   },
   [S.PROCESSING]: {

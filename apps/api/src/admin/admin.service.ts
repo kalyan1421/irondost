@@ -35,6 +35,12 @@ export class AdminService {
     private readonly clock: Clock,
   ) {}
 
+  /** An active, not deleted delivery partner (for SINGLE_PARTNER dispatch). */
+  async isActivePartner(id: string): Promise<boolean> {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { role: true, isActive: true, deletedAt: true } });
+    return user !== null && user.role === Role.DRIVER && user.isActive && user.deletedAt === null;
+  }
+
   private phoneOrThrow(input: string): string {
     const phone = normalizeIndianPhone(input);
     if (!phone)

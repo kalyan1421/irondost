@@ -6845,6 +6845,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Express order, back the next day'**
   String get orderExpressBadgeSemantics;
+
+  /// Order detail card heading above the customer's 4-digit delivery code, shown once the order is ready to come back.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery code'**
+  String get deliveryCodeTitle;
+
+  /// Under the delivery code: the delivery partner types this code in to finish the delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it with the partner at the door.'**
+  String get deliveryCodeHint;
+
+  /// Screen reader label of the delivery code card; digits are read one by one.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery code {digits}. Share it with the partner at the door.'**
+  String deliveryCodeSemantics(String digits);
+
+  /// One line on the Home active-order card while the order is on its way back.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery code {code} · share it at the door'**
+  String deliveryCodeCompact(String code);
 }
 
 class _AppLocalizationsDelegate
