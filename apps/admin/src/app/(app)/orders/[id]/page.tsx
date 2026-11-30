@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeft, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ErrorState, Field, PageBody, PageHeader } from "@/components/page";
-import { StatusBadge } from "@/components/status";
+import { ExpressBadge, StatusBadge } from "@/components/status";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,6 +67,7 @@ export default function OrderDetailPage() {
           <span className="flex flex-wrap items-center gap-3">
             <span className="font-mono">{o.orderNumber}</span>
             <StatusBadge status={o.status} />
+            {o.isExpress ? <ExpressBadge /> : null}
           </span>
         }
         description={`Placed ${dateTime(o.createdAt)}${o.source === "ADMIN" ? " by phone" : " in the app"}`}
@@ -161,7 +162,9 @@ function ScheduleCard({ order }: { order: Order }) {
         {order.turnaroundHours != null ? (
           <Field label="Turnaround" className="sm:col-span-2">
             <span className="tabular">{order.turnaroundHours} h</span>
-            <span className="text-muted-foreground"> from pickup, set by the slowest service when booked</span>
+            <span className="text-muted-foreground">
+              {order.isExpress ? " from pickup: Express, due back the next day" : " from pickup, set by the slowest service when booked"}
+            </span>
           </Field>
         ) : null}
         {order.deliveryTooSoon ? (

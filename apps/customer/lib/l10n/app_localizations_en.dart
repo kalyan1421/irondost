@@ -778,7 +778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get basketScreenFinalAmountNote =>
-      'The final amount changes only if the count differs at pickup.';
+      'If our workshop finds a different number of pieces, you approve the new total first.';
 
   @override
   String basketScreenFreeTravelHint(String amount) {
@@ -1061,7 +1061,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutScreenFinalCountNote =>
-      'Your partner confirms the final count at pickup.';
+      'We check the pieces at our workshop. Any change needs your OK.';
 
   @override
   String get checkoutScreenContactNumber => 'Contact number';
@@ -1937,11 +1937,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howItWorksTitle => 'How it works';
 
   @override
-  String get howItWorksPickupTitle => 'Pickup and count';
+  String get howItWorksPickupTitle => 'Pickup at your door';
 
   @override
   String get howItWorksPickupBody =>
-      'Your partner collects your clothes and counts them. The bill follows that count.';
+      'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.';
 
   @override
   String get howItWorksWorkTitle => 'We do the work';
@@ -3028,11 +3028,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderConfirmedDelivery => 'Delivery';
 
   @override
-  String get orderConfirmedStep1Title => 'Collected and counted';
+  String get orderConfirmedStep1Title => 'Collected from your door';
 
   @override
   String get orderConfirmedStep1Body =>
-      'Your partner counts your clothes at pickup.';
+      'Your partner collects your clothes in the window you picked.';
 
   @override
   String get orderConfirmedStep2Title => 'Ironed at our workshop';
@@ -4111,4 +4111,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemScreensLogOut => 'Log out';
+
+  @override
+  String get homeScreenWashFold => 'Wash & Fold';
+
+  @override
+  String get homeScreenDryCleaning => 'Dry Cleaning';
+
+  @override
+  String get homeScreenWashIron => 'Wash & Iron';
+
+  @override
+  String get homeScreenHomeBulky => 'Blankets & curtains';
+
+  @override
+  String get homeScreenQuiltsSofa => 'Quilts, sofa covers, soft toys';
+
+  @override
+  String get homeScreenSareesSuits => 'Sarees, suits, sherwanis';
+
+  @override
+  String get homeScreenWashedIroned => 'Washed and ironed';
+
+  @override
+  String get homeScreenWashedFolded => 'Washed and folded';
+
+  @override
+  String homeScreenFromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String homeScreenBackInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Back in $days days',
+      one: 'Back tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scheduleExpressTitle(int percent) {
+    return 'Express · back tomorrow · +$percent%';
+  }
+
+  @override
+  String scheduleExpressBody(int hours, int percent, String minFee) {
+    return 'Delivery from $hours hours after pickup. The Express charge is $percent% of your items, at least $minFee.';
+  }
+
+  @override
+  String get quoteBillExpressCharge => 'Express charge';
+
+  @override
+  String get orderBillExpressCharge => 'Express charge';
+
+  @override
+  String get priceApprovalExpressCharge => 'Express charge';
+
+  @override
+  String get orderExpressBadge => 'Express';
+
+  @override
+  String get orderExpressBadgeSemantics => 'Express order, back the next day';
 }

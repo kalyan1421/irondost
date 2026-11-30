@@ -786,7 +786,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get basketScreenFinalAmountNote =>
-      'పికప్ దగ్గర లెక్క మారితేనే చివరి మొత్తం మారుతుంది.';
+      'వర్క్‌షాప్‌లో పీసుల సంఖ్య మారితే, కొత్త మొత్తాన్ని మీరు ముందు ఆమోదిస్తారు.';
 
   @override
   String basketScreenFreeTravelHint(String amount) {
@@ -1068,7 +1068,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get checkoutScreenFinalCountNote =>
-      'చివరి లెక్కని పికప్ దగ్గర మీ పార్ట్‌నర్ కన్ఫర్మ్ చేస్తారు.';
+      'పీసులను మా వర్క్‌షాప్‌లో చూస్తాం. ఏ మార్పైనా మీ అనుమతితోనే.';
 
   @override
   String get checkoutScreenContactNumber => 'కాంటాక్ట్ నంబర్';
@@ -1949,11 +1949,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get howItWorksTitle => 'ఎలా పనిచేస్తుంది';
 
   @override
-  String get howItWorksPickupTitle => 'పికప్, లెక్కింపు';
+  String get howItWorksPickupTitle => 'మీ ఇంటి వద్ద పికప్';
 
   @override
   String get howItWorksPickupBody =>
-      'మీ పార్ట్‌నర్ మీ బట్టలు తీసుకుని లెక్కపెడతారు. ఆ లెక్క ప్రకారమే బిల్లు.';
+      'మీ పార్ట్‌నర్ బట్టలు తీసుకెళ్తారు. వర్క్‌షాప్‌లో పీసుల సంఖ్య మారితే, కొత్త బిల్లును యాప్‌లో మీరు ఆమోదిస్తారు.';
 
   @override
   String get howItWorksWorkTitle => 'పని మేము చూసుకుంటాం';
@@ -3038,11 +3038,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get orderConfirmedDelivery => 'డెలివరీ';
 
   @override
-  String get orderConfirmedStep1Title => 'తీసుకెళ్ళి లెక్కిస్తాము';
+  String get orderConfirmedStep1Title => 'మీ ఇంటి నుంచి పికప్';
 
   @override
   String get orderConfirmedStep1Body =>
-      'పికప్ సమయంలో పార్ట్‌నర్ మీ బట్టలు లెక్కిస్తారు.';
+      'మీరు ఎంచుకున్న సమయంలో పార్ట్‌నర్ బట్టలు తీసుకెళ్తారు.';
 
   @override
   String get orderConfirmedStep2Title => 'మా వర్క్‌షాప్‌లో ఇస్త్రీ';
@@ -4132,4 +4132,70 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get systemScreensLogOut => 'లాగ్ అవుట్';
+
+  @override
+  String get homeScreenWashFold => 'ఉతికి మడత';
+
+  @override
+  String get homeScreenDryCleaning => 'డ్రై క్లీనింగ్';
+
+  @override
+  String get homeScreenWashIron => 'ఉతికి ఇస్త్రీ';
+
+  @override
+  String get homeScreenHomeBulky => 'దుప్పట్లు, కర్టెన్లు';
+
+  @override
+  String get homeScreenQuiltsSofa => 'రజాయిలు, సోఫా కవర్లు, బొమ్మలు';
+
+  @override
+  String get homeScreenSareesSuits => 'చీరలు, సూట్లు, షేర్వానీలు';
+
+  @override
+  String get homeScreenWashedIroned => 'ఉతికి, ఇస్త్రీ చేసి';
+
+  @override
+  String get homeScreenWashedFolded => 'ఉతికి, మడత పెట్టి';
+
+  @override
+  String homeScreenFromPrice(String price) {
+    return '$price నుంచి';
+  }
+
+  @override
+  String homeScreenBackInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days రోజుల్లో తిరిగి',
+      one: 'రేపు తిరిగి',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scheduleExpressTitle(int percent) {
+    return 'ఎక్స్‌ప్రెస్ · రేపే తిరిగి · +$percent%';
+  }
+
+  @override
+  String scheduleExpressBody(int hours, int percent, String minFee) {
+    return 'పికప్ తర్వాత $hours గంటల నుండి డెలివరీ. ఎక్స్‌ప్రెస్ ఛార్జ్ మీ బట్టల ధరలో $percent%, కనీసం $minFee.';
+  }
+
+  @override
+  String get quoteBillExpressCharge => 'ఎక్స్‌ప్రెస్ ఛార్జ్';
+
+  @override
+  String get orderBillExpressCharge => 'ఎక్స్‌ప్రెస్ ఛార్జ్';
+
+  @override
+  String get priceApprovalExpressCharge => 'ఎక్స్‌ప్రెస్ ఛార్జ్';
+
+  @override
+  String get orderExpressBadge => 'ఎక్స్‌ప్రెస్';
+
+  @override
+  String get orderExpressBadgeSemantics =>
+      'ఎక్స్‌ప్రెస్ ఆర్డర్, మరుసటి రోజు తిరిగి వస్తుంది';
 }

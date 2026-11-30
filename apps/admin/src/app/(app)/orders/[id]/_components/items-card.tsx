@@ -83,6 +83,7 @@ export function ItemsCard({ order }: { order: Order }) {
               label={order.travelChargeKept && order.deliveryFeePaise > 0 ? "Travel charge (kept: partner had already travelled)" : "Travel charge"}
               value={travelCharge(order.deliveryFeePaise)}
             />
+            {order.isExpress ? <SummaryRow label="Express charge" value={rupees(order.expressFeePaise)} /> : null}
             <SummaryRow label="Total" value={rupees(order.totalPaise)} strong />
           </TableFooter>
         </Table>
@@ -198,7 +199,20 @@ function EditItemsDialog({ order, onClose }: { order: Order; onClose: () => void
             {preview.data.deliveryFeePaise === preview.data.oldDeliveryFeePaise
               ? travelCharge(preview.data.deliveryFeePaise)
               : `${travelCharge(preview.data.oldDeliveryFeePaise)} → ${travelCharge(preview.data.deliveryFeePaise)}`}
+            {order.isExpress ? (
+              <>
+                {" "}· Express charge{" "}
+                {preview.data.expressFeePaise === preview.data.oldExpressFeePaise
+                  ? rupees(preview.data.expressFeePaise)
+                  : `${rupees(preview.data.oldExpressFeePaise)} → ${rupees(preview.data.expressFeePaise)}`}
+              </>
+            ) : null}
           </p>
+          {order.isExpress ? (
+            <p className="text-xs text-muted-foreground">
+              The order stays Express, and its Express charge follows the new items total, even if a service that is not Express-allowed is added.
+            </p>
+          ) : null}
           <p className="font-medium">Proposed total: {rupees(preview.data.newTotalPaise)} ({preview.data.newTotalPaise >= preview.data.oldTotalPaise ? '+' : '−'}{rupees(Math.abs(preview.data.newTotalPaise - preview.data.oldTotalPaise))})</p>
           {requiresApproval ? <p>The accepted total stays unchanged until the customer approves.</p> : null}
         </div> : null}

@@ -16,6 +16,7 @@ OrderAdjustmentDto _$OrderAdjustmentDtoFromJson(Map<String, dynamic> json) =>
       subtotalPaise: json['subtotalPaise'] as num,
       discountPaise: json['discountPaise'] as num,
       deliveryFeePaise: json['deliveryFeePaise'] as num,
+      expressFeePaise: json['expressFeePaise'] as num,
       itemsBefore: (json['itemsBefore'] as List<dynamic>)
           .map((e) => AdjustmentLineDto.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -39,6 +40,7 @@ Map<String, dynamic> _$OrderAdjustmentDtoToJson(OrderAdjustmentDto instance) =>
       'subtotalPaise': instance.subtotalPaise,
       'discountPaise': instance.discountPaise,
       'deliveryFeePaise': instance.deliveryFeePaise,
+      'expressFeePaise': instance.expressFeePaise,
       'itemsBefore': instance.itemsBefore,
       'itemsAfter': instance.itemsAfter,
       'expiresAt': instance.expiresAt.toIso8601String(),

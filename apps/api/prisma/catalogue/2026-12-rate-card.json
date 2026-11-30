@@ -1,0 +1,360 @@
+{
+  "note": "IronDost rate card from 1 Dec 2026; Wash & Fold and Dry Cleaning lead (owner, 30 Nov) (owner-approved 30 Nov 2026: ~10% under the Hyderabad median). Prices in rupees per piece. turnaroundHours per category: laundry 48, dry cleaning and home 96, ironing 24. 'image' is a key in images.json. 'was' renames an existing item.",
+  "businessMinTurnaroundHours": 96,
+  "categories": [
+    {
+      "slug": "wash-and-fold",
+      "name": "Wash & Fold",
+      "sortOrder": 0,
+      "turnaroundHours": 48,
+      "items": [
+        {
+          "name": "Shirt / T-shirt / Kurta",
+          "price": 25,
+          "image": "shirt"
+        },
+        {
+          "name": "Trousers / Jeans / Pyjama",
+          "price": 30,
+          "image": "trousers"
+        },
+        {
+          "name": "Shorts / Nightwear / Kids' wear",
+          "price": 20,
+          "image": "shorts"
+        },
+        {
+          "name": "Towel",
+          "price": 25,
+          "image": "towel"
+        },
+        {
+          "name": "Bedsheet (single)",
+          "price": 40,
+          "image": "bedsheet-single"
+        },
+        {
+          "name": "Bedsheet (double)",
+          "price": 55,
+          "image": "bedsheet-double"
+        },
+        {
+          "name": "Pillow cover",
+          "price": 10,
+          "image": "pillow"
+        },
+        {
+          "name": "Innerwear / Socks",
+          "price": 10,
+          "image": "socks"
+        }
+      ]
+    },
+    {
+      "slug": "dry-cleaning",
+      "name": "Dry Cleaning",
+      "sortOrder": 1,
+      "turnaroundHours": 96,
+      "items": [
+        {
+          "name": "Shirt / T-shirt",
+          "price": 90,
+          "image": "shirt"
+        },
+        {
+          "name": "Trousers / Jeans",
+          "price": 100,
+          "image": "trousers"
+        },
+        {
+          "name": "Kurta",
+          "price": 120,
+          "image": "kurta"
+        },
+        {
+          "name": "Kurta pyjama set",
+          "price": 200,
+          "unit": "SET",
+          "image": "kurtapyjama"
+        },
+        {
+          "name": "Salwar suit set (2 pc)",
+          "price": 200,
+          "unit": "SET",
+          "image": "salwarset"
+        },
+        {
+          "name": "Salwar suit set with dupatta (3 pc)",
+          "price": 250,
+          "unit": "SET",
+          "image": "salwarset"
+        },
+        {
+          "name": "Dupatta",
+          "price": 50,
+          "image": "dupatta"
+        },
+        {
+          "name": "Saree, plain / cotton",
+          "price": 200,
+          "image": "saree"
+        },
+        {
+          "name": "Saree, silk / pattu",
+          "was": "Silk saree",
+          "price": 250,
+          "image": "silksaree"
+        },
+        {
+          "name": "Saree, heavy work / designer",
+          "price": 330,
+          "image": "heavysaree"
+        },
+        {
+          "name": "Lehenga, plain",
+          "price": 330,
+          "image": "lehenga"
+        },
+        {
+          "name": "Lehenga, heavy work",
+          "price": 600,
+          "image": "lehengaheavy"
+        },
+        {
+          "name": "Suit (2 piece)",
+          "price": 330,
+          "unit": "SET",
+          "image": "suit"
+        },
+        {
+          "name": "Suit (3 piece)",
+          "price": 430,
+          "unit": "SET",
+          "image": "suit3"
+        },
+        {
+          "name": "Blazer / Coat",
+          "was": "Blazer",
+          "price": 240,
+          "image": "blazer"
+        },
+        {
+          "name": "Waistcoat",
+          "price": 170,
+          "image": "waistcoat"
+        },
+        {
+          "name": "Sherwani",
+          "price": 270,
+          "image": "sherwani"
+        },
+        {
+          "name": "Sweater",
+          "price": 170,
+          "image": "sweater"
+        },
+        {
+          "name": "Jacket (not leather)",
+          "price": 230,
+          "image": "jacket"
+        },
+        {
+          "name": "Shawl",
+          "price": 160,
+          "image": "shawl"
+        },
+        {
+          "name": "Dress / Gown",
+          "price": 220,
+          "image": "gown"
+        },
+        {
+          "name": "Tie",
+          "price": 40,
+          "image": "tie"
+        }
+      ]
+    },
+    {
+      "slug": "wash-and-iron",
+      "name": "Wash & Iron",
+      "sortOrder": 2,
+      "turnaroundHours": 48,
+      "items": [
+        {
+          "name": "Shirt / T-shirt",
+          "price": 35,
+          "image": "shirt"
+        },
+        {
+          "name": "Trousers / Jeans",
+          "price": 40,
+          "image": "trousers"
+        },
+        {
+          "name": "Kurta / Kurti",
+          "price": 40,
+          "image": "kurta"
+        },
+        {
+          "name": "Pyjama / Salwar / Leggings",
+          "price": 35,
+          "image": "pyjama"
+        },
+        {
+          "name": "Shorts / Nightwear",
+          "price": 25,
+          "image": "shorts"
+        },
+        {
+          "name": "Kids' wear",
+          "price": 25,
+          "image": "kidswear"
+        },
+        {
+          "name": "Frock / Skirt",
+          "price": 35,
+          "image": "frock"
+        },
+        {
+          "name": "School uniform (shirt + trousers)",
+          "price": 60,
+          "unit": "SET",
+          "image": "uniform"
+        },
+        {
+          "name": "Towel",
+          "price": 35,
+          "image": "towel"
+        },
+        {
+          "name": "Bedsheet (single)",
+          "price": 55,
+          "image": "bedsheet-single"
+        },
+        {
+          "name": "Bedsheet (double)",
+          "price": 80,
+          "image": "bedsheet-double"
+        },
+        {
+          "name": "Pillow cover",
+          "price": 15,
+          "image": "pillow"
+        },
+        {
+          "name": "Cushion cover",
+          "price": 20,
+          "image": "cushion"
+        },
+        {
+          "name": "Cotton saree (wash, starch, roll press)",
+          "price": 99,
+          "image": "saree"
+        }
+      ]
+    },
+    {
+      "slug": "home-and-bulky",
+      "name": "Home & Bulky",
+      "sortOrder": 3,
+      "turnaroundHours": 96,
+      "items": [
+        {
+          "name": "Blanket (single)",
+          "price": 280,
+          "image": "blanket"
+        },
+        {
+          "name": "Blanket (double)",
+          "price": 380,
+          "image": "blanket"
+        },
+        {
+          "name": "Quilt / Comforter (single)",
+          "price": 280,
+          "image": "quilt"
+        },
+        {
+          "name": "Quilt / Comforter (double)",
+          "price": 420,
+          "image": "quilt"
+        },
+        {
+          "name": "Curtain (window panel)",
+          "price": 150,
+          "image": "curtain"
+        },
+        {
+          "name": "Curtain (door panel)",
+          "price": 200,
+          "image": "curtain"
+        },
+        {
+          "name": "Sofa cover (per seat)",
+          "price": 80,
+          "image": "sofacover"
+        },
+        {
+          "name": "Soft toy (medium)",
+          "price": 250,
+          "image": "softtoy"
+        }
+      ]
+    },
+    {
+      "slug": "ironing",
+      "name": "Ironing",
+      "sortOrder": 4,
+      "turnaroundHours": 24,
+      "items": [
+        {
+          "name": "Shirt / T-shirt",
+          "price": 20,
+          "offer": 15,
+          "image": "shirt"
+        },
+        {
+          "name": "Trousers / Jeans",
+          "price": 15,
+          "image": "trousers"
+        },
+        {
+          "name": "Kurta",
+          "price": 20,
+          "image": "kurta"
+        },
+        {
+          "name": "Pyjama / Salwar",
+          "price": 15,
+          "image": "pyjama"
+        },
+        {
+          "name": "Saree",
+          "price": 50,
+          "image": "saree"
+        },
+        {
+          "name": "Silk / zari saree roll press",
+          "price": 100,
+          "image": "silksaree"
+        },
+        {
+          "name": "Dupatta",
+          "price": 10,
+          "image": "dupatta"
+        },
+        {
+          "name": "Bedsheet (single)",
+          "price": 25,
+          "image": "bedsheet-single"
+        },
+        {
+          "name": "Bedsheet (double)",
+          "price": 35,
+          "image": "bedsheet-double"
+        }
+      ]
+    }
+  ]
+}

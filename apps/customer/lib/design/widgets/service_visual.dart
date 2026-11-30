@@ -20,7 +20,11 @@ class ServiceVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final slug = category.slug.toLowerCase();
     // Laundry first: "laundry" contains the letters "dry".
-    final asset = slug.contains('wash') || slug.contains('laundry')
+    final asset = slug.contains('fold')
+        ? 'assets/services/wash-and-fold-3d.png'
+        : slug.contains('home') || slug.contains('bulky')
+        ? 'assets/services/home-and-bulky-3d.png'
+        : slug.contains('wash') || slug.contains('laundry')
         ? 'assets/services/wash-and-iron-3d.png'
         : slug.contains('dry')
         ? 'assets/services/dry-cleaning-3d.png'

@@ -26,7 +26,7 @@ export class OrdersController {
   @Post('quote')
   @HttpCode(200)
   quote(@CurrentUser() user: User, @Body() dto: QuoteRequestDto): Promise<QuoteDto> {
-    return this.orders.quote(user.id, dto.items, dto.promoCode, dto.referralCode);
+    return this.orders.quote(user.id, dto.items, dto.promoCode, dto.referralCode, dto.express);
   }
 
   @Post()

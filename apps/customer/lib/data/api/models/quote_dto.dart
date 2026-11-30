@@ -17,6 +17,8 @@ class QuoteDto {
     required this.subtotalPaise,
     required this.discountPaise,
     required this.deliveryFeePaise,
+    required this.expressFeePaise,
+    required this.expressAvailable,
     required this.totalPaise,
     required this.freeTravelShortfallPaise,
     required this.promoCode,
@@ -36,6 +38,12 @@ class QuoteDto {
 
   /// The flat travel charge: 0 once the items total (before any coupon) reaches the free-from amount.
   final num deliveryFeePaise;
+
+  /// The Express charge when the quote asked for Express; 0 otherwise. Included in totalPaise.
+  final num expressFeePaise;
+
+  /// This basket can be booked as Express now (Express is on and every category in it allows it).
+  final bool expressAvailable;
   final num totalPaise;
 
   /// How much more of clothes (items total before any coupon) makes travel free. Null when travel is already free or there is no threshold.

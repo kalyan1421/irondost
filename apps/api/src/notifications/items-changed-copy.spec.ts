@@ -46,6 +46,12 @@ describe('itemsChangedCopy', () => {
     expect(copy.body).toContain('Travel is now free');
   });
 
+  it('says the new total of an Express order includes the Express charge', () => {
+    const copy = itemsChangedCopy({ ...base, expressFeePaise: 6000 })!;
+    expect(copy.body).toContain('includes the ₹60 Express charge');
+    expect(itemsChangedCopy({ ...base, expressFeePaise: 0 })!.body).not.toContain('Express');
+  });
+
   it('does not mention travel when the charge did not move', () => {
     const copy = itemsChangedCopy({ ...base, previousTravelChargePaise: 3000, travelChargePaise: 3000 })!;
     expect(copy.body).not.toContain('ravel');

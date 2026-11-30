@@ -29,7 +29,7 @@ import type { ReferralError } from '../referrals/referral-codes.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { reservePickupWindow } from '../scheduling/pickup-capacity.js';
 import { checkDelivery, checkPickup, deliveryOptions, SCHEDULE_ERROR_MESSAGES, type SlotOption } from '../scheduling/schedule-rules.js';
-import { turnaroundForItems } from '../scheduling/turnaround.js';
+import { categoriesForItems, orderTurnaround, turnaroundForItems, type BasketCategory } from '../scheduling/turnaround.js';
 import { checkServiceArea } from '../settings/service-area.js';
 import { staffAreaOverrideReason } from './staff-area.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -39,6 +39,7 @@ import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER, setCarePhotoBaseUrl } 
 import { canTransition, FINAL_STATUSES, ITEMS_EDITABLE, type ActorKind } from './order-state.js';
 import { keptTravelPaise, refundDueOrderIds } from './refund-due.js';
 import { computeQuote, orderTravelRule, paymentStatusFor, type PricingLine, type PricingPromotion, type Quote } from './pricing.js';
+import { adjustmentExpressFeePaise, EXPRESS_NOT_AVAILABLE_MESSAGE, expressAvailable, expressRuleOf } from './express.js';
 import {
   deliveryChanged,
   pickupChanged,
@@ -159,15 +160,17 @@ export class OrdersService implements OnModuleInit {
 
   // ───────────── Pricing ─────────────
 
-  async quote(customerId: string, items: OrderLineInput[], promoCode?: string, referralCode?: string): Promise<QuoteDto> {
+  async quote(customerId: string, items: OrderLineInput[], promoCode?: string, referralCode?: string, express = false): Promise<QuoteDto> {
     const customer = await this.activeCustomer(customerId);
     const referral = await this.checkReferral(customer, referralCode);
-    const { quote, promoError, referralApplied } = await this.buildQuote(customerId, items, promoCode, undefined, referral.match?.promotion);
+    const { quote, promoError, referralApplied, expressAvailable } = await this.buildQuote(customerId, items, promoCode, undefined, referral.match?.promotion, { express });
     return {
       lines: quote.lines,
       subtotalPaise: quote.subtotalPaise,
       discountPaise: quote.discountPaise,
       deliveryFeePaise: quote.deliveryFeePaise,
+      expressFeePaise: quote.expressFeePaise,
+      expressAvailable,
       freeTravelShortfallPaise: quote.freeTravelShortfallPaise,
       totalPaise: quote.totalPaise,
       promoCode: quote.appliedPromotion?.code ?? null,
@@ -217,8 +220,14 @@ export class OrdersService implements OnModuleInit {
     known?: BusinessSettings,
     /** The friend's first-order discount from a usable referral code. A typed promo code replaces it (one discount per order). */
     referralPromotion?: PricingPromotion | null,
-  ): Promise<{ quote: Quote; promoError: PromoError | null; referralApplied: boolean }> {
+    /** Price the basket as Express (refused with EXPRESS_NOT_AVAILABLE when it cannot be), and the basket's categories if already read. */
+    opts: { express?: boolean; categories?: BasketCategory[] } = {},
+  ): Promise<{ quote: Quote; promoError: PromoError | null; referralApplied: boolean; expressAvailable: boolean }> {
     const [lines, settings] = await Promise.all([this.pricingLines(items), known ?? this.settings.get()]);
+    // Whether this basket could be Express is only worth a lookup while Express is switched on.
+    const categories = opts.categories ?? (settings.expressEnabled ? await categoriesForItems(this.prisma, items.map((i) => i.catalogItemId)) : []);
+    const canExpress = expressAvailable(settings, categories);
+    if (opts.express && !canExpress) throw AppError.badRequest('EXPRESS_NOT_AVAILABLE', EXPRESS_NOT_AVAILABLE_MESSAGE);
 
     let promotion: PricingPromotion | null = null;
     let promoError: PromoError | null = null;
@@ -243,10 +252,10 @@ export class OrdersService implements OnModuleInit {
     }
 
     const useReferral = !promoCode && referralPromotion ? referralPromotion : null;
-    const quote = computeQuote(lines, settings, promotion ?? useReferral);
+    const quote = computeQuote(lines, settings, promotion ?? useReferral, opts.express ? expressRuleOf(settings) : null);
     if (promotion && !quote.appliedPromotion) promoError = 'PROMO_MIN_ORDER';
     const referralApplied = useReferral !== null && quote.appliedPromotion?.id === useReferral.id;
-    return { quote, promoError, referralApplied };
+    return { quote, promoError, referralApplied, expressAvailable: canExpress };
   }
 
   private async activeCustomer(customerId: string): Promise<User> {
@@ -285,8 +294,13 @@ export class OrdersService implements OnModuleInit {
     const carePhotoIds = await this.ownCarePhotos(customerId, source, dto.carePhotoUrls ?? []);
 
     const settings = await this.settings.get();
-    // Delivery follows the slowest service in the basket (ironing 20 h, laundry 48 h, dry cleaning 72 h, as staff set them).
-    const turnaroundHours = await turnaroundForItems(this.prisma, dto.items.map((i) => i.catalogItemId), settings.minTurnaroundHours);
+    const express = dto.express === true;
+    const categories = await categoriesForItems(this.prisma, dto.items.map((i) => i.catalogItemId));
+    // Express only when it is switched on and every service in the basket allows it (never dry cleaning or home items).
+    if (express && !expressAvailable(settings, categories)) throw AppError.badRequest('EXPRESS_NOT_AVAILABLE', EXPRESS_NOT_AVAILABLE_MESSAGE);
+    // Delivery follows the slowest service in the basket (ironing 24 h, laundry 48 h, dry cleaning 96 h, as staff set them),
+    // or the Express hours on an Express order.
+    const turnaroundHours = express ? settings.expressTurnaroundHours : orderTurnaround(categories, settings.minTurnaroundHours);
     const scheduleError =
       checkPickup(dto.pickupDate, dto.pickupSlot, this.clock.now(), settings) ??
       checkDelivery(dto.pickupDate, dto.pickupSlot, dto.deliveryDate, dto.deliverySlot, settings, turnaroundHours);
@@ -316,7 +330,7 @@ export class OrdersService implements OnModuleInit {
     // A usable friend's code gives the first-order discount (unless a typed promo code replaces it) and is recorded either way.
     // An unusable one is simply dropped: it never blocks the order.
     const referral = await this.checkReferral(customer, dto.referralCode);
-    const { quote, promoError } = await this.buildQuote(customerId, dto.items, dto.promoCode, settings, referral.match?.promotion);
+    const { quote, promoError } = await this.buildQuote(customerId, dto.items, dto.promoCode, settings, referral.match?.promotion, { express, categories });
     if (dto.promoCode && promoError) {
       throw AppError.badRequest('PROMO_INVALID', 'This promo code cannot be applied', { promoError });
     }
@@ -373,6 +387,8 @@ export class OrdersService implements OnModuleInit {
           subtotalPaise: quote.subtotalPaise,
           discountPaise: quote.discountPaise,
           deliveryFeePaise: quote.deliveryFeePaise,
+          isExpress: express,
+          expressFeePaise: quote.expressFeePaise,
           // The rule this order was booked under: later settings changes never alter it, and item edits re-check against it.
           travelChargePaiseRule: settings.deliveryFeePaise,
           travelFreeFromPaiseRule: settings.freeDeliveryAbovePaise,
@@ -693,6 +709,7 @@ export class OrdersService implements OnModuleInit {
       ...(q.customerId ? { customerId: q.customerId } : {}),
       ...(q.driverId ? { OR: [{ pickupDriverId: q.driverId }, { deliveryDriverId: q.driverId }] } : {}),
       ...(q.dispatchFailed ? { dispatchFailedAt: { not: null } } : {}),
+      ...(q.express ? { isExpress: true } : {}),
       ...(q.pickupFrom || q.pickupTo
         ? {
             pickupDate: {
@@ -935,10 +952,14 @@ export class OrdersService implements OnModuleInit {
     // The travel charge is re-checked on the new items total under the rule the order was booked with, in both directions:
     // reaching the free-from amount removes it, falling under adds it. Orders booked before the rule keep their stored fee.
     const rule = orderTravelRule(order);
+    // An Express order stays Express and its charge follows the new subtotal under today's Express settings. That holds even
+    // when the new items include a service that is not Express-allowed (e.g. dry cleaning handed over at pickup): the order
+    // was booked with the Express promise, so changing the items never silently drops it. Staff can cancel and rebook instead.
+    const express = order.isExpress ? expressRuleOf(await this.settings.get()) : null;
     const priced = computeQuote([...quantities].map(([id, quantity]) => {
       const item = existing.get(id) ?? current.get(id)!;
       return { catalogItemId: id, name: item.name, unit: item.unit, unitPricePaise: item.unitPricePaise, quantity };
-    }), { minOrderPaise: 0, deliveryFeePaise: rule.chargePaise, freeDeliveryAbovePaise: rule.freeFromPaise }, order.promotion);
+    }), { minOrderPaise: 0, deliveryFeePaise: rule.chargePaise, freeDeliveryAbovePaise: rule.freeFromPaise }, order.promotion, express);
     return { order, priced };
   }
 
@@ -947,15 +968,17 @@ export class OrdersService implements OnModuleInit {
     return { revision: order.revision, oldTotalPaise: order.totalPaise, newTotalPaise: priced.totalPaise,
       subtotalPaise: priced.subtotalPaise, discountPaise: priced.discountPaise, deliveryFeePaise: priced.deliveryFeePaise,
       oldDeliveryFeePaise: order.deliveryFeePaise,
+      expressFeePaise: priced.expressFeePaise, oldExpressFeePaise: order.expressFeePaise,
       lines: priced.lines, requiresApproval: priced.totalPaise > order.totalPaise };
   }
 
-  private async writeItemLines(tx: Tx, order: Pick<Order, 'id' | 'status' | 'turnaroundHours'>, lines: PricingLine[], actor: TransitionActor, note: string) {
+  private async writeItemLines(tx: Tx, order: Pick<Order, 'id' | 'status' | 'turnaroundHours' | 'isExpress'>, lines: PricingLine[], actor: TransitionActor, note: string) {
     await tx.orderItem.deleteMany({ where: { orderId: order.id } });
     await tx.orderItem.createMany({ data: lines.map((l) => ({ orderId: order.id, ...l, lineTotalPaise: l.unitPricePaise * l.quantity })) });
-    // The turnaround follows the new items. Orders booked before 2.2 keep the global rule. The booked delivery is not moved:
-    // if it is now too soon, staff see deliveryTooSoon on the order and move it themselves.
-    if (order.turnaroundHours != null) {
+    // The turnaround follows the new items. Orders booked before 2.2 keep the global rule, and an Express order keeps its
+    // Express hours (it stays Express). The booked delivery is not moved: if it is now too soon, staff see deliveryTooSoon
+    // on the order and move it themselves.
+    if (order.turnaroundHours != null && !order.isExpress) {
       const settings = await this.settings.get();
       const turnaroundHours = await turnaroundForItems(tx, lines.map((l) => l.catalogItemId), settings.minTurnaroundHours);
       if (turnaroundHours !== order.turnaroundHours) await tx.order.update({ where: { id: order.id }, data: { turnaroundHours } });
@@ -973,7 +996,8 @@ export class OrdersService implements OnModuleInit {
       // Updating the revision locks the row. A second editor cannot replace the same accepted revision.
       const changed = await tx.order.updateMany({ where: { id: orderId, revision: order.revision, status: order.status,
         paidPaise: order.paidPaise, refundedPaise: order.refundedPaise }, data: { revision: { increment: 1 },
-        ...(!increase ? { subtotalPaise: priced.subtotalPaise, discountPaise: priced.discountPaise, deliveryFeePaise: priced.deliveryFeePaise, totalPaise: priced.totalPaise,
+        ...(!increase ? { subtotalPaise: priced.subtotalPaise, discountPaise: priced.discountPaise, deliveryFeePaise: priced.deliveryFeePaise,
+          expressFeePaise: priced.expressFeePaise, totalPaise: priced.totalPaise,
           paymentStatus: paymentStatusFor(priced.totalPaise, order.paidPaise, order.refundedPaise) } : {}) } });
       if (changed.count !== 1) throw AppError.conflict('ORDER_CHANGED', 'This order changed. Refresh and compare your draft before saving.');
       if (await tx.orderAdjustment.findFirst({ where: { orderId, status: 'PENDING_CUSTOMER' } })) {
@@ -1002,7 +1026,8 @@ export class OrdersService implements OnModuleInit {
     } else {
       this.events.emit(Events.OrderUpdated, { ...orderRef(result.updated), reason: 'items_changed', previousTotalPaise: order.totalPaise,
         totalPaise: result.updated.totalPaise, paidPaise: result.updated.paidPaise, refundedPaise: result.updated.refundedPaise, actorRole: actor.role,
-        previousTravelChargePaise: order.deliveryFeePaise, travelChargePaise: result.updated.deliveryFeePaise } satisfies OrderUpdatedEvent);
+        previousTravelChargePaise: order.deliveryFeePaise, travelChargePaise: result.updated.deliveryFeePaise,
+        expressFeePaise: result.updated.expressFeePaise } satisfies OrderUpdatedEvent);
     }
     this.events.emit(Events.OrderUpdated, { ...orderRef(result.updated), reason: 'details_changed' } satisfies OrderUpdatedEvent);
     return result.updated;
@@ -1028,7 +1053,8 @@ export class OrdersService implements OnModuleInit {
       if (decided.count !== 1) throw AppError.conflict('ADJUSTMENT_DECIDED', 'This price request has already been decided.');
       if (approve) {
         await tx.order.update({ where: { id: orderId }, data: { subtotalPaise: adjustment.subtotalPaise, discountPaise: adjustment.discountPaise,
-          deliveryFeePaise: adjustment.deliveryFeePaise, totalPaise: adjustment.newTotalPaise, revision: { increment: 1 },
+          deliveryFeePaise: adjustment.deliveryFeePaise, expressFeePaise: order.isExpress ? adjustmentExpressFeePaise(adjustment) : 0,
+          totalPaise: adjustment.newTotalPaise, revision: { increment: 1 },
           paymentStatus: paymentStatusFor(adjustment.newTotalPaise, order.paidPaise, order.refundedPaise) } });
         await this.writeItemLines(tx, order, adjustment.itemsAfter as unknown as PricingLine[], actorFor(customer, 'CUSTOMER'), `Customer approved the new total: ${adjustment.reason}`);
       } else {
@@ -1103,6 +1129,7 @@ export function placeRequestHash(dto: PlaceOrderDto): string {
     ...(careNoteOf(dto) ? { careNote: careNoteOf(dto) } : {}),
     ...(dto.carePhotoUrls?.length ? { carePhotoUrls: dto.carePhotoUrls } : {}),
     ...(dto.referralCode ? { referralCode: dto.referralCode } : {}),
+    ...(dto.express ? { express: true } : {}),
   };
   return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
 }

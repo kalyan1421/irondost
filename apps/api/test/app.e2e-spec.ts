@@ -3515,6 +3515,149 @@ describe('Laundry API (e2e)', () => {
       });
     });
 
+    describe('Express (next day)', () => {
+      const firstOpen = (body: { date: string; slot: string; available: boolean }[]) => body.find((o) => o.available);
+      let washId: string;
+      let dryId: string;
+      let washItem: string;
+      let dryItem: string;
+      const slots = (categoryIds: string, express?: boolean) =>
+        http.get('/v1/schedule/delivery-slots').query({ pickupDate: tomorrow, pickupSlot: 'MORNING', days: 5, categoryIds, ...(express === undefined ? {} : { express }) });
+
+      beforeAll(async () => {
+        const wash = await http.post('/v1/admin/catalog/categories').set(superAdmin).send({ name: 'Wash Express', slug: 'wash-express', turnaroundHours: 48, expressAllowed: true }).expect(201);
+        const dry = await http.post('/v1/admin/catalog/categories').set(superAdmin).send({ name: 'Dry Express', slug: 'dry-express', turnaroundHours: 96 }).expect(201);
+        expect(wash.body.expressAllowed).toBe(true);
+        expect(dry.body.expressAllowed).toBe(false);
+        washId = wash.body.id;
+        dryId = dry.body.id;
+        washItem = (await http.post('/v1/admin/catalog/items').set(superAdmin).send({ categoryId: washId, name: 'Shirt wash', pricePaise: 10_000 }).expect(201)).body.id;
+        dryItem = (await http.post('/v1/admin/catalog/items').set(superAdmin).send({ categoryId: dryId, name: 'Suit dry clean', pricePaise: 30_000 }).expect(201)).body.id;
+      });
+
+      afterAll(async () => {
+        await http.patch('/v1/admin/settings').set(superAdmin).send({ expressEnabled: false }).expect(200);
+      });
+
+      it('is off until staff switch it on, and refuses Express while off', async () => {
+        const config = (await http.get('/v1/config').expect(200)).body;
+        expect(config).toMatchObject({ expressEnabled: false, expressTurnaroundHours: 24, expressSurchargePercent: 50, expressMinFeePaise: 3000 });
+        expect((await slots(washId, true).expect(400)).body.code).toBe('EXPRESS_NOT_AVAILABLE');
+        const c = await customer('Express too early');
+        const refused = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(washItem, 1), { express: true })).expect(400);
+        expect(refused.body.code).toBe('EXPRESS_NOT_AVAILABLE');
+        const quote = await http.post('/v1/orders/quote').set(c.auth).send({ items: basket(washItem, 1) }).expect(200);
+        expect(quote.body).toMatchObject({ expressAvailable: false, expressFeePaise: 0, totalPaise: 10_000 });
+      });
+
+      it('lets only a super admin change the Express settings, within bounds', async () => {
+        await http.patch('/v1/admin/settings').set(admin).send({ expressEnabled: true }).expect(403);
+        await http.patch('/v1/admin/settings').set(superAdmin).send({ expressTurnaroundHours: 0 }).expect(400);
+        await http.patch('/v1/admin/settings').set(superAdmin).send({ expressSurchargePercent: 301 }).expect(400);
+        await http.patch('/v1/admin/settings').set(superAdmin).send({ expressMinFeePaise: -1 }).expect(400);
+        const saved = await http.patch('/v1/admin/settings').set(superAdmin)
+          .send({ expressEnabled: true, expressTurnaroundHours: 24, expressSurchargePercent: 50, expressMinFeePaise: 3000 }).expect(200);
+        expect(saved.body).toMatchObject({ expressEnabled: true, expressTurnaroundHours: 24, expressSurchargePercent: 50, expressMinFeePaise: 3000 });
+        expect((await http.get('/v1/config').expect(200)).body.expressEnabled).toBe(true);
+        const catalog = (await http.get('/v1/catalog').expect(200)).body as { id: string; expressAllowed: boolean }[];
+        expect(catalog.find((c) => c.id === washId)?.expressAllowed).toBe(true);
+        expect(catalog.find((c) => c.id === dryId)?.expressAllowed).toBe(false);
+      });
+
+      it('opens delivery windows the Express hours after pickup, only for an Express-allowed basket', async () => {
+        // Pickup 07:00: standard wash (48 h) is two days later 07:00; Express (24 h) is the next morning.
+        expect(firstOpen((await slots(washId).expect(200)).body)).toMatchObject({ date: addDays(tomorrow, 2), slot: 'MORNING' });
+        expect(firstOpen((await slots(washId, false).expect(200)).body)).toMatchObject({ date: addDays(tomorrow, 2), slot: 'MORNING' });
+        expect(firstOpen((await slots(washId, true).expect(200)).body)).toMatchObject({ date: addDays(tomorrow, 1), slot: 'MORNING' });
+        expect((await slots(`${washId},${dryId}`, true).expect(400)).body.code).toBe('EXPRESS_NOT_AVAILABLE');
+        expect((await http.get('/v1/schedule/delivery-slots').query({ pickupDate: tomorrow, pickupSlot: 'MORNING', express: true }).expect(400)).body.code).toBe('EXPRESS_NOT_AVAILABLE');
+      });
+
+      it('quotes the Express charge: half the items, at least ₹30, on top of the coupon-free subtotal', async () => {
+        const c = await customer('Express quote');
+        const quote = (body: object) => http.post('/v1/orders/quote').set(c.auth).send(body);
+        expect((await quote({ items: basket(washItem, 2), express: true }).expect(200)).body).toMatchObject({
+          subtotalPaise: 20_000, expressFeePaise: 10_000, totalPaise: 30_000, expressAvailable: true, canPlaceOrder: true,
+        });
+        await http.patch(`/v1/admin/catalog/items/${washItem}`).set(superAdmin).send({ pricePaise: 4000 }).expect(200);
+        try {
+          expect((await quote({ items: basket(washItem, 1), express: true }).expect(200)).body).toMatchObject({ expressFeePaise: 3000, totalPaise: 7000 });
+        } finally {
+          await http.patch(`/v1/admin/catalog/items/${washItem}`).set(superAdmin).send({ pricePaise: 10_000 }).expect(200);
+        }
+        expect((await quote({ items: basket(washItem, 2) }).expect(200)).body).toMatchObject({ expressFeePaise: 0, totalPaise: 20_000, expressAvailable: true });
+        expect((await quote({ items: [...basket(washItem, 1), ...basket(dryItem, 1)] }).expect(200)).body.expressAvailable).toBe(false);
+        expect((await quote({ items: [...basket(washItem, 1), ...basket(dryItem, 1)], express: true }).expect(400)).body.code).toBe('EXPRESS_NOT_AVAILABLE');
+      });
+
+      it('books an Express order for the next day with the charge on the bill; admin can list Express orders', async () => {
+        const c = await customer('Express booking');
+        const nextDay = { deliveryDate: addDays(tomorrow, 1), deliverySlot: 'EVENING' };
+        const standard = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(washItem, 2), nextDay)).expect(400);
+        expect(standard.body.code).toBe('DELIVERY_TOO_SOON');
+        const mixed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, [...basket(washItem, 1), ...basket(dryItem, 1)], { ...nextDay, express: true })).expect(400);
+        expect(mixed.body.code).toBe('EXPRESS_NOT_AVAILABLE');
+
+        const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(washItem, 2), { ...nextDay, express: true })).expect(201);
+        expect(placed.body).toMatchObject({ isExpress: true, expressFeePaise: 10_000, subtotalPaise: 20_000, totalPaise: 30_000, amountDuePaise: 30_000, turnaroundHours: 24 });
+        const plain = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(washItem, 2))).expect(201);
+        expect(plain.body).toMatchObject({ isExpress: false, expressFeePaise: 0, totalPaise: 20_000, turnaroundHours: 48 });
+
+        const listed = await http.get('/v1/admin/orders').set(admin).query({ express: true, customerId: c.id }).expect(200);
+        expect(listed.body.items.map((o: { id: string }) => o.id)).toEqual([placed.body.id]);
+        const all = await http.get('/v1/admin/orders').set(admin).query({ customerId: c.id }).expect(200);
+        expect(all.body.total).toBe(2);
+
+        // Moving it keeps the Express hours: the next day after the new pickup is fine.
+        const moved = await http.get(`/v1/orders/${placed.body.id}/delivery-slots`).set(c.auth).query({ pickupDate: addDays(tomorrow, 1), pickupSlot: 'MORNING', days: 3 }).expect(200);
+        expect(firstOpen(moved.body)).toMatchObject({ date: addDays(tomorrow, 2), slot: 'MORNING' });
+        const rescheduled = await http.post(`/v1/orders/${placed.body.id}/reschedule`).set(c.auth)
+          .send({ pickupDate: addDays(tomorrow, 1), pickupSlot: 'MORNING', deliveryDate: addDays(tomorrow, 2), deliverySlot: 'EVENING' }).expect(200);
+        expect(rescheduled.body).toMatchObject({ isExpress: true, turnaroundHours: 24, totalPaise: 30_000 });
+      });
+
+      it('recomputes the Express charge when items change and keeps the order Express, even with dry cleaning added', async () => {
+        const c = await customer('Express recount');
+        const placed = (await http.post('/v1/orders').set(c.auth)
+          .send(booking(c.addressId, basket(washItem, 2), { deliveryDate: addDays(tomorrow, 1), deliverySlot: 'EVENING', express: true })).expect(201)).body;
+        const path = `/v1/admin/orders/${placed.id}`;
+
+        // Fewer clothes: the charge follows the new subtotal at once.
+        const fewer = await http.put(`${path}/items`).set(admin).send({ items: basket(washItem, 1) }).expect(200);
+        expect(fewer.body).toMatchObject({ isExpress: true, subtotalPaise: 10_000, expressFeePaise: 5000, totalPaise: 15_000, turnaroundHours: 24 });
+
+        // Dry cleaning handed over at pickup: still Express, charge on the new subtotal, the customer approves the rise.
+        const items = [...basket(washItem, 1), ...basket(dryItem, 1)];
+        const preview = await http.post(`${path}/items/quote`).set(admin).send({ items }).expect(200);
+        expect(preview.body).toMatchObject({ subtotalPaise: 40_000, expressFeePaise: 20_000, oldExpressFeePaise: 5000, newTotalPaise: 60_000, requiresApproval: true });
+        const requested = await http.put(`${path}/items`).set(admin).send({ items }).expect(200);
+        const request = requested.body.adjustments[0];
+        expect(request).toMatchObject({ status: 'PENDING_CUSTOMER', newTotalPaise: 60_000, expressFeePaise: 20_000 });
+        expect(requested.body).toMatchObject({ expressFeePaise: 5000, totalPaise: 15_000 }); // unchanged until approved
+        const approved = await http.post(`/v1/orders/${placed.id}/adjustments/${request.id}/approve`).set(c.auth).expect(200);
+        expect(approved.body).toMatchObject({ isExpress: true, subtotalPaise: 40_000, expressFeePaise: 20_000, totalPaise: 60_000, turnaroundHours: 24 });
+        const row = await prisma.order.findUniqueOrThrow({ where: { id: placed.id } });
+        expect(row.totalPaise).toBe(row.subtotalPaise - row.discountPaise + row.deliveryFeePaise + row.expressFeePaise);
+      });
+
+      it('refunds the Express charge with everything else when a paid Express order is cancelled', async () => {
+        const c = await customer('Express cancel');
+        const placed = (await http.post('/v1/orders').set(c.auth)
+          .send(booking(c.addressId, basket(washItem, 1), { deliveryDate: addDays(tomorrow, 1), deliverySlot: 'EVENING', express: true })).expect(201)).body;
+        expect(placed).toMatchObject({ expressFeePaise: 5000, totalPaise: 15_000 });
+        await prisma.order.update({ where: { id: placed.id }, data: { paidPaise: 15_000, paymentStatus: 'PAID' } });
+        const cancelled = await http.post(`/v1/admin/orders/${placed.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Customer away' }).expect(200);
+        expect(cancelled.body).toMatchObject({ status: 'CANCELLED', refundablePaise: 15_000 });
+      });
+
+      it('lets staff switch Express on for a category', async () => {
+        const updated = await http.patch(`/v1/admin/catalog/categories/${dryId}`).set(superAdmin).send({ expressAllowed: true }).expect(200);
+        expect(updated.body.expressAllowed).toBe(true);
+        expect((await slots(`${washId},${dryId}`, true).expect(200)).body.length).toBeGreaterThan(0);
+        await http.patch(`/v1/admin/catalog/categories/${dryId}`).set(superAdmin).send({ expressAllowed: false }).expect(200);
+      });
+    });
+
     describe('referral', () => {
       let referrer: Awaited<ReturnType<typeof customer>>;
       let friend: Awaited<ReturnType<typeof customer>>;

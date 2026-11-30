@@ -51,6 +51,7 @@ export function CategoryDialog({
   const [slugEdited, setSlugEdited] = useState(editing);
   const [sortOrder, setSortOrder] = useState(String(category?.sortOrder ?? nextSortOrder));
   const [isActive, setIsActive] = useState(category?.isActive ?? true);
+  const [expressAllowed, setExpressAllowed] = useState(category?.expressAllowed ?? false);
   const [imageUrl, setImageUrl] = useState(category?.imageUrl ?? "");
   const [turnaround, setTurnaround] = useState(category?.customTurnaroundHours != null ? String(category.customTurnaroundHours) : "");
   const [submitted, setSubmitted] = useState(false);
@@ -77,7 +78,7 @@ export function CategoryDialog({
 
   const save = useApiMutation(
     () => {
-      const body = { name: trimmed, slug, sortOrder: sort ?? 0, isActive, imageUrl: imageUrl.trim() || null, turnaroundHours: hours };
+      const body = { name: trimmed, slug, sortOrder: sort ?? 0, isActive, imageUrl: imageUrl.trim() || null, turnaroundHours: hours, expressAllowed };
       const call = category
         ? api.PATCH("/v1/admin/catalog/categories/{id}", { params: { path: { id: category.id } }, body })
         : api.POST("/v1/admin/catalog/categories", { body });
@@ -180,6 +181,16 @@ export function CategoryDialog({
               <p className="text-xs text-muted-foreground">When off, the category and all its items are hidden from the app.</p>
             </div>
             <Switch id="category-active" checked={isActive} onCheckedChange={setIsActive} />
+          </div>
+          <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
+            <div className="grid gap-0.5">
+              <Label htmlFor="category-express">Express allowed</Label>
+              <p className="text-xs text-muted-foreground">
+                Customers can book this service as Express (back the next day, for an extra charge). Turn on for laundry and
+                ironing only, never for dry cleaning or home items. A basket can be Express only when every service in it allows it.
+              </p>
+            </div>
+            <Switch id="category-express" checked={expressAllowed} onCheckedChange={setExpressAllowed} />
           </div>
         </form>
         <DialogFooter>

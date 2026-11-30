@@ -310,6 +310,8 @@ model CatalogCategory {
   isActive        Boolean  @default(true) @map("is_active")
   /// Hours from pickup to the earliest delivery for this service (CHECK 1..168). Null = BusinessSettings.minTurnaroundHours.
   turnaroundHours Int?     @map("turnaround_hours")
+  /// This service can be done Express (laundry, ironing). A basket can be Express only when every category in it allows it.
+  expressAllowed  Boolean  @default(false) @map("express_allowed")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
@@ -423,6 +425,11 @@ model Order {
   travelFreeFromPaiseRule Int?          @map("travel_free_from_paise_rule")
   /// Set when staff cancelled after the partner had already travelled: the travel charge (deliveryFeePaise) is kept, not refunded.
   travelChargeKept        Boolean       @default(false) @map("travel_charge_kept")
+  /// Express (next-day) order: turnaroundHours is the Express hours and expressFeePaise is part of the total.
+  isExpress               Boolean       @default(false) @map("is_express")
+  /// The Express charge: max(minimum, percent of subtotalPaise), recomputed when items change. 0 when not Express. CHECK >= 0.
+  expressFeePaise         Int           @default(0) @map("express_fee_paise")
+  /// subtotalPaise - discountPaise + deliveryFeePaise + expressFeePaise.
   totalPaise              Int           @map("total_paise")
   paidPaise               Int           @default(0) @map("paid_paise")
   /// Sum of PENDING and PROCESSED refunds (never more than paidPaise; CHECK in migration).
@@ -457,7 +464,8 @@ model Order {
 
   /// The friend's referral code this order was booked with (the customer's first order). Null otherwise.
   referralCode    String?   @map("referral_code")
-  /// Turnaround the order was booked under: max over its categories. Recomputed when items change. Null on older orders.
+  /// Turnaround the order was booked under: max over its categories, or the Express hours on an Express order. Recomputed
+  /// when items change (an Express order keeps its Express hours). Null on older orders.
   turnaroundHours Int?      @map("turnaround_hours")
   /// Pieces counted at pickup (intake receipt), with an optional note. CHECK >= 0.
   intakeCount     Int?      @map("intake_count")
@@ -702,6 +710,14 @@ model BusinessSettings {
   servicePincodes             String[] @default([]) @map("service_pincodes")
   /// Pickups one window (a pickup date and slot) can hold: orders in PENDING or PICKUP_ASSIGNED count. Null = no cap. CHECK > 0 in migration.
   pickupCapacityPerSlot       Int?     @default(8) @map("pickup_capacity_per_slot")
+  /// Express (next-day) service. Off until app 2.3 is in the stores; old apps never send `express`.
+  expressEnabled              Boolean  @default(false) @map("express_enabled")
+  /// Hours from pickup to the earliest delivery of an Express order (CHECK 1..168).
+  expressTurnaroundHours      Int      @default(24) @map("express_turnaround_hours")
+  /// The Express charge: this percent of the items subtotal before any coupon (CHECK 0..300) ...
+  expressSurchargePercent     Int      @default(50) @map("express_surcharge_percent")
+  /// ... and never less than this many paise (CHECK >= 0).
+  expressMinFeePaise          Int      @default(3000) @map("express_min_fee_paise")
   updatedAt                   DateTime @updatedAt @map("updated_at")
 
   @@map("business_settings")

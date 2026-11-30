@@ -23,6 +23,10 @@ PublicConfigDto _config({int hours = 20}) => PublicConfigDto(
   freeDeliveryAbovePaise: null,
   minTurnaroundHours: hours,
   maxAdvanceDays: 30,
+  expressEnabled: false,
+  expressTurnaroundHours: 24,
+  expressSurchargePercent: 50,
+  expressMinFeePaise: 3000,
   slots: const [],
 );
 
@@ -101,10 +105,10 @@ void main() {
       await tester.tap(find.text('How it works'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Pickup and count'), findsOneWidget);
+      expect(find.text('Pickup at your door'), findsOneWidget);
       expect(
         find.text(
-          'Your partner collects your clothes and counts them. The bill follows that count.',
+          'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.',
         ),
         findsOneWidget,
       );
@@ -199,7 +203,7 @@ void main() {
       expect(router.state.matchedLocation, '/legal/terms');
       expect(find.text('LEGAL PAGE'), findsOneWidget);
       expect(
-        find.text('Pickup and count'),
+        find.text('Pickup at your door'),
         findsNothing,
         reason: 'the sheet is closed',
       );
@@ -268,7 +272,7 @@ void main() {
     await tester.tap(find.text('How it works'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pickup and count'), findsOneWidget);
+    expect(find.text('Pickup at your door'), findsOneWidget);
     expect(find.text('Looking after your clothes'), findsOneWidget);
   });
 }

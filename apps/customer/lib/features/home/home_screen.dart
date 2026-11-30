@@ -92,7 +92,9 @@ class HomeScreen extends ConsumerWidget {
             title: Semantics(
               button: true,
               label: context.l10n.homeScreenAddressSemantics(
-                address == null ? '' : addressLabelText(context.l10n, address.label),
+                address == null
+                    ? ''
+                    : addressLabelText(context.l10n, address.label),
               ),
               excludeSemantics: true,
               child: InkWell(
@@ -118,7 +120,10 @@ class HomeScreen extends ConsumerWidget {
                               address == null
                                   ? context.l10n.homeScreenAddAddress
                                   : [
-                                      addressLabelText(context.l10n, address.label),
+                                      addressLabelText(
+                                        context.l10n,
+                                        address.label,
+                                      ),
                                       if (_area(address) != null)
                                         _area(address)!,
                                     ].join(' · '),
@@ -821,7 +826,32 @@ String? _serviceFor(List<CatalogCategoryDto> categories, String key) {
   return null;
 }
 
-/// The four service tiles: Laundry, Saree, Ironing and Carpets, each opening that service's price list.
+/// The service a Home tile opens: the category with [slug], else the first whose slug or name contains [key].
+CatalogCategoryDto? _category(
+  List<CatalogCategoryDto> categories,
+  String slug,
+  String key,
+) =>
+    categories.where((c) => c.slug == slug).firstOrNull ??
+    categories
+        .where((c) => '${c.slug} ${c.name}'.toLowerCase().contains(key))
+        .firstOrNull;
+
+/// The cheapest item in [category], or null.
+CatalogItemDto? _cheapestIn(CatalogCategoryDto? category) {
+  final items = [...?category?.items]
+    ..sort((a, b) => a.effectivePricePaise.compareTo(b.effectivePricePaise));
+  return items.firstOrNull;
+}
+
+/// Whole days a service takes, from its turnaround in hours (at least 1).
+int _days(CatalogCategoryDto? category) {
+  final hours = category?.turnaroundHours.toInt() ?? 24;
+  return hours <= 24 ? 1 : (hours / 24).round();
+}
+
+/// The Home service tiles. Wash & Fold and Dry Cleaning lead (the two biggest tiles, from 30 November 2026);
+/// Wash & Iron and Ironing sit under them, and a wide tile below opens blankets, quilts and curtains.
 class _ServiceTiles extends ConsumerWidget {
   const _ServiceTiles();
 
@@ -830,83 +860,110 @@ class _ServiceTiles extends ConsumerWidget {
     final categories =
         ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[];
     final hasOffer = ref.watch(promotionsProvider).value?.isNotEmpty ?? false;
-    final laundry = laundryCategoryOf(categories);
-    final laundryShirt = _shirtIn(laundry);
-    final shirt = _ironingShirt(categories);
+    final washFold = _category(categories, 'wash-and-fold', 'fold');
+    final dryClean = categories
+        .where((c) => mentionsDryCleaning('${c.slug} ${c.name}'))
+        .firstOrNull;
+    final washIron = _category(categories, 'wash-and-iron', 'wash');
+    final ironing = _category(categories, 'ironing', 'iron');
+    final home = _category(categories, 'home-and-bulky', 'home');
     final l = context.l10n;
 
-    void open(String key) =>
-        startBooking(context, ref, service: _serviceFor(categories, key));
+    String? priced(CatalogItemDto? item, String Function(String) label) =>
+        item == null ? null : label(rupees(item.effectivePricePaise));
+    void open(CatalogCategoryDto? c, String key) => startBooking(
+      context,
+      ref,
+      service: c?.slug ?? _serviceFor(categories, key),
+    );
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Laundry, the main service: the biggest tile, first.
-              _Tile(
-                art: ServiceArt.laundry,
-                eyebrow: hasOffer
-                    ? l.homeScreenOffersOn
-                    : l.homeScreenOwnMachines,
-                title: l.homeScreenLaundry,
-                detail: laundryShirt == null
-                    ? l.homeScreenWashIronFold
-                    : l.homeScreenAPiece(
-                        rupees(laundryShirt.effectivePricePaise),
-                      ),
-                minHeight: 186,
-                artSize: 100,
-                onTap: () => startBooking(
-                  context,
-                  ref,
-                  service: laundry?.slug ?? _serviceFor(categories, 'wash'),
-                ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Tile(
+                    art: ServiceArt.washFold,
+                    render: 'assets/services/wash-and-fold-3d.png',
+                    eyebrow: hasOffer
+                        ? l.homeScreenOffersOn
+                        : l.homeScreenBackInDays(_days(washFold)),
+                    title: l.homeScreenWashFold,
+                    detail:
+                        priced(_cheapestIn(washFold), l.homeScreenFromPrice) ??
+                        l.homeScreenWashedFolded,
+                    minHeight: 196,
+                    artSize: 108,
+                    onTap: () => open(washFold, 'fold'),
+                  ),
+                  const SizedBox(height: _innerGap),
+                  _Tile(
+                    art: ServiceArt.laundry,
+                    eyebrow: l.homeScreenWashedIroned,
+                    title: l.homeScreenWashIron,
+                    detail:
+                        priced(_shirtIn(washIron), l.homeScreenShirtPrice) ??
+                        l.homeScreenWashIronFold,
+                    minHeight: 140,
+                    artSize: 84,
+                    onTap: () => open(washIron, 'wash'),
+                  ),
+                ],
               ),
-              const SizedBox(height: _innerGap),
-              _Tile(
-                art: ServiceArt.carpets,
-                eyebrow: l.homeScreenAtYourDoor,
-                title: l.homeScreenCarpets,
-                detail: l.homeScreenDeepClean,
-                minHeight: 144,
-                artSize: 84,
-                onTap: () => open('carpet'),
+            ),
+            const SizedBox(width: _innerGap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Tile(
+                    art: ServiceArt.dryClean,
+                    eyebrow: l.homeScreenSareesSuits,
+                    title: l.homeScreenDryCleaning,
+                    detail:
+                        priced(_shirtIn(dryClean), l.homeScreenShirtPrice) ??
+                        l.homeScreenBackInDays(_days(dryClean)),
+                    minHeight: 196,
+                    artSize: 112,
+                    onTap: () => open(dryClean, 'dry'),
+                  ),
+                  const SizedBox(height: _innerGap),
+                  _Tile(
+                    art: ServiceArt.ironing,
+                    eyebrow: l.homeScreenPressedAndNeat,
+                    title: l.homeScreenIroning,
+                    detail:
+                        priced(_shirtIn(ironing), l.homeScreenShirtPrice) ??
+                        l.homeScreenShirtsTrousers,
+                    minHeight: 140,
+                    artSize: 84,
+                    onTap: () => open(ironing, 'iron'),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(width: _innerGap),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Tile(
-                art: ServiceArt.ironing,
-                eyebrow: l.homeScreenPressedAndNeat,
-                title: l.homeScreenIroning,
-                detail: shirt == null
-                    ? l.homeScreenShirtsTrousers
-                    : l.homeScreenShirtPrice(rupees(shirt.effectivePricePaise)),
-                minHeight: 130,
-                artSize: 96,
-                onTap: () => open('iron'),
-              ),
-              const SizedBox(height: _innerGap),
-              _Tile(
-                art: ServiceArt.saree,
-                eyebrow: l.homeScreenSilkAndCotton,
-                title: l.homeScreenSaree,
-                detail: l.homeScreenPartyWearToo,
-                minHeight: 200,
-                artSize: 110,
-                onTap: () => open('saree'),
-              ),
-            ],
+        if (home != null) ...[
+          const SizedBox(height: _innerGap),
+          _Tile(
+            art: ServiceArt.washFold,
+            render: 'assets/services/home-and-bulky-3d.png',
+            eyebrow: l.homeScreenQuiltsSofa,
+            title: l.homeScreenHomeBulky,
+            detail:
+                priced(_cheapestIn(home), l.homeScreenFromPrice) ??
+                l.homeScreenBackInDays(_days(home)),
+            minHeight: 110,
+            artSize: 92,
+            onTap: () => open(home, 'home'),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -917,6 +974,7 @@ class _ServiceTiles extends ConsumerWidget {
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.art,
+    this.render,
     required this.eyebrow,
     required this.title,
     required this.detail,
@@ -929,6 +987,9 @@ class _Tile extends StatelessWidget {
   static const double _bleed = 10;
 
   final ServiceArt art;
+
+  /// A 3D render to use instead of the one [art] maps to.
+  final String? render;
   final String eyebrow;
   final String title;
   final String detail;
@@ -1001,7 +1062,9 @@ class _Tile extends StatelessWidget {
           Positioned(
             right: -_bleed,
             bottom: -_bleed,
-            child: IgnorePointer(child: _TileArt(art, size: artSize)),
+            child: IgnorePointer(
+              child: _TileArt(art, size: artSize, render: render),
+            ),
           ),
           // The words sit above the picture so they always read.
           Positioned(
@@ -1443,21 +1506,24 @@ class _BrandAvatar extends StatelessWidget {
 
 /// The 3D render for a Home service tile, falling back to the flat [ServiceArt] picture when there is none.
 class _TileArt extends StatelessWidget {
-  const _TileArt(this.art, {required this.size});
+  const _TileArt(this.art, {required this.size, this.render});
 
   final ServiceArt art;
   final double size;
+  final String? render;
 
   static const _renders = {
     ServiceArt.laundry: 'assets/services/wash-and-iron-3d.png',
     ServiceArt.ironing: 'assets/services/ironing-3d.png',
     ServiceArt.saree: 'assets/services/saree-3d.png',
     ServiceArt.carpets: 'assets/services/carpets-3d.png',
+    ServiceArt.dryClean: 'assets/services/dry-cleaning-3d.png',
+    ServiceArt.washFold: 'assets/services/wash-and-fold-3d.png',
   };
 
   @override
   Widget build(BuildContext context) {
-    final render = _renders[art];
+    final render = this.render ?? _renders[art];
     if (render == null) return ServiceArtImage(art, size: size);
     return ExcludeSemantics(
       child: Image.asset(

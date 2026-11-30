@@ -6,9 +6,10 @@ import { formatDate } from "@/lib/posts";
 import { priceList, pricesUpdated, type PriceItem } from "@/lib/prices";
 import { site } from "@/lib/site";
 
-/** Wash & Iron rates come from the rate card (lib/prices.ts). Wash & Fold has no confirmed prices, so none are shown. */
-const washAndIron = priceList.find((c) => c.slug === "wash-and-iron");
-const items = washAndIron?.items ?? [];
+/** Laundry rates come from the rate card (lib/prices.ts): Wash & Iron first, then Wash & Fold (marked in the item name). */
+const items = priceList
+  .filter((c) => c.slug === "wash-and-iron" || c.slug === "wash-and-fold")
+  .flatMap((c) => c.items.map((i) => (c.slug === "wash-and-fold" ? { ...i, name: `${i.name} (Wash & Fold)` } : i)));
 const now = (i: PriceItem) => i.offer ?? i.price;
 const shirt = items.find((i) => i.name.toLowerCase().startsWith("shirt"));
 const rupees = (n: number) => `₹${n}`;
@@ -30,7 +31,7 @@ const covers = [
   },
   {
     name: "Wash & Fold",
-    body: "The same wash for things that do not need pressing, like towels and clothes you wear at home. Washed, dried and folded, with no ironing. Wash & Fold is new and its prices are not on the rate card yet, so ask us before you book.",
+    body: "The same wash for things that do not need pressing, like towels and clothes you wear at home. Washed, dried and folded, with no ironing. It costs less than Wash & Iron: the prices are below.",
   },
 ];
 
@@ -48,15 +49,15 @@ const faqs = [
   },
   {
     q: "How is laundry priced?",
-    a: "Per piece, not by weight. Every price is in the app and you see the total before you confirm. The total changes only if the count at your door is different from what you entered.",
+    a: "Per piece, not by weight. Every price is in the app and you see the total before you confirm. The total changes only if we find a different number of pieces at the workshop than you entered, and the app asks you to approve the change first.",
   },
   {
     q: "Who washes my clothes?",
     a: "We do, in IronDost's own machines. The owner checks every load by hand before it is packed and comes back to you.",
   },
   {
-    q: "What does Wash & Fold cost?",
-    a: "Wash & Fold is new and its prices are not published yet. Call or WhatsApp us before you book and we will tell you.",
+    q: "How long does laundry take?",
+    a: "Laundry comes back in about 2 days, dry cleaning in about 4 days and ironing the next day. When you book, the app only offers delivery times that fit the slowest service in your order.",
   },
   {
     q: "Can you remove every stain?",
@@ -85,12 +86,12 @@ export default function LaundryPage() {
       areaServed,
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: "Wash and iron prices",
+        name: "Laundry prices",
         itemListElement: items.map((i) => ({
           "@type": "Offer",
           price: now(i),
           priceCurrency: "INR",
-          itemOffered: { "@type": "Service", name: `Wash & Iron: ${i.name}` },
+          itemOffered: { "@type": "Service", name: `Laundry: ${i.name}` },
         })),
       },
     },
@@ -188,7 +189,7 @@ export default function LaundryPage() {
           </tbody>
         </table>
         <p className="mt-3 text-muted">
-          Wash & Fold prices are not on the rate card yet.{" "}
+          Prices per piece, the same as in the app.{" "}
           <Link href="/prices" className="font-semibold text-royal underline-offset-4 hover:underline">
             Ironing and dry cleaning prices
           </Link>
@@ -201,7 +202,7 @@ export default function LaundryPage() {
         </h2>
         <ol className="mt-4 space-y-4">
           {[
-            { title: "Counted at your door", body: "Your partner counts the clothes with you before anything leaves. Show us any stain or anything that may lose colour." },
+            { title: "Picked up from your door", body: "Hand your bag to the partner. Tell us about any stain or anything that may lose colour, and add it to the care note in the app." },
             { title: "Washed in our own machines", body: "Your laundry is washed by IronDost, in our own machines. It is not sent out to another laundry." },
             { title: "Checked by the owner", body: "The owner checks every load by hand before it is ironed or folded, packed and sent back to you." },
           ].map((st, i) => (

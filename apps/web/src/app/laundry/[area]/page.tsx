@@ -22,7 +22,7 @@ const shirt = priceList.find((c) => c.slug === "wash-and-iron")?.items.find((i) 
 
 const copy = (name: string, pin: string) => ({
   title: `Laundry and ironing pickup in ${name}, Hyderabad ${pin}`,
-  description: `IronDost picks up laundry, ironing and dry cleaning from your door in ${name} (${pin})${shirt ? `: wash and iron from ${rupees(now(shirt))} a shirt` : ""}. Priced per piece, back the next day.`,
+  description: `IronDost picks up laundry, ironing and dry cleaning from your door in ${name} (${pin})${shirt ? `: wash and iron from ${rupees(now(shirt))} a shirt` : ""}. Priced per piece. Laundry back in 2 days, dry cleaning in 4, ironing the next day.`,
 });
 
 export async function generateMetadata(props: PageProps<"/laundry/[area]">): Promise<Metadata> {
@@ -88,7 +88,7 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
       <h1 className="mt-2 font-display text-4xl font-bold tracking-tight sm:text-5xl">Laundry and ironing picked up from your door in {a.name}</h1>
       <p className="mt-5 text-xl leading-relaxed">
         IronDost collects your clothes from your home in {a.name}, PIN {a.pin}, washes and irons them in our own machines,
-        and brings them back, usually the next day{shirt ? `. Wash and iron starts at ${rupees(now(shirt))} a shirt` : ""}. Every
+        and brings them back: laundry in 2 days, dry cleaning in 4 days, ironing the next day{shirt ? `. Wash and iron starts at ${rupees(now(shirt))} a shirt` : ""}. Every
         price is per piece and shown in the app before you confirm.
       </p>
 

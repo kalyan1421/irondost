@@ -47,13 +47,13 @@ const scenes: Scene[] = [
     pan: [1.5, 0],
     copy: (
       <>
-        <p className="journey-kicker">Laundry · Ironing · Dry cleaning · LB Nagar, Hyderabad</p>
+        <p className="journey-kicker">Dry cleaning · Wash &amp; Fold · LB Nagar, Hyderabad</p>
         <h1 className="journey-title">
-          Laundry picked up from your door, <span className="text-royal">priced per piece.</span>
+          Dry cleaning and Wash &amp; Fold, <span className="text-royal">picked up from your door.</span>
         </h1>
         <p className="journey-body">
-          Washed in our own machines, ironed, and checked by hand before it comes back. Ironing and dry cleaning too. You see every price
-          in the app before you confirm.
+          Sarees, suits and blankets dry cleaned. Everyday clothes washed and folded from ₹10 a piece. Wash &amp; Iron and ironing too. You
+          see every price in the app before you confirm.
         </p>
         <a href="#book" className="journey-cta">
           Book a pickup
@@ -115,7 +115,7 @@ const scenes: Scene[] = [
     copy: (
       <>
         <h2 className="journey-title">Book on iPhone or Android.</h2>
-        <p className="journey-body">Choose your clothes, pick a time, confirm. A rough count is fine: your partner checks it with you at the door.</p>
+        <p className="journey-body">Choose your clothes, pick a time, confirm. You enter the pieces yourself, and every price shows before you book.</p>
         <div className="mt-6">
           <StoreButtons />
         </div>
@@ -140,7 +140,7 @@ const scenes: Scene[] = [
             </li>
           ))}
         </ul>
-        <p className="journey-body">Every day of the week. Your partner counts the clothes with you before anything leaves.</p>
+        <p className="journey-body">Every day of the week. Show your partner any stains or delicate pieces at the door.</p>
       </>
     ),
   },
@@ -154,7 +154,7 @@ const scenes: Scene[] = [
     pan: [-1.4, 0],
     copy: (
       <>
-        <h2 className="journey-title">Back at your door, usually the next day.</h2>
+        <h2 className="journey-title">Back at your door: laundry in 2 days, dry cleaning in 4, ironing the next day.</h2>
         <p className="journey-body">Track every step in the app. Pay online with UPI, card or netbanking, or in cash when it arrives.</p>
       </>
     ),
@@ -171,7 +171,7 @@ const scenes: Scene[] = [
       <>
         <h2 className="journey-title">And what it costs?</h2>
         <p className="journey-body">
-          Every price is in the app, per piece, before you confirm. The total changes only if the count at your door is different.
+          Every price is in the app, per piece, before you confirm. If the workshop finds a different number of pieces, the app shows you the change and you approve it before work starts.
         </p>
         <a href="/prices" className="mt-4 inline-block font-semibold text-royal underline underline-offset-4">
           See the rate card

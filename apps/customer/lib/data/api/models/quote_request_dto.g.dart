@@ -11,6 +11,7 @@ QuoteRequestDto _$QuoteRequestDtoFromJson(Map<String, dynamic> json) =>
       items: (json['items'] as List<dynamic>)
           .map((e) => OrderLineInput.fromJson(e as Map<String, dynamic>))
           .toList(),
+      express: json['express'] as bool? ?? false,
       promoCode: json['promoCode'] as String?,
       referralCode: json['referralCode'] as String?,
     );
@@ -20,4 +21,5 @@ Map<String, dynamic> _$QuoteRequestDtoToJson(QuoteRequestDto instance) =>
       'items': instance.items,
       'promoCode': instance.promoCode,
       'referralCode': instance.referralCode,
+      'express': instance.express,
     };

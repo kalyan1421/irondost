@@ -1444,7 +1444,7 @@ abstract class AppLocalizations {
   /// No description provided for @basketScreenFinalAmountNote.
   ///
   /// In en, this message translates to:
-  /// **'The final amount changes only if the count differs at pickup.'**
+  /// **'If our workshop finds a different number of pieces, you approve the new total first.'**
   String get basketScreenFinalAmountNote;
 
   /// No description provided for @basketScreenFreeTravelHint.
@@ -1912,7 +1912,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutScreenFinalCountNote.
   ///
   /// In en, this message translates to:
-  /// **'Your partner confirms the final count at pickup.'**
+  /// **'We check the pieces at our workshop. Any change needs your OK.'**
   String get checkoutScreenFinalCountNote;
 
   /// No description provided for @checkoutScreenContactNumber.
@@ -3333,13 +3333,13 @@ abstract class AppLocalizations {
   /// No description provided for @howItWorksPickupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pickup and count'**
+  /// **'Pickup at your door'**
   String get howItWorksPickupTitle;
 
   /// No description provided for @howItWorksPickupBody.
   ///
   /// In en, this message translates to:
-  /// **'Your partner collects your clothes and counts them. The bill follows that count.'**
+  /// **'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.'**
   String get howItWorksPickupBody;
 
   /// No description provided for @howItWorksWorkTitle.
@@ -4977,13 +4977,13 @@ abstract class AppLocalizations {
   /// No description provided for @orderConfirmedStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Collected and counted'**
+  /// **'Collected from your door'**
   String get orderConfirmedStep1Title;
 
   /// No description provided for @orderConfirmedStep1Body.
   ///
   /// In en, this message translates to:
-  /// **'Your partner counts your clothes at pickup.'**
+  /// **'Your partner collects your clothes in the window you picked.'**
   String get orderConfirmedStep1Body;
 
   /// No description provided for @orderConfirmedStep2Title.
@@ -6743,6 +6743,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out'**
   String get systemScreensLogOut;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Wash & Fold'**
+  String get homeScreenWashFold;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Dry Cleaning'**
+  String get homeScreenDryCleaning;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Wash & Iron'**
+  String get homeScreenWashIron;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Blankets & curtains'**
+  String get homeScreenHomeBulky;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Quilts, sofa covers, soft toys'**
+  String get homeScreenQuiltsSofa;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Sarees, suits, sherwanis'**
+  String get homeScreenSareesSuits;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Washed and ironed'**
+  String get homeScreenWashedIroned;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Washed and folded'**
+  String get homeScreenWashedFolded;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String homeScreenFromPrice(String price);
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Back tomorrow} other{Back in {days} days}}'**
+  String homeScreenBackInDays(int days);
+
+  /// Switch on the schedule step: book the order as Express (next day) for an extra charge.
+  ///
+  /// In en, this message translates to:
+  /// **'Express · back tomorrow · +{percent}%'**
+  String scheduleExpressTitle(int percent);
+
+  /// Under the Express switch: how soon it comes back and what it costs.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery from {hours} hours after pickup. The Express charge is {percent}% of your items, at least {minFee}.'**
+  String scheduleExpressBody(int hours, int percent, String minFee);
+
+  /// Bill line: the extra charge for an Express (next day) order.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get quoteBillExpressCharge;
+
+  /// Order bill line: the extra charge for an Express (next day) order.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get orderBillExpressCharge;
+
+  /// Price request line: the Express charge on the proposed total.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get priceApprovalExpressCharge;
+
+  /// Badge on an Express (next day) order.
+  ///
+  /// In en, this message translates to:
+  /// **'Express'**
+  String get orderExpressBadge;
+
+  /// Screen reader label of the Express badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Express order, back the next day'**
+  String get orderExpressBadgeSemantics;
 }
 
 class _AppLocalizationsDelegate

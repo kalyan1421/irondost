@@ -35,6 +35,7 @@ List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
         isActive: c.isActive,
         turnaroundHours: c.turnaroundHours,
         customTurnaroundHours: c.customTurnaroundHours,
+        expressAllowed: c.expressAllowed,
         items: items,
       ),
     );

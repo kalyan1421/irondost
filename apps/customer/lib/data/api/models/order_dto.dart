@@ -24,7 +24,7 @@ part 'order_dto.g.dart';
 @JsonSerializable()
 class OrderDto {
   const OrderDto({
-    required this.subtotalPaise,
+    required this.discountPaise,
     required this.canRate,
     required this.id,
     required this.orderNumber,
@@ -42,9 +42,11 @@ class OrderDto {
     required this.careNote,
     required this.carePhotoUrls,
     required this.items,
+    required this.subtotalPaise,
     required this.rating,
-    required this.discountPaise,
     required this.deliveryFeePaise,
+    required this.isExpress,
+    required this.expressFeePaise,
     required this.totalPaise,
     required this.paidPaise,
     required this.refundedPaise,
@@ -59,8 +61,8 @@ class OrderDto {
     required this.deliveryDriver,
     required this.allowedNextStatuses,
     required this.dispatchFailedAt,
-    required this.cancelReason,
     required this.intake,
+    required this.pickedUpAt,
     required this.deliveredAt,
     required this.cancelledAt,
     required this.rescheduleCount,
@@ -68,7 +70,7 @@ class OrderDto {
     required this.canReschedule,
     required this.createdAt,
     required this.updatedAt,
-    required this.pickedUpAt,
+    required this.cancelReason,
     required this.referralCode,
     this.payments,
     this.areaOverrideReason,
@@ -108,6 +110,14 @@ class OrderDto {
   final num subtotalPaise;
   final num discountPaise;
   final num deliveryFeePaise;
+
+  /// Express (next-day) order: due back turnaroundHours (the Express hours) after pickup.
+  final bool isExpress;
+
+  /// The Express charge, part of totalPaise (total = subtotal − discount + delivery fee + Express charge). 0 when not Express.
+  /// Recomputed from the new subtotal when items change; an Express order stays Express even if a service that is not.
+  /// Express-allowed is added after booking.
+  final num expressFeePaise;
   final num totalPaise;
   final num paidPaise;
 
@@ -162,7 +172,8 @@ class OrderDto {
   /// The friend's referral code this (first) order was booked with.
   final String? referralCode;
 
-  /// Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2.
+  /// Hours from pickup to the earliest delivery, from the slowest service in the order (the Express hours on an Express.
+  /// order). Null on orders booked before 2.2.
   final num? turnaroundHours;
 
   /// Admin view only: the booked delivery is now sooner than the turnaround allows (items were changed after booking).

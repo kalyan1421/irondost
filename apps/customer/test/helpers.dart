@@ -240,7 +240,15 @@ CatalogItemDto testItem(String id, String name, int paise, {String categoryId = 
       isActive: isActive,
     );
 
-CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> items, {num sortOrder = 0, bool isActive = true, num turnaroundHours = 20}) =>
+CatalogCategoryDto testCategory(
+  String id,
+  String name,
+  List<CatalogItemDto> items, {
+  num sortOrder = 0,
+  bool isActive = true,
+  num turnaroundHours = 20,
+  bool expressAllowed = false,
+}) =>
     CatalogCategoryDto(
       id: id,
       name: name,
@@ -250,6 +258,7 @@ CatalogCategoryDto testCategory(String id, String name, List<CatalogItemDto> ite
       isActive: isActive,
       turnaroundHours: turnaroundHours,
       customTurnaroundHours: null,
+      expressAllowed: expressAllowed,
       items: items,
     );
 
@@ -296,6 +305,9 @@ Future<List<Override>> basketOverrides({
 class FakeQuoteRepository implements QuoteRepository {
   final calls = <(List<OrderLineInput>, String?)>[];
   final referralCodes = <String?>[];
+
+  /// Whether each quote asked for Express. Express is 50% of the items, at least ₹30.
+  final expressAsked = <bool>[];
   int minOrderPaise = 0;
 
   /// The flat travel charge, and the items total (before any coupon) from which it is free; null = always charged.
@@ -304,9 +316,10 @@ class FakeQuoteRepository implements QuoteRepository {
   ApiFailure? failure;
 
   @override
-  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode}) async {
+  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode, bool express = false}) async {
     calls.add((items, promoCode));
     referralCodes.add(referralCode);
+    expressAsked.add(express);
     if (failure != null) throw failure!;
     final prices = {for (final c in testCatalog()) for (final i in c.items) i.id: i};
     final lines = [
@@ -363,13 +376,16 @@ class FakeQuoteRepository implements QuoteRepository {
     final shortfall = subtotal < minOrderPaise ? minOrderPaise - subtotal : null;
     final free = freeTravelFromPaise != null && subtotal >= freeTravelFromPaise!;
     final travel = free ? 0 : deliveryFeePaise;
+    final expressFee = express ? (subtotal * 50 / 100).round().clamp(3000, 1 << 31) : 0;
     return QuoteDto(
       lines: lines,
       subtotalPaise: subtotal,
       discountPaise: discount,
       deliveryFeePaise: travel,
       freeTravelShortfallPaise: freeTravelFromPaise != null && travel > 0 ? freeTravelFromPaise! - subtotal : null,
-      totalPaise: subtotal - discount + travel,
+      expressFeePaise: expressFee,
+      expressAvailable: true,
+      totalPaise: subtotal - discount + travel + expressFee,
       promoCode: applied,
       promoError: error,
       promoShortfallPaise: promoShortfall,
@@ -483,12 +499,17 @@ class FakeScheduleRepository implements ScheduleRepository {
   int orderHours = 20;
   final orderDeliveryAsked = <(String, SlotKey)>[];
 
+  /// Whether each delivery request was for Express; Express windows start [expressHours] after pickup.
+  final deliveryExpress = <bool>[];
+  int expressHours = 24;
+
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) async {
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const [], bool express = false}) async {
     deliveryAsked.add((date: pickupDate, slot: pickupSlot));
     deliveryCategories.add(categoryIds);
+    deliveryExpress.add(express);
     if (deliveryFailure != null) throw deliveryFailure!;
-    final hours = [for (final id in categoryIds) ?categoryHours[id]].fold(20, (a, b) => a > b ? a : b);
+    final hours = express ? expressHours : [for (final id in categoryIds) ?categoryHours[id]].fold(20, (a, b) => a > b ? a : b);
     return _after(pickupDate, pickupSlot, hours);
   }
 
@@ -549,6 +570,8 @@ OrderDto testOrder({
   bool canRate = false,
   OrderIntakeDto? intake,
   int? turnaroundHours,
+  bool isExpress = false,
+  int expressFeePaise = 0,
 }) =>
     OrderDto(
       id: id,
@@ -571,9 +594,11 @@ OrderDto testOrder({
       items: [
         OrderItemDto(id: 'i1', catalogItemId: 'shirt', name: 'Shirt / T-shirt', unit: ItemUnit.piece, unitPricePaise: 1500, quantity: pieces, lineTotalPaise: 1500 * pieces),
       ],
-      subtotalPaise: totalPaise - deliveryFeePaise,
+      subtotalPaise: totalPaise - deliveryFeePaise - expressFeePaise,
       discountPaise: 0,
       deliveryFeePaise: deliveryFeePaise,
+      isExpress: isExpress,
+      expressFeePaise: expressFeePaise,
       travelChargeKept: travelChargeKept,
       totalPaise: totalPaise,
       paidPaise: paidPaise,
@@ -651,6 +676,7 @@ class FakeOrderRepository implements OrderRepository {
       pieces: dto.items.fold(0, (a, i) => a + i.quantity.toInt()),
       careNote: dto.careNote,
       carePhotoUrls: dto.carePhotoUrls ?? const [],
+      isExpress: dto.express,
     );
     orders[order.id] = order;
     return order;

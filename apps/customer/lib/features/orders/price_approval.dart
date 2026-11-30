@@ -265,6 +265,7 @@ class _TotalsPanel extends StatelessWidget {
               )
             else
               _AmountRow(l10n.priceApprovalTravelCharge, travelChargeLabel(request.deliveryFeePaise)),
+            if (request.expressFeePaise > 0) _AmountRow(l10n.priceApprovalExpressCharge, rupees(request.expressFeePaise)),
             Padding(padding: const EdgeInsets.symmetric(vertical: IdSpace.s3), child: Divider(height: 1, color: c.border)),
             _AmountRow(l10n.priceApprovalAcceptedTotal, rupees(request.oldTotalPaise), muted: true),
             _AmountRow(delta >= 0 ? l10n.priceApprovalIncrease : l10n.priceApprovalDecrease, '${delta >= 0 ? '+' : '−'}${rupees(delta.abs())}', emphasis: true),

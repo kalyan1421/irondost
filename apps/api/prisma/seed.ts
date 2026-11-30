@@ -19,6 +19,7 @@ const SAMPLE_CATALOGUE = [
   {
     name: 'Ironing',
     slug: 'ironing',
+    expressAllowed: true,
     items: [
       ['Shirt / T-shirt', 1500],
       ['Trousers / Jeans', 1500],
@@ -31,6 +32,7 @@ const SAMPLE_CATALOGUE = [
   {
     name: 'Wash & Iron',
     slug: 'wash-and-iron',
+    expressAllowed: true,
     items: [
       ['Shirt / T-shirt', 3500],
       ['Trousers / Jeans', 4000],
@@ -40,6 +42,7 @@ const SAMPLE_CATALOGUE = [
   {
     name: 'Dry Cleaning',
     slug: 'dry-cleaning',
+    expressAllowed: false,
     items: [
       ['Suit (2 piece)', 35000],
       ['Blazer', 20000],
@@ -75,6 +78,8 @@ async function main(): Promise<void> {
           name: cat.name,
           slug: cat.slug,
           sortOrder: i,
+          // Express (next day) is for laundry and ironing only.
+          expressAllowed: cat.expressAllowed,
           items: { create: cat.items.map(([name, pricePaise], j) => ({ name, pricePaise, sortOrder: j })) },
         },
       });

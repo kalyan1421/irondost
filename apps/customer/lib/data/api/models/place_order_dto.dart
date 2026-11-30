@@ -20,6 +20,7 @@ class PlaceOrderDto {
     required this.deliverySlot,
     required this.pickupAddressId,
     required this.paymentMethod,
+    this.express = false,
     this.promoCode,
     this.referralCode,
     this.deliveryAddressId,
@@ -35,6 +36,9 @@ class PlaceOrderDto {
 
   /// A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded.
   final String? referralCode;
+
+  /// Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE.
+  final bool express;
 
   /// IST calendar date
   final String pickupDate;

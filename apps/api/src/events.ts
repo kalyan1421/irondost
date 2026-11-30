@@ -59,6 +59,8 @@ export interface OrderUpdatedEvent extends OrderRef {
   /** For items_changed: the travel charge before and after, since a new count can add or remove it. */
   previousTravelChargePaise?: number;
   travelChargePaise?: number;
+  /** For items_changed on an Express order: the Express charge in the new total (it follows the new subtotal). */
+  expressFeePaise?: number;
 }
 
 /** The booked pickup and delivery times of an order: IST calendar dates (YYYY-MM-DD) and slots. */

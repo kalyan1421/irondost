@@ -1,12 +1,12 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Plus, Search, Undo2, X } from "lucide-react";
+import { AlertTriangle, Plus, Search, Undo2, X, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { EmptyState, ErrorState, PageBody, PageHeader, Pager, TableSkeleton } from "@/components/page";
-import { PaymentBadge, StatusBadge } from "@/components/status";
+import { ExpressBadge, PaymentBadge, StatusBadge } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -42,6 +42,7 @@ function OrdersBoard() {
   const dateTo = dateType === 'created' ? createdTo : dateType === 'delivery' ? deliveryTo : pickupTo;
   const excludeCancelled = params.get('excludeCancelled') === '1';
   const approvalPending = params.get('approvalPending') === '1'; const unpaid = params.get('unpaid') === '1';
+  const express = params.get("express") === "1";
   const overdue = ['pickup', 'delivery'].includes(params.get('overdue') ?? '') ? params.get('overdue') as 'pickup' | 'delivery' : undefined;
   const [search, setSearch] = useState(params.get("q") ?? "");
   const q = useDebounced(search.trim(), 300);
@@ -78,6 +79,7 @@ function OrdersBoard() {
     ...(deliveryFrom ? { deliveryFrom } : {}), ...(deliveryTo ? { deliveryTo } : {}),
     ...(excludeCancelled ? { excludeCancelled: true } : {}), ...(approvalPending ? { approvalPending: true } : {}),
     ...(unpaid ? { unpaid: true } : {}), ...(overdue ? { overdue } : {}),
+    ...(express ? { express: true } : {}),
   };
   const orders = useQuery({
     queryKey: ["orders", query],
@@ -86,7 +88,7 @@ function OrdersBoard() {
     refetchInterval: 30_000,
   });
 
-  const filtered = Boolean(q || attention || refundDue || pickupFrom || pickupTo || singleStatus || createdFrom || createdTo || deliveryFrom || deliveryTo || excludeCancelled || approvalPending || unpaid || overdue);
+  const filtered = Boolean(q || attention || refundDue || pickupFrom || pickupTo || singleStatus || createdFrom || createdTo || deliveryFrom || deliveryTo || excludeCancelled || approvalPending || unpaid || overdue || express);
 
   return (
     <>
@@ -149,6 +151,9 @@ function OrdersBoard() {
               <Undo2 /> Refund due
             </Button>
             <Button variant={approvalPending ? 'default' : 'outline'} aria-pressed={approvalPending} onClick={() => update({ approvalPending: approvalPending ? null : '1', tab: 'all', status: null })}>Price approval pending</Button>
+            <Button variant={express ? "default" : "outline"} aria-pressed={express} onClick={() => update({ express: express ? null : "1" })}>
+              <Zap /> Express
+            </Button>
             <Button variant={unpaid ? 'default' : 'outline'} aria-pressed={unpaid} onClick={() => update({ unpaid: unpaid ? null : '1', excludeCancelled: '1' })}>Balance due</Button>
             <div className="grid gap-1"><Label htmlFor="order-overdue">Late orders</Label><Select value={overdue ?? 'none'} onValueChange={(v) => update({ overdue: v === 'none' ? null : v, tab: 'all', status: null })}><SelectTrigger id="order-overdue" className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">All timings</SelectItem><SelectItem value="pickup">Pickup overdue</SelectItem><SelectItem value="delivery">Return overdue</SelectItem></SelectContent></Select></div>
             {excludeCancelled ? <Button variant="secondary" onClick={() => update({ excludeCancelled: null })}>Cancelled excluded <X /></Button> : null}
@@ -208,6 +213,7 @@ function OrdersBoard() {
                           {o.orderNumber}
                         </Link>
                         <div className="text-xs text-muted-foreground">{relativeTime(o.createdAt)}{o.source === "ADMIN" ? " · by phone" : ""}</div>
+                        {o.isExpress ? <ExpressBadge className="mt-1" /> : null}
                       </TableCell>
                       <TableCell>
                         <div className="font-medium">{o.customer?.name ?? "—"}</div>

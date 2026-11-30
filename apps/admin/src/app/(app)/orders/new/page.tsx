@@ -34,10 +34,10 @@ const slotSchema = z.object({ date: z.string(), slot: z.enum(["MORNING", "NOON",
 const bodySchema = z.object({ customerId: z.uuid(), items: z.array(z.object({ catalogItemId: z.uuid(), quantity: z.number().int().min(1).max(500) })),
   pickupAddressId: z.uuid(), pickupDate: z.string(), pickupSlot: z.enum(["MORNING", "NOON", "EVENING"]), deliveryDate: z.string(), deliverySlot: z.enum(["MORNING", "NOON", "EVENING"]),
   paymentMethod: z.enum(["COD", "ONLINE"]), promoCode: z.string().optional(), instructions: z.string().optional(), careNote: z.string().optional(),
-  outsideAreaReason: z.string().optional(), capacityOverrideReason: z.string().optional() });
+  outsideAreaReason: z.string().optional(), capacityOverrideReason: z.string().optional(), express: z.boolean().optional() });
 const draftSchema = z.object({ version: z.literal(1), customerId: z.string().nullable(), addressChoice: z.string().nullable(), qty: z.record(z.string(), z.number().int().min(0).max(500)),
   promo: z.string(), pickup: slotSchema.nullable(), delivery: slotSchema.nullable(), paymentMethod: z.enum(["COD", "ONLINE"]), instructions: z.string(), careNote: z.string().optional(), attemptKey: z.uuid(), submitted: bodySchema.nullable(),
-  outsideReason: z.string().optional(), capacityReason: z.string().optional(), allowFull: z.boolean().optional() });
+  outsideReason: z.string().optional(), capacityReason: z.string().optional(), allowFull: z.boolean().optional(), express: z.boolean().optional() });
 
 type PlaceOrderBody = components["schemas"]["AdminPlaceOrderDto"];
 
@@ -69,6 +69,8 @@ function NewOrderForm() {
   const [outsideReason, setOutsideReason] = useState("");
   const [capacityReason, setCapacityReason] = useState("");
   const [allowFull, setAllowFull] = useState(false);
+  // Express (next day), when Express is on and every service in the basket allows it.
+  const [express, setExpress] = useState(false);
   const [attemptKey, setAttemptKey] = useState(() => crypto.randomUUID());
 
   useEffect(() => {
@@ -83,6 +85,7 @@ function NewOrderForm() {
           setAddressChoice(d.addressChoice); setQty(d.qty); setPromo(d.promo); setPickup(d.pickup); setDelivery(d.delivery);
           setPaymentMethod(d.paymentMethod); setInstructions(d.instructions); setCareNote(d.careNote ?? ""); setAttemptKey(d.attemptKey); setSubmitted(d.submitted);
           setOutsideReason(d.outsideReason ?? ""); setCapacityReason(d.capacityReason ?? ""); setAllowFull(d.allowFull ?? false);
+          setExpress(d.express ?? false);
           setDraftNotice("Your draft was restored in this tab. Review it before continuing.");
           if (d.customerId !== customerId) router.replace(d.customerId ? `/orders/new?customer=${d.customerId}` : "/orders/new", { scroll: false });
         }
@@ -93,7 +96,7 @@ function NewOrderForm() {
     // Restore once when this signed-in form mounts; customer changes are handled below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey]);
-  const draft = { version: draftVersion, customerId, addressChoice, qty, promo, pickup, delivery, paymentMethod, instructions, careNote, attemptKey, submitted, outsideReason, capacityReason, allowFull };
+  const draft = { version: draftVersion, customerId, addressChoice, qty, promo, pickup, delivery, paymentMethod, instructions, careNote, attemptKey, submitted, outsideReason, capacityReason, allowFull, express };
   const serializedDraft = JSON.stringify(draft);
   useEffect(() => {
     if (!restored) return;
@@ -136,7 +139,7 @@ function NewOrderForm() {
   function switchCustomer(id: string | null) {
     setAddressChoice(null);
     setQty({}); setPromo(''); setPickup(null); setDelivery(null); setInstructions(''); setCareNote(''); setPaymentMethod('COD');
-    setOutsideReason(''); setCapacityReason(''); setAllowFull(false);
+    setOutsideReason(''); setCapacityReason(''); setAllowFull(false); setExpress(false);
     setAttemptKey(crypto.randomUUID());
     setDraftNotice('New order started. The previous customer details were cleared.');
     router.replace(id ? `/orders/new?customer=${id}` : "/orders/new", { scroll: false });
@@ -151,7 +154,22 @@ function NewOrderForm() {
     [qty],
   );
   const promoCode = promo.trim().toUpperCase();
-  const request = useMemo(() => ({ items: lines, ...(promoCode ? { promoCode } : {}) }), [lines, promoCode]);
+  // Delivery follows the slowest service in the basket (ironing 24 h, laundry 48 h, dry cleaning 96 h), or the Express hours.
+  const catalog = useActiveCatalog();
+  const config = useQuery({ queryKey: ["config"], queryFn: () => unwrap(api.GET("/v1/config")) });
+  const basket = useMemo(() => {
+    const ids = new Set(lines.map((l) => l.catalogItemId));
+    const cats = (catalog.data ?? []).filter((c) => c.items.some((i) => ids.has(i.id)));
+    return {
+      categoryIds: cats.map((c) => c.id).sort().join(","),
+      turnaroundHours: cats.length > 0 ? Math.max(...cats.map((c) => c.turnaroundHours)) : null,
+      expressAllowed: cats.length > 0 && cats.every((c) => c.expressAllowed),
+    };
+  }, [lines, catalog.data]);
+  const expressAvailable = Boolean(config.data?.expressEnabled) && basket.expressAllowed;
+  // A basket that stops allowing Express (dry cleaning added) simply drops it; the switch hides.
+  const isExpress = express && expressAvailable;
+  const request = useMemo(() => ({ items: lines, ...(promoCode ? { promoCode } : {}), ...(isExpress ? { express: true } : {}) }), [lines, promoCode, isExpress]);
   const debounced = useDebounced(request, 400);
   const quote = useQuery({
     queryKey: ["quote", customerId, debounced],
@@ -167,22 +185,12 @@ function NewOrderForm() {
   const quoteUpdating = Boolean(customerId) && lines.length > 0 && !quoteCurrent && !quote.isError;
 
   // ── Schedule ──
-  // Delivery follows the slowest service in the basket (ironing 20 h, laundry 48 h, dry cleaning 72 h).
-  const catalog = useActiveCatalog();
-  const basket = useMemo(() => {
-    const ids = new Set(lines.map((l) => l.catalogItemId));
-    const cats = (catalog.data ?? []).filter((c) => c.items.some((i) => ids.has(i.id)));
-    return {
-      categoryIds: cats.map((c) => c.id).sort().join(","),
-      turnaroundHours: cats.length > 0 ? Math.max(...cats.map((c) => c.turnaroundHours)) : null,
-    };
-  }, [lines, catalog.data]);
   const pickupSlots = useQuery({
     queryKey: ["schedule", "pickup-slots", SLOT_DAYS],
     queryFn: () => unwrap(api.GET("/v1/schedule/pickup-slots", { params: { query: { days: SLOT_DAYS } } })),
   });
   const deliverySlots = useQuery({
-    queryKey: ["schedule", "delivery-slots", SLOT_DAYS, pickup?.date, pickup?.slot, basket.categoryIds],
+    queryKey: ["schedule", "delivery-slots", SLOT_DAYS, pickup?.date, pickup?.slot, basket.categoryIds, isExpress],
     queryFn: () =>
       unwrap(
         api.GET("/v1/schedule/delivery-slots", {
@@ -192,6 +200,7 @@ function NewOrderForm() {
               pickupDate: pickup?.date ?? "",
               pickupSlot: pickup?.slot ?? "MORNING",
               ...(basket.categoryIds ? { categoryIds: basket.categoryIds } : {}),
+              ...(isExpress ? { express: true } : {}),
             },
           },
         }),
@@ -251,7 +260,8 @@ function NewOrderForm() {
     const care = careNote.trim();
     const body: PlaceOrderBody = { customerId, items: lines, ...(promoCode ? { promoCode } : {}), pickupDate: pickup.date, pickupSlot: pickup.slot,
       deliveryDate: delivery.date, deliverySlot: delivery.slot, pickupAddressId: address.id, paymentMethod, ...(note ? { instructions: note } : {}), ...(care ? { careNote: care } : {}),
-      ...(area === "outside" ? { outsideAreaReason: outsideReason.trim() } : {}), ...(pickupFull ? { capacityOverrideReason: capacityReason.trim() } : {}) };
+      ...(area === "outside" ? { outsideAreaReason: outsideReason.trim() } : {}), ...(pickupFull ? { capacityOverrideReason: capacityReason.trim() } : {}),
+      ...(isExpress ? { express: true } : {}) };
     // Write the intent before sending so a page reload can retry the same request.
     try { sessionStorage.setItem(draftKey, JSON.stringify({ ...draft, submitted: body })); }
     catch { setDraftNotice("Draft saving is unavailable. Keep this tab open until the order is confirmed."); }
@@ -357,6 +367,20 @@ function NewOrderForm() {
                 pickupSlots={pickupSlots}
                 deliverySlots={deliverySlots}
                 turnaroundHours={basket.turnaroundHours}
+                express={
+                  expressAvailable && config.data
+                    ? {
+                        on: isExpress,
+                        onChange: (on) => {
+                          setExpress(on);
+                          setDelivery(null);
+                        },
+                        hours: config.data.expressTurnaroundHours,
+                        percent: config.data.expressSurchargePercent,
+                        minFeePaise: config.data.expressMinFeePaise,
+                      }
+                    : undefined
+                }
                 pickup={pickup}
                 delivery={delivery}
                 onPickup={(s) => {

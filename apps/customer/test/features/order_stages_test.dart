@@ -22,6 +22,7 @@ final _pending = OrderAdjustmentDto(
   subtotalPaise: 49600,
   discountPaise: 0,
   deliveryFeePaise: 0,
+  expressFeePaise: 0,
   itemsBefore: const [],
   itemsAfter: const [],
   expiresAt: DateTime.utc(2099),

@@ -54,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
     final last = tester.getRect(
       find.text(
-        'The final amount changes only if the count differs at pickup.',
+        'If our workshop finds a different number of pieces, you approve the new total first.',
       ),
     );
     final footerTop = tester

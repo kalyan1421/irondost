@@ -1,4 +1,5 @@
 import { DiscountType, ItemUnit, PaymentStatus } from '../generated/prisma/enums.js';
+import { expressFee, type ExpressRule } from './express.js';
 
 export interface PricingLine {
   catalogItemId: string;
@@ -39,6 +40,9 @@ export interface Quote {
   discountPaise: number;
   /** The flat travel charge on this basket: the rule's charge, or 0 once the items total reaches the free-from amount. */
   deliveryFeePaise: number;
+  /** The Express charge (0 when the basket is not priced as Express). */
+  expressFeePaise: number;
+  /** subtotal − discount + travel charge + Express charge. */
   totalPaise: number;
   /** How much more of clothes (items total, before any coupon) makes travel free. Null when already free or there is no threshold. */
   freeTravelShortfallPaise: number | null;
@@ -81,11 +85,15 @@ export function orderTravelRule(order: {
   return { chargePaise: order.travelChargePaiseRule, freeFromPaise: order.travelFreeFromPaiseRule };
 }
 
-/** All prices are integers in paise; nothing here touches floating-point money. */
+/**
+ * All prices are integers in paise; nothing here touches floating-point money. With an Express rule the basket is priced as
+ * Express: the charge is on the items subtotal before any coupon, so a coupon never changes it.
+ */
 export function computeQuote(
   lines: PricingLine[],
   settings: PricingSettings,
   promotion: PricingPromotion | null,
+  express: ExpressRule | null = null,
 ): Quote {
   const priced = lines.map((l) => ({ ...l, lineTotalPaise: l.unitPricePaise * l.quantity }));
   const subtotalPaise = priced.reduce((sum, l) => sum + l.lineTotalPaise, 0);
@@ -108,13 +116,15 @@ export function computeQuote(
     chargePaise: settings.deliveryFeePaise,
     freeFromPaise: settings.freeDeliveryAbovePaise,
   });
+  const expressFeePaise = express ? expressFee(subtotalPaise, express) : 0;
 
   return {
     lines: priced,
     subtotalPaise,
     discountPaise,
     deliveryFeePaise,
-    totalPaise: afterDiscount + deliveryFeePaise,
+    expressFeePaise,
+    totalPaise: afterDiscount + deliveryFeePaise + expressFeePaise,
     freeTravelShortfallPaise,
     appliedPromotion,
     promoShortfallPaise,

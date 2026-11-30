@@ -169,3 +169,35 @@ describe('paymentStatusFor', () => {
     expect(paymentStatusFor(total, paid, refunded, kept)).toBe(expected);
   });
 });
+
+describe('computeQuote with Express', () => {
+  const express = { surchargePercent: 50, minFeePaise: 3000 };
+  const rule = { minOrderPaise: 0, deliveryFeePaise: 3000, freeDeliveryAbovePaise: 20_000 };
+  const worth = (paise: number) => [{ ...shirt, unitPricePaise: paise, quantity: 1 }];
+
+  it('adds the Express charge to the total', () => {
+    const q = computeQuote(worth(20_000), rule, null, express); // Rs 200: travel free, Express Rs 100
+    expect(q).toMatchObject({ subtotalPaise: 20_000, deliveryFeePaise: 0, expressFeePaise: 10_000, totalPaise: 30_000 });
+  });
+
+  it('charges the minimum on a small basket, next to the travel charge', () => {
+    const q = computeQuote(worth(4000), rule, null, express); // Rs 40 + Rs 30 travel + Rs 30 Express
+    expect(q).toMatchObject({ deliveryFeePaise: 3000, expressFeePaise: 3000, totalPaise: 10_000 });
+  });
+
+  it('works the charge out on the subtotal before the coupon', () => {
+    const q = computeQuote(worth(20_000), rule, promo({ discountValue: 10 }), express);
+    expect(q).toMatchObject({ discountPaise: 2000, expressFeePaise: 10_000, totalPaise: 28_000 });
+  });
+
+  it('leaves the free-travel threshold on the items total alone', () => {
+    // Rs 150 of clothes plus Rs 75 Express is over Rs 200, yet travel is still charged: Express does not count as clothes.
+    const q = computeQuote(worth(15_000), rule, null, express);
+    expect(q).toMatchObject({ deliveryFeePaise: 3000, freeTravelShortfallPaise: 5000, expressFeePaise: 7500, totalPaise: 25_500 });
+  });
+
+  it('charges nothing extra without Express', () => {
+    expect(computeQuote(worth(20_000), rule, null).expressFeePaise).toBe(0);
+    expect(computeQuote(worth(20_000), rule, null, null).totalPaise).toBe(20_000);
+  });
+});

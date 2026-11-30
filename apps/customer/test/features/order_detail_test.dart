@@ -922,6 +922,8 @@ extension on OrderDto {
     subtotalPaise: subtotalPaise,
     discountPaise: discountPaise,
     deliveryFeePaise: deliveryFeePaise,
+    isExpress: isExpress,
+    expressFeePaise: expressFeePaise,
     travelChargeKept: travelChargeKept,
     totalPaise: totalPaise,
     paidPaise: paidPaise,

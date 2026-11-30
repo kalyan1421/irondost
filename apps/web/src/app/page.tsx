@@ -1,15 +1,16 @@
-import { MapPin, MessageCircle, Phone as PhoneIcon, Shirt, Sparkles, WashingMachine } from "lucide-react";
+import { Layers, MapPin, MessageCircle, Phone as PhoneIcon, Shirt, Sparkles, WashingMachine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GuideCards } from "@/components/guide-cards";
 import { Journey } from "@/components/journey/journey";
 import { StoreButtons } from "@/components/store-buttons";
 import { areaServed, localities } from "@/lib/areas";
+import { priceList } from "@/lib/prices";
 import { site } from "@/lib/site";
 
-const title = "Laundry Pickup in LB Nagar, Hyderabad: Wash and Iron, Ironing, Dry Cleaning";
+const title = "Dry Cleaning and Wash & Fold Pickup in LB Nagar, Hyderabad";
 const description =
-  "Laundry picked up from your door in LB Nagar, Dilsukhnagar, Nagole, Vanasthalipuram and nearby, washed in our own machines and priced per piece. Ironing and dry cleaning too. Book a pickup in the app.";
+  "Dry cleaning for sarees, suits and sherwanis, and Wash & Fold laundry from ₹25 a piece, picked up from your door in LB Nagar, Dilsukhnagar, Nagole, Vanasthalipuram and nearby. Wash & Iron and ironing too. Book a pickup in the app.";
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | ${site.name}` },
@@ -19,21 +20,55 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { title: "Choose your clothes", body: "Laundry, ironing or dry cleaning. A rough count is fine." },
+  { title: "Choose your clothes", body: "Dry cleaning, Wash & Fold, Wash & Iron or ironing. A rough count is fine." },
   { title: "Pick a window", body: "7 to 11 am, 11 am to 4 pm or 4 to 8 pm, every day." },
-  { title: "Hand over at your door", body: "Your partner counts the clothes with you before anything leaves." },
-  { title: "Back at your door", body: "Usually the next day. Pay online or in cash when it arrives." },
+  { title: "Hand over at your door", body: "Give your bag to the partner. If we find a different number of pieces, the app asks you to approve the new total." },
+  { title: "Back at your door", body: "Laundry in about 2 days, dry cleaning in about 4, ironing the next day. Pay online or in cash." },
 ];
 
+const from = (slug: string) => {
+  const prices = priceList.find((c) => c.slug === slug)?.items.map((i) => i.offer ?? i.price) ?? [];
+  return prices.length ? `from ₹${Math.min(...prices)}` : "";
+};
+
+/** Dry cleaning and Wash & Fold lead (owner, 30 November 2026): they are the two featured cards. */
 const services = [
   {
-    icon: WashingMachine,
-    name: "Laundry",
-    body: "Wash & Iron for everyday clothes and bedsheets, washed in our own machines, ironed, and checked by hand before they come back.",
-    href: "/laundry",
+    icon: Sparkles,
+    name: "Dry cleaning",
+    price: from("dry-cleaning"),
+    body: "Sarees (plain, silk, pattu and heavy work), suits, blazers, sherwanis, lehengas, sweaters and jackets. Back in about 4 days.",
+    href: "/prices#prices-dry-cleaning",
+    link: "Dry cleaning prices",
+    featured: true,
   },
-  { icon: Shirt, name: "Ironing", body: "Shirts, trousers, kurtas, sarees and more, pressed and brought back on a hanger or folded." },
-  { icon: Sparkles, name: "Dry cleaning", body: "Suits, blazers, silk sarees and anything with zari, embroidery or beadwork." },
+  {
+    icon: Layers,
+    name: "Wash & Fold",
+    price: from("wash-and-fold"),
+    body: "Everyday clothes, towels and bedsheets, washed, dried and folded, with no ironing. Priced per piece, back in about 2 days.",
+    href: "/laundry",
+    link: "Wash & Fold prices",
+    featured: true,
+  },
+  {
+    icon: WashingMachine,
+    name: "Wash & Iron",
+    price: from("wash-and-iron"),
+    body: "Shirts, trousers, kurtas and bedsheets washed, ironed and packed, ready to wear. Blankets, quilts and curtains too.",
+    href: "/laundry",
+    link: "Laundry prices",
+    featured: false,
+  },
+  {
+    icon: Shirt,
+    name: "Ironing",
+    price: from("ironing"),
+    body: "Shirts, trousers, kurtas and sarees pressed and brought back the next day.",
+    href: "/prices#prices-ironing",
+    link: "Ironing prices",
+    featured: false,
+  },
 ];
 
 const faqs = [
@@ -43,7 +78,7 @@ const faqs = [
   },
   {
     q: "When will my clothes come back?",
-    a: "Usually the next day. You choose the delivery window when you book, and dry cleaning can take longer: ask us if you need it for a date.",
+    a: "Wash & Fold and Wash & Iron in about 2 days, dry cleaning and blankets in about 4 days, ironing the next day. When you book, the app only offers delivery windows that fit the slowest service in your order.",
   },
   { q: "Is pickup free?", a: "Yes, pickup and drop is free on orders of ₹200 or more. Orders below ₹200 pay a ₹30 pickup charge, and the app shows it before you confirm." },
   { q: "How do I pay?", a: "Online with UPI, cards or netbanking, or in cash when your clothes are delivered. You choose at checkout." },
@@ -175,19 +210,23 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
           <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">What we do</h2>
           <p className="mt-4 max-w-2xl text-xl text-muted">Prices are per piece and shown in the app before you book.</p>
-          <ul className="mt-12 grid gap-6 md:grid-cols-3">
-            {services.map(({ icon: Icon, name, body, href }) => (
-              <li key={name} className="rounded-3xl bg-white p-8 ring-1 ring-ring">
-                <span className="flex size-14 items-center justify-center rounded-2xl bg-mist text-royal">
+          <ul className="mt-12 grid gap-6 md:grid-cols-2">
+            {services.map(({ icon: Icon, name, price, body, href, link, featured }) => (
+              <li key={name} className={featured ? "rounded-3xl bg-royal p-8 text-white" : "rounded-3xl bg-white p-8 ring-1 ring-ring"}>
+                <span className={`flex size-14 items-center justify-center rounded-2xl ${featured ? "bg-white/15 text-white" : "bg-mist text-royal"}`}>
                   <Icon aria-hidden className="size-7" />
                 </span>
-                <h3 className="mt-6 font-display text-2xl font-semibold">{name}</h3>
-                <p className="mt-2 text-lg leading-relaxed text-muted">{body}</p>
-                {href && (
-                  <Link href={href} className="mt-4 inline-block font-semibold text-royal underline-offset-4 hover:underline">
-                    Laundry prices and how we wash
-                  </Link>
-                )}
+                <h3 className="mt-6 font-display text-2xl font-semibold">
+                  {name}
+                  {price && <span className={`ml-3 text-lg font-medium ${featured ? "text-white/80" : "text-muted"}`}>{price}</span>}
+                </h3>
+                <p className={`mt-2 text-lg leading-relaxed ${featured ? "text-white/90" : "text-muted"}`}>{body}</p>
+                <Link
+                  href={href}
+                  className={`mt-4 inline-block font-semibold underline-offset-4 hover:underline ${featured ? "text-white underline" : "text-royal"}`}
+                >
+                  {link}
+                </Link>
               </li>
             ))}
           </ul>

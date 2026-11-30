@@ -49,7 +49,7 @@ function setup(overrides: Record<string, unknown> = {}) {
   };
   const service = new OrdersService(
     prisma as unknown as PrismaService,
-    { get: vi.fn().mockResolvedValue({ adjustmentExpiryHours: 12, minTurnaroundHours: 20 }) } as never,
+    { get: vi.fn().mockResolvedValue({ adjustmentExpiryHours: 12, minTurnaroundHours: 20, expressSurchargePercent: 50, expressMinFeePaise: 3000 }) } as never,
     {} as never,
     { emit: vi.fn() } as never,
     { now: () => new Date('2026-11-14') } as never,
@@ -171,5 +171,57 @@ describe('travel charge when the items change', () => {
     const { service } = setup(withCoupon);
     // Rs 200 of clothes less a 10% coupon is Rs 180, under the threshold after the discount, yet travel stays free.
     expect(await service.previewItems('o', shirts(2))).toMatchObject({ subtotalPaise: 20_000, discountPaise: 2000, deliveryFeePaise: 0, newTotalPaise: 18_000 });
+  });
+});
+
+describe('Express charge when the items change', () => {
+  const shirts = (quantity: number) => [{ catalogItemId: 'shirt', quantity }];
+  // Booked as Express: 3 shirts at Rs 100 = Rs 300, travel free from Rs 200, Express 50% = Rs 150, total Rs 450.
+  const express = (over: Record<string, unknown> = {}) => ({
+    isExpress: true,
+    turnaroundHours: 24,
+    subtotalPaise: 30_000,
+    deliveryFeePaise: 0,
+    expressFeePaise: 15_000,
+    totalPaise: 45_000,
+    travelChargePaiseRule: 3000,
+    travelFreeFromPaiseRule: 20_000,
+    items: [{ catalogItemId: 'shirt', name: 'Shirt', unit: 'PIECE', unitPricePaise: 10_000, quantity: 3 }],
+    ...over,
+  });
+
+  it('recomputes the charge from the new subtotal and applies a decrease at once', async () => {
+    const { service, updateMany } = setup(express());
+    expect(await service.previewItems('o', shirts(2))).toMatchObject({
+      subtotalPaise: 20_000, expressFeePaise: 10_000, oldExpressFeePaise: 15_000, newTotalPaise: 30_000, requiresApproval: false,
+    });
+    await service.updateItems('o', shirts(2), SYSTEM_ACTOR);
+    expect(updateMany.mock.calls[0][0].data).toMatchObject({ subtotalPaise: 20_000, expressFeePaise: 10_000, totalPaise: 30_000 });
+  });
+
+  it('keeps the minimum charge on a small recount, next to the travel charge', async () => {
+    const { service } = setup(express());
+    // Rs 100 of clothes + Rs 30 travel + Rs 50 Express (half of Rs 100, above the Rs 30 minimum).
+    expect(await service.previewItems('o', shirts(1))).toMatchObject({ deliveryFeePaise: 3000, expressFeePaise: 5000, newTotalPaise: 18_000 });
+  });
+
+  it('carries the new charge in the approval request when the total goes up', async () => {
+    const { service, adjustmentCreate, updateMany } = setup(express());
+    const actor = { id: 'staff', role: 'ADMIN', kind: 'ADMIN' } as never;
+    await service.updateItems('o', shirts(4), actor); // Rs 400 + Rs 200 Express
+    expect(adjustmentCreate.mock.calls[0][0].data).toMatchObject({ oldTotalPaise: 45_000, newTotalPaise: 60_000, subtotalPaise: 40_000, deliveryFeePaise: 0 });
+    expect(updateMany.mock.calls[0][0].data).not.toHaveProperty('expressFeePaise');
+  });
+
+  it('stays Express and keeps the Express hours when the items change', async () => {
+    const { service, orderUpdate } = setup(express());
+    await service.updateItems('o', shirts(2), SYSTEM_ACTOR);
+    // The basket's categories now say 72 h, but an Express order keeps its 24 h.
+    expect(orderUpdate).not.toHaveBeenCalled();
+  });
+
+  it('adds no charge to an order that is not Express', async () => {
+    const { service } = setup({ ...express(), isExpress: false, expressFeePaise: 0, totalPaise: 30_000 });
+    expect(await service.previewItems('o', shirts(2))).toMatchObject({ expressFeePaise: 0, oldExpressFeePaise: 0, newTotalPaise: 20_000 });
   });
 });

@@ -236,6 +236,32 @@ export class UpdateSettingsDto {
   @Min(1)
   @Max(1000)
   pickupCapacityPerSlot?: number | null;
+
+  @ApiPropertyOptional({ description: 'Offer Express (next-day) orders. Keep off until the app version with Express is in the stores.' })
+  @IsOptional()
+  @IsBoolean()
+  expressEnabled?: boolean;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 168, description: 'Hours from pickup to the earliest delivery of an Express order.' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(168)
+  expressTurnaroundHours?: number;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 300, description: 'The Express charge, as a percent of the items subtotal before any coupon.' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(300)
+  expressSurchargePercent?: number;
+
+  @ApiPropertyOptional({ minimum: 0, description: 'The smallest Express charge, in paise.' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(10_000_000)
+  expressMinFeePaise?: number;
 }
 
 export class DashboardDto {
@@ -281,6 +307,10 @@ export class BusinessSettingsDto {
   @ApiProperty({ nullable: true, type: Number }) serviceRadiusKm!: number | null;
   @ApiProperty({ type: [String] }) servicePincodes!: string[];
   @ApiProperty({ nullable: true, type: Number, description: 'Pickups one window can hold; null means no limit.' }) pickupCapacityPerSlot!: number | null;
+  @ApiProperty() expressEnabled!: boolean;
+  @ApiProperty() expressTurnaroundHours!: number;
+  @ApiProperty() expressSurchargePercent!: number;
+  @ApiProperty({ description: 'The smallest Express charge, in paise.' }) expressMinFeePaise!: number;
   @ApiProperty() updatedAt!: Date;
 }
 

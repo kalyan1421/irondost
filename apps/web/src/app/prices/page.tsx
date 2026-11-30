@@ -12,7 +12,7 @@ const now = (i?: PriceItem) => (i ? (i.offer ?? i.price) : undefined);
 const shirt = find("ironing", "shirt");
 const saree = find("ironing", "saree");
 const washShirt = find("wash-and-iron", "shirt");
-const suit = priceList.find((c) => c.name.toLowerCase().includes("dry"))?.items[0];
+const suit = find("dry-cleaning", "suit (2");
 
 export const metadata: Metadata = {
   title: "Laundry and ironing prices in LB Nagar, Hyderabad",
@@ -100,7 +100,7 @@ export default function PricesPage() {
           </table>
           {c.slug === "wash-and-iron" && (
             <p className="mt-3 text-muted">
-              Washed in our own machines and checked by hand. Wash & Fold prices are not on the rate card yet: ask us before you book.{" "}
+              Washed in our own machines and checked by hand. Wash & Fold (no ironing) costs less: see its prices below.{" "}
               <Link href="/laundry" className="font-semibold text-royal underline-offset-4 hover:underline">
                 About our laundry
               </Link>
@@ -114,8 +114,8 @@ export default function PricesPage() {
         <div>
           <h2 className="font-display text-2xl font-semibold">Will the price change after pickup?</h2>
           <p className="mt-3 text-lg leading-relaxed">
-            Only if the number of clothes counted at your door is different from what you entered. The count is agreed with you before anything
-            is washed or pressed.{" "}
+            Only if we find a different number of pieces at the workshop than you entered. The app shows you the change and asks you to approve it
+            before anything is washed or pressed.{" "}
             <Link href="/blog/will-laundry-bill-change-after-pickup" className="font-semibold text-royal underline-offset-4 hover:underline">
               How the bill works
             </Link>

@@ -167,6 +167,16 @@
             "schema": {
               "$ref": "#/components/schemas/TimeSlot"
             }
+          },
+          {
+            "name": "express",
+            "required": false,
+            "in": "query",
+            "description": "Windows for an Express order: delivery follows the pickup by the Express hours (config.expressTurnaroundHours). Needs categoryIds, Express switched on and every category Express-allowed; otherwise 400 EXPRESS_NOT_AVAILABLE.",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -2078,6 +2088,15 @@
             "required": false,
             "in": "query",
             "description": "Only orders where the customer is owed money back (cancelled after paying, or overpaid)",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "express",
+            "required": false,
+            "in": "query",
+            "description": "Only Express (next-day) orders",
             "schema": {
               "type": "boolean"
             }
@@ -5739,6 +5758,24 @@
           "maxAdvanceDays": {
             "type": "number"
           },
+          "expressEnabled": {
+            "type": "boolean"
+          },
+          "expressTurnaroundHours": {
+            "type": "number",
+            "example": 24,
+            "description": "Hours from pickup to the earliest delivery of an Express order."
+          },
+          "expressSurchargePercent": {
+            "type": "number",
+            "example": 50,
+            "description": "The Express charge: this percent of the items subtotal (before any coupon) ..."
+          },
+          "expressMinFeePaise": {
+            "type": "number",
+            "example": 3000,
+            "description": "... and at least this many paise."
+          },
           "slots": {
             "type": "array",
             "items": {
@@ -5755,6 +5792,10 @@
           "freeDeliveryAbovePaise",
           "minTurnaroundHours",
           "maxAdvanceDays",
+          "expressEnabled",
+          "expressTurnaroundHours",
+          "expressSurchargePercent",
+          "expressMinFeePaise",
           "slots"
         ]
       },
@@ -6573,6 +6614,10 @@
             "nullable": true,
             "description": "The category's own turnaround, null when it follows the business-wide minimum. For the admin form."
           },
+          "expressAllowed": {
+            "type": "boolean",
+            "description": "Can be done Express. A basket can be Express only when every category in it allows it (and config.expressEnabled)."
+          },
           "items": {
             "type": "array",
             "items": {
@@ -6589,6 +6634,7 @@
           "isActive",
           "turnaroundHours",
           "customTurnaroundHours",
+          "expressAllowed",
           "items"
         ]
       },
@@ -6622,6 +6668,11 @@
             "maximum": 168,
             "example": 48,
             "description": "Hours from pickup to the earliest delivery for this service. Null = the business-wide minimum turnaround."
+          },
+          "expressAllowed": {
+            "type": "boolean",
+            "default": false,
+            "description": "This service can be done Express (next day). On for laundry and ironing; never for dry cleaning or home items."
           }
         },
         "required": [
@@ -6659,6 +6710,11 @@
             "maximum": 168,
             "example": 48,
             "description": "Hours from pickup to the earliest delivery for this service. Null = the business-wide minimum turnaround."
+          },
+          "expressAllowed": {
+            "type": "boolean",
+            "default": false,
+            "description": "This service can be done Express (next day). On for laundry and ironing; never for dry cleaning or home items."
           }
         }
       },
@@ -7223,6 +7279,11 @@
             "example": "RAVI7K2Q",
             "maxLength": 32,
             "description": "A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded."
+          },
+          "express": {
+            "type": "boolean",
+            "default": false,
+            "description": "Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE."
           }
         },
         "required": [
@@ -7283,6 +7344,14 @@
             "type": "number",
             "description": "The flat travel charge: 0 once the items total (before any coupon) reaches the free-from amount."
           },
+          "expressFeePaise": {
+            "type": "number",
+            "description": "The Express charge when the quote asked for Express; 0 otherwise. Included in totalPaise."
+          },
+          "expressAvailable": {
+            "type": "boolean",
+            "description": "This basket can be booked as Express now (Express is on and every category in it allows it)."
+          },
           "totalPaise": {
             "type": "number"
           },
@@ -7338,6 +7407,8 @@
           "subtotalPaise",
           "discountPaise",
           "deliveryFeePaise",
+          "expressFeePaise",
+          "expressAvailable",
           "totalPaise",
           "freeTravelShortfallPaise",
           "promoCode",
@@ -7374,6 +7445,11 @@
             "example": "RAVI7K2Q",
             "maxLength": 32,
             "description": "A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded."
+          },
+          "express": {
+            "type": "boolean",
+            "default": false,
+            "description": "Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE."
           },
           "pickupDate": {
             "type": "string",
@@ -7517,6 +7593,10 @@
           "deliveryFeePaise": {
             "type": "number"
           },
+          "expressFeePaise": {
+            "type": "number",
+            "description": "The Express charge in the proposed total (0 when the order is not Express)."
+          },
           "itemsBefore": {
             "type": "array",
             "items": {
@@ -7552,6 +7632,7 @@
           "subtotalPaise",
           "discountPaise",
           "deliveryFeePaise",
+          "expressFeePaise",
           "itemsBefore",
           "itemsAfter",
           "expiresAt",
@@ -8069,6 +8150,14 @@
           "deliveryFeePaise": {
             "type": "number"
           },
+          "isExpress": {
+            "type": "boolean",
+            "description": "Express (next-day) order: due back turnaroundHours (the Express hours) after pickup."
+          },
+          "expressFeePaise": {
+            "type": "number",
+            "description": "The Express charge, part of totalPaise (total = subtotal − discount + delivery fee + Express charge). 0 when not Express.\nRecomputed from the new subtotal when items change; an Express order stays Express even if a service that is not\nExpress-allowed is added after booking."
+          },
           "totalPaise": {
             "type": "number"
           },
@@ -8224,7 +8313,7 @@
           "turnaroundHours": {
             "type": "number",
             "nullable": true,
-            "description": "Hours from pickup to the earliest delivery, from the slowest service in the order. Null on orders booked before 2.2."
+            "description": "Hours from pickup to the earliest delivery, from the slowest service in the order (the Express hours on an Express\norder). Null on orders booked before 2.2."
           },
           "deliveryTooSoon": {
             "type": "boolean",
@@ -8275,6 +8364,8 @@
           "subtotalPaise",
           "discountPaise",
           "deliveryFeePaise",
+          "isExpress",
+          "expressFeePaise",
           "totalPaise",
           "paidPaise",
           "refundedPaise",
@@ -8392,6 +8483,11 @@
             "example": "RAVI7K2Q",
             "maxLength": 32,
             "description": "A friend's referral code (from an irondost.in/r/<code> link). Gives ₹50 off the customer's first order. An unusable code never blocks the order: it is dropped and reported in referralError. A typed promoCode replaces the referral discount, but the referral is still recorded."
+          },
+          "express": {
+            "type": "boolean",
+            "default": false,
+            "description": "Express (next-day) order: delivered config.expressTurnaroundHours after pickup, with an Express charge of config.expressSurchargePercent of the items subtotal (before any coupon), at least config.expressMinFeePaise. Only when Express is switched on and every category in the basket allows it; otherwise 400 EXPRESS_NOT_AVAILABLE."
           },
           "pickupDate": {
             "type": "string",
@@ -8567,6 +8663,14 @@
             "type": "number",
             "description": "The travel charge the order has now, so a screen can show it changing."
           },
+          "expressFeePaise": {
+            "type": "number",
+            "description": "The Express charge on the new items (0 when the order is not Express)."
+          },
+          "oldExpressFeePaise": {
+            "type": "number",
+            "description": "The Express charge the order has now."
+          },
           "requiresApproval": {
             "type": "boolean"
           },
@@ -8585,6 +8689,8 @@
           "discountPaise",
           "deliveryFeePaise",
           "oldDeliveryFeePaise",
+          "expressFeePaise",
+          "oldExpressFeePaise",
           "requiresApproval",
           "lines"
         ]
@@ -11329,6 +11435,19 @@
             "nullable": true,
             "description": "Pickups one window can hold; null means no limit."
           },
+          "expressEnabled": {
+            "type": "boolean"
+          },
+          "expressTurnaroundHours": {
+            "type": "number"
+          },
+          "expressSurchargePercent": {
+            "type": "number"
+          },
+          "expressMinFeePaise": {
+            "type": "number",
+            "description": "The smallest Express charge, in paise."
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -11356,6 +11475,10 @@
           "serviceRadiusKm",
           "servicePincodes",
           "pickupCapacityPerSlot",
+          "expressEnabled",
+          "expressTurnaroundHours",
+          "expressSurchargePercent",
+          "expressMinFeePaise",
           "updatedAt"
         ]
       },
@@ -11450,6 +11573,27 @@
             "nullable": true,
             "description": "Pickups one window (a pickup date and slot) can hold. Null means no limit.",
             "example": 8
+          },
+          "expressEnabled": {
+            "type": "boolean",
+            "description": "Offer Express (next-day) orders. Keep off until the app version with Express is in the stores."
+          },
+          "expressTurnaroundHours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 168,
+            "description": "Hours from pickup to the earliest delivery of an Express order."
+          },
+          "expressSurchargePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 300,
+            "description": "The Express charge, as a percent of the items subtotal before any coupon."
+          },
+          "expressMinFeePaise": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The smallest Express charge, in paise."
           }
         }
       },

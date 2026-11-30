@@ -28,6 +28,10 @@ void main() {
     freeDeliveryAbovePaise: null,
     minTurnaroundHours: 20,
     maxAdvanceDays: 30,
+    expressEnabled: false,
+    expressTurnaroundHours: 24,
+    expressSurchargePercent: 50,
+    expressMinFeePaise: 3000,
     slots: [],
   );
   const ravi = PersonRefDto(id: 'd1', name: 'Ravi K.', phone: '+919876500001');
@@ -587,8 +591,8 @@ class _Slow implements ScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() => pickup;
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) =>
-      inner.deliverySlots(pickupDate, pickupSlot, categoryIds: categoryIds);
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const [], bool express = false}) =>
+      inner.deliverySlots(pickupDate, pickupSlot, categoryIds: categoryIds, express: express);
 
   @override
   Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) =>
@@ -601,7 +605,7 @@ class _Empty extends FakeScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() async => [];
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) async => [];
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const [], bool express = false}) async => [];
 
   @override
   Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot) async => [];

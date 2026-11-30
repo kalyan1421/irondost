@@ -9,6 +9,8 @@ export interface ItemsChanged {
   /** The travel charge before and after the change, when it moved with the new count. */
   previousTravelChargePaise?: number;
   travelChargePaise?: number;
+  /** The Express charge in the new total, on an Express order. */
+  expressFeePaise?: number;
 }
 
 export interface ItemsChangedCopy {
@@ -33,6 +35,7 @@ export function itemsChangedCopy(e: ItemsChanged): ItemsChangedCopy | null {
   const now = e.travelChargePaise ?? 0;
   if (now > before) body += ` It includes a ${rupees(now)} travel charge, which applies to smaller orders.`;
   else if (now < before) body += ' Travel is now free, so the travel charge is gone.';
+  if ((e.expressFeePaise ?? 0) > 0) body += ` It includes the ${rupees(e.expressFeePaise!)} Express charge.`;
   if (due > 0) body += ` ${rupees(due)} is still due: pay in the app or in cash at delivery.`;
   else if (refundOwedPaise > 0) body += ` You paid ${rupees(inHand)}, so we will return the extra ${rupees(refundOwedPaise)}.`;
   return { title: 'Your order total changed', body, refundOwedPaise };
