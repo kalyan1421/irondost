@@ -298,8 +298,8 @@
   "@placeSelectedLocation": {
     "description": "Title of a picked map spot when no street or area name is known."
   },
-  "welcomeHeadline": "Fresh clothes, back at your door.",
-  "welcomeBody": "Laundry washed in our own machines, plus ironing and dry cleaning. Picked up and delivered.",
+  "welcomeHeadline": "Dry cleaning and Wash & Fold, at your door.",
+  "welcomeBody": "Sarees, suits and blankets dry cleaned. Everyday clothes washed and folded. Ironing too. Picked up and delivered.",
   "welcomeCareTitle": "Choose your pickup and delivery times.",
   "welcomeCareBody": "Pay online or in cash at delivery.",
   "welcomeGetStarted": "Get started",

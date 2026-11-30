@@ -929,13 +929,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Fresh clothes, back at your door.'**
+  /// **'Dry cleaning and Wash & Fold, at your door.'**
   String get welcomeHeadline;
 
   /// No description provided for @welcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'Laundry washed in our own machines, plus ironing and dry cleaning. Picked up and delivered.'**
+  /// **'Sarees, suits and blankets dry cleaned. Everyday clothes washed and folded. Ironing too. Picked up and delivered.'**
   String get welcomeBody;
 
   /// No description provided for @welcomeCareTitle.

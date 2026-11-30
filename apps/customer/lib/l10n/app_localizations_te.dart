@@ -479,11 +479,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get placeSelectedLocation => 'ఎంచుకున్న లొకేషన్';
 
   @override
-  String get welcomeHeadline => 'శుభ్రమైన బట్టలు, మళ్ళీ మీ ఇంటి దగ్గరికే.';
+  String get welcomeHeadline => 'డ్రై క్లీనింగ్, ఉతికి మడత, మీ ఇంటి వద్దకే.';
 
   @override
   String get welcomeBody =>
-      'మా సొంత మెషిన్లలో ఉతుకుతాం, ఇస్త్రీ, డ్రై క్లీన్ కూడా చేస్తాం. మేమే పికప్ చేసి, డెలివరీ చేస్తాం.';
+      'చీరలు, సూట్లు, దుప్పట్లు డ్రై క్లీనింగ్. రోజువారీ బట్టలు ఉతికి మడత. ఇస్త్రీ కూడా. ఇంటి నుంచి తీసుకెళ్లి, తిరిగి ఇస్తాం.';
 
   @override
   String get welcomeCareTitle => 'పికప్, డెలివరీ సమయాలు మీరే ఎంచుకోండి.';

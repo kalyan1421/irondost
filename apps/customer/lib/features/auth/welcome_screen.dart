@@ -95,7 +95,7 @@ class _WelcomeArt extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            for (final asset in const ['assets/services/ironing-3d.png', 'assets/services/wash-and-iron-3d.png'])
+            for (final asset in const ['assets/services/dry-cleaning-3d.png', 'assets/services/wash-and-fold-3d.png'])
               Flexible(child: Image.asset(asset, height: 104, fit: BoxFit.contain, cacheHeight: 312)),
           ],
         ),
