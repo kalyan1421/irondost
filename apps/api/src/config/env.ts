@@ -113,14 +113,17 @@ export const envSchema = z
       : {}),
   }));
 
-/** The delivery partner web app. Always allowed, so it works without editing CORS_ORIGINS on every host. */
-export const PARTNER_APP_ORIGIN = 'https://partner.irondost.in';
+/**
+ * The delivery partner web app: its own domain and the Firebase Hosting default URL it is also served on. Always
+ * allowed, so it works without editing CORS_ORIGINS on every host.
+ */
+export const PARTNER_APP_ORIGINS = ['https://partner.irondost.in', 'https://irondost-partner.web.app'] as const;
 /** `pnpm --filter @laundry/partner dev` (not allowed in production). */
 export const PARTNER_APP_DEV_ORIGIN = 'http://localhost:3003';
 
 /** CORS_ORIGINS plus the partner web app's origins, each once. */
 export function withPartnerOrigins(origins: string[], nodeEnv: 'development' | 'test' | 'production'): string[] {
-  const partner = nodeEnv === 'production' ? [PARTNER_APP_ORIGIN] : [PARTNER_APP_ORIGIN, PARTNER_APP_DEV_ORIGIN];
+  const partner = nodeEnv === 'production' ? [...PARTNER_APP_ORIGINS] : [...PARTNER_APP_ORIGINS, PARTNER_APP_DEV_ORIGIN];
   return [...new Set([...origins, ...partner])];
 }
 

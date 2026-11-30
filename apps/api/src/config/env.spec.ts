@@ -31,11 +31,12 @@ describe('CORS_ORIGINS', () => {
   const base = { DATABASE_URL: 'postgresql://x' };
 
   it('always allows the partner web app, and its local dev server outside production', () => {
-    expect(parseEnv(base).CORS_ORIGINS).toEqual(['https://partner.irondost.in', 'http://localhost:3003']);
+    expect(parseEnv(base).CORS_ORIGINS).toEqual(['https://partner.irondost.in', 'https://irondost-partner.web.app', 'http://localhost:3003']);
     expect(parseEnv({ ...base, CORS_ORIGINS: 'http://localhost:3000, http://localhost:3001' }).CORS_ORIGINS).toEqual([
       'http://localhost:3000',
       'http://localhost:3001',
       'https://partner.irondost.in',
+      'https://irondost-partner.web.app',
       'http://localhost:3003',
     ]);
   });
@@ -51,6 +52,6 @@ describe('CORS_ORIGINS', () => {
       FIREBASE_SERVICE_ACCOUNT_BASE64: 'e30=',
       CORS_ORIGINS: 'https://admin.irondost.in,https://partner.irondost.in',
     };
-    expect(parseEnv(prod).CORS_ORIGINS).toEqual(['https://admin.irondost.in', 'https://partner.irondost.in']);
+    expect(parseEnv(prod).CORS_ORIGINS).toEqual(['https://admin.irondost.in', 'https://partner.irondost.in', 'https://irondost-partner.web.app']);
   });
 });
