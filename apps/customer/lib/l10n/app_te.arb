@@ -1105,5 +1105,15 @@
   "systemScreensPausedTitle": "మీ అకౌంట్ నిలిపివేయబడింది",
   "systemScreensPausedBody": "ఇప్పుడు పికప్‌లు బుక్ చేయలేరు. మాకు కాల్ లేదా ఈమెయిల్ చేయండి, మేము సరిచేస్తాం.",
   "systemScreensEmailSupport": "సపోర్ట్‌కి ఈమెయిల్ చేయండి",
-  "systemScreensLogOut": "లాగ్ అవుట్"
+  "systemScreensLogOut": "లాగ్ అవుట్",
+  "homeScreenWashFold": "ఉతికి మడత",
+  "homeScreenDryCleaning": "డ్రై క్లీనింగ్",
+  "homeScreenWashIron": "ఉతికి ఇస్త్రీ",
+  "homeScreenHomeBulky": "దుప్పట్లు, కర్టెన్లు",
+  "homeScreenQuiltsSofa": "రజాయిలు, సోఫా కవర్లు, బొమ్మలు",
+  "homeScreenSareesSuits": "చీరలు, సూట్లు, షేర్వానీలు",
+  "homeScreenWashedIroned": "ఉతికి, ఇస్త్రీ చేసి",
+  "homeScreenWashedFolded": "ఉతికి, మడత పెట్టి",
+  "homeScreenFromPrice": "{price} నుంచి",
+  "homeScreenBackInDays": "{days, plural, =1{రేపు తిరిగి} other{{days} రోజుల్లో తిరిగి}}"
 }

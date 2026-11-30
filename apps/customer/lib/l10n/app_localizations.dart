@@ -6743,6 +6743,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out'**
   String get systemScreensLogOut;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Wash & Fold'**
+  String get homeScreenWashFold;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Dry Cleaning'**
+  String get homeScreenDryCleaning;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Wash & Iron'**
+  String get homeScreenWashIron;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Blankets & curtains'**
+  String get homeScreenHomeBulky;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Quilts, sofa covers, soft toys'**
+  String get homeScreenQuiltsSofa;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Sarees, suits, sherwanis'**
+  String get homeScreenSareesSuits;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Washed and ironed'**
+  String get homeScreenWashedIroned;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'Washed and folded'**
+  String get homeScreenWashedFolded;
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String homeScreenFromPrice(String price);
+
+  /// Home service tile text (Wash & Fold and Dry Cleaning lead).
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Back tomorrow} other{Back in {days} days}}'**
+  String homeScreenBackInDays(int days);
 }
 
 class _AppLocalizationsDelegate

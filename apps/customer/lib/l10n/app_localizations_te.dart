@@ -4132,4 +4132,44 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get systemScreensLogOut => 'లాగ్ అవుట్';
+
+  @override
+  String get homeScreenWashFold => 'ఉతికి మడత';
+
+  @override
+  String get homeScreenDryCleaning => 'డ్రై క్లీనింగ్';
+
+  @override
+  String get homeScreenWashIron => 'ఉతికి ఇస్త్రీ';
+
+  @override
+  String get homeScreenHomeBulky => 'దుప్పట్లు, కర్టెన్లు';
+
+  @override
+  String get homeScreenQuiltsSofa => 'రజాయిలు, సోఫా కవర్లు, బొమ్మలు';
+
+  @override
+  String get homeScreenSareesSuits => 'చీరలు, సూట్లు, షేర్వానీలు';
+
+  @override
+  String get homeScreenWashedIroned => 'ఉతికి, ఇస్త్రీ చేసి';
+
+  @override
+  String get homeScreenWashedFolded => 'ఉతికి, మడత పెట్టి';
+
+  @override
+  String homeScreenFromPrice(String price) {
+    return '$price నుంచి';
+  }
+
+  @override
+  String homeScreenBackInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days రోజుల్లో తిరిగి',
+      one: 'రేపు తిరిగి',
+    );
+    return '$_temp0';
+  }
 }

@@ -4111,4 +4111,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemScreensLogOut => 'Log out';
+
+  @override
+  String get homeScreenWashFold => 'Wash & Fold';
+
+  @override
+  String get homeScreenDryCleaning => 'Dry Cleaning';
+
+  @override
+  String get homeScreenWashIron => 'Wash & Iron';
+
+  @override
+  String get homeScreenHomeBulky => 'Blankets & curtains';
+
+  @override
+  String get homeScreenQuiltsSofa => 'Quilts, sofa covers, soft toys';
+
+  @override
+  String get homeScreenSareesSuits => 'Sarees, suits, sherwanis';
+
+  @override
+  String get homeScreenWashedIroned => 'Washed and ironed';
+
+  @override
+  String get homeScreenWashedFolded => 'Washed and folded';
+
+  @override
+  String homeScreenFromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String homeScreenBackInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Back in $days days',
+      one: 'Back tomorrow',
+    );
+    return '$_temp0';
+  }
 }

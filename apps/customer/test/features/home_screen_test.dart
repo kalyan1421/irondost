@@ -34,6 +34,12 @@ void main() {
               ServiceVisual(
                 category: testCategory('dry-cleaning', 'Dry cleaning', []),
               ),
+              ServiceVisual(
+                category: testCategory('wash-and-fold', 'Wash & Fold', []),
+              ),
+              ServiceVisual(
+                category: testCategory('home-and-bulky', 'Home & Bulky', []),
+              ),
             ],
           ),
         ),
@@ -49,6 +55,8 @@ void main() {
         'assets/services/ironing-3d.png',
         'assets/services/wash-and-iron-3d.png',
         'assets/services/dry-cleaning-3d.png',
+        'assets/services/wash-and-fold-3d.png',
+        'assets/services/home-and-bulky-3d.png',
       ]);
       expect(tester.takeException(), isNull);
     },
@@ -98,6 +106,61 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Offers')).dy),
       reason: 'what we sell comes first; the campaign follows',
     );
+  });
+  testWidgets('Wash & Fold and Dry Cleaning lead the Home service tiles', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390 * 2, 1800 * 2)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final catalog = [
+      testCategory('wash-and-fold', 'Wash & Fold', [
+        testItem('wf-shirt', 'Shirt / T-shirt / Kurta', 2500, categoryId: 'wash-and-fold'),
+        testItem('wf-pillow', 'Pillow cover', 1000, categoryId: 'wash-and-fold', sortOrder: 1),
+      ], turnaroundHours: 48),
+      testCategory('dry-cleaning', 'Dry Cleaning', [
+        testItem('dc-shirt', 'Shirt / T-shirt', 9000, categoryId: 'dry-cleaning'),
+      ], sortOrder: 1, turnaroundHours: 96),
+      testCategory('wash-and-iron', 'Wash & Iron', [
+        testItem('wi-shirt', 'Shirt / T-shirt', 3500, categoryId: 'wash-and-iron'),
+      ], sortOrder: 2, turnaroundHours: 48),
+      testCategory('home-and-bulky', 'Home & Bulky', [
+        testItem('blanket', 'Blanket (single)', 28000, categoryId: 'home-and-bulky'),
+      ], sortOrder: 3, turnaroundHours: 96),
+      testCategory('ironing', 'Ironing', [
+        testItem('shirt', 'Shirt / T-shirt', 2000, offerPaise: 1500),
+      ], sortOrder: 4, turnaroundHours: 24),
+    ];
+    final router = testRouter({
+      Routes.home: () => const HomeScreen(),
+    }, initial: Routes.home);
+    await tester.pumpWidget(
+      themedRouter(
+        router,
+        overrides: [
+          ...await basketOverrides(catalog: catalog),
+          addressRepositoryProvider.overrideWithValue(
+            FakeAddressRepository([testAddress()]),
+          ),
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    double top(String text) => tester.getTopLeft(find.text(text).first).dy;
+    double left(String text) => tester.getTopLeft(find.text(text).first).dx;
+    // The two featured tiles sit side by side on the first row, above Wash & Iron and Ironing.
+    expect(top('Wash & Fold'), moreOrLessEquals(top('Dry Cleaning'), epsilon: 1));
+    expect(left('Wash & Fold'), lessThan(left('Dry Cleaning')));
+    expect(top('Wash & Fold'), lessThan(top('Wash & Iron')));
+    expect(top('Dry Cleaning'), lessThan(top('Ironing')));
+    expect(find.text('From ₹10'), findsWidgets, reason: 'Wash & Fold shows its cheapest piece');
+    expect(find.text('Shirt ₹90'), findsWidgets, reason: 'Dry Cleaning shows its shirt price');
+    expect(find.text('Blankets & curtains'), findsWidgets);
+    expect(find.text('Carpets'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
   group('Repeat last order', () {
     Future<(FakeOrderRepository, ProviderContainer)> open(

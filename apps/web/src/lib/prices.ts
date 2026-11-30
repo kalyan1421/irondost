@@ -2,7 +2,7 @@
  * The rate card, copied from the live catalogue (GET /v1/catalog on the production API) on 30 November 2026.
  * The app is the source of truth. When a price changes in the admin, update this file and `pricesUpdated` the same day.
  * Amounts are whole rupees. `offer` is the current offer price, shown with the regular price struck through.
- * Order is display order, as in the app: Wash & Iron, Wash & Fold, Dry Cleaning, Home & Bulky, Ironing.
+ * Order is display order, as in the app: Wash & Fold, Dry Cleaning, Wash & Iron, Home & Bulky, Ironing.
  * Source data: apps/api/prisma/catalogue/2026-12-rate-card.json (approved 30 November 2026).
  */
 export type PriceItem = { name: string; unit: string; price: number; offer: number | null };
@@ -11,96 +11,6 @@ export type PriceCategory = { name: string; slug: string; items: PriceItem[] };
 export const pricesUpdated = "2026-11-30";
 
 export const priceList: PriceCategory[] = [
-  {
-    "name": "Wash & Iron",
-    "slug": "wash-and-iron",
-    "items": [
-      {
-        "name": "Shirt / T-shirt",
-        "unit": "PIECE",
-        "price": 35,
-        "offer": null
-      },
-      {
-        "name": "Trousers / Jeans",
-        "unit": "PIECE",
-        "price": 40,
-        "offer": null
-      },
-      {
-        "name": "Kurta / Kurti",
-        "unit": "PIECE",
-        "price": 40,
-        "offer": null
-      },
-      {
-        "name": "Pyjama / Salwar / Leggings",
-        "unit": "PIECE",
-        "price": 35,
-        "offer": null
-      },
-      {
-        "name": "Shorts / Nightwear",
-        "unit": "PIECE",
-        "price": 25,
-        "offer": null
-      },
-      {
-        "name": "Kids' wear",
-        "unit": "PIECE",
-        "price": 25,
-        "offer": null
-      },
-      {
-        "name": "Frock / Skirt",
-        "unit": "PIECE",
-        "price": 35,
-        "offer": null
-      },
-      {
-        "name": "School uniform (shirt + trousers)",
-        "unit": "SET",
-        "price": 60,
-        "offer": null
-      },
-      {
-        "name": "Towel",
-        "unit": "PIECE",
-        "price": 35,
-        "offer": null
-      },
-      {
-        "name": "Bedsheet (single)",
-        "unit": "PIECE",
-        "price": 55,
-        "offer": null
-      },
-      {
-        "name": "Bedsheet (double)",
-        "unit": "PIECE",
-        "price": 80,
-        "offer": null
-      },
-      {
-        "name": "Pillow cover",
-        "unit": "PIECE",
-        "price": 15,
-        "offer": null
-      },
-      {
-        "name": "Cushion cover",
-        "unit": "PIECE",
-        "price": 20,
-        "offer": null
-      },
-      {
-        "name": "Cotton saree (wash, starch, roll press)",
-        "unit": "PIECE",
-        "price": 99,
-        "offer": null
-      }
-    ]
-  },
   {
     "name": "Wash & Fold",
     "slug": "wash-and-fold",
@@ -289,6 +199,96 @@ export const priceList: PriceCategory[] = [
         "name": "Tie",
         "unit": "PIECE",
         "price": 40,
+        "offer": null
+      }
+    ]
+  },
+  {
+    "name": "Wash & Iron",
+    "slug": "wash-and-iron",
+    "items": [
+      {
+        "name": "Shirt / T-shirt",
+        "unit": "PIECE",
+        "price": 35,
+        "offer": null
+      },
+      {
+        "name": "Trousers / Jeans",
+        "unit": "PIECE",
+        "price": 40,
+        "offer": null
+      },
+      {
+        "name": "Kurta / Kurti",
+        "unit": "PIECE",
+        "price": 40,
+        "offer": null
+      },
+      {
+        "name": "Pyjama / Salwar / Leggings",
+        "unit": "PIECE",
+        "price": 35,
+        "offer": null
+      },
+      {
+        "name": "Shorts / Nightwear",
+        "unit": "PIECE",
+        "price": 25,
+        "offer": null
+      },
+      {
+        "name": "Kids' wear",
+        "unit": "PIECE",
+        "price": 25,
+        "offer": null
+      },
+      {
+        "name": "Frock / Skirt",
+        "unit": "PIECE",
+        "price": 35,
+        "offer": null
+      },
+      {
+        "name": "School uniform (shirt + trousers)",
+        "unit": "SET",
+        "price": 60,
+        "offer": null
+      },
+      {
+        "name": "Towel",
+        "unit": "PIECE",
+        "price": 35,
+        "offer": null
+      },
+      {
+        "name": "Bedsheet (single)",
+        "unit": "PIECE",
+        "price": 55,
+        "offer": null
+      },
+      {
+        "name": "Bedsheet (double)",
+        "unit": "PIECE",
+        "price": 80,
+        "offer": null
+      },
+      {
+        "name": "Pillow cover",
+        "unit": "PIECE",
+        "price": 15,
+        "offer": null
+      },
+      {
+        "name": "Cushion cover",
+        "unit": "PIECE",
+        "price": 20,
+        "offer": null
+      },
+      {
+        "name": "Cotton saree (wash, starch, roll press)",
+        "unit": "PIECE",
+        "price": 99,
         "offer": null
       }
     ]

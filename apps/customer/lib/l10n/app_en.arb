@@ -3906,5 +3906,57 @@
   "systemScreensPausedTitle": "Your account is paused",
   "systemScreensPausedBody": "You can't book pickups right now. Call or email us and we'll sort it out.",
   "systemScreensEmailSupport": "Email support",
-  "systemScreensLogOut": "Log out"
+  "systemScreensLogOut": "Log out",
+  "homeScreenWashFold": "Wash & Fold",
+  "@homeScreenWashFold": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenDryCleaning": "Dry Cleaning",
+  "@homeScreenDryCleaning": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenWashIron": "Wash & Iron",
+  "@homeScreenWashIron": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenHomeBulky": "Blankets & curtains",
+  "@homeScreenHomeBulky": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenQuiltsSofa": "Quilts, sofa covers, soft toys",
+  "@homeScreenQuiltsSofa": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenSareesSuits": "Sarees, suits, sherwanis",
+  "@homeScreenSareesSuits": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenWashedIroned": "Washed and ironed",
+  "@homeScreenWashedIroned": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenWashedFolded": "Washed and folded",
+  "@homeScreenWashedFolded": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
+  },
+  "homeScreenFromPrice": "From {price}",
+  "@homeScreenFromPrice": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead).",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "₹25"
+      }
+    }
+  },
+  "homeScreenBackInDays": "{days, plural, =1{Back tomorrow} other{Back in {days} days}}",
+  "@homeScreenBackInDays": {
+    "description": "Home service tile text (Wash & Fold and Dry Cleaning lead).",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  }
 }
