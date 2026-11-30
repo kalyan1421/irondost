@@ -1,0 +1,36 @@
+{
+  "name": "@laundry/partner",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3003",
+    "build": "next build",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "gen:api": "openapi-typescript ../../packages/contracts/openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts",
+    "deploy": "next build && firebase deploy --only hosting --project irondost-app"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.104.1",
+    "firebase": "^12.19.0",
+    "lucide-react": "^1.49.0",
+    "next": "16.4.5",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@laundry/brand": "workspace:*",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.5",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "4.1.11"
+  }
+}
