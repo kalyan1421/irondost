@@ -1,0 +1,65 @@
+import type { Dictionary } from "@/i18n/en";
+import { ApiError } from "./api/client";
+import { rupees } from "./format";
+
+/** What the screen shows for a failed call, in the partner's language. */
+export interface ErrorView {
+  code: string;
+  message: string;
+  /** DELIVERY_CODE_WRONG: tries left before the code locks. */
+  attemptsLeft?: number;
+  /** The shop has to finish this one: show the shop's number next to the message. */
+  callShop?: boolean;
+}
+
+const SIMPLE_CODES = [
+  "NETWORK",
+  "NOT_REGISTERED",
+  "WRONG_APP",
+  "ACCOUNT_DISABLED",
+  "OFFER_CLOSED",
+  "OFFER_EXPIRED",
+  "OFFER_TAKEN",
+  "TOO_MANY_ACTIVE",
+  "INVALID_TRANSITION",
+  "ORDER_CHANGED",
+  "ORDER_CANCELLED",
+  "NOT_YOUR_ORDER",
+  "NOT_FOUND",
+  "APPROVAL_PENDING",
+] as const;
+
+type SimpleCode = (typeof SIMPLE_CODES)[number];
+const isSimple = (code: string): code is SimpleCode => (SIMPLE_CODES as readonly string[]).includes(code);
+
+/** Maps an API error code to plain words. Unknown codes fall back to the API's own message, which is plain English. */
+export function describeError(err: unknown, t: Dictionary): ErrorView {
+  if (!(err instanceof ApiError)) {
+    return { code: "UNKNOWN", message: t.errors.generic };
+  }
+  const { code, status, details } = err;
+
+  if (code === "DELIVERY_CODE_WRONG") {
+    const left = Number(details?.attemptsLeft);
+    const attemptsLeft = Number.isFinite(left) ? Math.max(0, left) : undefined;
+    return {
+      code,
+      attemptsLeft,
+      message: attemptsLeft === undefined ? t.deliver.wrongCodePlain : t.deliver.wrongCode(attemptsLeft),
+    };
+  }
+  if (code === "DELIVERY_CODE_LOCKED" || status === 423) {
+    return { code: "DELIVERY_CODE_LOCKED", message: t.errors.DELIVERY_CODE_LOCKED, callShop: true };
+  }
+  if (code === "PAYMENT_DUE") {
+    const due = Number(details?.amountDuePaise);
+    return { code, message: t.errors.PAYMENT_DUE(Number.isFinite(due) ? rupees(due) : "") };
+  }
+  if (code === "ACCOUNT_DISABLED") return { code, message: t.errors.ACCOUNT_DISABLED, callShop: true };
+  if (code === "APPROVAL_PENDING") return { code, message: t.errors.APPROVAL_PENDING, callShop: true };
+  if (isSimple(code)) return { code, message: t.errors[code] };
+  if (status === 401) return { code: "UNAUTHORIZED", message: t.errors.UNAUTHORIZED };
+  if (status === 429) return { code: "RATE_LIMITED", message: t.errors.RATE_LIMITED };
+  if (status >= 500) return { code, message: t.errors.SERVER };
+  return { code, message: err.message || t.errors.generic };
+}
