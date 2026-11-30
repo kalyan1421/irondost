@@ -116,6 +116,7 @@ export function OrderSummary({
                   />
                 ) : null}
                 <Money label="Travel charge" value={q.deliveryFeePaise > 0 ? rupees(q.deliveryFeePaise) : "Free"} />
+                {q.expressFeePaise > 0 ? <Money label="Express charge" value={rupees(q.expressFeePaise)} /> : null}
                 <Money label="Total" value={rupees(q.totalPaise)} strong />
               </dl>
               {quote.updating ? (

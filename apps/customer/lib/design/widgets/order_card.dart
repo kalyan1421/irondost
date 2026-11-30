@@ -8,6 +8,7 @@ import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../data/api/export.dart';
 import '../theme.dart';
+import 'express_badge.dart';
 import 'service_art.dart';
 import 'surfaces.dart';
 import '../../l10n/l10n.dart';
@@ -74,6 +75,7 @@ class OrderCard extends StatelessWidget {
                 : null,
           ),
         ),
+        if (order.isExpress) const ExpressBadge(),
         if (_finished)
           Text(
             settledNote(order),

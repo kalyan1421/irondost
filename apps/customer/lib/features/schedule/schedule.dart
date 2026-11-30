@@ -7,14 +7,16 @@ import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
 import '../catalogue/catalogue.dart';
+import 'express.dart';
 
 /// Pickup and delivery windows from the API. Which are open (not past, far enough ahead, at least the turnaround of the
 /// slowest service after pickup) is the server's call: the app only shows `available`.
 abstract class ScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots();
 
-  /// Delivery windows after a pickup, for a basket holding [categoryIds] (none: the default turnaround).
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []});
+  /// Delivery windows after a pickup, for a basket holding [categoryIds] (none: the default turnaround). With [express],
+  /// the windows of an Express order (the Express hours after pickup).
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const [], bool express = false});
 
   /// Delivery windows for moving order [orderId] to a new pickup: they follow the order's own turnaround.
   Future<List<SlotOptionDto>> orderDeliverySlots(String orderId, String pickupDate, TimeSlot pickupSlot);
@@ -28,11 +30,13 @@ class ApiScheduleRepository implements ScheduleRepository {
   Future<List<SlotOptionDto>> pickupSlots() => _guard(() => _api.schedule.schedulingControllerPickupSlots());
 
   @override
-  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const []}) =>
+  Future<List<SlotOptionDto>> deliverySlots(String pickupDate, TimeSlot pickupSlot, {List<String> categoryIds = const [], bool express = false}) =>
       _guard(() => _api.schedule.schedulingControllerDeliverySlots(
             pickupDate: pickupDate,
             pickupSlot: pickupSlot,
             categoryIds: categoryIds.isEmpty ? null : categoryIds.join(','),
+            // Sent only for Express, so a standard booking asks exactly what it did before.
+            express: express ? true : null,
           ));
 
   @override
@@ -57,14 +61,14 @@ SlotKey slotKey(SlotOptionDto o) => (date: o.date, slot: o.slot);
 
 final pickupSlotsProvider = FutureProvider.autoDispose<List<SlotOptionDto>>((ref) => ref.watch(scheduleRepositoryProvider).pickupSlots());
 
-/// Which delivery windows to ask for: after [pickup], for a basket of [categories] (sorted ids, comma-separated) or, when
-/// [orderId] is set, for moving that order (its own turnaround).
-typedef DeliveryQuery = ({SlotKey pickup, String categories, String? orderId});
+/// Which delivery windows to ask for: after [pickup], for a basket of [categories] (sorted ids, comma-separated), as
+/// [express] or standard, or, when [orderId] is set, for moving that order (its own turnaround).
+typedef DeliveryQuery = ({SlotKey pickup, String categories, String? orderId, bool express});
 
 final deliverySlotsProvider = FutureProvider.autoDispose.family<List<SlotOptionDto>, DeliveryQuery>((ref, q) {
   final repo = ref.watch(scheduleRepositoryProvider);
   if (q.orderId case final id?) return repo.orderDeliverySlots(id, q.pickup.date, q.pickup.slot);
-  return repo.deliverySlots(q.pickup.date, q.pickup.slot, categoryIds: q.categories.isEmpty ? const [] : q.categories.split(','));
+  return repo.deliverySlots(q.pickup.date, q.pickup.slot, categoryIds: q.categories.isEmpty ? const [] : q.categories.split(','), express: q.express);
 });
 
 /// The categories the basket's items belong to, sorted (so the same basket asks for the same windows).
@@ -147,6 +151,9 @@ class ScheduleChoiceController extends _PicksController {
 
   /// After an order is placed.
   void clear() => state = const ScheduleChoice();
+
+  /// Express was turned on or off: the delivery goes back to the earliest the new turnaround allows.
+  void resetDelivery() => state = ScheduleChoice(pickupDate: state.pickupDate, pickup: state.pickup);
 }
 
 /// The order whose time is being changed, and the windows it has now. A record, so the same order gives the same provider.
@@ -234,7 +241,12 @@ class Schedule {
 
 /// The schedule as it stands: the customer's taps over the API's windows, with defaults filled in.
 final scheduleProvider = Provider.autoDispose<AsyncValue<Schedule>>(
-  (ref) => buildSchedule(ref, ref.watch(scheduleChoiceProvider), categories: ref.watch(basketCategoryIdsProvider)),
+  (ref) => buildSchedule(
+    ref,
+    ref.watch(scheduleChoiceProvider),
+    categories: ref.watch(basketCategoryIdsProvider),
+    express: ref.watch(isExpressProvider),
+  ),
 );
 
 /// The same for one order's time change.
@@ -246,8 +258,15 @@ final rescheduleScheduleProvider = Provider.autoDispose.family<AsyncValue<Schedu
 /// and whatever was not chosen falls back to the earliest open one. [own] is the pickup window an order being moved already
 /// holds: the API counts that order in the window, so it may say "full" for the very window the customer has. It is theirs, so
 /// it stays open to choose again (the API does not count a move that keeps the same pickup window). Delivery windows follow
-/// the basket's [categories], or with [orderId] that order's own turnaround.
-AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own, List<String> categories = const [], String? orderId}) {
+/// the basket's [categories] (or the Express hours with [express]), or with [orderId] that order's own turnaround.
+AsyncValue<Schedule> buildSchedule(
+  Ref ref,
+  ScheduleChoice choice, {
+  SlotKey? own,
+  List<String> categories = const [],
+  String? orderId,
+  bool express = false,
+}) {
   final slots = ref.watch(pickupSlotsProvider);
   if (!slots.hasValue) {
     return slots.hasError ? AsyncError(slots.error!, slots.stackTrace ?? StackTrace.empty) : const AsyncLoading();
@@ -277,7 +296,12 @@ AsyncValue<Schedule> buildSchedule(Ref ref, ScheduleChoice choice, {SlotKey? own
   final pickup = chosen() ?? onDate.where((s) => s.available).firstOrNull;
   if (pickup == null) return AsyncData(Schedule(pickupSlots: all, pickupDate: date));
 
-  final DeliveryQuery query = (pickup: slotKey(pickup), categories: orderId == null ? categories.join(',') : '', orderId: orderId);
+  final DeliveryQuery query = (
+    pickup: slotKey(pickup),
+    categories: orderId == null ? categories.join(',') : '',
+    orderId: orderId,
+    express: orderId == null && express,
+  );
   final deliverySlots = ref.watch(deliverySlotsProvider(query));
   SlotOptionDto? delivery;
   final options = deliverySlots.value;

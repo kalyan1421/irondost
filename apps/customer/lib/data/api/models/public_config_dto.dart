@@ -19,6 +19,10 @@ class PublicConfigDto {
     required this.freeDeliveryAbovePaise,
     required this.minTurnaroundHours,
     required this.maxAdvanceDays,
+    required this.expressEnabled,
+    required this.expressTurnaroundHours,
+    required this.expressSurchargePercent,
+    required this.expressMinFeePaise,
     required this.slots,
   });
   
@@ -36,6 +40,16 @@ class PublicConfigDto {
   final num? freeDeliveryAbovePaise;
   final num minTurnaroundHours;
   final num maxAdvanceDays;
+  final bool expressEnabled;
+
+  /// Hours from pickup to the earliest delivery of an Express order.
+  final num expressTurnaroundHours;
+
+  /// The Express charge: this percent of the items subtotal (before any coupon) ...
+  final num expressSurchargePercent;
+
+  /// ... and at least this many paise.
+  final num expressMinFeePaise;
   final List<SlotDefinitionDto> slots;
 
   Map<String, Object?> toJson() => _$PublicConfigDtoToJson(this);

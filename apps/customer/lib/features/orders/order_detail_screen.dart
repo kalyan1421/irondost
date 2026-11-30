@@ -14,6 +14,7 @@ import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/alert_sheet.dart';
+import '../../design/widgets/express_badge.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_sheet.dart';
 import '../../design/widgets/state_view.dart';
@@ -87,6 +88,7 @@ class OrderDetailScreen extends ConsumerWidget {
     final sections = <Widget>[
       if (order.adjustments?.isNotEmpty ?? false) PriceApprovalCard(order: order),
       if (missed) _MissedHero(order: order) else _Hero(order: order, delayed: delayed),
+      if (order.isExpress) const Align(alignment: Alignment.centerLeft, child: ExpressBadge()),
       if (order.status == OrderStatus.cancelled)
         ..._cancelledBody(context, order)
       else if (order.status == OrderStatus.delivered)

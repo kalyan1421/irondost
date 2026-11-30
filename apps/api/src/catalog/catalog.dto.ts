@@ -63,6 +63,14 @@ export class CreateCategoryDto {
   @Min(1)
   @Max(168)
   turnaroundHours?: number | null;
+
+  @ApiPropertyOptional({
+    default: false,
+    description: 'This service can be done Express (next day). On for laundry and ironing; never for dry cleaning or home items.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  expressAllowed?: boolean;
 }
 
 export class UpdateCategoryDto extends PartialType(CreateCategoryDto) {}
@@ -151,6 +159,8 @@ export class CatalogCategoryDto {
   @ApiProperty({ example: 48 }) turnaroundHours!: number;
   /** The category's own turnaround, null when it follows the business-wide minimum. For the admin form. */
   @ApiProperty({ nullable: true, type: Number }) customTurnaroundHours!: number | null;
+  /** Can be done Express. A basket can be Express only when every category in it allows it (and config.expressEnabled). */
+  @ApiProperty() expressAllowed!: boolean;
   @ApiProperty({ type: [CatalogItemDto] }) items!: CatalogItemDto[];
 }
 
@@ -180,6 +190,7 @@ export function toCategoryDto(c: CatalogCategory & { items: CatalogItem[] }, def
     isActive: c.isActive,
     turnaroundHours: c.turnaroundHours ?? defaultTurnaroundHours,
     customTurnaroundHours: c.turnaroundHours,
+    expressAllowed: c.expressAllowed,
     items: c.items.map(toItemDto),
   };
 }

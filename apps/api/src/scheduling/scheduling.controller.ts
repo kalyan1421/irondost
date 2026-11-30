@@ -1,16 +1,18 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsEnum, IsInt, IsOptional, IsUUID, Matches, Max, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsEnum, IsInt, IsOptional, IsUUID, Matches, Max, Min } from 'class-validator';
 import { Public } from '../auth/decorators.js';
 import { Clock } from '../common/clock.js';
+import { AppError } from '../common/errors.js';
 import { addDays, istDate } from '../common/time.js';
 import { TimeSlot } from '../generated/prisma/enums.js';
+import { EXPRESS_NOT_AVAILABLE_MESSAGE, expressAvailable } from '../orders/express.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { fullPickupWindows } from './pickup-capacity.js';
 import { deliveryOptions, pickupOptions, SLOT_UNAVAILABLE_REASONS, type SlotUnavailableReason } from './schedule-rules.js';
-import { turnaroundForCategories } from './turnaround.js';
+import { categoriesForIds, orderTurnaround } from './turnaround.js';
 
 export class SlotOptionDto {
   @ApiProperty({ example: '2026-10-05' }) date!: string;
@@ -62,6 +64,18 @@ class DeliverySlotsQuery extends PickupSlotsQuery {
   @ApiProperty({ enum: TimeSlot, enumName: 'TimeSlot' })
   @IsEnum(TimeSlot)
   pickupSlot!: TimeSlot;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    default: false,
+    description:
+      'Windows for an Express order: delivery follows the pickup by the Express hours (config.expressTurnaroundHours). ' +
+      'Needs categoryIds, Express switched on and every category Express-allowed; otherwise 400 EXPRESS_NOT_AVAILABLE.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (value === 'true' ? true : value === 'false' ? false : value))
+  @IsBoolean()
+  express?: boolean;
 }
 
 @ApiTags('schedule')
@@ -86,7 +100,11 @@ export class SchedulingController {
   @Get('delivery-slots')
   async deliverySlots(@Query() q: DeliverySlotsQuery): Promise<SlotOptionDto[]> {
     const settings = await this.settings.get();
-    const hours = await turnaroundForCategories(this.prisma, q.categoryIds ?? [], settings.minTurnaroundHours);
+    const categories = await categoriesForIds(this.prisma, q.categoryIds ?? []);
+    if (q.express && !expressAvailable(settings, categories)) {
+      throw AppError.badRequest('EXPRESS_NOT_AVAILABLE', EXPRESS_NOT_AVAILABLE_MESSAGE);
+    }
+    const hours = q.express ? settings.expressTurnaroundHours : orderTurnaround(categories, settings.minTurnaroundHours);
     return deliveryOptions(q.pickupDate, q.pickupSlot, settings, q.days, hours);
   }
 }

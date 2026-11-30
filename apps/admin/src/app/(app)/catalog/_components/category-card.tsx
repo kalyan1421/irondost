@@ -66,6 +66,12 @@ export function CategoryCard({
           <span className="tabular">
             Turnaround {category.turnaroundHours} h{category.customTurnaroundHours == null ? " (default)" : ""}
           </span>
+          {category.expressAllowed ? (
+            <>
+              <span aria-hidden>·</span>
+              <span>Express allowed</span>
+            </>
+          ) : null}
           {!category.isActive && items.length > 0 ? (
             <span className="basis-full text-xs">All items in this category are hidden while it is off.</span>
           ) : null}

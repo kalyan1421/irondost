@@ -4172,4 +4172,30 @@ class AppLocalizationsTe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String scheduleExpressTitle(int percent) {
+    return 'ఎక్స్‌ప్రెస్ · రేపే తిరిగి · +$percent%';
+  }
+
+  @override
+  String scheduleExpressBody(int hours, int percent, String minFee) {
+    return 'పికప్ తర్వాత $hours గంటల నుండి డెలివరీ. ఎక్స్‌ప్రెస్ ఛార్జ్ మీ బట్టల ధరలో $percent%, కనీసం $minFee.';
+  }
+
+  @override
+  String get quoteBillExpressCharge => 'ఎక్స్‌ప్రెస్ ఛార్జ్';
+
+  @override
+  String get orderBillExpressCharge => 'ఎక్స్‌ప్రెస్ ఛార్జ్';
+
+  @override
+  String get priceApprovalExpressCharge => 'ఎక్స్‌ప్రెస్ ఛార్జ్';
+
+  @override
+  String get orderExpressBadge => 'ఎక్స్‌ప్రెస్';
+
+  @override
+  String get orderExpressBadgeSemantics =>
+      'ఎక్స్‌ప్రెస్ ఆర్డర్, మరుసటి రోజు తిరిగి వస్తుంది';
 }

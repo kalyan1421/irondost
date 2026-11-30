@@ -19,6 +19,7 @@ class CatalogCategoryDto {
     required this.isActive,
     required this.turnaroundHours,
     required this.customTurnaroundHours,
+    required this.expressAllowed,
     required this.items,
   });
   
@@ -36,6 +37,9 @@ class CatalogCategoryDto {
 
   /// The category's own turnaround, null when it follows the business-wide minimum. For the admin form.
   final num? customTurnaroundHours;
+
+  /// Can be done Express. A basket can be Express only when every category in it allows it (and config.expressEnabled).
+  final bool expressAllowed;
   final List<CatalogItemDto> items;
 
   Map<String, Object?> toJson() => _$CatalogCategoryDtoToJson(this);

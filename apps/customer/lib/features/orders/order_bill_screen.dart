@@ -262,6 +262,10 @@ class _Bill extends StatelessWidget {
             travelChargeLabel(order.deliveryFeePaise),
             color: c.textMuted,
           ),
+          if (order.isExpress) ...[
+            const SizedBox(height: 10),
+            row(l10n.orderBillExpressCharge, rupees(order.expressFeePaise), color: c.textMuted),
+          ],
           if (keptTravelPaise(order) > 0)
             Align(
               alignment: Alignment.centerLeft,

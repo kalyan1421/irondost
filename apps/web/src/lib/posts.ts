@@ -52,11 +52,11 @@ export const posts: Post[] = [
     related: ["wash-and-iron-or-dry-clean-which-fabric", "will-laundry-bill-change-after-pickup", "how-doorstep-ironing-pickup-works"],
     title: "How to pack your laundry bag for pickup",
     description:
-      "Empty the pockets, keep dry cleaning apart, set aside anything that may lose colour, and count roughly by type. Five minutes before an IronDost laundry pickup.",
+      "Empty the pockets, keep dry cleaning apart, set aside anything that may lose colour, and list your pieces by type. Five minutes before an IronDost laundry pickup.",
     published: "2026-11-20",
-    updated: "2026-11-20",
+    updated: "2026-11-30",
     answer:
-      "Empty every pocket, keep anything for dry cleaning in a separate bag, set aside new or dark clothes that may lose colour, and count your clothes roughly by type. Then show your partner any stains at the door. It takes about five minutes and helps your laundry come back the way you want it.",
+      "Empty every pocket, keep anything for dry cleaning in a separate bag, set aside new or dark clothes that may lose colour, and list your clothes by type in the app. Then show your partner any stains at the door. It takes about five minutes and helps your laundry come back the way you want it.",
     sections: [
       {
         heading: "1. Empty the pockets",
@@ -71,7 +71,7 @@ export const posts: Post[] = [
           "Ironing only: clean clothes that just need pressing.",
           "Dry cleaning: suits, blazers, silk sarees, and anything with zari, embroidery, beadwork or sequins.",
         ],
-        paragraphs: ["One bag per service makes the count at your door quick and stops a silk saree ending up with the laundry."],
+        paragraphs: ["One bag per service makes the handover at your door quick and stops a silk saree ending up with the laundry."],
       },
       {
         heading: "3. Set aside anything that may lose colour",
@@ -86,16 +86,16 @@ export const posts: Post[] = [
         ],
       },
       {
-        heading: "5. Count roughly by type",
+        heading: "5. Enter your pieces by type",
         paragraphs: [
-          "In the app, add a rough count of each item: shirts, trousers, bedsheets. It does not have to be exact. Your partner counts the clothes with you at the door, and the total changes only if the count is different from what you entered.",
+          "In the app, add how many of each item you are sending: shirts, trousers, bedsheets. The bill is worked out from what you enter. If the workshop finds a different number of pieces, the app shows you the change and you approve it before work starts.",
         ],
       },
     ],
     faq: [
       {
         q: "Do I have to count exactly?",
-        a: "No. A rough count is fine. The count is agreed with you at your door, before anything is washed, and you see the new total if it changes.",
+        a: "Enter your best count. If the workshop finds a different number of pieces, the app shows you the change and you approve it before work starts. Nothing changes on your bill without you seeing it.",
       },
       {
         q: "Can I send towels or home clothes?",
@@ -228,11 +228,11 @@ export const posts: Post[] = [
     related: ["areas-we-serve-around-lb-nagar", "will-laundry-bill-change-after-pickup", "silk-saree-dry-cleaning-what-to-tell-us"],
     title: "How doorstep ironing pickup works in LB Nagar, step by step",
     description:
-      "What happens after you book an IronDost pickup around LB Nagar: choosing items, the three pickup windows, the count at your door, delivery and payment.",
+      "What happens after you book an IronDost pickup around LB Nagar: choosing items, the three pickup windows, the handover at your door, delivery and payment.",
     published: "2026-11-19",
-    updated: "2026-11-19",
+    updated: "2026-11-30",
     answer:
-      "You choose your clothes and a pickup window in the IronDost app, a partner collects them from your door and confirms the count with you, and the clothes come back pressed, usually the next day. You see every price and the total before you confirm, and you can pay online or in cash at delivery.",
+      "You choose your clothes and a pickup window in the IronDost app, a partner collects them from your door, and they come back ready to wear: laundry in 2 days, dry cleaning in 4 days, ironing the next day. You see every price and the total before you confirm, and you can pay online or in cash at delivery.",
     sections: [
       {
         heading: "The five steps",
@@ -243,7 +243,7 @@ export const posts: Post[] = [
           },
           {
             title: "Choose your items",
-            body: "Pick ironing, wash and iron, or dry cleaning, and add a rough count of each item. A rough count is fine; it is checked at pickup.",
+            body: "Pick ironing, wash and iron, or dry cleaning, and enter how many of each item you are sending. The app shows every price and the total before you confirm.",
           },
           {
             title: "Pick a window",
@@ -251,11 +251,11 @@ export const posts: Post[] = [
           },
           {
             title: "Hand over at your door",
-            body: "Your partner counts the clothes with you. If the count differs from what you entered, the order is updated before anything is processed, and you see the new total.",
+            body: "Hand the bag to your partner and point out any stains or delicate pieces. If the workshop finds a different number of pieces, the app shows you the change and you approve it before work starts.",
           },
           {
             title: "Back at your door",
-            body: "Clothes come back pressed and packed, usually the next day. Pay online with UPI, a card or netbanking, or in cash when they arrive.",
+            body: "Laundry comes back in 2 days, dry cleaning in 4 days, and ironing the next day; an order with more than one service follows the slowest. Pay online with UPI, a card or netbanking, or in cash when they arrive.",
           },
         ],
       },
@@ -288,7 +288,7 @@ export const posts: Post[] = [
       },
       {
         q: "Do I have to be home for pickup?",
-        a: "Someone needs to hand over the clothes and agree the count. It can be anyone at home.",
+        a: "Someone needs to hand over the clothes. It can be anyone at home.",
       },
     ],
   },
@@ -331,7 +331,7 @@ export const posts: Post[] = [
     faq: [
       {
         q: "Is there a pickup charge?",
-        a: "Pickup and drop is free on orders of ₹200 or more. Below ₹200 there is a ₹30 pickup charge. The app shows every charge before you confirm the order. Nothing is added afterwards except when the count at pickup differs from what you entered.",
+        a: "Pickup and drop is free on orders of ₹200 or more. Below ₹200 there is a ₹30 pickup charge. The app shows every charge before you confirm the order. Nothing is added afterwards without your approval: if the workshop finds a different number of pieces, the app shows you the change and you approve it before work starts.",
       },
     ],
   },
@@ -399,7 +399,7 @@ export const posts: Post[] = [
     published: "2026-11-19",
     updated: "2026-11-19",
     answer:
-      "If you live in a PG or hostel around Dilsukhnagar or LB Nagar, you can book ironing pickup from your door in the IronDost app, pay per piece, and get your clothes back pressed, usually the next day. There is no minimum number of clothes. Pickup and drop is free on orders of ₹200 or more; below ₹200 there is a ₹30 pickup charge.",
+      "If you live in a PG or hostel around Dilsukhnagar or LB Nagar, you can book ironing pickup from your door in the IronDost app, pay per piece, and get your clothes back pressed the next day. There is no minimum number of clothes. Pickup and drop is free on orders of ₹200 or more; below ₹200 there is a ₹30 pickup charge.",
     sections: [
       {
         heading: "Why it works for a PG",
@@ -436,16 +436,16 @@ export const posts: Post[] = [
     related: ["how-doorstep-ironing-pickup-works", "areas-we-serve-around-lb-nagar"],
     title: "Will the laundry bill change after pickup? What to check before you book",
     description:
-      "With IronDost the price is fixed per piece and shown before you confirm. The only thing that can change the total is the count at pickup. Here is how it works.",
+      "With IronDost the price is fixed per piece and shown before you confirm. The total changes only if the number of pieces differs from what you entered, and then you see it first. Here is how it works.",
     published: "2026-11-19",
-    updated: "2026-11-19",
+    updated: "2026-11-30",
     answer:
-      "The total changes only if the number of clothes counted at pickup is different from what you entered. Prices are per piece and shown in the app before you confirm, and the count is agreed with you at your door, before anything is washed or pressed.",
+      "The total changes only if the number of pieces is different from what you entered. Prices are per piece and shown in the app before you confirm. If the workshop finds a different number of pieces, the app shows you the change and you approve it before work starts.",
     sections: [
       {
         heading: "Why bills change elsewhere",
         paragraphs: [
-          "Bills usually change when the price was not clear at the start: a rate given by weight, a count done later at the shop, or extra charges named only at delivery. All three leave you with a number you never agreed to.",
+          "Bills usually change when the price was not clear at the start: a rate given by weight, a new total set at the shop without asking, or extra charges named only at delivery. All three leave you with a number you never agreed to.",
         ],
       },
       {
@@ -453,8 +453,8 @@ export const posts: Post[] = [
         steps: [
           { title: "Per-piece prices", body: "Every item has its price in the app. You see the total before you confirm." },
           {
-            title: "The count happens at your door",
-            body: "Your partner counts the clothes with you at pickup. If the count differs, the order is updated then and you see the new total.",
+            title: "You enter the pieces, you approve any change",
+            body: "The bill is worked out from the items you enter in the app. If the workshop finds a different number of pieces, the app shows you the change and you approve it before work starts.",
           },
           { title: "Nothing is added later", body: "No charge appears at delivery that you did not see in the app." },
         ],
@@ -462,7 +462,7 @@ export const posts: Post[] = [
       {
         heading: "What to check before you book",
         bullets: [
-          "Count your clothes roughly by type: shirts, trousers, sarees, bedsheets.",
+          "Count your clothes by type: shirts, trousers, sarees, bedsheets, and enter them in the app.",
           "Pick the right service for each item: ironing only, wash and iron, or dry cleaning.",
           "Check the total and the pickup window before you confirm.",
           "Keep anything you are unsure about aside and ask at pickup.",
@@ -472,7 +472,7 @@ export const posts: Post[] = [
     faq: [
       {
         q: "What if a coupon applies?",
-        a: "Apply it in the app before you confirm. The discounted total is what you pay, adjusted only if the count changes.",
+        a: "Apply it in the app before you confirm. The discounted total is what you pay, changed only if the number of pieces differs and you approve the new total.",
       },
       {
         q: "What if something is missing or damaged?",

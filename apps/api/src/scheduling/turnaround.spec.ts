@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { toDbDate } from '../common/time.js';
 import { TimeSlot } from '../generated/prisma/enums.js';
-import { deliveryTooSoon, orderTurnaround, turnaroundForCategories, turnaroundForItems, type TurnaroundReader } from './turnaround.js';
+import { categoriesForIds, categoriesForItems, deliveryTooSoon, orderTurnaround, turnaroundForCategories, turnaroundForItems, type TurnaroundReader } from './turnaround.js';
 
 describe('orderTurnaround', () => {
   it('takes the slowest service in a mixed basket', () => {
@@ -52,6 +52,18 @@ describe('turnaround lookups', () => {
     const reader = db([20, 72]);
     expect(await turnaroundForItems(reader, ['a', 'b', 'a'], 20)).toBe(72);
     expect(reader.catalogItem.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: ['a', 'b'] } } }));
+  });
+
+  it('reads whether each service in the basket can be done Express', async () => {
+    const reader = {
+      catalogCategory: { findMany: vi.fn().mockResolvedValue([{ turnaroundHours: 48, expressAllowed: true }, { turnaroundHours: 96, expressAllowed: false }]) },
+      catalogItem: { findMany: vi.fn().mockResolvedValue([{ category: { turnaroundHours: 24, expressAllowed: true } }]) },
+    } satisfies TurnaroundReader;
+    expect(await categoriesForIds(reader, ['laundry', 'dry'])).toEqual([{ turnaroundHours: 48, expressAllowed: true }, { turnaroundHours: 96, expressAllowed: false }]);
+    expect(reader.catalogCategory.findMany).toHaveBeenCalledWith({ where: { id: { in: ['laundry', 'dry'] } }, select: { turnaroundHours: true, expressAllowed: true } });
+    expect(await categoriesForItems(reader, ['shirt'])).toEqual([{ turnaroundHours: 24, expressAllowed: true }]);
+    expect(await categoriesForItems(reader, [])).toEqual([]);
+    expect(reader.catalogItem.findMany).toHaveBeenCalledTimes(1);
   });
 
   it('ignores unknown category ids and needs no query for none', async () => {

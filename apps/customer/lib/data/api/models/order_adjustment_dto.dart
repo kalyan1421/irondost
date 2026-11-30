@@ -20,6 +20,7 @@ class OrderAdjustmentDto {
     required this.subtotalPaise,
     required this.discountPaise,
     required this.deliveryFeePaise,
+    required this.expressFeePaise,
     required this.itemsBefore,
     required this.itemsAfter,
     required this.expiresAt,
@@ -37,6 +38,9 @@ class OrderAdjustmentDto {
   final num subtotalPaise;
   final num discountPaise;
   final num deliveryFeePaise;
+
+  /// The Express charge in the proposed total (0 when the order is not Express).
+  final num expressFeePaise;
   final List<AdjustmentLineDto> itemsBefore;
   final List<AdjustmentLineDto> itemsAfter;
   final DateTime expiresAt;

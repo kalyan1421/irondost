@@ -213,6 +213,7 @@ export class NotificationsListener {
         refundedPaise: e.refundedPaise ?? 0,
         previousTravelChargePaise: e.previousTravelChargePaise,
         travelChargePaise: e.travelChargePaise,
+        expressFeePaise: e.expressFeePaise,
       });
       if (!copy) return;
       const data = { orderId: e.orderId, orderNumber: e.orderNumber };

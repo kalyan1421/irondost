@@ -119,6 +119,10 @@ class QuoteBill extends StatelessWidget {
                 travelChargeLabel(q.deliveryFeePaise),
                 color: c.textMuted,
               ),
+              if (q.expressFeePaise > 0) ...[
+                const SizedBox(height: 10),
+                row(context.l10n.quoteBillExpressCharge, rupees(q.expressFeePaise), color: c.textMuted),
+              ],
               const SizedBox(height: IdSpace.s3),
               Container(
                 padding: const EdgeInsets.only(top: IdSpace.s3),

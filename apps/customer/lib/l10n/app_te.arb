@@ -1115,5 +1115,12 @@
   "homeScreenWashedIroned": "ఉతికి, ఇస్త్రీ చేసి",
   "homeScreenWashedFolded": "ఉతికి, మడత పెట్టి",
   "homeScreenFromPrice": "{price} నుంచి",
-  "homeScreenBackInDays": "{days, plural, =1{రేపు తిరిగి} other{{days} రోజుల్లో తిరిగి}}"
+  "homeScreenBackInDays": "{days, plural, =1{రేపు తిరిగి} other{{days} రోజుల్లో తిరిగి}}",
+  "scheduleExpressTitle": "ఎక్స్‌ప్రెస్ · రేపే తిరిగి · +{percent}%",
+  "scheduleExpressBody": "పికప్ తర్వాత {hours} గంటల నుండి డెలివరీ. ఎక్స్‌ప్రెస్ ఛార్జ్ మీ బట్టల ధరలో {percent}%, కనీసం {minFee}.",
+  "quoteBillExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
+  "orderBillExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
+  "priceApprovalExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
+  "orderExpressBadge": "ఎక్స్‌ప్రెస్",
+  "orderExpressBadgeSemantics": "ఎక్స్‌ప్రెస్ ఆర్డర్, మరుసటి రోజు తిరిగి వస్తుంది"
 }

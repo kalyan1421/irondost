@@ -16,7 +16,9 @@ import '../../design/widgets/review_row.dart';
 import '../../l10n/l10n.dart';
 import '../startup/startup.dart';
 import '../support/support.dart';
+import '../../core/money.dart';
 import '../catalogue/catalogue.dart';
+import 'express.dart';
 import 'schedule.dart';
 
 /// "Pickup time": the day and window for collection, and the earliest delivery after ironing
@@ -49,6 +51,9 @@ class ScheduleScreen extends ConsumerWidget {
                 schedule: s,
                 picks: ref.read(scheduleChoiceProvider.notifier),
                 onChangeDelivery: () => showDeliverySheet(context),
+                aboveDelivery: [
+                  if (ref.watch(expressOfferProvider) case final offer?) ExpressSwitch(offer: offer),
+                ],
                 afterDelivery: [
                   if (turnaroundNote(ref.watch(servicesProvider).value ?? const []) case final note?) _Caption(note),
                 ],
@@ -69,6 +74,7 @@ class SchedulePicker extends ConsumerWidget {
     required this.picks,
     required this.onChangeDelivery,
     this.before = const [],
+    this.aboveDelivery = const [],
     this.afterDelivery = const [],
   });
 
@@ -76,6 +82,9 @@ class SchedulePicker extends ConsumerWidget {
   final SchedulePicks picks;
   final VoidCallback onChangeDelivery;
   final List<Widget> before;
+
+  /// Between the Delivery heading and the delivery card: the Express switch when booking.
+  final List<Widget> aboveDelivery;
   final List<Widget> afterDelivery;
 
   @override
@@ -160,10 +169,57 @@ class SchedulePicker extends ConsumerWidget {
           const SizedBox(height: IdSpace.s6),
           Semantics(header: true, child: Text(context.l10n.scheduleScreenDelivery, style: t.titleLg)),
           const SizedBox(height: IdSpace.s3),
+          ...aboveDelivery,
           _DeliveryCard(schedule: schedule, onChange: onChangeDelivery),
           ...afterDelivery,
         ],
       ],
+    );
+  }
+}
+
+/// "Express · back tomorrow · +50%": books the order as Express. Turning it on or off reloads the delivery windows (the
+/// Express hours, or the basket's own turnaround) and the bill. Shown only while the basket can be Express.
+class ExpressSwitch extends ConsumerWidget {
+  const ExpressSwitch({super.key, required this.offer});
+
+  final ExpressOffer offer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final t = context.text;
+    final on = ref.watch(isExpressProvider);
+    final title = context.l10n.scheduleExpressTitle(offer.percent);
+    void toggle(bool v) => ref.read(expressChoiceProvider.notifier).set(v);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: IdSpace.s3),
+      child: MergeSemantics(
+        child: IdCard(
+          onTap: () => toggle(!on),
+          child: Row(
+            children: [
+              Icon(LucideIcons.zap, size: IdSize.iconMd, color: on ? c.warning : c.textMuted),
+              const SizedBox(width: IdSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: t.title),
+                    const SizedBox(height: 2),
+                    Text(
+                      context.l10n.scheduleExpressBody(offer.hours, offer.percent, rupees(offer.minFeePaise)),
+                      style: t.caption.copyWith(color: c.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: IdSpace.s2),
+              Switch(key: const Key('express-switch'), value: on, onChanged: toggle),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -426,7 +482,8 @@ class _DeliverySheetState extends ConsumerState<_DeliverySheet> {
         ? _date!
         : (schedule?.delivery?.date ?? (dates.isEmpty ? '' : dates.first));
     final booking = widget.source == null;
-    final hours = (booking ? ref.read(basketTurnaroundHoursProvider) : widget.turnaroundHours) ??
+    final express = booking && ref.read(isExpressProvider) ? ref.read(expressOfferProvider)?.hours : null;
+    final hours = express ?? (booking ? ref.read(basketTurnaroundHoursProvider) : widget.turnaroundHours) ??
         ref.read(startupProvider).value?.config.minTurnaroundHours.toInt() ??
         20;
 

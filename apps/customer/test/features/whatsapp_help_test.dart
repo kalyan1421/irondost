@@ -20,6 +20,10 @@ const _config = PublicConfigDto(
   freeDeliveryAbovePaise: null,
   minTurnaroundHours: 20,
   maxAdvanceDays: 30,
+  expressEnabled: false,
+  expressTurnaroundHours: 24,
+  expressSurchargePercent: 50,
+  expressMinFeePaise: 3000,
   slots: [],
 );
 

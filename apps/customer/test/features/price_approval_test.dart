@@ -18,7 +18,7 @@ class Decisions implements AdjustmentRepository {
 void main() {
   const line = AdjustmentLineDto(catalogItemId: 'shirt', name: 'Shirt', unit: ItemUnit.piece, unitPricePaise: 12400, quantity: 2, lineTotalPaise: 24800);
   final request = OrderAdjustmentDto(id: 'request', status: AdjustmentStatus.pendingCustomer, reason: 'Two extra shirts counted',
-    oldTotalPaise: 24800, newTotalPaise: 49600, subtotalPaise: 49600, discountPaise: 0, deliveryFeePaise: 0,
+    oldTotalPaise: 24800, newTotalPaise: 49600, subtotalPaise: 49600, discountPaise: 0, deliveryFeePaise: 0, expressFeePaise: 0,
     itemsBefore: [line], itemsAfter: [const AdjustmentLineDto(catalogItemId: 'shirt', name: 'Shirt', unit: ItemUnit.piece, unitPricePaise: 12400, quantity: 4, lineTotalPaise: 49600)],
     expiresAt: DateTime.utc(2099), decidedAt: null, createdAt: DateTime.utc(2026));
   for (final approve in [true, false]) {
@@ -44,7 +44,7 @@ void main() {
     AdjustmentLineDto item(String id, String name, int rate, int qty) =>
         AdjustmentLineDto(catalogItemId: id, name: name, unit: ItemUnit.piece, unitPricePaise: rate, quantity: qty, lineTotalPaise: rate * qty);
     final mixed = OrderAdjustmentDto(id: 'mixed', status: AdjustmentStatus.pendingCustomer, reason: 'Counted again at the workshop',
-      oldTotalPaise: 9000, newTotalPaise: 12500, subtotalPaise: 13500, discountPaise: 1500, deliveryFeePaise: 500,
+      oldTotalPaise: 9000, newTotalPaise: 12500, subtotalPaise: 13500, discountPaise: 1500, deliveryFeePaise: 500, expressFeePaise: 0,
       itemsBefore: [item('shirt', 'Shirt', 1500, 4), item('pants', 'Trousers', 3000, 1)],
       itemsAfter: [item('shirt', 'Shirt', 1500, 6), item('saree', 'Saree', 5000, 1), item('suit', 'Kurta', 500, 3)],
       expiresAt: DateTime.utc(2099), decidedAt: null, createdAt: DateTime.utc(2026));
@@ -94,7 +94,7 @@ void main() {
     const big = AdjustmentLineDto(catalogItemId: 'shirt', name: 'Shirt', unit: ItemUnit.piece, unitPricePaise: 10000, quantity: 2, lineTotalPaise: 20000);
     OrderAdjustmentDto asked({required int fee, required AdjustmentLineDto before, required AdjustmentLineDto after, required int oldTotal}) => OrderAdjustmentDto(
       id: 'travel', status: AdjustmentStatus.pendingCustomer, reason: 'Counted again at pickup',
-      oldTotalPaise: oldTotal, newTotalPaise: after.lineTotalPaise + fee, subtotalPaise: after.lineTotalPaise, discountPaise: 0, deliveryFeePaise: fee,
+      oldTotalPaise: oldTotal, newTotalPaise: after.lineTotalPaise + fee, subtotalPaise: after.lineTotalPaise, discountPaise: 0, deliveryFeePaise: fee, expressFeePaise: 0,
       itemsBefore: [before], itemsAfter: [after], expiresAt: DateTime.utc(2099), decidedAt: null, createdAt: DateTime.utc(2026));
 
     Future<void> open(WidgetTester tester, OrderDto order) async {

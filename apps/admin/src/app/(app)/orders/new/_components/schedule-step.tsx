@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import type { SlotOption, TimeSlot } from "@/lib/api/types";
 import { calendarDate } from "@/lib/format";
 
@@ -43,6 +44,7 @@ export function ScheduleStep({
   capacityReason = "",
   onCapacityReason,
   turnaroundHours,
+  express,
 }: {
   pickupSlots: SlotsQuery;
   deliverySlots: SlotsQuery;
@@ -57,6 +59,8 @@ export function ScheduleStep({
   onCapacityReason?: (reason: string) => void;
   /** Slowest turnaround among the basket's services; null before items are added. */
   turnaroundHours?: number | null;
+  /** The Express switch. Only passed while Express is on and every service in the basket allows it. */
+  express?: { on: boolean; onChange: (on: boolean) => void; hours: number; percent: number; minFeePaise: number };
 }) {
   const pickupGone = pickup !== null && pickupSlots.data !== undefined && !isBookable(pickup, pickupSlots.data, allowFull);
   const anyFull = pickupSlots.data?.some((o) => o.reason === "FULL") ?? false;
@@ -81,7 +85,23 @@ export function ScheduleStep({
       </div>
       <div className="grid gap-3">
         <h3 className="text-sm font-medium">Delivery</h3>
-        {turnaroundHours ? (
+        {express ? (
+          <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
+            <div className="grid gap-0.5">
+              <Label htmlFor="order-express">Express · back the next day · +{express.percent}%</Label>
+              <p className="text-xs text-muted-foreground">
+                Delivery from {express.hours} hours after the pickup window. Adds {express.percent}% of the items total (at least ₹
+                {Math.round(express.minFeePaise / 100)}) to the bill.
+              </p>
+            </div>
+            <Switch id="order-express" checked={express.on} onCheckedChange={express.onChange} />
+          </div>
+        ) : null}
+        {express?.on ? (
+          <p className="-mt-1 text-xs text-muted-foreground">
+            Express: delivery starts {express.hours} hours after the pickup window.
+          </p>
+        ) : turnaroundHours ? (
           <p className="-mt-1 text-xs text-muted-foreground">
             Turnaround {turnaroundHours} h: delivery starts {turnaroundHours} hours after the pickup window, set by the slowest service in the basket.
           </p>

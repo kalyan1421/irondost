@@ -20,11 +20,14 @@ abstract class ScheduleClient {
   });
 
   /// [categoryIds] - Comma-separated catalogue category ids in the basket. Delivery follows the slowest one's turnaround; unknown ids are ignored. Without it, the business-wide minimum turnaround applies.
+  ///
+  /// [express] - Windows for an Express order: delivery follows the pickup by the Express hours (config.expressTurnaroundHours). Needs categoryIds, Express switched on and every category Express-allowed; otherwise 400 EXPRESS_NOT_AVAILABLE.
   @GET('/v1/schedule/delivery-slots')
   Future<List<SlotOptionDto>> schedulingControllerDeliverySlots({
     @Query('pickupDate') required String pickupDate,
     @Query('pickupSlot') required TimeSlot pickupSlot,
     @Query('categoryIds') String? categoryIds,
     @Query('days') num? days = 7,
+    @Query('express') bool? express = false,
   });
 }

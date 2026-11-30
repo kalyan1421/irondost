@@ -53,6 +53,10 @@ void main() {
     freeDeliveryAbovePaise: null,
     minTurnaroundHours: 20,
     maxAdvanceDays: 30,
+    expressEnabled: false,
+    expressTurnaroundHours: 24,
+    expressSurchargePercent: 50,
+    expressMinFeePaise: 3000,
     slots: [],
   );
   final startup = startupProvider.overrideWith((ref) async => const Startup(config: config, installedVersion: '2.0.0'));

@@ -3958,5 +3958,50 @@
         "example": "2"
       }
     }
+  },
+  "scheduleExpressTitle": "Express · back tomorrow · +{percent}%",
+  "@scheduleExpressTitle": {
+    "description": "Switch on the schedule step: book the order as Express (next day) for an extra charge.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleExpressBody": "Delivery from {hours} hours after pickup. The Express charge is {percent}% of your items, at least {minFee}.",
+  "@scheduleExpressBody": {
+    "description": "Under the Express switch: how soon it comes back and what it costs.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "minFee": {
+        "type": "String",
+        "example": "₹30"
+      }
+    }
+  },
+  "quoteBillExpressCharge": "Express charge",
+  "@quoteBillExpressCharge": {
+    "description": "Bill line: the extra charge for an Express (next day) order."
+  },
+  "orderBillExpressCharge": "Express charge",
+  "@orderBillExpressCharge": {
+    "description": "Order bill line: the extra charge for an Express (next day) order."
+  },
+  "priceApprovalExpressCharge": "Express charge",
+  "@priceApprovalExpressCharge": {
+    "description": "Price request line: the Express charge on the proposed total."
+  },
+  "orderExpressBadge": "Express",
+  "@orderExpressBadge": {
+    "description": "Badge on an Express (next day) order."
+  },
+  "orderExpressBadgeSemantics": "Express order, back the next day",
+  "@orderExpressBadgeSemantics": {
+    "description": "Screen reader label of the Express badge."
   }
 }
