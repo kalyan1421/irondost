@@ -12,8 +12,10 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, unwrap } from "@/lib/api/client";
 import type { Driver } from "@/lib/api/types";
 import { useRouter, useSearchParams } from "next/navigation";
-import { dateTime, phone, relativeTime, telHref } from "@/lib/format";
+import { dateTime, istToday, phone, relativeTime, telHref } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { PartnerAppLink, TodayCell } from "./_components/partner-app-link";
 import { PartnerDialog } from "./_components/partner-dialog";
 
 type Filter = "all" | "online" | "inactive";
@@ -68,6 +70,7 @@ function DriversList() {
   const online = all.filter((d) => d.isActive && d.isOnline).length;
   const current = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
   const rows = all.filter(current.match);
+  const today = istToday();
 
   return (
     <>
@@ -85,6 +88,7 @@ function DriversList() {
         }
       />
       <PageBody className="gap-4">
+        <PartnerAppLink />
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList className="h-auto flex-wrap">
             {FILTERS.map((f) => (
@@ -105,7 +109,7 @@ function DriversList() {
         ) : all.length === 0 ? (
           <EmptyState
             title="No delivery partners yet"
-            description="Add a partner with their mobile number, then assign them from an order. Staff currently manage task updates in this console."
+            description="Add a partner with their mobile number, then send them the partner app link above. They sign in there and update their pickups and deliveries."
             action={
               <Button onClick={() => setDialog(null)}>
                 <Plus /> Add partner
@@ -129,6 +133,7 @@ function DriversList() {
                   <TableHead>Partner</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Active tasks</TableHead>
+                  <TableHead>Today</TableHead>
                   <TableHead>Location updated</TableHead>
                   <TableHead>Vehicle</TableHead>
                   <TableHead>Account</TableHead>
@@ -159,6 +164,12 @@ function DriversList() {
                       <TableCell className="text-right">
                         <div className={cn("tabular", d.activeLegs === 0 && "text-muted-foreground")}>{d.activeLegs}</div>
                         {atLimit ? <div className="text-xs text-muted-foreground">At limit, no new offers</div> : null}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <TodayCell driverId={d.id} date={today} />
+                        <Link href={`/orders?tab=all&driver=${d.id}`} className="text-xs text-primary hover:underline">
+                          Orders
+                        </Link>
                       </TableCell>
                       <TableCell className="whitespace-nowrap">
                         {d.locationUpdatedAt ? (
