@@ -23,7 +23,13 @@ describe('order state machine', () => {
   it('does not let drivers skip steps or assign themselves directly', () => {
     expect(canTransition(S.PENDING, S.PICKUP_ASSIGNED, 'DRIVER')).toBe(false);
     expect(canTransition(S.PICKUP_ASSIGNED, S.DELIVERED, 'DRIVER')).toBe(false);
-    expect(canTransition(S.PICKED_UP, S.PROCESSING, 'DRIVER')).toBe(false);
+    expect(canTransition(S.PROCESSING, S.READY_FOR_DELIVERY, 'DRIVER')).toBe(false);
+  });
+
+  it('lets the pickup partner drop the clothes at the workshop', () => {
+    expect(canTransition(S.PICKED_UP, S.PROCESSING, 'DRIVER')).toBe(true);
+    expect(nextStatuses(S.PICKED_UP, 'DRIVER')).toEqual([S.PROCESSING]);
+    expect(canTransition(S.PICKED_UP, S.CANCELLED, 'DRIVER')).toBe(false);
   });
 
   it('never leaves a final status', () => {

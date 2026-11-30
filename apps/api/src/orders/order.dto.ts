@@ -47,6 +47,7 @@ import { canReschedule, reschedulesRemaining } from './reschedule.js';
 import { canRate } from '../ratings/rating-rules.js';
 import { deliveryTooSoon } from '../scheduling/turnaround.js';
 import { adjustmentExpressFeePaise } from './express.js';
+import { DELIVERY_CODE_PATTERN, deliveryCodeLocked, visibleDeliveryCode } from './delivery-code.js';
 
 // ───────────── Requests ─────────────
 
@@ -321,6 +322,26 @@ export class ChangeStatusDto {
   @IsOptional()
   @IsBoolean()
   keepTravelCharge?: boolean;
+
+  @ApiPropertyOptional({
+    example: '4821',
+    description: "With status DELIVERED: the customer's 4-digit delivery code. Without it, `reason` is required.",
+  })
+  @IsOptional()
+  @Matches(DELIVERY_CODE_PATTERN, { message: 'code must be exactly 4 digits' })
+  code?: string;
+
+  @ApiPropertyOptional({
+    minLength: 3,
+    maxLength: 300,
+    example: 'Customer could not find the code; confirmed by phone',
+    description: 'With status DELIVERED and no code: why the order is delivered without the code (kept on the order and in the audit log).',
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  reason?: string;
 }
 
 export const ORDER_SCOPES = ['active', 'past'] as const;
@@ -605,6 +626,16 @@ export class OrderDto {
   @ApiProperty() canRate!: boolean;
   /** Pieces and photos recorded at pickup. Null until staff record them. */
   @ApiProperty({ type: OrderIntakeDto, nullable: true }) intake!: OrderIntakeDto | null;
+  /**
+   * The customer's 4-digit delivery code, which the partner types in to mark the order delivered. Admin: always.
+   * Customer: only while the order is READY_FOR_DELIVERY, DELIVERY_ASSIGNED or OUT_FOR_DELIVERY (null otherwise).
+   * Partner: always null.
+   */
+  @ApiProperty({ nullable: true, type: String, example: '4821' }) deliveryCode!: string | null;
+  /** Admin and partner views: 5 wrong codes were typed, so only staff can mark it delivered now (in admin). */
+  @ApiPropertyOptional() deliveryCodeLocked?: boolean;
+  /** Admin view only: why staff marked the order delivered without the code. Null otherwise. */
+  @ApiPropertyOptional({ nullable: true, type: String }) deliveredWithoutCodeReason?: string | null;
 }
 
 export class OrderPaymentDto {
@@ -714,9 +745,57 @@ function toIntakeDto(o: OrderWithRelations, viewer: ActorKind): OrderIntakeDto |
   };
 }
 
-export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date = new Date()): OrderDto {
+/** Statuses in which a partner's leg is still to do: they need to reach and call the customer. */
+const DRIVER_ACTIVE_LEG: Record<'pickup' | 'delivery', readonly OrderStatus[]> = {
+  pickup: [OrderStatus.PICKUP_ASSIGNED, OrderStatus.PICKED_UP],
+  delivery: [OrderStatus.DELIVERY_ASSIGNED, OrderStatus.OUT_FOR_DELIVERY],
+};
+
+/**
+ * The partner holds a leg of this order that is still to do. With `driverId`, only that partner's own legs count;
+ * without it, any active leg does.
+ */
+export function driverJobActive(o: Pick<Order, 'status' | 'pickupDriverId' | 'deliveryDriverId'>, driverId?: string): boolean {
+  const mine = (id: string | null) => driverId === undefined || id === driverId;
+  return (
+    (mine(o.pickupDriverId) && DRIVER_ACTIVE_LEG.pickup.includes(o.status)) ||
+    (mine(o.deliveryDriverId) && DRIVER_ACTIVE_LEG.delivery.includes(o.status))
+  );
+}
+
+/** A partner's finished job keeps the area (for their history) but not the customer's door or phone. */
+function areaOnly(a: OrderAddressDto): OrderAddressDto {
+  const area = [a.area, a.city].filter(Boolean).join(', ');
+  return {
+    label: a.label,
+    formatted: area,
+    houseNo: '',
+    building: null,
+    street: '',
+    area: a.area,
+    landmark: null,
+    city: a.city,
+    state: a.state,
+    pincode: a.pincode,
+    latitude: null,
+    longitude: null,
+    contactName: null,
+    contactPhone: '',
+  };
+}
+
+export interface OrderDtoOptions {
+  /** Partner view: the partner asking. Their finished jobs (history) leave out the customer's name, phone and door. */
+  driverId?: string;
+}
+
+export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date = new Date(), opts: OrderDtoOptions = {}): OrderDto {
   const showRefunds = viewer === 'CUSTOMER' || viewer === 'ADMIN';
   const showRating = viewer === 'CUSTOMER' || viewer === 'ADMIN';
+  // Customer contact details reach a partner only while their job is still to do.
+  const redact = viewer === 'DRIVER' && !driverJobActive(o, opts.driverId);
+  const address = (a: unknown) => (redact && a ? areaOnly(a as OrderAddressDto) : (a as OrderAddressDto));
+  const customer = person(o.customer);
   return {
     id: o.id,
     revision: o.revision,
@@ -736,8 +815,8 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     deliveryDate: fromDbDate(o.deliveryDate),
     deliverySlot: o.deliverySlot,
     deliverySlotLabel: slotLabel(o.deliverySlot),
-    pickupAddress: o.pickupAddress as unknown as OrderAddressDto,
-    deliveryAddress: o.deliveryAddress as unknown as OrderAddressDto,
+    pickupAddress: address(o.pickupAddress),
+    deliveryAddress: address(o.deliveryAddress),
     instructions: o.instructions,
     careNote: o.careNote,
     carePhotoUrls: (o.carePhotos ?? []).map((p) => carePhotoUrl(p.key)),
@@ -764,7 +843,7 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     promoCode: o.promoCode,
     paymentMethod: o.paymentMethod,
     paymentStatus: o.paymentStatus,
-    customer: person(o.customer),
+    customer: redact && customer ? { id: customer.id, name: null, phone: null } : customer,
     pickupDriver: person(o.pickupDriver),
     deliveryDriver: person(o.deliveryDriver),
     allowedNextStatuses: nextStatuses(o.status, viewer),
@@ -799,6 +878,9 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
         : null,
     canRate: viewer === 'CUSTOMER' && canRate(o.status, o.deliveredAt, now),
     intake: toIntakeDto(o, viewer),
+    deliveryCode: visibleDeliveryCode(o, viewer),
+    ...(viewer === 'ADMIN' || viewer === 'DRIVER' ? { deliveryCodeLocked: deliveryCodeLocked(o) } : {}),
+    ...(viewer === 'ADMIN' ? { deliveredWithoutCodeReason: o.deliveredWithoutCodeReason } : {}),
     ...(showRefunds && o.refunds ? { refunds: o.refunds.map((r) => toRefundDto(r, viewer)) } : {}),
     ...(showRefunds && o.payments ? { payments: o.payments.filter((p) => p.status === 'CAPTURED').map((p) => ({
       id: p.id, provider: p.provider, amountPaise: p.amountPaise,

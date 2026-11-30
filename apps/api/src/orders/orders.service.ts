@@ -35,6 +35,7 @@ import { staffAreaOverrideReason } from './staff-area.js';
 import { SettingsService } from '../settings/settings.service.js';
 import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RecordIntakeDto, RescheduleOrderDto } from './order.dto.js';
 import { INTAKE_STATUSES } from './intake.js';
+import { newDeliveryCode } from './delivery-code.js';
 import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER, setCarePhotoBaseUrl } from './care-note.js';
 import { canTransition, FINAL_STATUSES, ITEMS_EDITABLE, type ActorKind } from './order-state.js';
 import { keptTravelPaise, refundDueOrderIds } from './refund-due.js';
@@ -100,6 +101,8 @@ export interface TransitionOptions {
   inTx?: (tx: Tx, before: Order) => Promise<void>;
   /** With CANCELLED, by staff: the partner had already travelled, so the travel charge is kept rather than refunded. */
   keepTravelCharge?: boolean;
+  /** With DELIVERED, by staff: why the order was delivered without the customer's delivery code. */
+  deliveredWithoutCodeReason?: string;
 }
 
 /** What only staff can add to a phone order: a typed reason to go past the service area, or into a full pickup window. */
@@ -122,6 +125,8 @@ type PromoError = 'PROMO_NOT_FOUND' | 'PROMO_EXPIRED' | 'PROMO_LIMIT_REACHED' | 
 
 const ASSIGNED_TO_DRIVER: Partial<Record<OrderStatus, 'pickupDriverId' | 'deliveryDriverId'>> = {
   [OrderStatus.PICKUP_ASSIGNED]: 'pickupDriverId',
+  // The pickup partner still holds the bag until they drop it at the workshop.
+  [OrderStatus.PICKED_UP]: 'pickupDriverId',
   [OrderStatus.DELIVERY_ASSIGNED]: 'deliveryDriverId',
   [OrderStatus.OUT_FOR_DELIVERY]: 'deliveryDriverId',
 };
@@ -397,6 +402,7 @@ export class OrdersService implements OnModuleInit {
           promotionId: quote.appliedPromotion?.id ?? null,
           promoCode: quote.appliedPromotion?.code ?? null,
           paymentMethod: dto.paymentMethod,
+          deliveryCode: newDeliveryCode(),
           areaOverrideReason,
           capacityOverrideReason: place.overrode ? capacityOverrideReason : null,
           idempotencyKey: idempotency?.key ?? null,
@@ -801,6 +807,7 @@ export class OrdersService implements OnModuleInit {
         break;
       case OrderStatus.DELIVERED:
         data.deliveredAt = now;
+        if (opts.deliveredWithoutCodeReason) data.deliveredWithoutCodeReason = opts.deliveredWithoutCodeReason.trim();
         break;
       case OrderStatus.CANCELLED:
         data.cancelledAt = now;

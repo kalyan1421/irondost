@@ -1,10 +1,11 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsIn, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Length, MaxLength, ValidateIf } from 'class-validator';
+import { IsBoolean, IsEnum, IsIn, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Length, Matches, MaxLength, ValidateIf } from 'class-validator';
 import { blankToNull } from '../common/transforms.js';
 import { fromDbDate } from '../common/time.js';
 import type { DispatchOffer, Order, OrderItem } from '../generated/prisma/client.js';
 import { DispatchLeg, PaymentMethod, TimeSlot } from '../generated/prisma/enums.js';
+import { DELIVERY_CODE_PATTERN } from '../orders/delivery-code.js';
 import type { OrderAddressDto } from '../orders/order.dto.js';
 import { slotLabel } from '../scheduling/schedule-rules.js';
 
@@ -25,6 +26,16 @@ export class LocationDto {
 }
 
 export class DeliverDto {
+  @ApiProperty({
+    example: '4821',
+    description:
+      "The customer's 4-digit delivery code. Wrong: 422 DELIVERY_CODE_WRONG with details.attemptsLeft. After 5 wrong " +
+      'codes: 423 DELIVERY_CODE_LOCKED, and staff finish the delivery in admin.',
+  })
+  @IsString()
+  @Matches(DELIVERY_CODE_PATTERN, { message: 'code must be exactly 4 digits' })
+  code!: string;
+
   @ApiPropertyOptional({ description: 'Set true when cash for the amount due was collected' })
   @IsOptional()
   @IsBoolean()
@@ -151,4 +162,35 @@ export class DriverListItemDto {
   @ApiProperty({ nullable: true, type: Date }) locationUpdatedAt!: Date | null;
   @ApiProperty({ nullable: true, type: Date }) lastLoginAt!: Date | null;
   @ApiProperty() activeLegs!: number;
+}
+
+export class SummaryQuery {
+  @ApiPropertyOptional({ example: '2026-11-30', description: 'IST calendar date (YYYY-MM-DD). Default: today in IST.' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'date must be YYYY-MM-DD' })
+  date?: string;
+}
+
+export const SUMMARY_LEGS = ['PICKUP', 'DELIVERY'] as const;
+export type SummaryLeg = (typeof SUMMARY_LEGS)[number];
+
+/** One finished job: a pickup this partner marked picked up, or a delivery they marked delivered. */
+export class DriverSummaryJobDto {
+  @ApiProperty() orderId!: string;
+  @ApiProperty({ example: 'ID000123' }) orderNumber!: string;
+  @ApiProperty({ enum: SUMMARY_LEGS }) leg!: SummaryLeg;
+  /** When it was marked done (ISO instant). */
+  @ApiProperty({ example: '2026-11-30T05:42:10.000Z' }) doneAt!: string;
+  /** Cash this partner recorded at this delivery (0 for pickups and prepaid orders). */
+  @ApiProperty() cashCollectedPaise!: number;
+}
+
+/** A partner's day (IST): jobs done and the cash to hand over at the shop. */
+export class DriverSummaryDto {
+  @ApiProperty({ example: '2026-11-30' }) date!: string;
+  @ApiProperty() pickupsDone!: number;
+  @ApiProperty() deliveriesDone!: number;
+  @ApiProperty() cashCollectedPaise!: number;
+  /** Oldest first. */
+  @ApiProperty({ type: [DriverSummaryJobDto] }) jobs!: DriverSummaryJobDto[];
 }
