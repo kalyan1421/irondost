@@ -105,14 +105,24 @@ export const envSchema = z
       }
     }
   })
-  .transform((env) =>
-    env.STORAGE_DRIVER === 'supabase'
-      ? {
-          ...env,
-          STORAGE_PUBLIC_BASE_URL: `${env.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/${env.SUPABASE_STORAGE_BUCKET}`,
-        }
-      : env,
-  );
+  .transform((env) => ({
+    ...env,
+    CORS_ORIGINS: withPartnerOrigins(env.CORS_ORIGINS, env.NODE_ENV),
+    ...(env.STORAGE_DRIVER === 'supabase'
+      ? { STORAGE_PUBLIC_BASE_URL: `${env.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/${env.SUPABASE_STORAGE_BUCKET}` }
+      : {}),
+  }));
+
+/** The delivery partner web app. Always allowed, so it works without editing CORS_ORIGINS on every host. */
+export const PARTNER_APP_ORIGIN = 'https://partner.irondost.in';
+/** `pnpm --filter @laundry/partner dev` (not allowed in production). */
+export const PARTNER_APP_DEV_ORIGIN = 'http://localhost:3003';
+
+/** CORS_ORIGINS plus the partner web app's origins, each once. */
+export function withPartnerOrigins(origins: string[], nodeEnv: 'development' | 'test' | 'production'): string[] {
+  const partner = nodeEnv === 'production' ? [PARTNER_APP_ORIGIN] : [PARTNER_APP_ORIGIN, PARTNER_APP_DEV_ORIGIN];
+  return [...new Set([...origins, ...partner])];
+}
 
 export type Env = z.infer<typeof envSchema>;
 
