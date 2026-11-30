@@ -3,7 +3,7 @@ name: CI
 # Checks run on every pull request and push to main. On main, each app that changed is deployed after its own
 # checks pass: website to Firebase Hosting, API to Render (deploy hook). "Run workflow" deploys both.
 # The admin deploys through Vercel's own GitHub link (production from main, a preview for every pull request).
-# The partner app (apps/partner) is only checked here; it is deployed by hand to Firebase Hosting (apps/partner/README.md).
+# The partner app (apps/partner) deploys to Firebase Hosting site irondost-partner after its checks pass (deploy-partner).
 # Secrets and setup: docs/ci-cd.md.
 
 on:
@@ -25,6 +25,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       admin: ${{ steps.filter.outputs.admin }}
       api: ${{ steps.filter.outputs.api }}
+      partner: ${{ steps.filter.outputs.partner }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -39,6 +40,11 @@ jobs:
             admin:
               - 'apps/admin/**'
               - 'packages/contracts/**'
+              - 'pnpm-lock.yaml'
+            partner:
+              - 'apps/partner/**'
+              - 'packages/contracts/**'
+              - 'packages/brand/**'
               - 'pnpm-lock.yaml'
             api:
               - 'apps/api/**'
@@ -190,6 +196,38 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IRONDOST_APP }}
           projectId: irondost-app
           entryPoint: apps/web
+          channelId: live
+
+  deploy-partner:
+    name: Deploy partner app to Firebase Hosting
+    needs: [changes, partner]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.changes.outputs.partner == 'true'))
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL: postgresql://build:build@localhost:5432/build
+      # Public web config baked into the static site, from repository variables.
+      NEXT_PUBLIC_API_URL: ${{ vars.PARTNER_API_URL }}
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.PARTNER_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.PARTNER_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.PARTNER_FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.PARTNER_FIREBASE_APP_ID }}
+      NEXT_PUBLIC_AUTH_DEV_BYPASS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @laundry/partner build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IRONDOST_APP }}
+          projectId: irondost-app
+          entryPoint: apps/partner
           channelId: live
 
   deploy-api:
