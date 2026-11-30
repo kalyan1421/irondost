@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 const features = [
   { icon: CalendarClock, title: "Pick a time window", body: "Morning, afternoon or evening, any day. We come to your door in that window." },
   { icon: MessageSquareText, title: "Add a care note", body: "Tell us about a stain, a delicate fabric or how you like it folded." },
-  { icon: ShieldCheck, title: "Approve any price change first", body: "If the count at your door changes the total, you approve it before you're charged." },
+  { icon: ShieldCheck, title: "Approve any price change first", body: "If the workshop finds a different number of pieces, you approve the new total in the app first." },
 ];
 
 export default function GetPage() {
