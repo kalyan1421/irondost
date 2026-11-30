@@ -778,7 +778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get basketScreenFinalAmountNote =>
-      'The final amount changes only if the count differs at pickup.';
+      'If our workshop finds a different number of pieces, you approve the new total first.';
 
   @override
   String basketScreenFreeTravelHint(String amount) {
@@ -1061,7 +1061,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutScreenFinalCountNote =>
-      'Your partner confirms the final count at pickup.';
+      'We check the pieces at our workshop. Any change needs your OK.';
 
   @override
   String get checkoutScreenContactNumber => 'Contact number';
@@ -1937,11 +1937,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howItWorksTitle => 'How it works';
 
   @override
-  String get howItWorksPickupTitle => 'Pickup and count';
+  String get howItWorksPickupTitle => 'Pickup at your door';
 
   @override
   String get howItWorksPickupBody =>
-      'Your partner collects your clothes and counts them. The bill follows that count.';
+      'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.';
 
   @override
   String get howItWorksWorkTitle => 'We do the work';
@@ -3028,11 +3028,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderConfirmedDelivery => 'Delivery';
 
   @override
-  String get orderConfirmedStep1Title => 'Collected and counted';
+  String get orderConfirmedStep1Title => 'Collected from your door';
 
   @override
   String get orderConfirmedStep1Body =>
-      'Your partner counts your clothes at pickup.';
+      'Your partner collects your clothes in the window you picked.';
 
   @override
   String get orderConfirmedStep2Title => 'Ironed at our workshop';

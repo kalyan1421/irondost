@@ -457,8 +457,8 @@ void main() {
     testWidgets('says what happens next, in the same words as tracking', (tester) async {
       await show(tester, testOrder());
       expect(find.text('What happens next'), findsOneWidget);
-      expect(find.text('Collected and counted'), findsOneWidget);
-      expect(find.text('Your partner counts your clothes at pickup.'), findsOneWidget);
+      expect(find.text('Collected from your door'), findsOneWidget);
+      expect(find.text('Your partner collects your clothes in the window you picked.'), findsOneWidget);
       expect(find.text('Ironed at our workshop'), findsOneWidget);
       expect(find.text('Brought back to you'), findsOneWidget);
     });

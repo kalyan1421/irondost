@@ -508,7 +508,7 @@
     }
   },
   "basketScreenTitle": "Basket",
-  "basketScreenFinalAmountNote": "The final amount changes only if the count differs at pickup.",
+  "basketScreenFinalAmountNote": "If our workshop finds a different number of pieces, you approve the new total first.",
   "basketScreenFreeTravelHint": "Add {amount} more of clothes and travel is free.",
   "@basketScreenFreeTravelHint": {
     "placeholders": {
@@ -741,7 +741,7 @@
   "@checkoutScreenEstimate": {
     "description": "Header over the bill on checkout."
   },
-  "checkoutScreenFinalCountNote": "Your partner confirms the final count at pickup.",
+  "checkoutScreenFinalCountNote": "We check the pieces at our workshop. Any change needs your OK.",
   "checkoutScreenContactNumber": "Contact number",
   "checkoutScreenAddNumberFirst": "Add a number before booking",
   "checkoutScreenPartnerCalls": "Your pickup partner calls this number.",
@@ -1590,8 +1590,8 @@
     }
   },
   "howItWorksTitle": "How it works",
-  "howItWorksPickupTitle": "Pickup and count",
-  "howItWorksPickupBody": "Your partner collects your clothes and counts them. The bill follows that count.",
+  "howItWorksPickupTitle": "Pickup at your door",
+  "howItWorksPickupBody": "Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.",
   "howItWorksWorkTitle": "We do the work",
   "howItWorksWorkBody": "We iron, wash or dry-clean them as you chose.",
   "howItWorksBackTitle": "Back to you",
@@ -2764,8 +2764,8 @@
   "orderConfirmedBackHome": "Back to home",
   "orderConfirmedPickup": "Pickup",
   "orderConfirmedDelivery": "Delivery",
-  "orderConfirmedStep1Title": "Collected and counted",
-  "orderConfirmedStep1Body": "Your partner counts your clothes at pickup.",
+  "orderConfirmedStep1Title": "Collected from your door",
+  "orderConfirmedStep1Body": "Your partner collects your clothes in the window you picked.",
   "orderConfirmedStep2Title": "Ironed at our workshop",
   "orderConfirmedStep2Body": "Track each step from the Orders tab.",
   "orderConfirmedStep3Title": "Brought back to you",

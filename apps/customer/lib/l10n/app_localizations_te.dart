@@ -786,7 +786,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get basketScreenFinalAmountNote =>
-      'పికప్ దగ్గర లెక్క మారితేనే చివరి మొత్తం మారుతుంది.';
+      'వర్క్‌షాప్‌లో పీసుల సంఖ్య మారితే, కొత్త మొత్తాన్ని మీరు ముందు ఆమోదిస్తారు.';
 
   @override
   String basketScreenFreeTravelHint(String amount) {
@@ -1068,7 +1068,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get checkoutScreenFinalCountNote =>
-      'చివరి లెక్కని పికప్ దగ్గర మీ పార్ట్‌నర్ కన్ఫర్మ్ చేస్తారు.';
+      'పీసులను మా వర్క్‌షాప్‌లో చూస్తాం. ఏ మార్పైనా మీ అనుమతితోనే.';
 
   @override
   String get checkoutScreenContactNumber => 'కాంటాక్ట్ నంబర్';
@@ -1949,11 +1949,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get howItWorksTitle => 'ఎలా పనిచేస్తుంది';
 
   @override
-  String get howItWorksPickupTitle => 'పికప్, లెక్కింపు';
+  String get howItWorksPickupTitle => 'మీ ఇంటి వద్ద పికప్';
 
   @override
   String get howItWorksPickupBody =>
-      'మీ పార్ట్‌నర్ మీ బట్టలు తీసుకుని లెక్కపెడతారు. ఆ లెక్క ప్రకారమే బిల్లు.';
+      'మీ పార్ట్‌నర్ బట్టలు తీసుకెళ్తారు. వర్క్‌షాప్‌లో పీసుల సంఖ్య మారితే, కొత్త బిల్లును యాప్‌లో మీరు ఆమోదిస్తారు.';
 
   @override
   String get howItWorksWorkTitle => 'పని మేము చూసుకుంటాం';
@@ -3038,11 +3038,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get orderConfirmedDelivery => 'డెలివరీ';
 
   @override
-  String get orderConfirmedStep1Title => 'తీసుకెళ్ళి లెక్కిస్తాము';
+  String get orderConfirmedStep1Title => 'మీ ఇంటి నుంచి పికప్';
 
   @override
   String get orderConfirmedStep1Body =>
-      'పికప్ సమయంలో పార్ట్‌నర్ మీ బట్టలు లెక్కిస్తారు.';
+      'మీరు ఎంచుకున్న సమయంలో పార్ట్‌నర్ బట్టలు తీసుకెళ్తారు.';
 
   @override
   String get orderConfirmedStep2Title => 'మా వర్క్‌షాప్‌లో ఇస్త్రీ';

@@ -1444,7 +1444,7 @@ abstract class AppLocalizations {
   /// No description provided for @basketScreenFinalAmountNote.
   ///
   /// In en, this message translates to:
-  /// **'The final amount changes only if the count differs at pickup.'**
+  /// **'If our workshop finds a different number of pieces, you approve the new total first.'**
   String get basketScreenFinalAmountNote;
 
   /// No description provided for @basketScreenFreeTravelHint.
@@ -1912,7 +1912,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutScreenFinalCountNote.
   ///
   /// In en, this message translates to:
-  /// **'Your partner confirms the final count at pickup.'**
+  /// **'We check the pieces at our workshop. Any change needs your OK.'**
   String get checkoutScreenFinalCountNote;
 
   /// No description provided for @checkoutScreenContactNumber.
@@ -3333,13 +3333,13 @@ abstract class AppLocalizations {
   /// No description provided for @howItWorksPickupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pickup and count'**
+  /// **'Pickup at your door'**
   String get howItWorksPickupTitle;
 
   /// No description provided for @howItWorksPickupBody.
   ///
   /// In en, this message translates to:
-  /// **'Your partner collects your clothes and counts them. The bill follows that count.'**
+  /// **'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.'**
   String get howItWorksPickupBody;
 
   /// No description provided for @howItWorksWorkTitle.
@@ -4977,13 +4977,13 @@ abstract class AppLocalizations {
   /// No description provided for @orderConfirmedStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Collected and counted'**
+  /// **'Collected from your door'**
   String get orderConfirmedStep1Title;
 
   /// No description provided for @orderConfirmedStep1Body.
   ///
   /// In en, this message translates to:
-  /// **'Your partner counts your clothes at pickup.'**
+  /// **'Your partner collects your clothes in the window you picked.'**
   String get orderConfirmedStep1Body;
 
   /// No description provided for @orderConfirmedStep2Title.
