@@ -6743,6 +6743,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out'**
   String get systemScreensLogOut;
+
+  /// Switch on the schedule step: book the order as Express (next day) for an extra charge.
+  ///
+  /// In en, this message translates to:
+  /// **'Express · back tomorrow · +{percent}%'**
+  String scheduleExpressTitle(int percent);
+
+  /// Under the Express switch: how soon it comes back and what it costs.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery from {hours} hours after pickup. The Express charge is {percent}% of your items, at least {minFee}.'**
+  String scheduleExpressBody(int hours, int percent, String minFee);
+
+  /// Bill line: the extra charge for an Express (next day) order.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get quoteBillExpressCharge;
+
+  /// Order bill line: the extra charge for an Express (next day) order.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get orderBillExpressCharge;
+
+  /// Price request line: the Express charge on the proposed total.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get priceApprovalExpressCharge;
+
+  /// Badge on an Express (next day) order.
+  ///
+  /// In en, this message translates to:
+  /// **'Express'**
+  String get orderExpressBadge;
+
+  /// Screen reader label of the Express badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Express order, back the next day'**
+  String get orderExpressBadgeSemantics;
 }
 
 class _AppLocalizationsDelegate

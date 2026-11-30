@@ -4111,4 +4111,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemScreensLogOut => 'Log out';
+
+  @override
+  String scheduleExpressTitle(int percent) {
+    return 'Express · back tomorrow · +$percent%';
+  }
+
+  @override
+  String scheduleExpressBody(int hours, int percent, String minFee) {
+    return 'Delivery from $hours hours after pickup. The Express charge is $percent% of your items, at least $minFee.';
+  }
+
+  @override
+  String get quoteBillExpressCharge => 'Express charge';
+
+  @override
+  String get orderBillExpressCharge => 'Express charge';
+
+  @override
+  String get priceApprovalExpressCharge => 'Express charge';
+
+  @override
+  String get orderExpressBadge => 'Express';
+
+  @override
+  String get orderExpressBadgeSemantics => 'Express order, back the next day';
 }

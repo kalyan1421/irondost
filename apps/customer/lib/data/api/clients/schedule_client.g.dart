@@ -58,6 +58,7 @@ class _ScheduleClient implements ScheduleClient {
     required TimeSlot pickupSlot,
     String? categoryIds,
     num? days = 7,
+    bool? express = false,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -65,6 +66,7 @@ class _ScheduleClient implements ScheduleClient {
       r'pickupSlot': pickupSlot.toJson(),
       r'categoryIds': categoryIds,
       r'days': days,
+      r'express': express,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};

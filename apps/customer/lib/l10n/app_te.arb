@@ -1105,5 +1105,12 @@
   "systemScreensPausedTitle": "మీ అకౌంట్ నిలిపివేయబడింది",
   "systemScreensPausedBody": "ఇప్పుడు పికప్‌లు బుక్ చేయలేరు. మాకు కాల్ లేదా ఈమెయిల్ చేయండి, మేము సరిచేస్తాం.",
   "systemScreensEmailSupport": "సపోర్ట్‌కి ఈమెయిల్ చేయండి",
-  "systemScreensLogOut": "లాగ్ అవుట్"
+  "systemScreensLogOut": "లాగ్ అవుట్",
+  "scheduleExpressTitle": "ఎక్స్‌ప్రెస్ · రేపే తిరిగి · +{percent}%",
+  "scheduleExpressBody": "పికప్ తర్వాత {hours} గంటల నుండి డెలివరీ. ఎక్స్‌ప్రెస్ ఛార్జ్ మీ బట్టల ధరలో {percent}%, కనీసం {minFee}.",
+  "quoteBillExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
+  "orderBillExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
+  "priceApprovalExpressCharge": "ఎక్స్‌ప్రెస్ ఛార్జ్",
+  "orderExpressBadge": "ఎక్స్‌ప్రెస్",
+  "orderExpressBadgeSemantics": "ఎక్స్‌ప్రెస్ ఆర్డర్, మరుసటి రోజు తిరిగి వస్తుంది"
 }

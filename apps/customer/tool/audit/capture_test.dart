@@ -148,6 +148,10 @@ void main() {
     freeDeliveryAbovePaise: null,
     minTurnaroundHours: 20,
     maxAdvanceDays: 30,
+    expressEnabled: false,
+    expressTurnaroundHours: 24,
+    expressSurchargePercent: 50,
+    expressMinFeePaise: 3000,
     slots: [],
   );
   final startup = startupProvider.overrideWith(
@@ -1024,7 +1028,7 @@ void main() {
   if (const bool.fromEnvironment('AUDIT_TRUST')) {
     const line = AdjustmentLineDto(catalogItemId: 'shirt', name: 'Shirt / T-shirt', unit: ItemUnit.piece, unitPricePaise: 1500, quantity: 4, lineTotalPaise: 6000);
     final adjustment = OrderAdjustmentDto(id: 'price-1', status: AdjustmentStatus.pendingCustomer, reason: 'Two extra shirts counted at collection.',
-      oldTotalPaise: 6000, newTotalPaise: 9000, subtotalPaise: 9000, discountPaise: 0, deliveryFeePaise: 0, itemsBefore: [line],
+      oldTotalPaise: 6000, newTotalPaise: 9000, subtotalPaise: 9000, discountPaise: 0, deliveryFeePaise: 0, expressFeePaise: 0, itemsBefore: [line],
       itemsAfter: [const AdjustmentLineDto(catalogItemId: 'shirt', name: 'Shirt / T-shirt', unit: ItemUnit.piece, unitPricePaise: 1500, quantity: 6, lineTotalPaise: 9000)],
       expiresAt: now.add(const Duration(hours: 12)), decidedAt: null, createdAt: now);
     final pendingRefund = testOrder(status: OrderStatus.cancelled, paymentStatus: PaymentStatus.refunded, method: PaymentMethod.online, totalPaise: 25500, paidPaise: 25500,
@@ -1032,7 +1036,7 @@ void main() {
         note: 'Order cancelled before collection.', createdAt: now, processedAt: null, failureReason: null)]);
     // Booked as one shirt-load under ₹200 (₹30 charge); counted at pickup it reaches ₹200, so the charge goes.
     final travelAdjustment = OrderAdjustmentDto(id: 'price-2', status: AdjustmentStatus.pendingCustomer, reason: 'Four more shirts counted at collection.',
-      oldTotalPaise: 15000, newTotalPaise: 21000, subtotalPaise: 21000, discountPaise: 0, deliveryFeePaise: 0, itemsBefore: [line],
+      oldTotalPaise: 15000, newTotalPaise: 21000, subtotalPaise: 21000, discountPaise: 0, deliveryFeePaise: 0, expressFeePaise: 0, itemsBefore: [line],
       itemsAfter: [const AdjustmentLineDto(catalogItemId: 'shirt', name: 'Shirt / T-shirt', unit: ItemUnit.piece, unitPricePaise: 1500, quantity: 14, lineTotalPaise: 21000)],
       expiresAt: now.add(const Duration(hours: 12)), decidedAt: null, createdAt: now);
     final keptTravel = testOrder(status: OrderStatus.cancelled, paymentStatus: PaymentStatus.refunded, method: PaymentMethod.online, totalPaise: 15000, paidPaise: 15000,

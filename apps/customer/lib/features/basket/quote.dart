@@ -5,6 +5,7 @@ import '../../core/money.dart';
 import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
 import '../referral/referral.dart';
+import '../schedule/express.dart';
 import 'basket.dart';
 
 /// The server's price for a basket. The API is the only source of truth for totals, discounts and
@@ -12,7 +13,8 @@ import 'basket.dart';
 abstract class QuoteRepository {
   /// [referralCode] is a friend's code from an invite link: ₹50 off a first order. An unusable one never fails the
   /// quote; the quote says why in `referralError`.
-  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode});
+  /// With [express] the basket is priced as Express (the Express charge is in the total).
+  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode, bool express = false});
 }
 
 class ApiQuoteRepository implements QuoteRepository {
@@ -20,10 +22,10 @@ class ApiQuoteRepository implements QuoteRepository {
   final IronDostApi _api;
 
   @override
-  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode}) async {
+  Future<QuoteDto> quote(List<OrderLineInput> items, String? promoCode, {String? referralCode, bool express = false}) async {
     try {
       return await _api.orders.ordersControllerQuote(
-        body: QuoteRequestDto(items: items, promoCode: promoCode, referralCode: referralCode),
+        body: QuoteRequestDto(items: items, promoCode: promoCode, referralCode: referralCode, express: express),
       );
     } on DioException catch (e) {
       throw ApiFailure.from(e);
@@ -43,6 +45,7 @@ const quoteDebounce = Duration(milliseconds: 300);
 final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
   final basket = ref.watch(basketProvider);
   final referralCode = ref.watch(referralCodeProvider);
+  final express = ref.watch(isExpressProvider);
   if (basket.isEmpty) return null;
 
   var superseded = false;
@@ -51,7 +54,7 @@ final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
   if (superseded) return null;
 
   try {
-    final quote = await ref.read(quoteRepositoryProvider).quote(basket.items, basket.promoCode, referralCode: referralCode);
+    final quote = await ref.read(quoteRepositoryProvider).quote(basket.items, basket.promoCode, referralCode: referralCode, express: express);
     // A code that can never apply is dropped after this quote; the bill says why once (see referralRejectionProvider).
     if (referralCode != null && !superseded && isFinalReferralError(quote.referralError)) {
       ref.read(referralCodeProvider.notifier).reject(referralCode, quote.referralError!);
@@ -63,6 +66,11 @@ final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
       for (final id in gone) {
         ref.read(basketProvider.notifier).delete('$id');
       }
+      return null;
+    }
+    // Express was switched off (or a service stopped allowing it) since the app loaded: book as standard instead.
+    if (e.code == 'EXPRESS_NOT_AVAILABLE' && express) {
+      ref.read(expressChoiceProvider.notifier).clear();
       return null;
     }
     rethrow;

@@ -9,7 +9,9 @@ import '../basket/basket.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
 import '../referral/referral.dart';
+import '../schedule/express.dart';
 import '../schedule/schedule.dart';
+import '../startup/startup.dart';
 import 'care_note.dart';
 
 /// Why an order was not placed, in terms of what the customer should do next.
@@ -120,6 +122,7 @@ class CheckoutController extends Notifier<CheckoutState> {
       deliverySlot: schedule.delivery!.slot,
       pickupAddressId: address.id,
       paymentMethod: state.method,
+      express: ref.read(isExpressProvider),
     );
     final signature = jsonEncode(dto.toJson());
     if (signature != _signature) {
@@ -166,6 +169,7 @@ class CheckoutController extends Notifier<CheckoutState> {
   void _placed() {
     ref.read(basketProvider.notifier).clear();
     ref.read(scheduleChoiceProvider.notifier).clear();
+    ref.read(expressChoiceProvider.notifier).clear();
     ref.invalidate(ordersListProvider(Scope.active));
     ref.read(careNoteProvider.notifier).clear();
     // Sent with this order (used or not), so it is done with: a later order is not a first order.
@@ -179,6 +183,11 @@ class CheckoutController extends Notifier<CheckoutState> {
     switch (e.code) {
       case 'PICKUP_SLOT_CLOSED' || 'PICKUP_TOO_FAR_AHEAD' || 'DELIVERY_TOO_SOON' || 'DELIVERY_TOO_FAR_AHEAD' || 'INVALID_DATE':
         ref.invalidate(pickupSlotsProvider);
+        return CheckoutProblem.slotClosed;
+      case 'EXPRESS_NOT_AVAILABLE':
+        // Express went off (or the basket stopped allowing it): the next-day delivery is gone, so pick a time again.
+        ref.read(expressChoiceProvider.notifier).clear();
+        ref.invalidate(startupProvider);
         return CheckoutProblem.slotClosed;
       case 'SLOT_FULL':
         // The windows on screen are out of date: the full one must show as Full when the customer goes back.

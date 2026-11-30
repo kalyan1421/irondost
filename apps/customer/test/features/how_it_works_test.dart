@@ -23,6 +23,10 @@ PublicConfigDto _config({int hours = 20}) => PublicConfigDto(
   freeDeliveryAbovePaise: null,
   minTurnaroundHours: hours,
   maxAdvanceDays: 30,
+  expressEnabled: false,
+  expressTurnaroundHours: 24,
+  expressSurchargePercent: 50,
+  expressMinFeePaise: 3000,
   slots: const [],
 );
 

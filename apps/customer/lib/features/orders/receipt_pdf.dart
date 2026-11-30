@@ -19,6 +19,7 @@ List<(String, String)> receiptTotals(OrderDto o) => [
       ('Items', rupees(o.subtotalPaise)),
       if (o.discountPaise > 0) (o.promoCode ?? 'Discount', '−${rupees(o.discountPaise)}'),
       ('Travel charge', travelChargeLabel(o.deliveryFeePaise)),
+      if (o.isExpress) ('Express charge', rupees(o.expressFeePaise)),
       ('Total', rupees(o.totalPaise)),
       if (o.paidPaise > 0) (paidHow(o), rupees(o.paidPaise)),
       if (o.refundedPaise > 0) ('Refunded', rupees(o.refundedPaise)),
