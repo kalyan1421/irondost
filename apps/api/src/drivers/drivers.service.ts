@@ -52,8 +52,8 @@ export class DriversService {
   }
 
   /**
-   * Active: legs to do now, including clothes picked up but not yet dropped at the workshop.
-   * History: legs this driver completed.
+   * Active: legs to do now: pickups assigned or picked up but not yet dropped at the workshop, and deliveries assigned or
+   * out for delivery. History: legs this driver finished (pickup done or delivered), and their orders that were cancelled.
    */
   tasks(driverId: string, scope: 'active' | 'history'): Promise<OrderWithRelations[]> {
     const where =
@@ -67,7 +67,7 @@ export class DriversService {
         : {
             OR: [
               { pickupDriverId: driverId, status: { notIn: ACTIVE_PICKUP } },
-              { deliveryDriverId: driverId, status: OrderStatus.DELIVERED },
+              { deliveryDriverId: driverId, status: { in: [OrderStatus.DELIVERED, OrderStatus.CANCELLED] } },
             ],
           };
     return this.prisma.order.findMany({

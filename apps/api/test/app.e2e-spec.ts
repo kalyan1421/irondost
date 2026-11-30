@@ -4088,6 +4088,8 @@ describe('Laundry API (e2e)', () => {
     it('lets CORS calls come from the partner site, and not from elsewhere', async () => {
       const ok = await http.get('/v1/health').set('Origin', 'https://partner.irondost.in');
       expect(ok.headers['access-control-allow-origin']).toBe('https://partner.irondost.in');
+      const firebaseHosting = await http.get('/v1/health').set('Origin', 'https://irondost-partner.web.app');
+      expect(firebaseHosting.headers['access-control-allow-origin']).toBe('https://irondost-partner.web.app');
       const local = await http.options('/v1/driver/tasks').set('Origin', 'http://localhost:3003').set('Access-Control-Request-Method', 'GET');
       expect(local.headers['access-control-allow-origin']).toBe('http://localhost:3003');
       const other = await http.get('/v1/health').set('Origin', 'https://elsewhere.example');
@@ -4388,6 +4390,53 @@ describe('Laundry API (e2e)', () => {
       expect(forP4).toEqual(expect.arrayContaining([orderA.id, orderB.id, d.id]));
       expect(forP4).not.toContain(orderC.id);
       await http.get('/v1/admin/orders').query({ driverId: 'nobody' }).set(admin).expect(400);
+    });
+
+    it("lists the partner's jobs to do (both legs, until drop-off) and the ones finished or cancelled", async () => {
+      await settings({ dispatchMode: 'MANUAL' }).expect(200);
+      const toWorkshop = async (id: string, phone: string, partnerId: string) => {
+        await assign(id, 'PICKUP', partnerId);
+        await driver(phone).pickedUp(id).expect(200);
+        await driver(phone).atWorkshop(id).expect(200);
+        await staffStatus(id, { status: 'READY_FOR_DELIVERY' }).expect(200);
+      };
+      const pickupAssigned = await place();
+      await assign(pickupAssigned.id, 'PICKUP', p3Id);
+      const pickedUp = await place();
+      await assign(pickedUp.id, 'PICKUP', p3Id);
+      await driver(P3).pickedUp(pickedUp.id).expect(200);
+      const deliveryAssigned = await place();
+      await toWorkshop(deliveryAssigned.id, P4, p4Id);
+      await assign(deliveryAssigned.id, 'DELIVERY', p3Id);
+      const outForDelivery = await place();
+      await toWorkshop(outForDelivery.id, P4, p4Id);
+      await assign(outForDelivery.id, 'DELIVERY', p3Id);
+      await driver(P3).outForDelivery(outForDelivery.id).expect(200);
+      const cancelledDelivery = await place();
+      await toWorkshop(cancelledDelivery.id, P4, p4Id);
+      await assign(cancelledDelivery.id, 'DELIVERY', p3Id);
+      await staffStatus(cancelledDelivery.id, { status: 'CANCELLED', note: 'Customer away' }).expect(200);
+
+      const ids = (body: { id: string; status: string }[]) => body.map((o) => o.id).sort();
+      const active = (await driver(P3).tasks('active').expect(200)).body;
+      expect(ids(active)).toEqual([pickupAssigned.id, pickedUp.id, deliveryAssigned.id, outForDelivery.id].sort());
+      expect(Object.fromEntries(active.map((o: { id: string; status: string }) => [o.id, o.status]))).toEqual({
+        [pickupAssigned.id]: 'PICKUP_ASSIGNED',
+        [pickedUp.id]: 'PICKED_UP',
+        [deliveryAssigned.id]: 'DELIVERY_ASSIGNED',
+        [outForDelivery.id]: 'OUT_FOR_DELIVERY',
+      });
+      const history = ids((await driver(P3).tasks('history').expect(200)).body);
+      // Order C (picked up, dropped off, later cancelled) and the delivery that was cancelled.
+      expect(history).toEqual(expect.arrayContaining([orderC.id, cancelledDelivery.id]));
+      for (const id of [pickupAssigned.id, pickedUp.id, deliveryAssigned.id, outForDelivery.id]) expect(history).not.toContain(id);
+      // P4 picked these three up and dropped them off: finished pickups, in P4's history and not in their active list.
+      const p4Active = ids((await driver(P4).tasks('active').expect(200)).body);
+      const p4History = ids((await driver(P4).tasks('history').expect(200)).body);
+      for (const id of [deliveryAssigned.id, outForDelivery.id, cancelledDelivery.id]) {
+        expect(p4Active).not.toContain(id);
+        expect(p4History).toContain(id);
+      }
     });
   });
 });
