@@ -12,7 +12,7 @@ This repository replaces the previous Firebase-based apps with a new stack. The 
 | `apps/admin` | Next.js 16 | Built: all screens, image uploads (see `apps/admin/README.md`) |
 | `apps/web` (marketing site) | Next.js 16, static pages | Built: home, support, policies, delete-account (see `apps/web/README.md`) |
 | `apps/customer` | Flutter | Built through Phase 6 (release preparation; see `docs/customer-app-release.md`) |
-| `mobile/partner` | Flutter | Not started |
+| `apps/partner` (partner.irondost.in) | Next.js 16, static export, installable web app | Built: sign-in, Today, offers, order steps, Done, Me, Telugu (see `apps/partner/README.md`) |
 | `packages/contracts` | OpenAPI document exported from the API | Generated |
 | `packages/legal` | Policy text shared by the website and the customer app | Needs business review |
 
