@@ -132,11 +132,16 @@ Today the live catalogue is: Ironing (6 items, first), Wash & Iron (3 items), Dr
 3. Submit app 2.3 to both stores.
 4. Turn Express **on** in admin once 2.3 is live.
 
-## Laundry first in the app
-- **Sort order:** Wash & Iron 0, Wash & Fold 1, Dry Cleaning 2, Home & bulky 3, Ironing 4.
-- **Home screen:** the 2.2 build already leads with laundry, because Home reads the live catalogue and the laundry slug.
-- **App copy:** change the Home offer line and "How it works" to the new delivery times. That is text only.
-- **Store listings:** "IronDost: Laundry & Dry Cleaning Pickup". Lead the screenshots with Wash & Iron, Wash & Fold and Dry Cleaning.
+## Dry Cleaning and Wash & Fold lead (owner, 30 Nov)
+| Where | What changed | State |
+|---|---|---|
+| Price list order (live) | Wash & Fold 0, Dry Cleaning 1, Wash & Iron 2, Home & Bulky 3, Ironing 4. Booking opens on Wash & Fold | **Live 30 Nov** |
+| App Home (release 2.3) | The two big tiles are **Wash & Fold** ("From ₹10", "Back in 2 days") and **Dry Cleaning** ("Shirt ₹90", "Sarees, suits, sherwanis"). Wash & Iron and Ironing sit under them; a wide "Blankets & curtains" tile opens Home & Bulky. The Carpets and Saree tiles are gone (no such services). New 3D art for Wash & Fold and Home & Bulky | Built, tests pass |
+| App on 2.2 today | Home's big "Laundry" tile already opens Wash & Fold (it is now the first laundry category) and shows "₹25 a piece" | **Live 30 Nov** |
+| Website home | Title "Dry Cleaning and Wash & Fold Pickup in LB Nagar"; the two lead the services as featured cards with from-prices; FAQ gives 2 / 4 / 1 day | Built, deploys with the site |
+| Website rate card | Wash & Fold first, then Dry Cleaning; all 61 items | Built, deploys with the site |
+| Store listing | Title "IronDost: Dry Cleaning & Laundry Pickup"; first screenshots = Home tiles, Dry Cleaning list, Wash & Fold list | With app 2.3 |
+| Marketing | Next posters and reels lead with dry cleaning (sarees, suits, blankets) and Wash & Fold from ₹10 | Calendar update |
 
 ## How the new prices get into the app
 1. The approved rate card is written as one file, `apps/api/prisma/catalogue-2026-12.json` (categories, items, prices, turnaround hours, sort order).
