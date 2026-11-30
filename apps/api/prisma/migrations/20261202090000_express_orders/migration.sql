@@ -27,3 +27,8 @@ ALTER TABLE "orders" ADD CONSTRAINT "orders_express_fee_paise_check" CHECK ("exp
 -- Only an Express order carries an Express charge.
 ALTER TABLE "orders" ADD CONSTRAINT "orders_express_fee_only_when_express_check"
   CHECK ("is_express" OR "express_fee_paise" = 0);
+
+-- ── Data: laundry and ironing can be Express; dry cleaning and home & bulky never. ──
+-- Matches on the live catalogue's slugs; a database without them (a fresh one) is simply not changed. Express itself stays
+-- off (express_enabled = false) until staff switch it on in admin.
+UPDATE "catalog_categories" SET "express_allowed" = true WHERE "slug" IN ('wash-and-iron', 'wash-and-fold', 'ironing');
