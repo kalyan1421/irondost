@@ -30,6 +30,8 @@ export function order(over: Partial<DriverOrder> = {}): DriverOrder {
     id: "o1",
     orderNumber: "ID001042",
     status: "PICKUP_ASSIGNED",
+    deliveryCode: null,
+    deliveryCodeLocked: false,
     source: "CUSTOMER_APP",
     pickupDate: "2026-11-30",
     pickupSlot: "MORNING",

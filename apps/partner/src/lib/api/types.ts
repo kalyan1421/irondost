@@ -1,5 +1,4 @@
 import type { components } from "./schema";
-import type { PendingDriverOrderFields } from "./pending-types";
 
 type S = components["schemas"];
 
@@ -17,7 +16,14 @@ export type PaymentStatus = S["OrderDto"]["paymentStatus"];
 export type DispatchLeg = S["OfferDto"]["leg"];
 export type ItemUnit = S["OrderItemDto"]["unit"];
 
-/** The order as a partner sees it (GET /driver/tasks, GET /driver/orders/:id), with the fields still being added. */
-export type DriverOrder = S["OrderDto"] & PendingDriverOrderFields;
+/** The order as a partner sees it (GET /driver/tasks, GET /driver/orders/:id). */
+export type DriverOrder = S["OrderDto"];
 
-export type { DeliverRequest, DriverSummary, DriverSummaryJob } from "./pending-types";
+export type DeliverRequest = S["DeliverDto"];
+export type DriverSummary = S["DriverSummaryDto"];
+export type DriverSummaryJob = S["DriverSummaryJobDto"];
+
+/** `details` of a 422 DELIVERY_CODE_WRONG. */
+export interface DeliveryCodeWrongDetails {
+  attemptsLeft: number;
+}

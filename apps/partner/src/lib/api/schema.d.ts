@@ -1243,6 +1243,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The partner's day (IST, default today): pickups and deliveries done, and the cash to hand over. */
+        get: operations["DriverController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/driver/orders/{id}": {
         parameters: {
             query?: never;
@@ -1292,6 +1309,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/orders/{id}/at-workshop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dropped at the workshop: PICKED_UP → PROCESSING, as staff do with "received at workshop". Only the order's pickup
+         *     partner, and only while it is PICKED_UP; otherwise 409 NOT_ALLOWED.
+         */
+        post: operations["DriverController_atWorkshop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/driver/orders/{id}/out-for-delivery": {
         parameters: {
             query?: never;
@@ -1317,6 +1354,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong
+         *     codes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).
+         */
         post: operations["DriverController_delivered"];
         delete?: never;
         options?: never;
@@ -1334,6 +1375,23 @@ export interface paths {
         get: operations["AdminDriversController_list"];
         put?: never;
         post: operations["AdminDriversController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/drivers/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A partner's day (IST, default today): the same shape as GET /v1/driver/summary. */
+        get: operations["AdminDriversController_summary"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2693,6 +2751,17 @@ export interface components {
             canRate: boolean;
             /** @description Pieces and photos recorded at pickup. Null until staff record them. */
             intake: components["schemas"]["OrderIntakeDto"] | null;
+            /**
+             * @description The customer's 4-digit delivery code, which the partner types in to mark the order delivered. Admin: always.
+             *     Customer: only while the order is READY_FOR_DELIVERY, DELIVERY_ASSIGNED or OUT_FOR_DELIVERY (null otherwise).
+             *     Partner: always null.
+             * @example 4821
+             */
+            deliveryCode: string | null;
+            /** @description Admin and partner views: 5 wrong codes were typed, so only staff can mark it delivered now (in admin). */
+            deliveryCodeLocked?: boolean;
+            /** @description Admin view only: why staff marked the order delivered without the code. Null otherwise. */
+            deliveredWithoutCodeReason?: string | null;
         };
         OrderPageDto: {
             items: components["schemas"]["OrderDto"][];
@@ -2771,6 +2840,16 @@ export interface components {
             collectedCash?: boolean;
             /** @description With status CANCELLED: the partner had already travelled, so keep the travel charge. It is not refunded and the refund due is reduced by it. Without it, everything paid is refunded, the charge included. */
             keepTravelCharge?: boolean;
+            /**
+             * @description With status DELIVERED: the customer's 4-digit delivery code. Without it, `reason` is required.
+             * @example 4821
+             */
+            code?: string;
+            /**
+             * @description With status DELIVERED and no code: why the order is delivered without the code (kept on the order and in the audit log).
+             * @example Customer could not find the code; confirmed by phone
+             */
+            reason?: string;
         };
         UpdateItemsDto: {
             /** @description Revision displayed when this edit was started. A stale edit returns ORDER_CHANGED. */
@@ -3086,7 +3165,35 @@ export interface components {
             totalPaise: number;
             paymentMethod: components["schemas"]["PaymentMethod"];
         };
+        DriverSummaryJobDto: {
+            orderId: string;
+            /** @example ID000123 */
+            orderNumber: string;
+            /** @enum {string} */
+            leg: "PICKUP" | "DELIVERY";
+            /**
+             * @description When it was marked done (ISO instant).
+             * @example 2026-11-30T05:42:10.000Z
+             */
+            doneAt: string;
+            /** @description Cash this partner recorded at this delivery (0 for pickups and prepaid orders). */
+            cashCollectedPaise: number;
+        };
+        DriverSummaryDto: {
+            /** @example 2026-11-30 */
+            date: string;
+            pickupsDone: number;
+            deliveriesDone: number;
+            cashCollectedPaise: number;
+            /** @description Oldest first. */
+            jobs: components["schemas"]["DriverSummaryJobDto"][];
+        };
         DeliverDto: {
+            /**
+             * @description The customer's 4-digit delivery code. Wrong: 422 DELIVERY_CODE_WRONG with details.attemptsLeft. After 5 wrong codes: 423 DELIVERY_CODE_LOCKED, and staff finish the delivery in admin.
+             * @example 4821
+             */
+            code: string;
             /** @description Set true when cash for the amount due was collected */
             collectedCash?: boolean;
             note?: string;
@@ -3553,6 +3660,8 @@ export interface components {
             /** @description A staff or test account: left out of Insights */
             isTest?: boolean;
         };
+        /** @enum {string} */
+        DispatchMode: "OFFERS" | "MANUAL" | "SINGLE_PARTNER";
         BusinessSettingsDto: {
             adjustmentExpiryHours: number;
             issueFirstResponseHours: number | null;
@@ -3583,6 +3692,9 @@ export interface components {
             expressSurchargePercent: number;
             /** @description The smallest Express charge, in paise. */
             expressMinFeePaise: number;
+            dispatchMode: components["schemas"]["DispatchMode"];
+            /** Format: uuid */
+            singlePartnerId: string | null;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -3635,6 +3747,13 @@ export interface components {
             expressSurchargePercent?: number;
             /** @description The smallest Express charge, in paise. */
             expressMinFeePaise?: number;
+            /** @description OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode. */
+            dispatchMode?: components["schemas"]["DispatchMode"];
+            /**
+             * Format: uuid
+             * @description The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it.
+             */
+            singlePartnerId?: string | null;
         };
         CreateStaffDto: {
             /** @example 9876543210 */
@@ -5688,6 +5807,28 @@ export interface operations {
             };
         };
     };
+    DriverController_summary: {
+        parameters: {
+            query?: {
+                /** @description IST calendar date (YYYY-MM-DD). Default: today in IST. */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverSummaryDto"];
+                };
+            };
+        };
+    };
     DriverController_order: {
         parameters: {
             query?: never;
@@ -5735,6 +5876,27 @@ export interface operations {
         };
     };
     DriverController_pickedUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    DriverController_atWorkshop: {
         parameters: {
             query?: never;
             header?: never;
@@ -5839,6 +6001,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserDto"];
+                };
+            };
+        };
+    };
+    AdminDriversController_summary: {
+        parameters: {
+            query?: {
+                /** @description IST calendar date (YYYY-MM-DD). Default: today in IST. */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverSummaryDto"];
                 };
             };
         };
