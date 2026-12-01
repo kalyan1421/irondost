@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/id_button.dart';
 import '../../l10n/l10n.dart';
 import 'banners.dart';
 import 'home_layout.dart';
@@ -111,10 +112,7 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
     // A Home section like the others: its own gap above, the shared title style, nothing at all when there is no offer.
     return HomeSection(
       title: context.l10n.offerBannersOffers,
-      trailing: TextButton(
-        onPressed: () => context.go(Routes.offers),
-        child: Text(context.l10n.offerBannersViewAll),
-      ),
+      trailing: IdButton.text(label: context.l10n.offerBannersViewAll, onPressed: () => context.go(Routes.offers)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -164,10 +162,7 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
           if (linked)
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => _open(current),
-                child: Text(context.l10n.offerBannersViewOffer),
-              ),
+              child: IdButton.text(label: context.l10n.offerBannersViewOffer, onPressed: () => _open(current)),
             ),
           if (banners.length > 1)
             Row(

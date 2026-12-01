@@ -101,7 +101,7 @@ class _PayDueSheetState extends ConsumerState<_PayDueSheet> {
                     : TextSpan(
                         text: title.substring(0, at),
                         children: [
-                          TextSpan(text: o.orderNumber, style: t.orderId.copyWith(fontSize: 18)),
+                          TextSpan(text: o.orderNumber, style: t.orderIdLg),
                           if (at + o.orderNumber.length < title.length) TextSpan(text: title.substring(at + o.orderNumber.length)),
                         ],
                       ),

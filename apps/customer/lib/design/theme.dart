@@ -89,6 +89,15 @@ class IdTextStyles extends ThemeExtension<IdTextStyles> {
   }
 }
 
+/// Text styles the screens share that the token file doesn't name.
+extension IdTextStylesExtra on IdTextStyles {
+  /// The big title at the top of the Basket, Orders and Profile tabs.
+  TextStyle get pageTitle => display.copyWith(fontSize: 32, height: 1.2);
+
+  /// An order number used as a heading (order detail, pay due).
+  TextStyle get orderIdLg => orderId.copyWith(fontSize: 18);
+}
+
 extension IdThemeContext on BuildContext {
   IdColors get colors => Theme.of(this).extension<IdColors>()!;
   IdShadows get shadows => Theme.of(this).extension<IdShadows>()!;

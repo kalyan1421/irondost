@@ -103,7 +103,7 @@ class _PromoSheetState extends ConsumerState<_PromoSheet> {
                 onSubmitted: _apply,
                 trailing: _checking
                     ? const Padding(padding: EdgeInsets.only(right: IdSpace.s3), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                    : TextButton(onPressed: () => _apply(_code.text), child: Text(context.l10n.promoSheetApply)),
+                    : IdButton.text(label: context.l10n.promoSheetApply, onPressed: () => _apply(_code.text)),
               ),
               if (applied != null)
                 Align(

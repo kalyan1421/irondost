@@ -165,7 +165,7 @@ class _ContactRow extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: c.primarySoft,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(IdRadius.lg),
                   ),
                   child: Icon(icon, size: IdSize.iconMd - 2, color: c.primary),
                 ),

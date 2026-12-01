@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../design/theme.dart';
+import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/id_notice.dart';
 import '../../l10n/l10n.dart';
@@ -88,7 +89,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                 children: [
                   BackButton(onPressed: context.pop),
                   Expanded(
-                    child: TextField(
+                    child: TextField( // token-ignore: the search bar, a bare field in the app bar
                       controller: _query,
                       autofocus: true,
                       textInputAction: TextInputAction.search,
@@ -162,7 +163,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
       _Phase.searching => const IdLoading(),
       _Phase.failed => ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
         message(context.l10n.placeSearchFailed),
-        TextButton(onPressed: _search, child: Text(context.l10n.commonTryAgain)),
+        IdButton.text(label: context.l10n.commonTryAgain, onPressed: _search),
       ]),
       _Phase.done when _results.isEmpty => message(
         context.l10n.placeSearchNoMatches,

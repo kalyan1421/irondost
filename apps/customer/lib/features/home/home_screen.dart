@@ -362,15 +362,10 @@ class _ActiveOrder extends ConsumerWidget {
                         ),
                   excludeSemantics: true,
                   button: true,
-                  child: TextButton(
-                    onPressed: () =>
-                        context.push(Routes.order(order.id), extra: order),
-                    child: Text(
-                      pickupLate
+                  child: IdButton.text(label: pickupLate
                           ? context.l10n.homeScreenPickNewTime
-                          : context.l10n.homeScreenTrack,
-                    ),
-                  ),
+                          : context.l10n.homeScreenTrack, onPressed: () =>
+                        context.push(Routes.order(order.id), extra: order)),
                 ),
               ],
             ),
@@ -579,7 +574,7 @@ class _PromoBanner extends ConsumerWidget {
         : l.homeScreenPerShirt;
     final c = context.colors;
     final t = context.text;
-    const white = Colors.white;
+    const white = Colors.white; // token-ignore: text on the deep royal banner, the same in both themes
     final banner = Semantics(
       container: true,
       label: shirt == null
@@ -615,7 +610,7 @@ class _PromoBanner extends ConsumerWidget {
           padding: const EdgeInsets.all(6),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(IdRadius.full),
               border: Border.all(
                 color: white.withValues(alpha: 0.85),
                 width: 1.5,
@@ -653,7 +648,7 @@ class _PromoBanner extends ConsumerWidget {
                                         '${rupees(shirt.effectivePricePaise)}*',
                                         style: t.display.copyWith(
                                           color: c.sun,
-                                          fontSize: 50,
+                                          fontSize: 50, // token-ignore: the promo's big offer figure
                                           height: 1.05,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -720,7 +715,7 @@ class _PromoBanner extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: IdSpace.s2),
                                 InkWell(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(IdRadius.sm),
                                   onTap: () =>
                                       copyPromoCode(context, promo.code),
                                   child: ConstrainedBox(
@@ -750,10 +745,10 @@ class _PromoBanner extends ConsumerWidget {
                                             decoration: BoxDecoration(
                                               color: c.sun,
                                               borderRadius:
-                                                  BorderRadius.circular(8),
+                                                  BorderRadius.circular(IdRadius.sm),
                                               boxShadow: const [
                                                 BoxShadow(
-                                                  color: Color(0x40000000),
+                                                  color: Color(0x40000000), // token-ignore: code chip shadow on the deep royal banner
                                                   blurRadius: 8,
                                                   offset: Offset(0, 3),
                                                 ),
@@ -1126,7 +1121,7 @@ class _PopularPrices extends ConsumerWidget {
       trailing: Semantics(
         button: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(IdRadius.sm),
           onTap: () => startBooking(context, ref),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: IdSize.touchTarget),
@@ -1265,7 +1260,7 @@ class _DoorstepBanner extends ConsumerWidget {
                         Text(
                           context.l10n.homeScreenPriceShownFirst,
                           style: t.title.copyWith(
-                            color: Colors.white,
+                            color: Colors.white, // token-ignore: on royal-deeper, the same in both themes
                             fontStyle: FontStyle.italic,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1379,7 +1374,7 @@ class _TagLine extends StatelessWidget {
     final t = context.text;
     final art = _footerArt.replaceAll(
       '#C9D8F2',
-      '#${(Theme.of(context).brightness == Brightness.dark ? c.border : const Color(0xFFC9D8F2)).toARGB32().toRadixString(16).substring(2)}',
+      '#${(context.isDark ? c.border : const Color(0xFFC9D8F2)).toARGB32().toRadixString(16).substring(2)}', // token-ignore: the footer art's own line colour
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 190),
@@ -1402,7 +1397,7 @@ class _TagLine extends StatelessWidget {
                     child: Text(
                       '#FreshAtYourDoor', // l10n-ignore: brand hashtag, hidden from screen readers
                       style: t.headline.copyWith(
-                        fontSize: 34,
+                        fontSize: 34, // token-ignore: the footer's watermark line
                         height: 1.05,
                         color: c.royal.withValues(alpha: 0.35),
                         fontStyle: FontStyle.italic,

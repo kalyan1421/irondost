@@ -56,7 +56,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(l10n.ordersScreenTitle, style: t.display.copyWith(fontSize: 32, height: 1.2)),
+                      child: Text(l10n.ordersScreenTitle, style: t.pageTitle),
                     ),
                     const SizedBox(height: IdSpace.s3),
                     SegmentedTabs(

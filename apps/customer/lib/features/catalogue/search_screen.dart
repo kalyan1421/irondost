@@ -65,7 +65,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         titleSpacing: 0,
         title: Padding(
           padding: const EdgeInsets.only(right: IdSpace.s4),
-          child: TextField(
+          child: TextField( // token-ignore: the search bar, a bare field in the app bar
             controller: _controller,
             style: t.bodyLg,
             autofocus: true,

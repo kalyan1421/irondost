@@ -126,7 +126,7 @@ class OrderDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: _back(context),
         title: Text.rich(
-          _titleSpan(l10n.orderDetailAppBarTitle(order.orderNumber), order.orderNumber, context.text.orderId.copyWith(fontSize: 18)),
+          _titleSpan(l10n.orderDetailAppBarTitle(order.orderNumber), order.orderNumber, context.text.orderIdLg),
           style: context.text.titleLg,
         ),
         actions: [

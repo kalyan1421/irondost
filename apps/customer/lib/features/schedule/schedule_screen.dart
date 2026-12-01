@@ -388,10 +388,7 @@ class _DeliveryCard extends ConsumerWidget {
               Expanded(
                 child: Text(context.l10n.scheduleScreenDeliveryLoadFailed, style: t.body),
               ),
-              TextButton(
-                onPressed: () => ref.invalidate(deliverySlotsProvider(schedule.deliveryQuery!)),
-                child: Text(context.l10n.commonTryAgain),
-              ),
+              IdButton.text(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(deliverySlotsProvider(schedule.deliveryQuery!))),
             ],
           ),
         ),

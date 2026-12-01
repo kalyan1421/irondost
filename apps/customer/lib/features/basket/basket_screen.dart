@@ -48,7 +48,7 @@ class BasketScreen extends ConsumerWidget {
         centerTitle: false,
         toolbarHeight: 72,
         titleSpacing: Navigator.canPop(context) ? 0 : IdSpace.s5,
-        title: Text(context.l10n.basketScreenTitle, style: context.text.display.copyWith(fontSize: 32, height: 1.2)),
+        title: Text(context.l10n.basketScreenTitle, style: context.text.pageTitle),
       ),
       body: basket.isEmpty
           ? const _EmptyBasket()

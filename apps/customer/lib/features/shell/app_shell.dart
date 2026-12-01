@@ -111,7 +111,7 @@ class PillNav extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: IdSpace.s2),
             decoration: BoxDecoration(
               color: c.surface,
-              borderRadius: BorderRadius.circular(35),
+              borderRadius: BorderRadius.circular(IdRadius.full),
               border: Border.all(color: c.border),
               boxShadow: [
                 BoxShadow(
@@ -171,14 +171,14 @@ class _PillTab extends StatelessWidget {
       label: semanticsLabel,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(27),
+        borderRadius: BorderRadius.circular(IdRadius.full),
         onTap: onTap,
         child: Container(
           height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? c.primarySoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(27),
+            borderRadius: BorderRadius.circular(IdRadius.full),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

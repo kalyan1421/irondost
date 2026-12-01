@@ -58,7 +58,7 @@ class OrderBillScreen extends ConsumerWidget {
               children: [
                 if (async.hasError) ...[
                   Text(context.l10n.orderBillSavedCopy, style: t.body),
-                  TextButton(onPressed: () => ref.invalidate(orderProvider(orderId)), child: Text(context.l10n.commonTryAgain)),
+                  IdButton.text(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(orderId))),
                 ],
                 _Head(order),
                 const SizedBox(height: IdSpace.s4),
