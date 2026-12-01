@@ -2,6 +2,7 @@ import '../analytics/analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
+import '../../data/wake_retry.dart';
 import '../auth/session.dart';
 import 'address_repository.dart';
 
@@ -15,7 +16,8 @@ class AddressesController extends AsyncNotifier<List<AddressDto>> {
     // changes the session but not whose addresses these are, and a restart there would also refresh the router mid-screen.
     final userId = ref.watch(signedInUserIdProvider);
     if (userId == null) return const [];
-    return ref.read(addressRepositoryProvider).list();
+    // Loaded right after sign-in, often on an API still waking up: retry like the session does.
+    return WakeRetry.run(ref.read(addressRepositoryProvider).list);
   }
 
   AddressRepository get _repo => ref.read(addressRepositoryProvider);
