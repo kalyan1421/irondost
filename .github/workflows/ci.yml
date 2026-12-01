@@ -136,7 +136,7 @@ jobs:
       - run: pnpm --filter @laundry/partner build
 
   customer:
-    name: Customer app (analyze and tests)
+    name: Customer app (analyze, API client, tests, coverage)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -150,7 +150,14 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test
+      - name: Generated API client matches the API contract
+        run: |
+          dart run swagger_parser
+          dart run build_runner build -d
+          git diff --exit-code -- lib/data/api || { echo "::error::lib/data/api is out of date with packages/contracts/openapi.json. Run: dart run swagger_parser && dart run build_runner build -d"; exit 1; }
+      - run: flutter test --coverage
+      - name: Coverage floor (hand-written code)
+        run: dart run tool/check_coverage.dart 82
 
   web:
     name: Website (typecheck, lint, build)
