@@ -13,9 +13,12 @@ import 'package:irondost_customer/features/account/edit_profile_screen.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/auth/auth_repository.dart';
 import 'package:irondost_customer/features/auth/session.dart';
+import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/notifications/notifications.dart';
+import 'package:irondost_customer/features/payment/pending_payment.dart';
 import 'package:irondost_customer/features/push/device_registrar.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
 
@@ -82,6 +85,7 @@ const _config = PublicConfigDto(
 );
 
 void main() {
+  late SharedPreferences prefs;
   late FakeAuth auth;
   late _FakeRegistrar registrar;
   late FakeAccountRepository account;
@@ -94,6 +98,8 @@ void main() {
       ..physicalSize = const Size(390 * 3, 1200 * 3)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
     auth = FakeAuth()..signedIn = true;
     registrar = _FakeRegistrar();
     account = FakeAccountRepository();
@@ -111,6 +117,7 @@ void main() {
       themedRouter(
         router,
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
           sessionProvider.overrideWith(() => session),
           authRepositoryProvider.overrideWithValue(auth),
           deviceRegistrarProvider.overrideWithValue(registrar),
@@ -194,6 +201,8 @@ void main() {
 
     testWidgets('Log out stops this phone getting push, signs out and ends the session', (tester) async {
       final c = await openAccount(tester);
+      c.read(pendingPaymentStoreProvider).save('o-1', customerId: 'u1');
+      expect(prefs.getString('pending_payment_v1'), isNotNull);
       await tester.tap(find.text('Log out'));
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Log out')));
@@ -202,6 +211,7 @@ void main() {
       expect(sessionOf(c), isA<SignedOut>());
       expect(auth.signedIn, isFalse);
       expect(registrar.unregistered, 1);
+      expect(prefs.getString('pending_payment_v1'), isNull);
     });
   });
 
@@ -227,6 +237,8 @@ void main() {
 
     testWidgets('deleting removes the account, then signs this phone out', (tester) async {
       final c = await openAccount(tester);
+      c.read(pendingPaymentStoreProvider).save('o-1', customerId: 'u1');
+      expect(prefs.getString('pending_payment_v1'), isNotNull);
       await openDelete(tester);
       await tester.tap(inSheet('Delete account'));
       await tester.pumpAndSettle();
@@ -235,6 +247,7 @@ void main() {
       expect(sessionOf(c), isA<SignedOut>());
       expect(auth.signedIn, isFalse);
       expect(registrar.unregistered, 0, reason: 'the server already removed the device');
+      expect(prefs.getString('pending_payment_v1'), isNull);
       expect(find.byType(BottomSheet), findsNothing);
     });
 

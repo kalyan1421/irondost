@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
+import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/payment/payment.dart';
@@ -15,15 +16,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
 
+class _SignedOutSession extends SessionController {
+  @override
+  Future<Session> build() async => const SignedOut();
+
+  void signInAs(String id) {
+    state = AsyncData(SignedIn(Profile(id: id, phone: '+919876543210', phoneVerified: true, name: 'Priya Sharma', isComplete: true)));
+  }
+}
+
 void main() {
   const orderId = 'o-1';
+  const customerId = 'u1';
   late SharedPreferences prefs;
   late FakeOrderRepository orders;
   late FakePaymentRepository payments;
   late FakeRazorpayCheckout razorpay;
   late ProviderContainer container;
 
-  Future<void> setUp({List<CheckoutResult> results = const [], Map<String, Object> saved = const {}}) async {
+  Future<void> setUp({
+    List<CheckoutResult> results = const [],
+    Map<String, Object> saved = const {},
+    SessionController Function()? session,
+  }) async {
     SharedPreferences.setMockInitialValues(saved);
     prefs = await SharedPreferences.getInstance();
     orders = FakeOrderRepository()..orders[orderId] = testOrder(id: orderId, method: PaymentMethod.online);
@@ -32,6 +47,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        sessionProvider.overrideWith(session ?? SignedInSession.new),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(razorpay),
@@ -39,6 +55,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    await container.read(sessionProvider.future);
   }
 
   PaymentController pay() => container.read(paymentProvider(orderId).notifier);
@@ -214,25 +231,37 @@ void main() {
       razorpay.hold = Completer<void>();
       final running = pay().start();
       await Future<void>.delayed(Duration.zero);
-      expect(store().read(), orderId);
+      expect(store().read(customerId: customerId), orderId);
 
       razorpay.hold!.complete();
       await running;
       expect(state().phase, PaymentPhase.paid);
-      expect(store().read(), isNull);
+      expect(store().read(customerId: customerId), isNull);
 
       await setUp(results: [const CheckoutCancelled()]);
       await pay().start();
       expect(state().phase, PaymentPhase.failed);
-      expect(store().read(), isNull);
+      expect(store().read(customerId: customerId), isNull);
 
       await setUp(results: [const CheckoutCancelled()]);
       await pay().start();
-      store().save(orderId);
-      expect(store().read(), orderId);
+      store().save(orderId, customerId: customerId);
+      expect(store().read(customerId: customerId), orderId);
       expect(await pay().payCash(), isTrue);
       expect(state().phase, PaymentPhase.cash);
-      expect(store().read(), isNull);
+      expect(store().read(customerId: customerId), isNull);
+    });
+
+    test('skips saving the marker before checkout when nobody is signed in', () async {
+      await setUp(results: [paid], session: _SignedOutSession.new);
+      razorpay.hold = Completer<void>();
+      final running = pay().start();
+      await Future<void>.delayed(Duration.zero);
+      expect(prefs.getString('pending_payment_v1'), isNull);
+
+      razorpay.hold!.complete();
+      await running;
+      expect(state().phase, PaymentPhase.paid);
     });
 
     test('leaves the marker set while unconfirmed, because the money may still be moving', () async {
@@ -240,36 +269,50 @@ void main() {
       payments.verifyFailure = const ApiFailure(ApiFailureKind.offline);
       await pay().start();
       expect(state().phase, PaymentPhase.unconfirmed);
-      expect(store().read(), orderId);
+      expect(store().read(customerId: customerId), orderId);
     });
 
     test('resume() ends in paid when the server has the payment, and unconfirmed when it does not', () async {
       await setUp();
-      store().save(orderId);
+      store().save(orderId, customerId: customerId);
       payments.markPaid(orderId);
       await pay().resume();
       expect(state().phase, PaymentPhase.paid);
-      expect(store().read(), isNull);
+      expect(store().read(customerId: customerId), isNull);
 
       await setUp();
-      store().save(orderId);
+      store().save(orderId, customerId: customerId);
       await pay().resume();
       expect(orders.getCount, 3);
       expect(state().phase, PaymentPhase.unconfirmed);
-      expect(store().read(), orderId);
+      expect(store().read(customerId: customerId), orderId);
     });
 
-    test('PendingPaymentStore.read returns null after 31 minutes and for garbage JSON', () async {
+    test('PendingPaymentStore.read returns null after 31 minutes, for garbage JSON, and for markers without customerId', () async {
       await setUp();
       final t0 = DateTime.utc(2026, 12, 1, 12);
-      store().save(orderId, now: t0);
-      expect(store().read(now: t0.add(const Duration(minutes: 30))), orderId);
-      expect(store().read(now: t0.add(const Duration(minutes: 31))), isNull);
+      store().save(orderId, customerId: customerId, now: t0);
+      expect(store().read(customerId: customerId, now: t0.add(const Duration(minutes: 30))), orderId);
+      expect(store().read(customerId: customerId, now: t0.add(const Duration(minutes: 31))), isNull);
       expect(prefs.getString('pending_payment_v1'), isNull);
 
       await prefs.setString('pending_payment_v1', '{not valid json');
-      expect(store().read(), isNull);
+      expect(store().read(customerId: customerId), isNull);
       expect(prefs.getString('pending_payment_v1'), isNull);
+
+      await prefs.setString('pending_payment_v1', '{"orderId":"o-1","at":${t0.millisecondsSinceEpoch}}');
+      expect(store().read(customerId: customerId, now: t0), isNull);
+      expect(prefs.getString('pending_payment_v1'), isNull);
+    });
+
+    test('a marker saved for customer A is not returned for customer B, and is cleared by that read', () async {
+      await setUp();
+      store().save(orderId, customerId: 'customer-a');
+      expect(prefs.getString('pending_payment_v1'), isNotNull);
+
+      expect(store().read(customerId: 'customer-b'), isNull);
+      expect(prefs.getString('pending_payment_v1'), isNull);
+      expect(store().read(customerId: 'customer-a'), isNull);
     });
 
     test('Routes.pay builds due and resume query parameters', () {
@@ -284,7 +327,7 @@ void main() {
       addTearDown(ResumePendingPayment.debugReset);
       SharedPreferences.setMockInitialValues({});
       final mockPrefs = await SharedPreferences.getInstance();
-      PendingPaymentStore(mockPrefs).save(orderId);
+      PendingPaymentStore(mockPrefs).save(orderId, customerId: customerId);
 
       final router = testRouter(
         {
@@ -294,8 +337,48 @@ void main() {
         initial: Routes.home,
       );
       await tester.pumpWidget(
-        themedRouter(router, overrides: [sharedPreferencesProvider.overrideWithValue(mockPrefs)]),
+        themedRouter(
+          router,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(mockPrefs),
+            sessionProvider.overrideWith(SignedInSession.new),
+          ],
+        ),
       );
+      await tester.pumpAndSettle();
+      expect(find.text('RESUMED PAY'), findsOneWidget);
+      expect(router.state.uri.toString(), '/order/o-1/pay?resume=1');
+    });
+
+    testWidgets('ResumePendingPayment waits while signed out, then checks once someone signs in', (tester) async {
+      ResumePendingPayment.debugReset();
+      addTearDown(ResumePendingPayment.debugReset);
+      SharedPreferences.setMockInitialValues({});
+      final mockPrefs = await SharedPreferences.getInstance();
+      PendingPaymentStore(mockPrefs).save(orderId, customerId: customerId);
+      final session = _SignedOutSession();
+
+      final router = testRouter(
+        {
+          Routes.home: () => const ResumePendingPayment(child: Text('HOME')),
+          Routes.orderPay: () => const Text('RESUMED PAY'),
+        },
+        initial: Routes.home,
+      );
+      await tester.pumpWidget(
+        themedRouter(
+          router,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(mockPrefs),
+            sessionProvider.overrideWith(() => session),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('HOME'), findsOneWidget);
+      expect(mockPrefs.getString('pending_payment_v1'), isNotNull);
+
+      session.signInAs(customerId);
       await tester.pumpAndSettle();
       expect(find.text('RESUMED PAY'), findsOneWidget);
       expect(router.state.uri.toString(), '/order/o-1/pay?resume=1');

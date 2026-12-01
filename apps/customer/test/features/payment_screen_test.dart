@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:irondost_customer/core/slots.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
+import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/payment/payment.dart';
@@ -55,6 +56,7 @@ void main() {
         router,
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          sessionProvider.overrideWith(SignedInSession.new),
           orderRepositoryProvider.overrideWithValue(orders),
           paymentRepositoryProvider.overrideWithValue(payments),
           razorpayCheckoutProvider.overrideWithValue(razorpay),
@@ -148,6 +150,7 @@ void main() {
     await tester.pumpWidget(
       themedRouter(router, overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        sessionProvider.overrideWith(SignedInSession.new),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout()),
@@ -173,6 +176,7 @@ void main() {
     await tester.pumpWidget(
       themedRouter(router, overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        sessionProvider.overrideWith(SignedInSession.new),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout([paid])),
@@ -202,6 +206,7 @@ void main() {
     await tester.pumpWidget(
       themedRouter(router, overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        sessionProvider.overrideWith(SignedInSession.new),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout()),
@@ -239,6 +244,7 @@ void main() {
       await tester.pumpWidget(
         themedRouter(router, overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          sessionProvider.overrideWith(SignedInSession.new),
           orderRepositoryProvider.overrideWithValue(orders),
           paymentRepositoryProvider.overrideWithValue(payments),
           razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout(results)),

@@ -142,7 +142,10 @@ class PaymentController extends Notifier<PaymentState> {
     }
 
     state = const PaymentState(phase: PaymentPhase.inCheckout);
-    ref.read(pendingPaymentStoreProvider).save(orderId);
+    final customerId = signedInCustomerId(ref);
+    if (customerId != null) {
+      ref.read(pendingPaymentStoreProvider).save(orderId, customerId: customerId);
+    }
     final result = await ref.read(razorpayCheckoutProvider).open(params);
     switch (result) {
       case CheckoutPaid():

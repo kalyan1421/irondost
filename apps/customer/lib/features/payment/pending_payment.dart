@@ -7,7 +7,19 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/routes.dart';
+import '../auth/session.dart';
 import '../basket/basket.dart';
+
+/// The signed-in customer's id, or null when nobody is signed in.
+String? signedInCustomerId(Ref ref) => switch (ref.read(sessionProvider).value) {
+  SignedIn(:final profile) => profile.id,
+  _ => null,
+};
+
+String? _customerId(WidgetRef ref) => switch (ref.read(sessionProvider).value) {
+  SignedIn(:final profile) => profile.id,
+  _ => null,
+};
 
 /// Remembers an in-flight Razorpay checkout so if Android kills IronDost while the customer is in a UPI app,
 /// the next launch checks the order instead of dropping them silently on Home.
@@ -19,15 +31,16 @@ class PendingPaymentStore {
 
   final SharedPreferences _prefs;
 
-  void save(String orderId, {DateTime? now}) {
+  void save(String orderId, {required String customerId, DateTime? now}) {
     final encoded = jsonEncode({
       'orderId': orderId,
+      'customerId': customerId,
       'at': (now ?? DateTime.now()).millisecondsSinceEpoch,
     });
     unawaited(_prefs.setString(_key, encoded));
   }
 
-  String? read({DateTime? now}) {
+  String? read({required String customerId, DateTime? now}) {
     final raw = _prefs.getString(_key);
     if (raw == null) return null;
     try {
@@ -38,8 +51,14 @@ class PendingPaymentStore {
       }
       final map = decoded.cast<String, Object?>();
       final orderId = map['orderId'];
+      final storedCustomer = map['customerId'];
       final at = map['at'];
-      if (orderId is! String || orderId.isEmpty || at is! int) {
+      if (orderId is! String ||
+          orderId.isEmpty ||
+          storedCustomer is! String ||
+          storedCustomer.isEmpty ||
+          storedCustomer != customerId ||
+          at is! int) {
         clear();
         return null;
       }
@@ -78,14 +97,14 @@ class ResumePendingPayment extends ConsumerStatefulWidget {
 class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
   static bool _checked = false;
 
-  @override
-  void initState() {
-    super.initState();
+  void _scheduleCheck() {
     if (_checked) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_checked || !mounted) return;
+      final customerId = _customerId(ref);
+      if (customerId == null) return;
       _checked = true;
-      final orderId = ref.read(pendingPaymentStoreProvider).read();
+      final orderId = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
       if (orderId != null) {
         unawaited(context.push(Routes.pay(orderId, resume: true)));
       }
@@ -93,5 +112,16 @@ class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  void initState() {
+    super.initState();
+    _scheduleCheck();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(sessionProvider, (_, next) {
+      if (!_checked && next.value is SignedIn) _scheduleCheck();
+    });
+    return widget.child;
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/phone.dart';
 import '../../data/api_client.dart';
 import '../../data/wake_retry.dart';
+import '../payment/pending_payment.dart';
 import '../push/device_registrar.dart';
 import 'auth_repository.dart';
 
@@ -138,12 +139,14 @@ class SessionController extends AsyncNotifier<Session> {
   /// the device (the server already removed it, and the token no longer belongs to anyone).
   Future<void> accountDeleted() async {
     await ref.read(authRepositoryProvider).signOut();
+    ref.read(pendingPaymentStoreProvider).clear();
     state = const AsyncData(SignedOut());
   }
 
   Future<void> signOut() async {
     await ref.read(deviceRegistrarProvider).unregister();
     await ref.read(authRepositoryProvider).signOut();
+    ref.read(pendingPaymentStoreProvider).clear();
     state = const AsyncData(SignedOut());
   }
 }

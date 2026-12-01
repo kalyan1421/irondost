@@ -77,3 +77,29 @@
    - Added a `setUp` initializing mock `SharedPreferences` (`SharedPreferences.setMockInitialValues({})` + `SharedPreferences.getInstance()`) and passed `sharedPreferencesProvider.overrideWithValue(prefs)` into all five `themedRouter(...)` override lists.
 3. **`apps/customer/test/features/payment_test.dart`:**
    - Updated the cash branch of `"saves the marker when checkout opens, and clears it after paid, cancelled, or cash"` to first transition `PaymentController` out of `preparing` into `failed` (`await setUp(results: [const CheckoutCancelled()]); await pay().start();`) before saving the marker and calling `payCash()`.
+
+---
+
+## Review fixes 2
+
+1. **`apps/customer/lib/features/payment/pending_payment.dart`:**
+   - Updated `PendingPaymentStore.save(String orderId, {required String customerId, DateTime? now})` to store `{"orderId", "customerId", "at"}` and `read({required String customerId, DateTime? now})` to return `orderId` only when the stored `customerId` is non-empty and matches `customerId`, calling `clear()` and returning `null` otherwise (including old-format entries without `customerId`).
+   - Added `signedInCustomerId(Ref ref)` and `_customerId(WidgetRef ref)` reading `SignedIn(:final profile) => profile.id` from `sessionProvider`.
+   - Updated `ResumePendingPayment` to read the marker with the signed-in customer's ID, doing nothing without setting `_checked` when nobody is signed in (and listening to `sessionProvider` so it still checks once someone signs in during the same app run).
+2. **`apps/customer/lib/features/payment/payment.dart`:**
+   - Updated `PaymentController._run` to look up `signedInCustomerId(ref)` before opening Razorpay Checkout and skip `save(...)` when `null`.
+3. **`apps/customer/lib/features/auth/session.dart`:**
+   - Called `ref.read(pendingPaymentStoreProvider).clear()` in both `SessionController.accountDeleted()` and `SessionController.signOut()`.
+4. **`apps/customer/test/features/payment_test.dart`, `apps/customer/test/features/payment_screen_test.dart`, `apps/customer/test/features/account_test.dart`:**
+   - Overrode `sessionProvider` with `SignedInSession.new` in `payment_test.dart` and `payment_screen_test.dart`, and updated existing marker tests to pass `customerId`.
+   - Added tests in `payment_test.dart` verifying that a marker saved for customer A returns `null` for customer B and is cleared by that read, old-format markers without `customerId` are cleared, unsigned checkouts skip saving the marker, and `ResumePendingPayment` waits while signed out and checks once someone signs in.
+   - Provided `sharedPreferencesProvider` in `account_test.dart` and verified that both `Log out` (`signOut()`) and `Delete account` (`accountDeleted()`) clear the pending-payment marker.
+
+### Files changed in Review fixes 2
+- `apps/customer/lib/features/payment/pending_payment.dart`
+- `apps/customer/lib/features/payment/payment.dart`
+- `apps/customer/lib/features/auth/session.dart`
+- `apps/customer/test/features/payment_test.dart`
+- `apps/customer/test/features/payment_screen_test.dart`
+- `apps/customer/test/features/account_test.dart`
+- `docs/gemini-tasks/G1-stability-pack-notes.md`
