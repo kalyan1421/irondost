@@ -123,13 +123,15 @@ class _ReportProblemState extends ConsumerState<ReportProblemScreen> {
   Future<void> send() async {
     if (sending || uploading || pending.isNotEmpty || (submitted == null && !validate())) return;
     final l10n = context.l10n;
+    // The screen can close while this runs; the container outlives it.
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() { sending = true; error = null; });
     try {
       submitted ??= CreateIssueDto(category: category!, description: description.text.trim(), photoUrls: [...urls]);
       await persist();
-      final issue = await ref.read(issueRepositoryProvider).create(widget.orderId, submitted!, requestKey);
+      final issue = await container.read(issueRepositoryProvider).create(widget.orderId, submitted!, requestKey);
       await prefs.remove(draftKey);
-      ref.invalidate(issuesProvider);
+      container.invalidate(issuesProvider);
       if (mounted) context.pushReplacement(Routes.issue(issue.id));
     } catch (e) {
       if (!mounted) return;

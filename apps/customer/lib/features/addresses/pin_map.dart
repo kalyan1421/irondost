@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../design/theme.dart';
@@ -12,8 +13,15 @@ const _hyderabad = LatLng(17.385, 78.4867);
 class PinMapController {
   GoogleMapController? _map;
 
+  /// Does nothing once the map has closed: a location or search result can arrive after the customer left.
   Future<void> moveTo(double latitude, double longitude) async {
-    await _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(latitude, longitude), 17));
+    final map = _map;
+    if (map == null) return;
+    try {
+      await map.animateCamera(CameraUpdate.newLatLngZoom(LatLng(latitude, longitude), 17));
+    } on PlatformException {
+      // The native map went away between the check and the call.
+    }
   }
 }
 
@@ -38,6 +46,7 @@ class _PinMapState extends State<PinMap> {
   @override
   void dispose() {
     _settle?.cancel();
+    widget.controller._map = null;
     super.dispose();
   }
 
