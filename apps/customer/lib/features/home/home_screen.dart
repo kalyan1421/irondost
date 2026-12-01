@@ -15,6 +15,7 @@ import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/screen_backdrop.dart';
@@ -311,7 +312,7 @@ class _ActiveOrder extends ConsumerWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: pickupLate ? c.surface : context.foamTile,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(IdRadius.tile),
                   ),
                   child: Icon(
                     pickupLate ? LucideIcons.calendarClock : LucideIcons.truck,
@@ -442,19 +443,8 @@ class _SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color ?? c.surface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: c.royal.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: idCardDecoration(context, color: color),
       child: Padding(padding: padding, child: child),
     );
   }
@@ -607,15 +597,15 @@ class _PromoBanner extends ConsumerWidget {
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
+          borderRadius: BorderRadius.circular(IdRadius.banner),
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF1B49C2), Color(0xFF15358F)],
+            colors: [c.royalDeep, c.royalDeeper],
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF15358F).withValues(alpha: 0.28),
+              color: c.royalDeeper.withValues(alpha: 0.28),
               blurRadius: 26,
               offset: const Offset(0, 12),
             ),
@@ -1007,7 +997,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(IdRadius.card);
     final text = Padding(
       padding: const EdgeInsets.all(IdSpace.s4),
       child: Column(
@@ -1043,13 +1033,7 @@ class _Tile extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: radius,
-              boxShadow: [
-                BoxShadow(
-                  color: c.royal.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              boxShadow: context.shadows.soft,
             ),
             child: Material(
               color: c.surface,
@@ -1245,13 +1229,13 @@ class _DoorstepBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = context.text;
-    final shape = BorderRadius.circular(22);
+    final shape = BorderRadius.circular(IdRadius.banner);
     return Semantics(
       button: true,
       label: context.l10n.homeScreenDoorstepSemantics,
       excludeSemantics: true,
       child: Material(
-        color: const Color(0xFF15358F),
+        color: c.royalDeeper,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: shape,
@@ -1331,7 +1315,7 @@ class _HowItWorksCard extends ConsumerWidget {
       hint: context.l10n.homeScreenOpensExplanation,
       child: Material(
         color: c.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(IdRadius.card),
         clipBehavior: Clip.antiAlias,
         elevation: 0,
         child: InkWell(

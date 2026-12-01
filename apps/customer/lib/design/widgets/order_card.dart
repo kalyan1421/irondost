@@ -372,13 +372,7 @@ class SegmentedTabs extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(IdRadius.full),
-          boxShadow: [
-            BoxShadow(
-              color: c.royal.withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          boxShadow: context.shadows.soft,
         ),
         child: Row(
           children: [

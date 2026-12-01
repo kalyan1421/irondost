@@ -115,9 +115,7 @@ WidgetStateColor appBarFill(Color page) => WidgetStateColor.resolveWith(
 /// [appBarFill] for an app bar over the tab screens' [ScreenBackdrop]: when scrolled it fills with the top of that
 /// ground (light: the gradient's first stop; dark: the plain app background).
 WidgetStateColor backdropAppBarFill(BuildContext context) => appBarFill(
-  Theme.of(context).brightness == Brightness.dark
-      ? context.colors.bg
-      : const Color(0xFFF6F9FF),
+  context.colors.backdropTop,
 );
 
 /// Material theme for IronDost, following the platform mapping in the design system's README.
@@ -188,7 +186,7 @@ ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
       );
 
   // Light screens sit on a soft sky ground so white cards read as cards; dark keeps the plain surface.
-  final page = dark ? c.surface : const Color(0xFFF2F6FE);
+  final page = c.page;
 
   return ThemeData(
     useMaterial3: true,

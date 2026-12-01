@@ -16,13 +16,13 @@ class ScreenBackdrop extends StatelessWidget {
         color: context.colors.bg,
         gradient: dark
             ? null
-            : const LinearGradient(
+            : LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFFF6F9FF),
-                  Color(0xFFEEF4FD),
-                  Color(0xFFE6EFFC),
+                  context.colors.backdropTop,
+                  context.colors.backdropMid,
+                  context.colors.backdropBottom,
                 ],
                 stops: [0, 0.4, 1],
               ),

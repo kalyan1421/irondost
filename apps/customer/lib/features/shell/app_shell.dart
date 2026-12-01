@@ -88,7 +88,6 @@ class _PillNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final items = [
       (LucideIcons.house, context.l10n.appShellHome, 0),
       (LucideIcons.package, context.l10n.appShellOrders, 0),
@@ -96,7 +95,7 @@ class _PillNav extends StatelessWidget {
       (LucideIcons.user, context.l10n.appShellProfile, 0),
     ];
     return ColoredBox(
-      color: dark ? c.bg : const Color(0xFFE6EFFC),
+      color: c.backdropBottom,
       child: SafeArea(
         top: false,
         child: Padding(

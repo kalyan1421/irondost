@@ -269,9 +269,9 @@ class _AddPhoneBanner extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: c.offerSoft,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(IdRadius.banner),
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(IdRadius.banner),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(IdSpace.s4),
@@ -282,7 +282,7 @@ class _AddPhoneBanner extends StatelessWidget {
                   height: 42,
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(IdRadius.tile),
                   ),
                   child: Icon(
                     LucideIcons.phone,

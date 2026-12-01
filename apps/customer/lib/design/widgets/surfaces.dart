@@ -4,6 +4,19 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
 
+/// The card look: surface colour (or [color]), card radius, soft shadow in light and a border in dark, where the
+/// page is the same colour as the card and shadows barely show. Shared by [IdCard] and cards that lay out their own
+/// padding.
+BoxDecoration idCardDecoration(BuildContext context, {Color? color}) {
+  final c = context.colors;
+  return BoxDecoration(
+    color: color ?? c.surface,
+    borderRadius: BorderRadius.circular(IdRadius.card),
+    border: context.isDark ? Border.all(color: c.border) : null,
+    boxShadow: context.shadows.soft,
+  );
+}
+
 /// Flat content section. Kept as a shared wrapper for existing screen composition.
 class IdCard extends StatelessWidget {
   const IdCard({
@@ -19,22 +32,9 @@ class IdCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(IdRadius.card);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: radius,
-        // Dark pages are the same colour as cards, and shadows barely show: the border is the card's edge.
-        border: context.isDark ? Border.all(color: c.border) : null,
-        boxShadow: [
-          BoxShadow(
-            color: c.royal.withValues(alpha: 0.07),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: idCardDecoration(context),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -67,7 +67,7 @@ class IdListGroup extends StatelessWidget {
     return IdCard(
       padding: EdgeInsets.zero,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(IdRadius.card),
         child: Column(
           children: [
             for (final (i, child) in children.indexed) ...[
