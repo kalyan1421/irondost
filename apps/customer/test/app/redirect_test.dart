@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irondost_customer/app/provider_retry.dart';
 import 'package:irondost_customer/app/redirect.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
@@ -85,6 +86,37 @@ void main() {
       Routes.unavailable,
     );
     expect(go(Routes.home, session: const AsyncError(ApiFailure(ApiFailureKind.server), StackTrace.empty)), Routes.unavailable);
+  });
+
+  /// A startup provider state whose refresh failed while still holding [previous], as happens when checkout
+  /// invalidates `startupProvider` during a transient drop.
+  Future<AsyncValue<Startup>> failedStartupRefreshFrom(Startup previous) async {
+    var first = true;
+    final provider = FutureProvider<Startup>(
+      (ref) => first ? Future.value(previous) : Future<Startup>.error(const ApiFailure(ApiFailureKind.offline)),
+    );
+    final container = ProviderContainer(retry: noAutomaticRetry);
+    addTearDown(container.dispose);
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    first = false;
+    container.invalidate(provider);
+    try {
+      await container.read(provider.future);
+    } on ApiFailure {
+      // Expected: leaves AsyncError carrying the previous Startup value.
+    }
+    return container.read(provider);
+  }
+
+  test('a failed startup refresh keeps using the earlier value instead of showing unavailable', () async {
+    final refreshed = await failedStartupRefreshFrom(ok.value);
+    expect(refreshed.hasError, isTrue);
+    expect(refreshed.isLoading, isFalse);
+    expect(refreshed.hasValue, isTrue);
+    expect(go(Routes.checkout, startup: refreshed, session: const AsyncData(SignedIn(complete))), isNull);
+    expect(go(Routes.home, startup: refreshed, session: const AsyncData(SignedIn(complete))), isNull);
+    expect(go(Routes.home, startup: refreshed, session: const AsyncData(SignedOut())), Routes.welcome);
   });
 
   test('blocks builds below the minimum version', () {

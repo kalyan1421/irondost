@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/crash_log.dart';
 import '../data/api_client.dart';
 import '../features/issues/issue_screens.dart';
 import '../features/account/account_screen.dart';
@@ -60,6 +61,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     initialLocation: Routes.launch,
+    observers: [CrashLogObserver()],
     refreshListenable: refresh,
     redirect: (context, state) => redirectFor(
       startup: ref.read(startupProvider),
@@ -157,6 +159,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           orderId: state.pathParameters['id']!,
           initial: state.extra as OrderDto?,
           due: state.uri.queryParameters['due'] == '1',
+          resume: state.uri.queryParameters['resume'] == '1',
         ),
       ),
       GoRoute(

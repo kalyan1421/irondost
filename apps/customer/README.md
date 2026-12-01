@@ -139,8 +139,22 @@ and refunds, drafted from the old app and kept in `features/account/legal_conten
 ## Release
 
 See `docs/customer-app-release.md`: signing, production settings, store listing, privacy answers and the pre-submit checklist.
-Store screenshots are in `store/`. A production build is `flutter build appbundle --release --dart-define-from-file=env/prod.json`
-(Android) or `flutter build ipa --release --dart-define-from-file=env/prod.json` (iOS); start from `env/prod.example.json`.
+Store screenshots are in `store/`. Start from `env/prod.example.json`, run `tool/check_release.sh` first, build with obfuscation,
+and upload the Dart symbols to Crashlytics:
+
+```bash
+# Android
+tool/check_release.sh
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+firebase crashlytics:symbols:upload --app=1:264618787416:android:ad3c715399093417c7c02d build/symbols
+
+# iOS
+tool/check_release.sh
+flutter build ipa --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+firebase crashlytics:symbols:upload --app=1:264618787416:ios:cb0f4ba0c34909cec7c02d build/symbols
+```
+
+Keep the `build/symbols` folder for each release (Crashlytics needs it to read stack traces).
 
 ## Offline
 

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/env.dart';
+import '../core/crash_log.dart';
 import '../features/auth/auth_repository.dart';
 import 'api/export.dart';
 import 'reachability.dart';
@@ -27,7 +28,8 @@ final dioProvider = Provider<Dio>((ref) {
       if (!ref.mounted) return;
       final state = ref.read(reachabilityProvider.notifier);
       reached ? state.reached() : state.lost();
-    }));
+    }))
+    ..add(_CrashLogInterceptor());
   return dio;
 });
 
@@ -65,5 +67,15 @@ class _AuthInterceptor extends Interceptor {
     } on DioException catch (e) {
       handler.next(e);
     }
+  }
+}
+
+/// Leaves a Crashlytics breadcrumb for failed API calls without logging query strings or request bodies.
+class _CrashLogInterceptor extends Interceptor {
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final status = err.response?.statusCode;
+    CrashLog.log('api ${err.requestOptions.method} ${err.requestOptions.uri.path} -> ${status ?? err.type.name}');
+    handler.next(err);
   }
 }

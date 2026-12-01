@@ -6,17 +6,25 @@ import 'package:go_router/go_router.dart';
 import 'package:irondost_customer/core/slots.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
+import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
 import 'package:irondost_customer/features/payment/payment_receipt_screen.dart';
 import 'package:irondost_customer/features/payment/payment_screen.dart';
 import 'package:irondost_customer/features/payment/razorpay_checkout.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
 
 void main() {
   const paid = CheckoutPaid(paymentId: 'pay_1', orderId: 'order_o-1', signature: 'sig');
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
 
   Future<(GoRouter, FakeOrderRepository, FakePaymentRepository, FakeRazorpayCheckout)> pump(
     WidgetTester tester, {
@@ -46,6 +54,7 @@ void main() {
       themedRouter(
         router,
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
           orderRepositoryProvider.overrideWithValue(orders),
           paymentRepositoryProvider.overrideWithValue(payments),
           razorpayCheckoutProvider.overrideWithValue(razorpay),
@@ -138,6 +147,7 @@ void main() {
     final router = testRouter({Routes.orderPay: () => const _Pay(), Routes.home: () => const Text('HOME PAGE')}, initial: Routes.pay(order.id), initialExtra: order);
     await tester.pumpWidget(
       themedRouter(router, overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout()),
@@ -162,6 +172,7 @@ void main() {
     final router = testRouter({Routes.orderPay: () => const _Pay(), Routes.orderConfirmed: () => const Text('CONFIRMED PAGE'), Routes.orders: () => const Text('ORDERS PAGE')}, initial: Routes.pay(order.id), initialExtra: order);
     await tester.pumpWidget(
       themedRouter(router, overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout([paid])),
@@ -190,6 +201,7 @@ void main() {
     final router = testRouter({Routes.orderPay: () => const _Pay(), Routes.home: () => const Text('HOME PAGE')}, initial: Routes.pay(order.id), initialExtra: order);
     await tester.pumpWidget(
       themedRouter(router, overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout()),
@@ -226,6 +238,7 @@ void main() {
       );
       await tester.pumpWidget(
         themedRouter(router, overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
           orderRepositoryProvider.overrideWithValue(orders),
           paymentRepositoryProvider.overrideWithValue(payments),
           razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout(results)),

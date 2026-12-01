@@ -11,29 +11,38 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/env.dart';
 import 'app/provider_retry.dart';
+import 'core/crash_log.dart';
 import 'features/basket/basket.dart';
 import 'features/push/notification_channels.dart';
 import 'firebase_options.dart';
 
+/// Held for the lifetime of the process so Crashlytics breadcrumbs show whether the app was backgrounded before an OS kill.
+late final AppLifecycleListener lifecycleListener;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await _setUpCrashReporting();
   if (kReleaseMode) {
     final problem = AppEnv.releaseProblem;
-    if (problem != null) throw StateError('Release build with a development configuration: $problem. Build with --dart-define-from-file=env/prod.json.');
+    if (problem != null) {
+      throw StateError('Release build with a development configuration: $problem. Build with --dart-define-from-file=env/prod.json.');
+    }
   }
-  final (_, _, prefs) = await (
-    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+  final (_, prefs, _) = await (
     initializeDateFormatting('en_IN'),
     SharedPreferences.getInstance(),
+    createNotificationChannels(),
   ).wait;
-  await _setUpCrashReporting();
-  await createNotificationChannels();
   runApp(
     ProviderScope(
       retry: noAutomaticRetry,
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const IronDostApp(),
     ),
+  );
+  lifecycleListener = AppLifecycleListener(
+    onStateChange: (state) => CrashLog.log('lifecycle ${state.name}'),
   );
 }
 
@@ -46,10 +55,11 @@ Future<void> _setUpCrashReporting() async {
   final enabled = !kDebugMode || _crashlyticsInDebug;
   await crashlytics.setCrashlyticsCollectionEnabled(enabled);
   if (!enabled) return;
+  CrashLog.sink = crashlytics.log;
   final previous = FlutterError.onError;
   FlutterError.onError = (details) {
     previous?.call(details);
-    unawaited(crashlytics.recordFlutterFatalError(details));
+    unawaited(crashlytics.recordFlutterError(details));
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     unawaited(crashlytics.recordError(error, stack));

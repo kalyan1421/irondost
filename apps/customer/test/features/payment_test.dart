@@ -1,28 +1,37 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
+import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
+import 'package:irondost_customer/features/payment/pending_payment.dart';
 import 'package:irondost_customer/features/payment/razorpay_checkout.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
 
 void main() {
   const orderId = 'o-1';
+  late SharedPreferences prefs;
   late FakeOrderRepository orders;
   late FakePaymentRepository payments;
   late FakeRazorpayCheckout razorpay;
   late ProviderContainer container;
 
-  void setUp({List<CheckoutResult> results = const []}) {
+  Future<void> setUp({List<CheckoutResult> results = const [], Map<String, Object> saved = const {}}) async {
+    SharedPreferences.setMockInitialValues(saved);
+    prefs = await SharedPreferences.getInstance();
     orders = FakeOrderRepository()..orders[orderId] = testOrder(id: orderId, method: PaymentMethod.online);
     payments = FakePaymentRepository(orders);
     razorpay = FakeRazorpayCheckout(results);
     container = ProviderContainer(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(razorpay),
@@ -34,11 +43,12 @@ void main() {
 
   PaymentController pay() => container.read(paymentProvider(orderId).notifier);
   PaymentState state() => container.read(paymentProvider(orderId));
+  PendingPaymentStore store() => container.read(pendingPaymentStoreProvider);
 
   const paid = CheckoutPaid(paymentId: 'pay_1', orderId: 'order_o-1', signature: 'sig');
 
   test('opens Razorpay with what the server prepared, then has the server verify what came back', () async {
-    setUp(results: [paid]);
+    await setUp(results: [paid]);
     await pay().start();
 
     expect(payments.started, [orderId]);
@@ -50,7 +60,7 @@ void main() {
   });
 
   test('goes through preparing, the Razorpay window and confirming, in that order', () async {
-    setUp(results: [paid]);
+    await setUp(results: [paid]);
     final seen = <PaymentPhase>[];
     container.listen(paymentProvider(orderId), (_, next) => seen.add(next.phase), fireImmediately: true);
 
@@ -59,7 +69,7 @@ void main() {
   });
 
   test('a second start while one is running does nothing', () async {
-    setUp(results: [paid]);
+    await setUp(results: [paid]);
     razorpay.hold = Completer<void>();
     final first = pay().start();
     await Future<void>.delayed(Duration.zero);
@@ -72,7 +82,7 @@ void main() {
 
   group('when it does not work', () {
     test('closing the window is a cancellation, not an error', () async {
-      setUp(results: [const CheckoutCancelled()]);
+      await setUp(results: [const CheckoutCancelled()]);
       await pay().start();
       expect(state().phase, PaymentPhase.failed);
       expect(state().failure, PaymentFailure.cancelled);
@@ -80,14 +90,14 @@ void main() {
     });
 
     test('a decline keeps what Razorpay said', () async {
-      setUp(results: [const CheckoutFailed(code: 100, message: 'Payment failed: bank declined')]);
+      await setUp(results: [const CheckoutFailed(code: 100, message: 'Payment failed: bank declined')]);
       await pay().start();
       expect(state().failure, PaymentFailure.declined);
       expect(state().message, 'Payment failed: bank declined');
     });
 
     test('trying again starts a fresh payment', () async {
-      setUp(results: [const CheckoutCancelled(), paid]);
+      await setUp(results: [const CheckoutCancelled(), paid]);
       await pay().start();
       expect(state().phase, PaymentPhase.failed);
       await pay().start();
@@ -96,7 +106,7 @@ void main() {
     });
 
     test('no connection before the window opens', () async {
-      setUp();
+      await setUp();
       payments.startFailures.add(const ApiFailure(ApiFailureKind.offline));
       await pay().start();
       expect(state().failure, PaymentFailure.offline);
@@ -104,21 +114,21 @@ void main() {
     });
 
     test('online payment switched off on the server', () async {
-      setUp();
+      await setUp();
       payments.startFailures.add(const ApiFailure(ApiFailureKind.server, statusCode: 503, code: 'PAYMENTS_UNAVAILABLE'));
       await pay().start();
       expect(state().failure, PaymentFailure.unavailable);
     });
 
     test('a cancelled order cannot be paid', () async {
-      setUp();
+      await setUp();
       payments.startFailures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 409, code: 'ORDER_CANCELLED'));
       await pay().start();
       expect(state().failure, PaymentFailure.orderCancelled);
     });
 
     test('an order already paid shows as paid instead of opening Razorpay', () async {
-      setUp();
+      await setUp();
       payments.markPaid(orderId);
       payments.startFailures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 409, code: 'NOTHING_DUE'));
       await pay().start();
@@ -127,7 +137,7 @@ void main() {
     });
 
     test('a signature the server rejects is a failure, and is not treated as paid', () async {
-      setUp(results: [paid]);
+      await setUp(results: [paid]);
       payments.verifyFailure = const ApiFailure(ApiFailureKind.rejected, statusCode: 400, code: 'INVALID_SIGNATURE');
       await pay().start();
       expect(state().phase, PaymentPhase.failed);
@@ -137,7 +147,7 @@ void main() {
 
   group('money may have moved but the server has not said so', () {
     test('verify gets no answer: it asks about the order until the webhook has marked it paid', () async {
-      setUp(results: [paid]);
+      await setUp(results: [paid]);
       payments.verifyFailure = const ApiFailure(ApiFailureKind.timeout);
       var asked = 0;
       orders.getHook = () {
@@ -150,7 +160,7 @@ void main() {
     });
 
     test('still unpaid after the tries: says it is confirming, and Check again can finish it', () async {
-      setUp(results: [paid]);
+      await setUp(results: [paid]);
       payments.verifyFailure = const ApiFailure(ApiFailureKind.offline);
       await pay().start();
       expect(state().phase, PaymentPhase.unconfirmed);
@@ -161,7 +171,7 @@ void main() {
     });
 
     test('a wallet app finishes elsewhere: the order is polled', () async {
-      setUp(results: [const CheckoutExternalWallet('paytm')]);
+      await setUp(results: [const CheckoutExternalWallet('paytm')]);
       orders.getHook = () => payments.markPaid(orderId);
       await pay().start();
       expect(state().phase, PaymentPhase.paid);
@@ -171,7 +181,7 @@ void main() {
 
   group('paying cash at delivery instead', () {
     test('switches the order and ends on the confirmation', () async {
-      setUp(results: [const CheckoutFailed(code: 100)]);
+      await setUp(results: [const CheckoutFailed(code: 100)]);
       await pay().start();
       expect(await pay().payCash(), isTrue);
       expect(orders.switchedToCash, [orderId]);
@@ -180,7 +190,7 @@ void main() {
     });
 
     test('if the server refuses, the failure screen stays', () async {
-      setUp(results: [const CheckoutCancelled()]);
+      await setUp(results: [const CheckoutCancelled()]);
       await pay().start();
       orders.payOnDeliveryFailure = const ApiFailure(ApiFailureKind.offline);
       expect(await pay().payCash(), isFalse);
@@ -189,12 +199,106 @@ void main() {
     });
 
     test('if it was paid in the meantime, the order shows as paid', () async {
-      setUp(results: [const CheckoutCancelled()]);
+      await setUp(results: [const CheckoutCancelled()]);
       await pay().start();
       payments.markPaid(orderId);
       orders.payOnDeliveryFailure = const ApiFailure(ApiFailureKind.rejected, statusCode: 409, code: 'ALREADY_PAID');
       expect(await pay().payCash(), isFalse);
       expect(state().phase, PaymentPhase.paid);
+    });
+  });
+
+  group('surviving an OS kill while in a UPI app', () {
+    test('saves the marker when checkout opens, and clears it after paid, cancelled, or cash', () async {
+      await setUp(results: [paid]);
+      razorpay.hold = Completer<void>();
+      final running = pay().start();
+      await Future<void>.delayed(Duration.zero);
+      expect(store().read(), orderId);
+
+      razorpay.hold!.complete();
+      await running;
+      expect(state().phase, PaymentPhase.paid);
+      expect(store().read(), isNull);
+
+      await setUp(results: [const CheckoutCancelled()]);
+      await pay().start();
+      expect(state().phase, PaymentPhase.failed);
+      expect(store().read(), isNull);
+
+      await setUp(results: [const CheckoutCancelled()]);
+      await pay().start();
+      store().save(orderId);
+      expect(store().read(), orderId);
+      expect(await pay().payCash(), isTrue);
+      expect(state().phase, PaymentPhase.cash);
+      expect(store().read(), isNull);
+    });
+
+    test('leaves the marker set while unconfirmed, because the money may still be moving', () async {
+      await setUp(results: [paid]);
+      payments.verifyFailure = const ApiFailure(ApiFailureKind.offline);
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+      expect(store().read(), orderId);
+    });
+
+    test('resume() ends in paid when the server has the payment, and unconfirmed when it does not', () async {
+      await setUp();
+      store().save(orderId);
+      payments.markPaid(orderId);
+      await pay().resume();
+      expect(state().phase, PaymentPhase.paid);
+      expect(store().read(), isNull);
+
+      await setUp();
+      store().save(orderId);
+      await pay().resume();
+      expect(orders.getCount, 3);
+      expect(state().phase, PaymentPhase.unconfirmed);
+      expect(store().read(), orderId);
+    });
+
+    test('PendingPaymentStore.read returns null after 31 minutes and for garbage JSON', () async {
+      await setUp();
+      final t0 = DateTime.utc(2026, 12, 1, 12);
+      store().save(orderId, now: t0);
+      expect(store().read(now: t0.add(const Duration(minutes: 30))), orderId);
+      expect(store().read(now: t0.add(const Duration(minutes: 31))), isNull);
+      expect(prefs.getString('pending_payment_v1'), isNull);
+
+      await prefs.setString('pending_payment_v1', '{not valid json');
+      expect(store().read(), isNull);
+      expect(prefs.getString('pending_payment_v1'), isNull);
+    });
+
+    test('Routes.pay builds due and resume query parameters', () {
+      expect(Routes.pay('o-1'), '/order/o-1/pay');
+      expect(Routes.pay('o-1', due: true), '/order/o-1/pay?due=1');
+      expect(Routes.pay('o-1', resume: true), '/order/o-1/pay?resume=1');
+      expect(Routes.pay('o-1', due: true, resume: true), '/order/o-1/pay?due=1&resume=1');
+    });
+
+    testWidgets('ResumePendingPayment opens the resume route once per app run', (tester) async {
+      ResumePendingPayment.debugReset();
+      addTearDown(ResumePendingPayment.debugReset);
+      SharedPreferences.setMockInitialValues({});
+      final mockPrefs = await SharedPreferences.getInstance();
+      PendingPaymentStore(mockPrefs).save(orderId);
+
+      final router = testRouter(
+        {
+          Routes.home: () => const ResumePendingPayment(child: Text('HOME')),
+          Routes.orderPay: () => const Text('RESUMED PAY'),
+        },
+        initial: Routes.home,
+      );
+      await tester.pumpWidget(
+        themedRouter(router, overrides: [sharedPreferencesProvider.overrideWithValue(mockPrefs)]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('RESUMED PAY'), findsOneWidget);
+      expect(router.state.uri.toString(), '/order/o-1/pay?resume=1');
     });
   });
 }

@@ -159,11 +159,11 @@ and current release dependencies are documented in [`store-submission-assets.md`
 
 ## 8. Test tracks
 
-1. **Play internal testing:** `flutter build appbundle --release --dart-define-from-file=env/prod.json` (needs `android/key.properties`), upload the `.aab` in
-   Play Console → Internal testing, add testers by email.
-2. **TestFlight:** `flutter build ipa --release --dart-define-from-file=env/prod.json`, then upload with Xcode Organizer or Transporter.
+1. **Play internal testing:** run `tool/check_release.sh`, then `flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` (needs `android/key.properties`), upload Dart symbols with `firebase crashlytics:symbols:upload --app=1:264618787416:android:ad3c715399093417c7c02d build/symbols`, upload the `.aab` in Play Console → Internal testing, and add testers by email.
+2. **TestFlight:** run `tool/check_release.sh`, then `flutter build ipa --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json`, upload Dart symbols with `firebase crashlytics:symbols:upload --app=1:264618787416:ios:cb0f4ba0c34909cec7c02d build/symbols`, then upload with Xcode Organizer or Transporter.
    Add internal testers; external testers need a short Beta App Review.
-3. Both need the production API and the steps in sections 3 and 4.
+3. Keep the `build/symbols` folder for each release (Crashlytics needs it to read stack traces).
+4. Both need the production API and the steps in sections 3 and 4.
 
 ## 9. Before submitting
 

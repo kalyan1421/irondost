@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../core/crash_log.dart';
 import '../../core/version.dart';
 import '../../data/api_client.dart';
 import '../../data/wake_retry.dart';
@@ -26,21 +27,31 @@ class Startup {
 final startupProvider = FutureProvider<Startup>((ref) async {
   final api = ref.watch(apiProvider);
   final platform = Platform.isIOS ? DevicePlatform.ios : DevicePlatform.android;
+
+  Future<AppVersionDto?> loadVersion() async {
+    try {
+      final raw = await WakeRetry.run(
+        () => api.appVersions.appVersionsControllerGet(app: ClientApp.customer, platform: platform),
+      );
+      // The API answers null when no versions are configured for this app.
+      return raw is Map<String, Object?> ? AppVersionDto.fromJson(raw) : null;
+    } catch (e) {
+      CrashLog.log('app-versions unavailable: ${ApiFailure.from(e).kind.name}');
+      return null;
+    }
+  }
+
   try {
     // A sleeping API can take a minute to answer the first call: wait for it rather than show an error.
-    final results = await WakeRetry.run(
-      () => Future.wait<Object?>([
-        api.config.publicConfigControllerGet(),
-        api.appVersions.appVersionsControllerGet(app: ClientApp.customer, platform: platform),
-        PackageInfo.fromPlatform(),
-      ], eagerError: true),
-    );
-    final rawVersion = results[1];
+    final results = await Future.wait<Object?>([
+      WakeRetry.run(() => api.config.publicConfigControllerGet()),
+      loadVersion(),
+      PackageInfo.fromPlatform(),
+    ], eagerError: true);
     return Startup(
       config: results[0]! as PublicConfigDto,
       installedVersion: (results[2]! as PackageInfo).version,
-      // The API answers null when no versions are configured for this app.
-      version: rawVersion is Map<String, Object?> ? AppVersionDto.fromJson(rawVersion) : null,
+      version: results[1] as AppVersionDto?,
     );
   } catch (e) {
     throw ApiFailure.from(e);

@@ -27,7 +27,9 @@ String? redirectFor({
       (startup.hasError || session.hasError)) {
     return null;
   }
-  if (startup.hasError && !startup.isLoading) return to(Routes.unavailable);
+  if (startup.hasError && !startup.isLoading && !startup.hasValue) {
+    return to(Routes.unavailable);
+  }
   final config = startup.value;
   if (config == null) return to(Routes.launch);
   if (config.updateRequired) return to(Routes.update);

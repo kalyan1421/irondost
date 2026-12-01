@@ -193,6 +193,7 @@ class _Photos extends StatelessWidget {
                 image: Image.network(
                   url,
                   fit: BoxFit.cover,
+                  cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
                   errorBuilder: (_, _, _) => const _Broken(),
                 ),
                 onRemove: enabled ? () => onRemovePhoto(url) : null,
@@ -204,6 +205,7 @@ class _Photos extends StatelessWidget {
                 image: Image.file(
                   File(path),
                   fit: BoxFit.cover,
+                  cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
                   errorBuilder: (_, _, _) => const _Broken(),
                 ),
                 state: care.uploading && i == 0
