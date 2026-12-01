@@ -36,6 +36,11 @@ describe("describeError", () => {
       callShop: true,
       message: "Too many wrong codes. Call the shop to finish this delivery.",
     });
+    // The fifth wrong code (422 with no tries left) locks it too.
+    expect(describeError(api(422, { code: "DELIVERY_CODE_WRONG", details: { attemptsLeft: 0 } }), en)).toMatchObject({
+      code: "DELIVERY_CODE_LOCKED",
+      callShop: true,
+    });
     // A bare 423 means the same thing.
     expect(describeError(api(423, {}), en).code).toBe("DELIVERY_CODE_LOCKED");
   });

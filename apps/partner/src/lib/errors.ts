@@ -42,6 +42,11 @@ export function describeError(err: unknown, t: Dictionary): ErrorView {
   if (code === "DELIVERY_CODE_WRONG") {
     const left = Number(details?.attemptsLeft);
     const attemptsLeft = Number.isFinite(left) ? Math.max(0, left) : undefined;
+    // The fifth wrong code: the API counts it as wrong, but the code is now locked. Say so, with the shop's number,
+    // rather than "0 tries left" and an open box whose next code would only come back 423.
+    if (attemptsLeft === 0) {
+      return { code: "DELIVERY_CODE_LOCKED", attemptsLeft, message: t.errors.DELIVERY_CODE_LOCKED, callShop: true };
+    }
     return {
       code,
       attemptsLeft,
