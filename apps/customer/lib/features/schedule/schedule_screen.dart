@@ -345,18 +345,13 @@ class _NoneOpenNotice extends StatelessWidget {
               ],
             ),
             if (earliest != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: IdSpace.s2),
+              // Lines up with the sentence above, past its icon.
               Padding(
-                padding: const EdgeInsets.only(left: 30),
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: c.surface,
-                    foregroundColor: c.onPrimarySoft,
-                  ),
+                padding: const EdgeInsetsDirectional.only(start: IdSize.iconMd + IdSpace.s2),
+                child: IdButton.outline(
+                  label: context.l10n.scheduleScreenPickEarliest(dayChipTop(earliest!.date, today: today), slotWindow(earliest!)),
                   onPressed: onPickEarliest,
-                  child: Text(
-                    context.l10n.scheduleScreenPickEarliest(dayChipTop(earliest!.date, today: today), slotWindow(earliest!)),
-                  ),
                 ),
               ),
             ],

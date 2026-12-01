@@ -13,6 +13,7 @@ import '../../core/phone.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/id_pill.dart';
 import '../../design/widgets/alert_sheet.dart';
 import '../../design/widgets/express_badge.dart';
 import '../../design/widgets/id_button.dart';
@@ -636,18 +637,7 @@ class _Hero extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              constraints: const BoxConstraints(minHeight: 28),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: c.surface,
-                borderRadius: BorderRadius.circular(IdRadius.full),
-              ),
-              child: Text(
-                l10n.orderDetailCancelledChip,
-                style: t.labelSm.copyWith(color: c.textMuted),
-              ),
-            ),
+            IdPill(label: l10n.orderDetailCancelledChip, background: c.surface, foreground: c.textMuted),
             const SizedBox(height: 6),
             Semantics(
               header: true,
@@ -1214,39 +1204,13 @@ class _LoadFailure extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.text;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(IdSpace.s6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              offline ? LucideIcons.wifiOff : LucideIcons.circleAlert,
-              size: 32,
-              color: c.danger,
-            ),
-            const SizedBox(height: IdSpace.s4),
-            Text(context.l10n.orderDetailLoadFailed, style: t.titleLg),
-            const SizedBox(height: IdSpace.s2),
-            Text(
-              offline
-                  ? context.l10n.orderDetailOffline
-                  : context.l10n.orderDetailTryLater,
-              style: t.body.copyWith(color: c.textMuted),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: IdSpace.s4),
-            IdButton.tonal(
-              label: context.l10n.commonTryAgain,
-              icon: LucideIcons.refreshCw,
-              onPressed: onRetry,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Scrolls when it doesn't fit (small phones, large text) and is read out when it appears.
+  Widget build(BuildContext context) => ListStateView(
+        icon: offline ? LucideIcons.wifiOff : LucideIcons.circleAlert,
+        tone: StateTone.danger,
+        announce: true,
+        title: context.l10n.orderDetailLoadFailed,
+        body: offline ? context.l10n.orderDetailOffline : context.l10n.orderDetailTryLater,
+        action: IdButton.tonal(label: context.l10n.commonTryAgain, icon: LucideIcons.refreshCw, onPressed: onRetry),
+      );
 }
