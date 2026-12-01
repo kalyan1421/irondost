@@ -93,6 +93,12 @@ extension IdThemeContext on BuildContext {
   IdColors get colors => Theme.of(this).extension<IdColors>()!;
   IdShadows get shadows => Theme.of(this).extension<IdShadows>()!;
   IdTextStyles get text => Theme.of(this).extension<IdTextStyles>()!;
+
+  /// Dark theme on: for the few brand and illustration colours that stay the same in both themes.
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// The light cyan tile behind an icon. It stays bright in dark, so dark uses the soft surface instead.
+  Color get foamTile => isDark ? colors.surfaceSoft : colors.illoFoam;
 }
 
 const double _appBarScrolledElevation = 1;

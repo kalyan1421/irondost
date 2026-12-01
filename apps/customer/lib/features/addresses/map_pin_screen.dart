@@ -9,6 +9,7 @@ import '../../app/env.dart';
 import '../../app/routes.dart';
 import '../../core/phone.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/id_button.dart';
 import '../../l10n/l10n.dart';
 import '../area_interest/area_interest.dart';
@@ -514,27 +515,12 @@ class _Notice extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        14,
-        action == null ? 12 : 6,
-        action == null ? 14 : 6,
-        action == null ? 12 : 6,
-      ),
-      decoration: BoxDecoration(
-        color: tone,
-        borderRadius: BorderRadius.circular(IdRadius.md),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: IdSize.iconMd, color: iconColor),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text, style: context.text.body)),
-          if (action != null)
-            TextButton(onPressed: onAction, child: Text(action!)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IdNotice(
+        icon: icon,
+        iconColor: iconColor,
+        text: text,
+        background: tone,
+        actionLabel: action,
+        onAction: onAction,
+      );
 }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../design/theme.dart';
+import '../../design/widgets/id_notice.dart';
 import '../../l10n/l10n.dart';
 import 'location_service.dart';
 import 'map_pin_controller.dart';
@@ -198,23 +199,12 @@ class _Notice extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-      decoration: BoxDecoration(
-        color: c.warningSoft,
-        borderRadius: BorderRadius.circular(IdRadius.md),
-      ),
-      child: Row(
-        children: [
-          Icon(LucideIcons.mapPinOff, size: IdSize.iconMd, color: c.warning),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text, style: context.text.body)),
-          if (action != null)
-            TextButton(onPressed: onAction, child: Text(action!)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IdNotice(
+        icon: LucideIcons.mapPinOff,
+        iconColor: context.colors.warning,
+        text: text,
+        background: context.colors.warningSoft,
+        actionLabel: action,
+        onAction: onAction,
+      );
 }
