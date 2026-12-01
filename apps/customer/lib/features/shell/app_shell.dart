@@ -63,7 +63,7 @@ class AppShell extends ConsumerWidget {
           const OfflineBanner(),
         ],
       ),
-      bottomNavigationBar: _PillNav(
+      bottomNavigationBar: PillNav(
         selectedIndex: shell.currentIndex,
         onSelect: (i) =>
             shell.goBranch(i, initialLocation: i == shell.currentIndex),
@@ -74,8 +74,9 @@ class AppShell extends ConsumerWidget {
 }
 
 /// The floating rounded tab bar: the selected tab sits in a soft blue pill with its label.
-class _PillNav extends StatelessWidget {
-  const _PillNav({
+class PillNav extends StatelessWidget {
+  const PillNav({
+    super.key,
     required this.selectedIndex,
     required this.onSelect,
     required this.basketCount,
@@ -193,7 +194,8 @@ class _PillTab extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textScaler: TextScaler.noScaling,
+                // Grows with the phone's text size up to 130%: four tabs share the bar, and the pill is 54 dp tall.
+                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
                 style: context.text.labelSm.copyWith(
                   color: fg,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,

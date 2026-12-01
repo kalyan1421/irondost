@@ -669,7 +669,7 @@ class _PromoBanner extends ConsumerWidget {
                                           style: t.titleLg.copyWith(
                                             color: c.sun,
                                             fontStyle: FontStyle.italic,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
                                       ),
@@ -715,7 +715,7 @@ class _PromoBanner extends ConsumerWidget {
                                   style: t.title.copyWith(
                                     color: white,
                                     fontStyle: FontStyle.italic,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(height: IdSpace.s2),
@@ -736,7 +736,7 @@ class _PromoBanner extends ConsumerWidget {
                                           style: t.labelSm.copyWith(
                                             color: white,
                                             fontStyle: FontStyle.italic,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                             height: 1,
                                           ),
                                         ),
@@ -764,7 +764,7 @@ class _PromoBanner extends ConsumerWidget {
                                               style: t.title.copyWith(
                                                 color: c.ink,
                                                 fontStyle: FontStyle.italic,
-                                                fontWeight: FontWeight.w800,
+                                                fontWeight: FontWeight.w700,
                                               ),
                                             ),
                                           ),
@@ -1258,7 +1258,7 @@ class _DoorstepBanner extends ConsumerWidget {
                           context.l10n.homeScreenDoorstepLaundry,
                           style: t.titleLg.copyWith(
                             color: c.sun,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: IdSpace.s1),
@@ -1406,7 +1406,7 @@ class _TagLine extends StatelessWidget {
                         height: 1.05,
                         color: c.royal.withValues(alpha: 0.35),
                         fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
