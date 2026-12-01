@@ -575,6 +575,54 @@ describe('Laundry API (e2e)', () => {
       }
       expect(found).toBe(true);
     });
+
+    const webhook = (event: string, entity: Record<string, unknown>) => {
+      const body = JSON.stringify({ event, payload: { payment: { entity } } });
+      const signature = createHmac('sha256', razorpay.webhookSecret).update(body).digest('hex');
+      return { body, signature };
+    };
+
+    it('pays the order from the webhook alone when the app never comes back (killed during UPI)', async () => {
+      const order = await placeOnline();
+      const checkout = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(bearer(PHONES.customer)).expect(201);
+      const rpOrder = checkout.body.razorpayOrderId as string;
+      const amount = checkout.body.amountPaise as number;
+
+      // First attempt fails (UPI declined): the order stays unpaid.
+      const failed = webhook('payment.failed', { id: 'pay_fail_1', order_id: rpOrder, amount, status: 'failed' });
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', failed.signature).send(failed.body).expect(200);
+      const unpaid = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(unpaid.body).toMatchObject({ paidPaise: 0, paymentStatus: 'UNPAID' });
+
+      // Second attempt succeeds, but the phone killed the app: only Razorpay's webhook arrives.
+      const captured = webhook('payment.captured', { id: 'pay_ok_1', order_id: rpOrder, amount, status: 'captured' });
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', captured.signature).send(captured.body).expect(200);
+      const paid = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(paid.body).toMatchObject({ paidPaise: amount, paymentStatus: 'PAID' });
+
+      // A late failure event for the earlier attempt does not undo the payment.
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', failed.signature).send(failed.body).expect(200);
+      const still = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(still.body).toMatchObject({ paidPaise: amount, paymentStatus: 'PAID' });
+    });
+
+    it('refuses unsigned webhooks, ignores unknown Razorpay orders, and hides payments from other customers', async () => {
+      const unknown = webhook('payment.captured', { id: 'pay_x', order_id: 'order_unknown', amount: 100, status: 'captured' });
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').send(unknown.body).expect(401);
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', unknown.signature).send(unknown.body).expect(200);
+
+      const order = await placeOnline();
+      const checkout = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(bearer(PHONES.customer)).expect(201);
+      const rpOrder = checkout.body.razorpayOrderId as string;
+      const signature = createHmac('sha256', razorpay.keySecret).update(`${rpOrder}|pay_other`).digest('hex');
+      await http
+        .post('/v1/payments/razorpay/verify')
+        .set(bearer(PHONES.otherCustomer))
+        .send({ razorpayOrderId: rpOrder, razorpayPaymentId: 'pay_other', razorpaySignature: signature })
+        .expect(404);
+      const untouched = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(untouched.body.paidPaise).toBe(0);
+    });
   });
 
 
