@@ -157,7 +157,7 @@ class _ReportProblemState extends ConsumerState<ReportProblemScreen> {
     final l10n = context.l10n;
     if (order.value == null) { return Scaffold(appBar: AppBar(title: Text(l10n.issueScreensReportTitle)), body: order.hasError
       ? StateView(icon: LucideIcons.circleAlert, title: l10n.issueScreensOrderLoadTitle, body: l10n.issueScreensOrderLoadBody,
-        primary: IdButton(label: l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(widget.orderId)))) : const Center(child: CircularProgressIndicator())); }
+        primary: IdButton(label: l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(widget.orderId)))) : const IdLoading()); }
     return PopScope(canPop: !sending, child: Scaffold(appBar: AppBar(title: Text(l10n.issueScreensReportTitle)),
       body: ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
         Text(order.value!.orderNumber, style: t.orderId),
@@ -206,7 +206,7 @@ class _IssuesState extends ConsumerState<IssuesScreen> {
     final async = ref.watch(issuesProvider(query));
     final l10n = context.l10n;
     return Scaffold(appBar: AppBar(title: Text(l10n.issueScreensYourReports)), body: async.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const IdLoading(),
       error: (_, _) => StateView(icon: LucideIcons.circleAlert, title: l10n.issueScreensReportsLoadTitle, body: l10n.commonCheckConnection, primary: IdButton(label: l10n.commonTryAgain, onPressed: () => ref.invalidate(issuesProvider(query)))),
       data: (data) => data.items.isEmpty ? StateView(icon: LucideIcons.messageSquare, title: l10n.issueScreensNoReportsTitle, body: l10n.issueScreensNoReportsBody)
         : RefreshIndicator(onRefresh: () async { ref.invalidate(issuesProvider(query)); await ref.read(issuesProvider(query).future); }, child: ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
@@ -245,7 +245,7 @@ class _IssueDetailState extends ConsumerState<IssueDetailScreen> {
     final t = context.text;
     final l10n = context.l10n;
     return Scaffold(appBar: AppBar(title: Text(l10n.issueScreensReportDetails)), body: async.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const IdLoading(),
       error: (_, _) => StateView(icon: LucideIcons.circleAlert, title: l10n.issueScreensReportLoadTitle, body: l10n.issueScreensReportLoadBody, primary: IdButton(label: l10n.commonTryAgain, onPressed: () => ref.invalidate(issueProvider(widget.id)))),
       data: (issue) => ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
         SelectableText(l10n.issueScreensReportId(issue.id), style: t.caption),

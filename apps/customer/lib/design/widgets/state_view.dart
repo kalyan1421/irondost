@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme.dart';
 import 'id_button.dart';
 
@@ -195,4 +196,15 @@ class ListStateView extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A full-screen spinner that screen readers announce. [label] says what is loading; without it, "Loading".
+class IdLoading extends StatelessWidget {
+  const IdLoading({super.key, this.label});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) =>
+      Center(child: CircularProgressIndicator(semanticsLabel: label ?? context.l10n.commonLoading));
 }

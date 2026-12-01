@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../design/theme.dart';
+import '../../design/widgets/state_view.dart';
 import '../../design/widgets/id_notice.dart';
 import '../../l10n/l10n.dart';
 import 'location_service.dart';
@@ -158,7 +159,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
       _Phase.idle => message(
         context.l10n.placeSearchIdle,
       ),
-      _Phase.searching => const Center(child: CircularProgressIndicator()),
+      _Phase.searching => const IdLoading(),
       _Phase.failed => ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
         message(context.l10n.placeSearchFailed),
         TextButton(onPressed: _search, child: Text(context.l10n.commonTryAgain)),
