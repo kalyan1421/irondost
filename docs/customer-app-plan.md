@@ -159,7 +159,7 @@ Each phase ends with something runnable on a simulator and a device.
 **Decided:**
 - iOS bundle ID `com.irondost.customer`; Android keeps `com.cloudironingfactory.customer`.
 - Firebase project `irondost-app`.
-- Support contact: +91 90632 90012 and kalyan91333@gmail.com. It's saved in settings, returned by `GET /v1/config`, and editable in the admin's Settings.
+- Support contact: the official IronDost support line, +91 79934 34932 and irondost5@gmail.com. It's saved in settings, returned by `GET /v1/config`, and editable in the admin's Settings.
 
 **Added to the API on 2 Oct 2026:**
 - **Service area:**
