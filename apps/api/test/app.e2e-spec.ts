@@ -7,6 +7,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { inject } from 'vitest';
+import { AdminService } from '../src/admin/admin.service.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
@@ -91,6 +92,12 @@ describe('Laundry API (e2e)', () => {
     await app?.close();
     rmSync(uploadDir, { recursive: true, force: true });
   });
+
+  /** The admin dashboard, read fresh: the suite writes rows directly, which the 30 s dashboard cache would not see. */
+  const dashboard = () => {
+    app.get(AdminService).clearDashboardCache();
+    return http.get('/v1/admin/dashboard');
+  };
 
   const session = (phone: string, appName: 'CUSTOMER' | 'PARTNER' | 'ADMIN') =>
     http.post('/v1/auth/session').set(bearer(phone)).send({ app: appName });
@@ -382,7 +389,7 @@ describe('Laundry API (e2e)', () => {
         .expect(200);
       expect(assigned.body).toMatchObject({ status: 'PICKUP_ASSIGNED', dispatchFailedAt: null, pickupDriver: { id: driver2Id } });
 
-      const dash = await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200);
+      const dash = await dashboard().set(bearer(PHONES.admin)).expect(200);
       expect(dash.body.needsAttention).toBe(0);
       expect(dash.body.driversOnline).toBe(2);
     });
@@ -954,7 +961,7 @@ describe('Laundry API (e2e)', () => {
         // The refund due is Rs 40, on the list and on the dashboard, and the staff alert says Rs 40.
         const due = await http.get('/v1/admin/orders').set(bearer(PHONES.admin)).query({ refundDue: 'true', pageSize: 100 }).expect(200);
         expect(due.body.items.map((o: { id: string }) => o.id)).toContain(placed.id);
-        expect((await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200)).body.refundsDue).toBe(due.body.total);
+        expect((await dashboard().set(bearer(PHONES.admin)).expect(200)).body.refundsDue).toBe(due.body.total);
         await waitFor(async () => (await prisma.notification.count({ where: { type: 'refund_needed', data: { path: ['orderId'], equals: placed.id } } })) > 0);
         const alert = await prisma.notification.findFirstOrThrow({ where: { type: 'refund_needed', data: { path: ['orderId'], equals: placed.id } } });
         expect(alert.body).toContain('₹40');
@@ -2386,7 +2393,7 @@ describe('Laundry API (e2e)', () => {
     const retry = (id: string, phone = PHONES.admin) => http.post(`${base}/${id}/retry`).set(bearer(phone));
     const followedUp = (id: string, phone = PHONES.admin) => http.post(`${base}/${id}/handled`).set(bearer(phone));
     const userIdOf = async (phone: string) => (await prisma.user.findFirstOrThrow({ where: { phone: `+91${phone}` } })).id;
-    const dashboardCount = async () => (await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200)).body.undeliveredAlerts as number;
+    const dashboardCount = async () => (await dashboard().set(bearer(PHONES.admin)).expect(200)).body.undeliveredAlerts as number;
     const ids = (res: { body: { items: { id: string }[] } }) => res.body.items.map((i) => i.id);
     const fresh = async (userId: string, extra: Record<string, unknown> = {}) =>
       prisma.pushDelivery.create({
@@ -2847,7 +2854,7 @@ describe('Laundry API (e2e)', () => {
       const ids = due.body.items.map((o: { id: string }) => o.id);
       expect(ids).toContain(paid.id);
       expect(ids).not.toContain(unpaid.id);
-      const dash = await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200);
+      const dash = await dashboard().set(bearer(PHONES.admin)).expect(200);
       expect(dash.body.refundsDue).toBe(due.body.total);
       await waitFor(async () => (await prisma.notification.count({ where: { type: 'refund_needed', data: { path: ['orderId'], equals: paid.id } } })) > 0);
     });
@@ -4875,6 +4882,36 @@ describe('Laundry API (e2e)', () => {
           await setSettings({ pickupCapacityPerSlot: null });
         }
       });
+    });
+  });
+
+  describe('admin dashboard cache', () => {
+    it('serves the dashboard from memory, and reads it again once an order changes', async () => {
+      const customerId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id;
+      const read = async () => (await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200)).body;
+      const before = (await dashboard().set(bearer(PHONES.admin)).expect(200)).body;
+      // A row written behind the API's back is not seen while the cached dashboard is fresh.
+      await prisma.pushDelivery.create({ data: { userId: customerId, app: 'CUSTOMER', type: 't', title: 't', status: 'FAILED', deviceCount: 1, failedCount: 1 } });
+      expect((await read()).undeliveredAlerts).toBe(before.undeliveredAlerts);
+      // A booking through the API drops the cache.
+      const placed = await http
+        .post('/v1/orders')
+        .set(bearer(PHONES.customer))
+        .send({
+          items: [{ catalogItemId: shirtId, quantity: 1 }],
+          pickupDate: addDays(tomorrow, 9),
+          pickupSlot: 'EVENING',
+          deliveryDate: addDays(tomorrow, 12),
+          deliverySlot: 'EVENING',
+          pickupAddressId: addressId,
+          paymentMethod: 'COD',
+        })
+        .expect(201);
+      const after = await read();
+      expect(after.ordersToday).toBe(before.ordersToday + 1);
+      expect(after.undeliveredAlerts).toBe(before.undeliveredAlerts + 1);
+      await http.post(`/v1/orders/${placed.body.id}/cancel`).set(bearer(PHONES.customer)).send({ reason: 'Test booking' }).expect(200);
+      expect((await read()).byStatus.CANCELLED).toBe((after.byStatus.CANCELLED ?? 0) + 1);
     });
   });
 });

@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleInit, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { pageArgs } from '../common/pagination.js';
 import { customerPhone, normalizeIndianPhone } from '../common/phone.js';
 import { addDays, istDate, istInstant, toDbDate } from '../common/time.js';
+import { Events } from '../events.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import {
   OrderStatus,
@@ -28,12 +30,37 @@ import type {
 
 const STAFF_ROLES = [Role.ADMIN, Role.SUPER_ADMIN];
 
+/** How long a computed dashboard is served from memory. */
+export const DASHBOARD_CACHE_MS = 30_000;
+
+/** Changes that move the dashboard's numbers; each one drops the cached dashboard. */
+const DASHBOARD_EVENTS = [
+  Events.OrderCreated,
+  Events.OrderStatusChanged,
+  Events.OrderUpdated,
+  Events.OrderRescheduled,
+  Events.DispatchFailed,
+  Events.PaymentCaptured,
+  Events.RefundCreated,
+  Events.RefundProcessed,
+  Events.RefundFailed,
+  Events.IssueChanged,
+  Events.AdjustmentChanged,
+];
+
 @Injectable()
-export class AdminService {
+export class AdminService implements OnModuleInit {
+  private dashboardCache: { at: number; value: Promise<DashboardDto> } | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
+
+  onModuleInit(): void {
+    for (const event of DASHBOARD_EVENTS) this.events?.on(event, () => this.clearDashboardCache());
+  }
 
   /** An active, not deleted delivery partner (for SINGLE_PARTNER dispatch). */
   async isActivePartner(id: string): Promise<boolean> {
@@ -242,7 +269,29 @@ export class AdminService {
 
   // ───────────── Dashboard ─────────────
 
-  async dashboard(): Promise<DashboardDto> {
+  /**
+   * The dashboard, served from memory for a short while: the admin app polls it, and on 0.1 CPU each read is ~15 queries.
+   * The promise is cached, so reads that arrive while it is computed share that one computation.
+   */
+  dashboard(): Promise<DashboardDto> {
+    const now = Date.now();
+    if (!this.dashboardCache || now - this.dashboardCache.at >= DASHBOARD_CACHE_MS) {
+      const entry = { at: now, value: this.computeDashboard() };
+      this.dashboardCache = entry;
+      // A failed read is not kept: the next request tries again.
+      entry.value.catch(() => {
+        if (this.dashboardCache === entry) this.dashboardCache = null;
+      });
+    }
+    return this.dashboardCache.value;
+  }
+
+  /** Forget the cached dashboard, after an order, payment, refund, issue or price request changed (or a test wrote rows). */
+  clearDashboardCache(): void {
+    this.dashboardCache = null;
+  }
+
+  private async computeDashboard(): Promise<DashboardDto> {
     const now = this.clock.now();
     const today = istDate(now);
     const startOfToday = istInstant(today, 0);
@@ -258,19 +307,8 @@ export class AdminService {
         })
         .then((r) => r._sum.amountPaise ?? 0);
 
-    const [
-      byStatus,
-      pickupsToday,
-      deliveriesToday,
-      ordersToday,
-      needsAttention,
-      refundsDue,
-      driversOnline,
-      c1,
-      c7,
-      c30,
-      daily,
-    ] = await Promise.all([
+    // Small batches, one after another: firing all 15 at once queued them on the pool and starved other requests.
+    const [byStatus, pickupsToday, deliveriesToday] = await Promise.all([
       this.prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
       this.prisma.order.count({
         where: {
@@ -284,6 +322,8 @@ export class AdminService {
           status: { not: OrderStatus.CANCELLED },
         },
       }),
+    ]);
+    const [ordersToday, needsAttention, refundsDue] = await Promise.all([
       this.prisma.order.count({ where: { createdAt: { gte: startOfToday } } }),
       this.prisma.order.count({
         where: {
@@ -292,12 +332,12 @@ export class AdminService {
         },
       }),
       refundDueOrderIds(this.prisma).then((ids) => ids.length),
+    ]);
+    const [c1, c7, c30] = await Promise.all([collected(startOfToday), collected(since(7)), collected(since(30))]);
+    const [driversOnline, daily] = await Promise.all([
       this.prisma.driverProfile.count({
         where: { isOnline: true, user: { isActive: true, deletedAt: null } },
       }),
-      collected(startOfToday),
-      collected(since(7)),
-      collected(since(30)),
       this.prisma.$queryRaw<
         { date: string; orders: bigint; value: bigint | null }[]
       >`
@@ -308,10 +348,11 @@ export class AdminService {
           WHERE created_at >= ${since(14)} AND status <> 'CANCELLED'
           GROUP BY 1 ORDER BY 1`,
     ]);
-
-    const [openIssues, overdueIssues, pendingAdjustments, undeliveredAlerts] = await Promise.all([
+    const [openIssues, overdueIssues] = await Promise.all([
       this.prisma.orderIssue.count({ where: { status: 'OPEN' } }),
       this.prisma.orderIssue.count({ where: { status: 'OPEN', acknowledgedAt: null, firstResponseDueAt: { lte: now } } }),
+    ]);
+    const [pendingAdjustments, undeliveredAlerts] = await Promise.all([
       this.prisma.orderAdjustment.count({ where: { status: 'PENDING_CUSTOMER', expiresAt: { gt: now } } }),
       this.prisma.pushDelivery.count({ where: undeliveredWhere(now) }),
     ]);
