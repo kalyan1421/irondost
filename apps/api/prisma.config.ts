@@ -12,5 +12,7 @@ export default defineConfig({
   },
   datasource: {
     url: env('DATABASE_URL'),
+    // Only `prisma migrate diff --from-migrations` (pnpm db:drift, CI) uses this: an empty scratch database it may wipe.
+    ...(process.env.SHADOW_DATABASE_URL ? { shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL } : {}),
   },
 });

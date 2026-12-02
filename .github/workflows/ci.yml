@@ -12,6 +12,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Least privilege: every job's GITHUB_TOKEN can only read the repository. A job that needs more asks for it itself.
+# Actions (first- and third-party) are pinned to full commit SHAs, with the release in a comment; Dependabot
+# (.github/dependabot.yml) proposes updates.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   # Never cancel a run on main halfway through a deploy.
@@ -21,14 +27,18 @@ jobs:
   changes:
     name: What changed
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # On pull requests paths-filter lists the changed files through the API.
+      pull-requests: read
     outputs:
       web: ${{ steps.filter.outputs.web }}
       admin: ${{ steps.filter.outputs.admin }}
       api: ${{ steps.filter.outputs.api }}
       partner: ${{ steps.filter.outputs.partner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         id: filter
         with:
           filters: |
@@ -51,6 +61,41 @@ jobs:
               - 'packages/contracts/**'
               - 'pnpm-lock.yaml'
 
+  audit:
+    name: Dependency audit (production, high and critical)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      # Reads only the lockfile, so no install. Report-only for now: the step is allowed to fail and the counts go to
+      # the run summary. Once the backlog is cleared, delete `continue-on-error` to make new high/critical advisories
+      # block the merge.
+      - name: pnpm audit --prod --audit-level high
+        id: audit
+        continue-on-error: true
+        run: pnpm audit --prod --audit-level high
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Dependency audit (production dependencies)"
+            echo
+            if [ "${{ steps.audit.outcome }}" = "success" ]; then
+              echo "No high or critical advisories."
+            else
+              echo "High or critical advisories found (not blocking yet). Counts by severity:"
+              echo
+              echo '```'
+              pnpm audit --prod --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.stringify(JSON.parse(s).metadata.vulnerabilities,null,2))}catch{console.log("(could not read pnpm audit --json)")}})'
+              echo '```'
+              echo
+              echo "Run \`pnpm audit --prod\` locally for the details."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   api:
     name: API (typecheck, lint, unit and e2e tests)
     runs-on: ubuntu-latest
@@ -68,14 +113,23 @@ jobs:
       # The e2e run creates and drops its own throwaway database on this server.
       TEST_DATABASE_SERVER_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @laundry/api exec prisma generate
+      - name: Migrations match schema.prisma (no drift)
+        # Replays every migration into an empty scratch database and compares the result with schema.prisma.
+        # Exit code 2 means schema.prisma changed without a migration (or a migration was edited): run
+        # `pnpm --filter @laundry/api db:migrate` locally and commit the new migration.
+        env:
+          SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/drift_shadow
+        run: |
+          psql postgresql://postgres:postgres@localhost:5432/postgres -c 'CREATE DATABASE drift_shadow'
+          pnpm --filter @laundry/api db:drift
       - run: pnpm --filter @laundry/api typecheck
       - run: pnpm --filter @laundry/api lint
       - run: pnpm --filter @laundry/api test
@@ -93,9 +147,9 @@ jobs:
       # variable to exist; it never connects. A placeholder, as in apps/api/Dockerfile.
       DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -118,9 +172,9 @@ jobs:
       # Same placeholder as the admin job: pnpm install runs apps/api's postinstall (prisma generate).
       DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -143,8 +197,8 @@ jobs:
       run:
         working-directory: apps/customer
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.47.2
           channel: stable
@@ -166,9 +220,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -188,9 +242,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -198,13 +252,25 @@ jobs:
       - run: pnpm --filter @laundry/web build
         env:
           NEXT_PUBLIC_SITE_URL: https://irondost.in
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IRONDOST_APP }}
           projectId: irondost-app
           entryPoint: apps/web
           channelId: live
+      - name: Smoke test the live website
+        # Firebase switches the live channel over atomically when the deploy above finishes; retry briefly for the CDN.
+        run: |
+          for url in https://irondost-app.web.app/ https://irondost.in/; do
+            ok=
+            for attempt in 1 2 3 4 5 6; do
+              body=$(curl --silent --show-error --fail --location --max-time 30 "$url") && echo "$body" | grep -q "IronDost" && { ok=1; break; }
+              echo "Attempt $attempt: $url not ready yet"; sleep 10
+            done
+            [ -n "$ok" ] || { echo "::error::$url did not return 200 with the text IronDost"; exit 1; }
+            echo "$url OK"
+          done
 
   deploy-partner:
     name: Deploy partner app to Firebase Hosting
@@ -222,21 +288,29 @@ jobs:
       NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.PARTNER_FIREBASE_APP_ID }}
       NEXT_PUBLIC_AUTH_DEV_BYPASS: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @laundry/partner build
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IRONDOST_APP }}
           projectId: irondost-app
           entryPoint: apps/partner
           channelId: live
+      - name: Smoke test the live partner app
+        run: |
+          url=https://irondost-partner.web.app/
+          for attempt in 1 2 3 4 5 6; do
+            body=$(curl --silent --show-error --fail --location --max-time 30 "$url") && echo "$body" | grep -q "IronDost Partner" && { echo "$url OK"; exit 0; }
+            echo "Attempt $attempt: $url not ready yet"; sleep 10
+          done
+          echo "::error::$url did not return 200 with the text IronDost Partner"; exit 1
 
   deploy-api:
     name: Deploy API to Render
@@ -248,4 +322,58 @@ jobs:
       # The API runs `prisma migrate deploy` when its container starts, so a merge to main with a new migration changes
       # the production database. Review migrations before merging (docs/ui-ux-audit/review-2026-11-14/RELEASE-CHECKLIST.md).
       - name: Trigger the Render deploy hook
-        run: curl --fail --silent --show-error -X POST "${{ secrets.RENDER_DEPLOY_HOOK_API }}"
+        id: hook
+        env:
+          RENDER_DEPLOY_HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+        run: |
+          response=$(curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_API")
+          # Render answers {"deploy":{"id":"dep-..."}}. Keep the id if it is there; the next step can follow it.
+          deploy_id=$(echo "$response" | jq -r '.deploy.id // empty' 2>/dev/null || true)
+          echo "Render deploy: ${deploy_id:-(no id in the response)}"
+          echo "deploy_id=$deploy_id" >> "$GITHUB_OUTPUT"
+      - name: Wait for the deploy to go live (up to 10 minutes)
+        env:
+          DEPLOY_ID: ${{ steps.hook.outputs.deploy_id }}
+          # Optional. With both set, this step follows the exact deploy through Render's API. Without them it can only
+          # wait and then check that the API is healthy, which does not prove the new version is the one serving.
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID_API }}
+          API: https://irondost-api-8nwz.onrender.com
+        run: |
+          deadline=$(( $(date +%s) + 600 ))
+          if [ -n "$DEPLOY_ID" ] && [ -n "$RENDER_API_KEY" ] && [ -n "$RENDER_SERVICE_ID" ]; then
+            while [ "$(date +%s)" -lt "$deadline" ]; do
+              status=$(curl --silent --show-error --fail --max-time 30 \
+                -H "Authorization: Bearer $RENDER_API_KEY" -H "Accept: application/json" \
+                "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys/$DEPLOY_ID" | jq -r '.status // empty') || status=
+              echo "Render deploy $DEPLOY_ID: ${status:-unknown}"
+              case "$status" in
+                live) break ;;
+                build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                  echo "::error::Render deploy $DEPLOY_ID ended as $status"; exit 1 ;;
+              esac
+              sleep 20
+            done
+            [ "$status" = live ] || { echo "::error::Render deploy $DEPLOY_ID was not live after 10 minutes"; exit 1; }
+          else
+            echo "::warning::RENDER_API_KEY / RENDER_SERVICE_ID_API not set (or no deploy id): cannot follow the deploy, so waiting 5 minutes and then only checking health. See docs/ci-cd.md."
+            sleep 300
+          fi
+          # /v1/health reports {"status":"ok","database":"ok"}; it has no version field yet.
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            if curl --silent --fail --max-time 30 "$API/v1/health" | jq -e '.status == "ok" and .database == "ok"' > /dev/null; then
+              echo "API healthy"; exit 0
+            fi
+            echo "API not healthy yet"; sleep 15
+          done
+          echo "::error::$API/v1/health did not report ok within 10 minutes"; exit 1
+      - name: Smoke test the API
+        env:
+          API: https://irondost-api-8nwz.onrender.com
+        run: |
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 60 "$API/v1/config")
+          [ "$code" = 200 ] || { echo "::error::GET /v1/config returned $code"; exit 1; }
+          echo "GET /v1/config 200"
+          categories=$(curl --silent --show-error --fail --max-time 60 "$API/v1/catalog" | jq 'length')
+          [ "${categories:-0}" -ge 1 ] || { echo "::error::GET /v1/catalog returned no categories"; exit 1; }
+          echo "GET /v1/catalog: $categories categories"
