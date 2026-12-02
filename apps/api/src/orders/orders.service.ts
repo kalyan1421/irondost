@@ -1051,6 +1051,10 @@ export class OrdersService implements OnModuleInit {
       if (!adjustment) throw AppError.notFound('Price request');
       const status = approve ? 'APPROVED' : 'DECLINED';
       if (adjustment.status === status) return { order, changed: false };
+      // expireOrderAdjustments above has already marked a request past its time EXPIRED: say it expired, not "decided".
+      if (adjustment.status === 'EXPIRED' && this.clock.now() >= adjustment.expiresAt) {
+        throw AppError.conflict('ADJUSTMENT_EXPIRED', 'This price request expired. The original total stands.');
+      }
       if (adjustment.status !== 'PENDING_CUSTOMER') throw AppError.conflict('ADJUSTMENT_DECIDED', 'This price request is no longer waiting for a decision.');
       if (this.clock.now() >= adjustment.expiresAt) throw AppError.conflict('ADJUSTMENT_EXPIRED', 'This price request expired. The original total stands.');
       if (!ITEMS_EDITABLE.includes(order.status) || order.revision !== adjustment.baseRevision || order.totalPaise !== adjustment.oldTotalPaise) {
