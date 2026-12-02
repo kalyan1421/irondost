@@ -2,8 +2,8 @@
  * A small fetch client for the IronDost API, with the admin's conventions: the Firebase ID token as the Bearer, and
  * every failure turned into an ApiError carrying the API's stable error `code`.
  *
- * The partner app only calls a dozen /v1/driver routes, some of which are not in packages/contracts/openapi.json yet,
- * so it uses plain typed calls (see partner-api.ts) rather than openapi-fetch's path-typed client.
+ * The partner app only calls a dozen /v1/driver routes, so it uses plain typed calls (see partner-api.ts) rather than
+ * openapi-fetch's path-typed client.
  */
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
@@ -56,14 +56,16 @@ export async function request<T>(
   const headers: Record<string, string> = { Accept: "application/json" };
   const token = await tokenProvider();
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  // A FormData body (a photo upload) sets its own multipart Content-Type with the boundary.
+  const form = opts.body instanceof FormData;
+  if (opts.body !== undefined && !form) headers["Content-Type"] = "application/json";
 
   let res: Response;
   try {
     res = await fetch(url, {
       method,
       headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      body: opts.body === undefined ? undefined : form ? (opts.body as FormData) : JSON.stringify(opts.body),
       cache: "no-store",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

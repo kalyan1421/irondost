@@ -92,5 +92,11 @@ void main() {
       expect(AppEnv.problemFor(apiBaseUrl: 'https://api.example.com', authMode: 'dev', flavor: 'prod'), contains('AUTH_MODE'));
       expect(AppEnv.problemFor(apiBaseUrl: 'http://localhost:4000', authMode: 'firebase', flavor: 'prod'), contains('https'));
     });
+
+    test('only the prod flavor may ship', () {
+      expect(AppEnv.problemFor(apiBaseUrl: 'https://api.example.com', authMode: 'firebase', flavor: 'staging'), contains('FLAVOR'));
+      expect(AppEnv.problemFor(apiBaseUrl: 'https://api.example.com', authMode: 'firebase', flavor: 'Prod'), contains('FLAVOR'));
+      expect(AppEnv.problemFor(apiBaseUrl: 'https://api.example.com', authMode: 'firebase', flavor: ''), contains('FLAVOR'));
+    });
   });
 }

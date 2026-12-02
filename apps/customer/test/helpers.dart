@@ -665,7 +665,7 @@ const _orderAddress = OrderAddressDto(
 /// Failures queued in [failures] are thrown one per call.
 class FakeOrderRepository implements OrderRepository {
   final placed = <(PlaceOrderDto, String)>[];
-  final failures = <ApiFailure>[];
+  final failures = <Object>[];
   final orders = <String, OrderDto>{};
   Completer<void>? hold;
 
@@ -695,16 +695,20 @@ class FakeOrderRepository implements OrderRepository {
 
   int getCount = 0;
 
+  /// While set, [get] waits for it: a server that never answers.
+  Completer<void>? getHold;
+
   @override
   Future<OrderDto> get(String id) async {
     getCount++;
     getHook?.call();
+    if (getHold != null) await getHold!.future;
     if (getFailure != null) throw getFailure!;
     return orders[id] ?? testOrder(id: id);
   }
 
   /// Thrown by [get] while set.
-  ApiFailure? getFailure;
+  Object? getFailure;
 
   /// The customer's orders, newest first, as [list] serves them.
   final listed = <OrderDto>[];
@@ -785,7 +789,7 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   final switchedToCash = <String>[];
-  ApiFailure? payOnDeliveryFailure;
+  Object? payOnDeliveryFailure;
 
   @override
   Future<OrderDto> payOnDelivery(String id) async {
@@ -806,8 +810,11 @@ class FakePaymentRepository implements PaymentRepository {
   final FakeOrderRepository orders;
   final started = <String>[];
   final verified = <({String orderId, String paymentId, String signature})>[];
-  final startFailures = <ApiFailure>[];
-  ApiFailure? verifyFailure;
+  final startFailures = <Object>[];
+  Object? verifyFailure;
+
+  /// While set, [verify] waits for it: a server that never answers.
+  Completer<void>? verifyHold;
 
   @override
   Future<CheckoutParamsDto> start(String orderId) async {
@@ -827,6 +834,7 @@ class FakePaymentRepository implements PaymentRepository {
   @override
   Future<PaymentStatusDto> verify({required String razorpayOrderId, required String razorpayPaymentId, required String razorpaySignature}) async {
     verified.add((orderId: razorpayOrderId, paymentId: razorpayPaymentId, signature: razorpaySignature));
+    if (verifyHold != null) await verifyHold!.future;
     if (verifyFailure != null) throw verifyFailure!;
     markPaid(razorpayOrderId.replaceFirst('order_', ''));
     return const PaymentStatusDto(paymentStatus: 'PAID');
@@ -853,10 +861,14 @@ class FakeRazorpayCheckout implements RazorpayCheckout {
   final opened = <CheckoutParamsDto>[];
   Completer<void>? hold;
 
+  /// Thrown by [open] while set: the SDK failing to open its window (a PlatformException, say).
+  Object? openError;
+
   @override
   Future<CheckoutResult> open(CheckoutParamsDto params) async {
     opened.add(params);
     if (hold != null) await hold!.future;
+    if (openError != null) throw openError!;
     return results.isEmpty ? const CheckoutCancelled() : results.removeAt(0);
   }
 }
