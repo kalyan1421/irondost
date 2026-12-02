@@ -152,6 +152,9 @@ class ScheduleChoiceController extends _PicksController {
   /// After an order is placed.
   void clear() => state = const ScheduleChoice();
 
+  /// Starts a booking on [option] (Repeat last order) without counting it as a tap.
+  void preselect(SlotOptionDto option) => state = ScheduleChoice(pickupDate: option.date, pickup: slotKey(option));
+
   /// Express was turned on or off: the delivery goes back to the earliest the new turnaround allows.
   void resetDelivery() => state = ScheduleChoice(pickupDate: state.pickupDate, pickup: state.pickup);
 }

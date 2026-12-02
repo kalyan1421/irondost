@@ -865,6 +865,10 @@
   "cancelOrderNothingCharged": "మీ దగ్గర ఏమీ వసూలు చేయలేదు, కాబట్టి రీఫండ్ అవసరం లేదు.",
   "cancelOrderConfirm": "ఆర్డర్ రద్దు చేయండి",
   "cancelOrderKeep": "ఆర్డర్ ఉంచండి",
+  "cancelOrderRescheduleInstead": "బదులుగా సమయం మార్చండి",
+  "@cancelOrderRescheduleInstead": {
+    "description": "TODO te review"
+  },
   "payDueCashOk": "సరే. మీ బట్టలు డెలివరీ అయినప్పుడు {amount} క్యాష్‌లో చెల్లించండి.",
   "payDueErrorOffline": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "payDueErrorCash": "క్యాష్ ఆన్ డెలివరీకి మార్చలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి.",

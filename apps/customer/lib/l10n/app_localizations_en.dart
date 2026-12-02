@@ -3229,6 +3229,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelOrderKeep => 'Keep order';
 
   @override
+  String get cancelOrderRescheduleInstead => 'Change the time instead';
+
+  @override
   String payDueCashOk(String amount) {
     return 'OK. Pay $amount in cash when your clothes are delivered.';
   }

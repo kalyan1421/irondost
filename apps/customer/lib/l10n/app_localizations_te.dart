@@ -3242,6 +3242,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get cancelOrderKeep => 'ఆర్డర్ ఉంచండి';
 
   @override
+  String get cancelOrderRescheduleInstead => 'బదులుగా సమయం మార్చండి';
+
+  @override
   String payDueCashOk(String amount) {
     return 'సరే. మీ బట్టలు డెలివరీ అయినప్పుడు $amount క్యాష్‌లో చెల్లించండి.';
   }

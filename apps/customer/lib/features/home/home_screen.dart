@@ -171,6 +171,8 @@ class HomeScreen extends ConsumerWidget {
               // Each section brings its own space above it and renders nothing at all when it has nothing to show, so a
               // missing banner or order card never leaves a hole between the sections either side of it.
               children: [
+                // An order under way comes first: it is what the customer opens the app to check.
+                const _ActiveOrder(first: true),
                 if (address != null && !address.serviceable) ...[
                   _OutOfArea(address),
                   const SizedBox(height: homeSectionGap),
@@ -244,12 +246,18 @@ class _OutOfArea extends StatelessWidget {
   );
 }
 
+/// The order under way. With [first] it is the card at the top of Home, shown only when there is an order; without it,
+/// in its place among the sections, it shows only while the orders load or when they could not be loaded.
 class _ActiveOrder extends ConsumerWidget {
-  const _ActiveOrder();
+  const _ActiveOrder({this.first = false});
+  final bool first;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(ordersListProvider(Scope.active));
     final order = orders.value?.items.firstOrNull;
+    if (first && order == null) return const SizedBox.shrink();
+    if (!first && order != null) return const SizedBox.shrink();
     if (order == null) {
       if (orders.hasError) {
         return Padding(
@@ -294,7 +302,7 @@ class _ActiveOrder extends ConsumerWidget {
     final when =
         '${dayLong(waitingForPickup ? order.pickupDate : order.deliveryDate)}, ${windowFromLabel(waitingForPickup ? order.pickupSlotLabel : order.deliverySlotLabel)}';
     return Padding(
-      padding: const EdgeInsets.only(top: _innerGap),
+      padding: const EdgeInsets.only(bottom: homeSectionGap),
       child: _SoftCard(
         color: missed || pickupLate ? c.warningSoft : c.surface,
         padding: const EdgeInsets.fromLTRB(
@@ -416,7 +424,7 @@ class _RepeatLast extends ConsumerWidget {
       child: IdButton.text(
         label: context.l10n.homeScreenRepeatLast(pieces),
         icon: LucideIcons.repeat,
-        onPressed: () => bookAgain(context, ref, last),
+        onPressed: () => bookAgain(context, ref, last, toCheckout: true),
       ),
     );
   }

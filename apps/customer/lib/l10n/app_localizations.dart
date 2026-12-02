@@ -5298,6 +5298,12 @@ abstract class AppLocalizations {
   /// **'Keep order'**
   String get cancelOrderKeep;
 
+  /// Cancel sheet: offered when the reason is not being home or the time not suiting; opens the change-time screen instead of cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the time instead'**
+  String get cancelOrderRescheduleInstead;
+
   /// No description provided for @payDueCashOk.
   ///
   /// In en, this message translates to:

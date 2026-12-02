@@ -43,15 +43,30 @@ String cancelFailureText(ApiFailure e) {
   return appStrings.cancelOrderErrorGeneric;
 }
 
-/// "Cancel this order?" Resolves true once the order is cancelled.
-Future<bool> showCancelSheet(BuildContext context, OrderDto order) async {
-  final cancelled = await showModalBottomSheet<bool>(
+/// How the cancel sheet ended.
+enum CancelSheetResult {
+  /// Closed, or Keep order: nothing changed.
+  kept,
+
+  /// The order was cancelled.
+  cancelled,
+
+  /// The customer chose to change the time instead: open the reschedule screen.
+  reschedule,
+}
+
+/// The reasons ("I won't be at home", "The time doesn't suit me") that a new time solves better than cancelling.
+bool _timeIsTheProblem(String? reason) => reason == cancelReasons[0] || reason == cancelReasons[2];
+
+/// "Cancel this order?"
+Future<CancelSheetResult> showCancelSheet(BuildContext context, OrderDto order) async {
+  final result = await showModalBottomSheet<CancelSheetResult>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => _CancelSheet(order: order),
   );
-  return cancelled ?? false;
+  return result ?? CancelSheetResult.kept;
 }
 
 class _CancelSheet extends ConsumerStatefulWidget {
@@ -79,7 +94,7 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
       await container.read(orderRepositoryProvider).cancel(id, reason: _reason);
       container.invalidate(orderProvider(id));
       refreshOrdersIn(container);
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) Navigator.pop(context, CancelSheetResult.cancelled);
     } on ApiFailure catch (e) {
       // A refusal means the order moved on: show it as it is now.
       if (e.code == 'INVALID_TRANSITION') container.invalidate(orderProvider(id));
@@ -169,6 +184,16 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
               ),
             ],
             const SizedBox(height: IdSpace.s4),
+            // Not home, or the time does not suit: a new time keeps the order, so that comes first.
+            if (o.canReschedule && _timeIsTheProblem(_reason)) ...[
+              IdButton(
+                label: l10n.cancelOrderRescheduleInstead,
+                icon: LucideIcons.calendarClock,
+                expand: true,
+                onPressed: _cancelling ? null : () => Navigator.pop(context, CancelSheetResult.reschedule),
+              ),
+              const SizedBox(height: IdSpace.s2),
+            ],
             IdButton.danger(
               label: l10n.cancelOrderConfirm,
               expand: true,
@@ -181,7 +206,7 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
               expand: true,
               onPressed: _cancelling
                   ? null
-                  : () => Navigator.pop(context, false),
+                  : () => Navigator.pop(context, CancelSheetResult.kept),
             ),
           ],
         ),
