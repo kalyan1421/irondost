@@ -225,6 +225,11 @@ describe('Laundry API (e2e)', () => {
   });
 
   describe('customer ordering', () => {
+    it('saves the name when the app also sends "phone": null (the generated client writes every field)', async () => {
+      const res = await http.patch('/v1/me').set(bearer(PHONES.customer)).send({ name: 'Priya', email: null, phone: null }).expect(200);
+      expect(res.body.name).toBe('Priya');
+    });
+
     it('completes the profile and saves an address', async () => {
       await http.patch('/v1/me').set(bearer(PHONES.customer)).send({ name: 'Priya' }).expect(200);
       const res = await http

@@ -2005,7 +2005,7 @@ export interface components {
              * @description Customers only, and only while they have no sign-in number. Any common Indian format; stored as +91XXXXXXXXXX without an SMS code.
              * @example 9876543210
              */
-            phone?: string;
+            phone?: string | null;
         };
         NotificationSettingsDto: {
             /** @description Offers and news (campaign pushes). */

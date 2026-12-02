@@ -52,8 +52,10 @@ export class UsersService {
    * an SMS code, so it goes in `contactPhone`, never in the unique sign-in `phone`. A customer who signed in with a phone
    * code already has a verified number, which cannot be swapped for an unverified one here.
    */
-  private contactPhoneFor(user: User, input: string | undefined): string | null {
-    if (input === undefined) return null;
+  private contactPhoneFor(user: User, input: string | null | undefined): string | null {
+    // The customer app's generated client sends `"phone": null` with every name or email save (it writes every field).
+    // Null means "not changing the number", exactly like leaving it out; before 2 Dec 2026 it crashed with a 500.
+    if (input === undefined || input === null) return null;
     if (user.role !== Role.CUSTOMER) {
       throw AppError.forbidden('PHONE_MANAGED', 'Staff numbers are changed by an administrator');
     }
