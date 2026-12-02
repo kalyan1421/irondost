@@ -9,7 +9,7 @@ import type { User } from '../generated/prisma/client.js';
 import { OrderStatus, PaymentProvider, PaymentRecordStatus, Role } from '../generated/prisma/enums.js';
 import { attemptsLeft, deliveryCodeLocked } from '../orders/delivery-code.js';
 import type { OrderWithRelations } from '../orders/order.dto.js';
-import { actorFor, ORDER_INCLUDE, orderRef, OrdersService } from '../orders/orders.service.js';
+import { actorFor, ORDER_INCLUDE, ORDER_LIST_INCLUDE, orderRef, OrdersService } from '../orders/orders.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateDriverDto, DriverListItemDto, DriverSummaryDto, DriverSummaryJobDto, UpdateDriverDto } from './driver.dto.js';
@@ -72,7 +72,7 @@ export class DriversService {
           };
     return this.prisma.order.findMany({
       where,
-      include: ORDER_INCLUDE,
+      include: ORDER_LIST_INCLUDE,
       orderBy: scope === 'active' ? [{ pickupDate: 'asc' }, { pickupSlot: 'asc' }] : { updatedAt: 'desc' },
       take: scope === 'active' ? 100 : 50,
     });

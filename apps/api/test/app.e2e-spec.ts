@@ -1338,6 +1338,24 @@ describe('Laundry API (e2e)', () => {
       const list = await http.get('/v1/orders').query({ scope: 'past' }).set(bearer(PHONES.customer)).expect(200);
       expect(list.body.items.find((o: { id: string }) => o.id === onlineOrderId).refunds).toHaveLength(4);
     });
+
+    it('keeps list rows light: no money records or intake recorder on admin and partner lists, and at most 50 a page', async () => {
+      const detail = (await http.get(`/v1/admin/orders/${onlineOrderId}`).set(bearer(PHONES.admin)).expect(200)).body;
+      const page = await http.get('/v1/admin/orders').query({ pageSize: 100 }).set(bearer(PHONES.admin)).expect(200);
+      expect(page.body.pageSize).toBe(50);
+      expect(page.body.items.length).toBeLessThanOrEqual(50);
+      const row = (await http.get('/v1/admin/orders').query({ search: detail.orderNumber }).set(bearer(PHONES.admin)).expect(200)).body.items[0];
+      expect(row).not.toHaveProperty('refunds');
+      expect(row).not.toHaveProperty('payments');
+      expect(row).not.toHaveProperty('events');
+      // Everything a list row shows matches the order's own page.
+      for (const key of ['orderNumber', 'status', 'totalPaise', 'paidPaise', 'refundedPaise', 'customer', 'pickupDriver', 'deliveryDriver', 'items', 'carePhotoUrls', 'rating', 'deliveryCode']) {
+        expect([key, row[key]]).toEqual([key, detail[key]]);
+      }
+      expect(row.customer.phone).toEqual(expect.any(String));
+      const mine = await http.get('/v1/orders').query({ pageSize: 100 }).set(bearer(PHONES.customer)).expect(200);
+      expect(mine.body.pageSize).toBe(50);
+    });
   });
 
   describe('rescheduling a pickup', () => {

@@ -66,14 +66,38 @@ export const ORDER_INCLUDE = {
   intakeBy: { select: { id: true, name: true } },
 } as const satisfies Prisma.OrderInclude;
 
+/** A person on a list row: what PersonRefDto shows (name and phone), not the whole user row. */
+const PERSON_SELECT = { select: { id: true, name: true, phone: true, contactPhone: true } } as const;
+
 /**
- * For lists: only the newest price request. A pending one is always the newest (a new request waits for the decision), and
- * a list row needs no more than that, so the item snapshots of older requests are not read for every order on the page.
+ * For lists (customer, admin and partner): the fields a list row shows, read cheaply. Only the newest price request (a
+ * pending one is always the newest, as a new request waits for the decision), people as name and phone, and photos as their
+ * keys. No refunds, payments or who recorded the intake: those optional fields are left out of admin and partner list rows,
+ * which never read them (partners are never shown money records). Open the order for everything.
  */
 export const ORDER_LIST_INCLUDE = {
-  ...ORDER_INCLUDE,
+  items: true,
+  customer: PERSON_SELECT,
+  pickupDriver: PERSON_SELECT,
+  deliveryDriver: PERSON_SELECT,
   adjustments: { orderBy: { createdAt: 'desc' }, take: 1 },
+  carePhotos: { select: { key: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  rating: true,
+  intakePhotos: { select: { key: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
 } as const satisfies Prisma.OrderInclude;
+
+/**
+ * The customer's own list: their order cards say how an order was paid and whether a refund went through, so captured
+ * payments and refunds (without the staff who made them) come too.
+ */
+export const CUSTOMER_ORDER_LIST_INCLUDE = {
+  ...ORDER_LIST_INCLUDE,
+  payments: ORDER_INCLUDE.payments,
+  refunds: { orderBy: { createdAt: 'asc' } },
+} as const satisfies Prisma.OrderInclude;
+
+/** The most orders one list page returns, whatever page size is asked for. */
+export const ORDER_PAGE_MAX = 50;
 
 export interface TransitionActor {
   id: string | null;
@@ -504,7 +528,8 @@ export class OrdersService implements OnModuleInit {
 
   // ───────────── Reading ─────────────
 
-  async listForCustomer(customerId: string, page: number, pageSize: number, scope?: OrderScope): Promise<Page<OrderWithRelations>> {
+  async listForCustomer(customerId: string, page: number, requestedPageSize: number, scope?: OrderScope): Promise<Page<OrderWithRelations>> {
+    const pageSize = Math.min(requestedPageSize, ORDER_PAGE_MAX);
     const where: Prisma.OrderWhereInput = {
       customerId,
       ...(scope === 'active' && { status: { notIn: [...FINAL_STATUSES] } }),
@@ -513,7 +538,7 @@ export class OrdersService implements OnModuleInit {
     const [items, total] = await Promise.all([
       this.prisma.order.findMany({
         where,
-        include: ORDER_LIST_INCLUDE,
+        include: CUSTOMER_ORDER_LIST_INCLUDE,
         orderBy: { createdAt: 'desc' },
         ...pageArgs({ page, pageSize }),
       }),
@@ -699,6 +724,7 @@ export class OrdersService implements OnModuleInit {
   }
 
   async adminList(q: AdminOrdersQuery): Promise<Page<OrderWithRelations>> {
+    const pageSize = Math.min(q.pageSize, ORDER_PAGE_MAX);
     const search = q.search?.trim();
     const refundDueIds = q.refundDue ? await refundDueOrderIds(this.prisma) : null;
     const where: Prisma.OrderWhereInput = {
@@ -750,10 +776,10 @@ export class OrdersService implements OnModuleInit {
       where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), condition];
     }
     const [items, total] = await Promise.all([
-      this.prisma.order.findMany({ where, include: ORDER_LIST_INCLUDE, orderBy: { createdAt: 'desc' }, ...pageArgs(q) }),
+      this.prisma.order.findMany({ where, include: ORDER_LIST_INCLUDE, orderBy: { createdAt: 'desc' }, ...pageArgs({ page: q.page, pageSize }) }),
       this.prisma.order.count({ where }),
     ]);
-    return { items, page: q.page, pageSize: q.pageSize, total };
+    return { items, page: q.page, pageSize, total };
   }
 
   // ───────────── Status changes ─────────────
