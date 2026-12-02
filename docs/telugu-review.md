@@ -225,3 +225,14 @@ Overflow watch (1.3×): order-detail footer buttons "{amount} ఆన్‌లై
 | helpFaqRefundA | …usually within 7–14 business days. | …సాధారణంగా 7–14 పని దినాల్లో. | "business days" phrasing |
 | deleteAccountEverywhere | You'll be signed out on every device. This can't be undone. | అన్ని ఫోన్‌లలో మీరు సైన్ అవుట్ అవుతారు. దీన్ని మళ్ళీ వెనక్కి తీసుకోలేం. | "device" rendered as ఫోన్ |
 | legalContentTerms | Terms of service | సర్వీస్ నిబంధనలు | Menu label for a policy that opens in English |
+
+## Delivery photo (G9, December 2026)
+
+| Key | English | Telugu | Note |
+|---|---|---|---|
+| deliveryPhotoHeadline | {count, plural, =1{Delivery photo} other{Delivery photos}} · {time} | {count, plural, =1{డెలివరీ ఫోటో} other{డెలివరీ ఫోటోలు}} · {time} | "Delivery" kept as a loan word, as in deliveryCodeTitle |
+| deliveryPhotoHint | Taken by the partner when they handed over your clothes. | మీ బట్టలు అప్పగించినప్పుడు పార్ట్‌నర్ తీసిన ఫోటో. | "handed over" as అప్పగించినప్పుడు |
+| deliveryPhotoLabel | Delivery photo {index} of {total} | {total}లో {index}వ డెలివరీ ఫోటో | Same shape as intakeReceiptPhotoLabel |
+
+The partner web app's new Telugu (Route tab, cash card, handover photo) is in `apps/partner/src/i18n/te.ts` under the
+`G9` comment and needs the same check.
