@@ -179,10 +179,16 @@ export class OrdersService implements OnModuleInit {
     @Optional() private readonly referrals?: ReferralsService,
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  onModuleInit(): void {
     setCarePhotoBaseUrl(this.env.STORAGE_PUBLIC_BASE_URL);
     if (!this.jobs) return;
     this.jobs.register<{ adjustmentId: string }>('adjustments-expire', (data) => this.expireAdjustment(data.adjustmentId));
+    this.jobs.whenReady('adjustments-expire recovery', () => this.requeueAdjustmentExpiry());
+  }
+
+  /** Boot recovery: every price request still waiting for the customer gets its expiry job (same id, so never twice). */
+  async requeueAdjustmentExpiry(): Promise<void> {
+    if (!this.jobs) return;
     const pending = await this.prisma.orderAdjustment.findMany({ where: { status: 'PENDING_CUSTOMER' }, select: { id: true, expiresAt: true } });
     for (const request of pending) await this.jobs.schedule('adjustments-expire', { adjustmentId: request.id }, { startAfter: request.expiresAt, jobId: request.id });
   }

@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 export type JobHandler<T> = (data: T) => Promise<void>;
 
 export interface ScheduleOptions {
@@ -17,6 +19,33 @@ export interface WorkerOptions {
 }
 
 export abstract class JobScheduler {
+  private readonly readyTasks: { name: string; task: () => Promise<void> }[] = [];
+  private ready = false;
+
   abstract register<T extends object>(queue: string, handler: JobHandler<T>, options?: WorkerOptions): void;
   abstract schedule<T extends object>(queue: string, data: T, options?: ScheduleOptions): Promise<void>;
+
+  /**
+   * Runs `task` once the scheduler can take jobs: for boot-time recovery that re-queues work. Calling `schedule` from
+   * `onModuleInit` is too early (the workers start in `onApplicationBootstrap`, and jobs sent before then are dropped).
+   * A task added after the scheduler is ready runs straight away. A failing task is logged and does not stop the others.
+   */
+  whenReady(name: string, task: () => Promise<void>): void {
+    if (this.ready) void this.runReadyTask({ name, task });
+    else this.readyTasks.push({ name, task });
+  }
+
+  /** Called by the implementation once `schedule` works (or, with jobs switched off, once it never will). */
+  protected async markReady(): Promise<void> {
+    this.ready = true;
+    for (const entry of this.readyTasks.splice(0)) await this.runReadyTask(entry);
+  }
+
+  private async runReadyTask({ name, task }: { name: string; task: () => Promise<void> }): Promise<void> {
+    try {
+      await task();
+    } catch (err) {
+      new Logger(JobScheduler.name).error(`Startup task ${name} failed: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
+    }
+  }
 }

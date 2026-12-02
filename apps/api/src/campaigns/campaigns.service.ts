@@ -78,7 +78,11 @@ export class CampaignsService implements OnModuleInit {
       where: { status: CampaignStatus.SENDING },
       data: { status: CampaignStatus.FAILED, error: 'Sending was interrupted by a restart. Check the counts before sending again.' },
     });
-    // Jobs with the same id are ignored, so re-queuing every scheduled campaign on boot cannot double-send.
+    this.jobs.whenReady('campaign send recovery', () => this.requeueScheduled());
+  }
+
+  /** Boot recovery, once jobs can be queued. Jobs with the same id are ignored, so re-queuing every scheduled campaign cannot double-send. */
+  async requeueScheduled(): Promise<void> {
     const scheduled = await this.prisma.campaign.findMany({ where: { status: CampaignStatus.SCHEDULED }, select: { id: true, scheduledAt: true } });
     for (const c of scheduled) await this.jobs.schedule<SendJob>(SEND_QUEUE, { campaignId: c.id }, { startAfter: c.scheduledAt, jobId: c.id });
   }

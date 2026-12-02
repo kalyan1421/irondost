@@ -4964,4 +4964,21 @@ describe('Laundry API (e2e)', () => {
       expect(after.collectedLast30DaysPaise).toBe(before.collectedLast30DaysPaise + 300);
     });
   });
+
+  describe('boot recovery', () => {
+    it('runs once the job scheduler is ready, so the jobs it re-queues are kept', async () => {
+      // Nest bootstrapped the app (and the in-memory scheduler) before the suite started.
+      expect(jobs.bootstrapped).toBe(true);
+      const customerId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id;
+      const campaign = await prisma.campaign.create({
+        data: { title: 'Boot recovery', body: 'Queued again after a restart', audience: 'ALL', status: 'SCHEDULED', scheduledAt: new Date(Date.now() + 3_600_000), createdById: customerId },
+      });
+      jobs.clear();
+      // A task added after the scheduler is ready runs straight away, as each service's recovery would after a restart.
+      app.get(JobScheduler).whenReady('test recovery', () => app.get(CampaignsService).requeueScheduled());
+      await waitFor(async () => jobs.has('campaigns-send', (d) => d.campaignId === campaign.id));
+      await prisma.campaign.delete({ where: { id: campaign.id } });
+      jobs.clear();
+    });
+  });
 });
