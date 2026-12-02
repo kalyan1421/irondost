@@ -1,5 +1,18 @@
 import { request } from "./client";
-import type { DeliverRequest, DriverOrder, DriverSummary, Me, Offer, PublicConfig, User } from "./types";
+import type {
+  CatalogCategory,
+  DeliverRequest,
+  DriverOrder,
+  DriverSummary,
+  ItemsQuote,
+  ItemsRequest,
+  Me,
+  Offer,
+  PhotoUpload,
+  PickupPhotosRequest,
+  PublicConfig,
+  User,
+} from "./types";
 
 /** Every API call the partner app makes. Paths are relative to /v1. */
 export const partnerApi = {
@@ -17,6 +30,18 @@ export const partnerApi = {
 
   tasks: (scope: "active" | "history") => request<DriverOrder[]>("GET", "/driver/tasks", { query: { scope } }),
   order: (id: string) => request<DriverOrder>("GET", `/driver/orders/${id}`),
+
+  /** One photo of the clothes at the door; attach the returned key with savePickupPhotos. */
+  uploadPickupPhoto: (file: Blob, filename = "photo.jpg") => {
+    const body = new FormData();
+    body.append("file", file, filename);
+    return request<PhotoUpload>("POST", "/driver/uploads/pickup-photos", { body });
+  },
+  savePickupPhotos: (id: string, body: PickupPhotosRequest) =>
+    request<DriverOrder>("PUT", `/driver/orders/${id}/pickup-photos`, { body }),
+  quoteItems: (id: string, body: ItemsRequest) => request<ItemsQuote>("POST", `/driver/orders/${id}/items/quote`, { body }),
+  updateItems: (id: string, body: ItemsRequest) => request<DriverOrder>("PUT", `/driver/orders/${id}/items`, { body }),
+  catalog: () => request<CatalogCategory[]>("GET", "/catalog"),
 
   pickedUp: (id: string) => request<DriverOrder>("POST", `/driver/orders/${id}/picked-up`),
   atWorkshop: (id: string) => request<DriverOrder>("POST", `/driver/orders/${id}/at-workshop`),
@@ -37,4 +62,6 @@ export const keys = {
   summary: (date: string) => ["summary", date] as const,
   me: ["me"] as const,
   config: ["config"] as const,
+  catalog: ["catalog"] as const,
+  quote: (id: string, revision: number | undefined, lines: string) => ["quote", id, revision, lines] as const,
 };

@@ -61,3 +61,36 @@ describe('reschedule fields', () => {
     }
   });
 });
+
+describe('intake photos by viewer', () => {
+  const date = new Date('2026-12-02T09:00:00Z');
+  const order = {
+    id: 'order',
+    status: 'PICKUP_ASSIGNED',
+    pickupDriverId: 'p1',
+    pickupDate: date,
+    deliveryDate: date,
+    pickupSlot: 'MORNING',
+    deliverySlot: 'EVENING',
+    items: [],
+    paidPaise: 0,
+    totalPaise: 5000,
+    intakeCount: 3,
+    intakeNote: 'torn pocket',
+    intakeAt: date,
+    intakePhotos: [{ key: 'intake/a.webp' }, { key: 'intake/b.webp' }],
+    intakeBy: { id: 'p1', name: 'Ravi' },
+  } as unknown as OrderWithRelations;
+
+  it('gives the pickup partner the photo keys to save again, but not who recorded it', () => {
+    const intake = toOrderDto(order, 'DRIVER', date, { driverId: 'p1' }).intake!;
+    expect(intake.photoKeys).toEqual(['intake/a.webp', 'intake/b.webp']);
+    expect(intake.photoUrls).toHaveLength(2);
+    expect(intake.recordedBy).toBeUndefined();
+  });
+
+  it('keeps the keys from the customer and shows staff everything', () => {
+    expect(toOrderDto(order, 'CUSTOMER', date).intake!.photoKeys).toBeUndefined();
+    expect(toOrderDto(order, 'ADMIN', date).intake).toMatchObject({ photoKeys: ['intake/a.webp', 'intake/b.webp'], recordedBy: { name: 'Ravi' } });
+  });
+});

@@ -20,6 +20,14 @@ export type ItemUnit = S["OrderItemDto"]["unit"];
 export type DriverOrder = S["OrderDto"];
 
 export type DeliverRequest = S["DeliverDto"];
+export type OrderAdjustment = S["OrderAdjustmentDto"];
+export type OrderIntake = S["OrderIntakeDto"];
+export type PickupPhotosRequest = S["PickupPhotosDto"];
+export type PhotoUpload = S["IntakePhotoUploadDto"];
+export type ItemsRequest = S["UpdateItemsDto"];
+export type ItemsQuote = S["ItemEditPreviewDto"];
+export type CatalogCategory = S["CatalogCategoryDto"];
+export type CatalogItem = S["CatalogItemDto"];
 export type DriverSummary = S["DriverSummaryDto"];
 export type DriverSummaryJob = S["DriverSummaryJobDto"];
 

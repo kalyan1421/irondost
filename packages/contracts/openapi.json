@@ -3280,6 +3280,52 @@
         ]
       }
     },
+    "/v1/driver/uploads/pickup-photos": {
+      "post": {
+        "operationId": "DriverUploadsController_uploadPickupPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake\nphotos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
     "/v1/me/uploads/images": {
       "post": {
         "operationId": "CustomerUploadsController_upload",
@@ -3828,6 +3874,52 @@
         ]
       }
     },
+    "/v1/driver/orders/{id}/items/quote": {
+      "post": {
+        "operationId": "DriverController_quoteItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEditPreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The total the changed items would make, without saving (the same rules as saving). For the live total while the\npartner edits at the door; requiresApproval says the customer must OK it.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
     "/v1/driver/orders/{id}/items": {
       "put": {
         "operationId": "DriverController_updateItems",
@@ -3868,7 +3960,53 @@
             "bearer": []
           }
         ],
-        "summary": "Correct the item count at the doorstep before confirming pickup.",
+        "summary": "Correct the items at the doorstep before confirming pickup. A lower or equal total applies at once; a higher one waits\nfor the customer's OK in the customer app (the order's PENDING_CUSTOMER adjustment) before Picked up is allowed.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
+    "/v1/driver/orders/{id}/pickup-photos": {
+      "put": {
+        "operationId": "DriverController_pickupPhotos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickupPhotosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos) and an optional note.\nOnly the order's pickup partner, only while it is PICKUP_ASSIGNED (else 409 PHOTOS_LOCKED). They are saved as the\norder's intake (count = the booked pieces), so the customer and staff see them. Saving again replaces them.",
         "tags": [
           "driver"
         ]
@@ -3904,6 +4042,7 @@
             "bearer": []
           }
         ],
+        "summary": "Needs at least one pickup photo (409 PICKUP_PHOTOS_REQUIRED) and no price request waiting (409 APPROVAL_PENDING).",
         "tags": [
           "driver"
         ]
@@ -8148,7 +8287,7 @@
             }
           },
           "photoKeys": {
-            "description": "Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again.",
+            "description": "Admin and partner views only: the storage keys of the photos, in the same order, to send back when saving again.",
             "type": "array",
             "items": {
               "type": "string"
@@ -9924,6 +10063,28 @@
           "deliveriesDone",
           "cashCollectedPaise",
           "jobs"
+        ]
+      },
+      "PickupPhotosDto": {
+        "type": "object",
+        "properties": {
+          "photoKeys": {
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "1 shirt has a torn pocket"
+          }
+        },
+        "required": [
+          "photoKeys"
         ]
       },
       "DeliverDto": {

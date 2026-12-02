@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaLine, directionsUrl, legAddress, legOf, legWindow, nextStep, quantitiesByUnit, splitSections } from "./jobs";
+import { areaLine, directionsUrl, legAddress, legOf, legWindow, nextStep, pendingRequest, pickupBlock, quantitiesByUnit, splitSections } from "./jobs";
 import { address, ME, order, OTHER } from "./test-fixtures";
 
 describe("nextStep", () => {
@@ -128,5 +128,39 @@ describe("quantitiesByUnit", () => {
       { unit: "PIECE", quantity: 5 },
       { unit: "KG", quantity: 2 },
     ]);
+  });
+});
+
+describe("pickupBlock", () => {
+  const intake = { count: 2, note: null, photoUrls: ["https://cdn.test/intake/a.webp"], photoKeys: ["intake/a.webp"], recordedAt: "2026-12-02T08:00:00.000Z" };
+  const request = (status: "PENDING_CUSTOMER" | "DECLINED") => ({
+    id: "adj",
+    status,
+    reason: "",
+    oldTotalPaise: 3000,
+    newTotalPaise: 4500,
+    subtotalPaise: 4500,
+    discountPaise: 0,
+    deliveryFeePaise: 0,
+    expressFeePaise: 0,
+    itemsBefore: [],
+    itemsAfter: [],
+    expiresAt: "2026-12-02T20:00:00.000Z",
+    decidedAt: null,
+    createdAt: "2026-12-02T08:00:00.000Z",
+  });
+
+  it("waits for a photo first, then the customer's OK, then unsaved item changes", () => {
+    expect(pickupBlock(order(), false)).toBe("photo");
+    expect(pickupBlock(order({ intake: { ...intake, photoUrls: [] } }), false)).toBe("photo");
+    expect(pickupBlock(order({ intake, adjustments: [request("PENDING_CUSTOMER")] }), false)).toBe("approval");
+    expect(pickupBlock(order({ intake, adjustments: [request("DECLINED")] }), true)).toBe("draft");
+    expect(pickupBlock(order({ intake, adjustments: [request("DECLINED")] }), false)).toBeNull();
+  });
+
+  it("finds only a request still waiting for the customer", () => {
+    expect(pendingRequest(order())).toBeNull();
+    expect(pendingRequest(order({ adjustments: [request("DECLINED")] }))).toBeNull();
+    expect(pendingRequest(order({ adjustments: [request("PENDING_CUSTOMER")] }))?.id).toBe("adj");
   });
 });
