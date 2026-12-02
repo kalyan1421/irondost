@@ -528,6 +528,10 @@ model Order {
   @@index([deliveryDriverId, status])
   @@index([createdAt(sort: Desc)])
   @@index([deliveredAt])
+  /// Deliveries due on a day (dashboard, partner and admin day lists).
+  @@index([deliveryDate])
+  /// Promo usage counts at quote and booking time.
+  @@index([promotionId])
   @@map("orders")
 }
 
@@ -546,6 +550,8 @@ model OrderItem {
   catalogItem CatalogItem? @relation(fields: [catalogItemId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
+  /// Catalogue item edits and deletes look up the order lines that used the item.
+  @@index([catalogItemId])
   @@map("order_items")
 }
 
@@ -610,6 +616,8 @@ model Payment {
   refunds     Refund[]
 
   @@index([orderId])
+  /// Money collected in a period (admin dashboard).
+  @@index([status, capturedAt])
   @@map("payments")
 }
 
@@ -659,6 +667,9 @@ model Notification {
   deliveries PushDelivery[]
 
   @@index([userId, createdAt(sort: Desc)])
+  // Also "notifications_user_id_unread_idx" ON (user_id) WHERE read_at IS NULL, for the unread badge count and "mark all
+  // read". Partial indexes are a Prisma preview feature, and turning it on would make Prisma drop the other hand-written
+  // partial indexes, so it lives in raw SQL (migration 20261205090000_perf_indexes), like those.
   @@map("notifications")
 }
 
