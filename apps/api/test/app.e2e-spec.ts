@@ -231,6 +231,11 @@ describe('Laundry API (e2e)', () => {
   });
 
   describe('customer ordering', () => {
+    it('saves the name when the app also sends "phone": null (the generated client writes every field)', async () => {
+      const res = await http.patch('/v1/me').set(bearer(PHONES.customer)).send({ name: 'Priya', email: null, phone: null }).expect(200);
+      expect(res.body.name).toBe('Priya');
+    });
+
     it('completes the profile and saves an address', async () => {
       await http.patch('/v1/me').set(bearer(PHONES.customer)).send({ name: 'Priya' }).expect(200);
       const res = await http
@@ -4364,8 +4369,11 @@ describe('Laundry API (e2e)', () => {
         const done = await staffStatus(orderA.id, { status: 'DELIVERED', reason, collectedCash: true }).expect(200);
         expect(done.body).toMatchObject({ status: 'DELIVERED', deliveredWithoutCodeReason: reason, paymentStatus: 'PAID' });
         expect((await staffView(orderA.id)).events.at(-1)).toMatchObject({ toStatus: 'DELIVERED', actorRole: 'ADMIN', note: `Delivered without code: ${reason}` });
-        await waitFor(async () => (await prisma.auditLog.count({ where: { action: 'order.status_changed', entityId: orderA.id } })) > 0);
-        const log = await prisma.auditLog.findFirstOrThrow({ where: { action: 'order.status_changed', entityId: orderA.id }, orderBy: { createdAt: 'desc' } });
+        // The audit entry is written by its own listener, and earlier status changes of this order are logged too: wait
+        // for the DELIVERED entry itself, not just any entry.
+        const delivered = { action: 'order.status_changed', entityId: orderA.id, data: { path: ['to'], equals: 'DELIVERED' } };
+        await waitFor(async () => (await prisma.auditLog.count({ where: delivered })) > 0);
+        const log = await prisma.auditLog.findFirstOrThrow({ where: delivered, orderBy: { createdAt: 'desc' } });
         expect(log.data).toMatchObject({ to: 'DELIVERED', deliveredWithoutCode: true, reason });
         // Delivered: the customer no longer sees the code.
         expect((await http.get(`/v1/orders/${orderA.id}`).set(shopper.auth).expect(200)).body.deliveryCode).toBeNull();

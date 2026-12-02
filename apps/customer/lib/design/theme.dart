@@ -8,10 +8,13 @@ export 'tokens.g.dart';
 /// Resolves the locally bundled font families; tests may supply their own resolver.
 typedef FontResolver = TextStyle Function(String family, TextStyle style);
 
+/// Fallback font for Telugu letters, since the app's Latin fonts (Figtree, Junction, Geist Mono) have none.
+const teluguFontFamily = 'Noto Sans Telugu'; // l10n-ignore: font name
+
 TextStyle plainFont(String family, TextStyle style) => style.copyWith(
   fontFamily: family,
-  // Junction headings use Figtree for ₹ and other unsupported glyphs.
-  fontFamilyFallback: const ['Figtree'], // l10n-ignore: font name
+  // Junction headings use Figtree for ₹ and other unsupported glyphs; Telugu letters fall back to Noto Sans Telugu.
+  fontFamilyFallback: const ['Figtree', teluguFontFamily], // l10n-ignore: font name
 );
 
 /// The design system's named text styles, coloured for the current theme. Read with `context.text`.

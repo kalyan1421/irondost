@@ -6267,6 +6267,7 @@
           },
           "phone": {
             "type": "string",
+            "nullable": true,
             "example": "9876543210",
             "description": "Customers only, and only while they have no sign-in number. Any common Indian format; stored as +91XXXXXXXXXX without an SMS code."
           }

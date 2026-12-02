@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/core/text_wrap.dart';
 import 'package:irondost_customer/data/api_client.dart';
+import 'package:irondost_customer/design/widgets/item_photo.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/basket/basket_screen.dart';
 import 'package:irondost_customer/features/basket/quote.dart';
@@ -293,5 +294,43 @@ void main() {
       expect(find.text('Apply a promo code'), findsOneWidget);
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Choose pickup time')).onPressed, isNotNull);
     });
+  });
+
+  testWidgets('a line shows the item photo from the price list, and the drawing when there is none', (tester) async {
+    final shirt = testItem('shirt', 'Shirt / T-shirt', 1500);
+    final photographed = CatalogItemDto(
+      id: shirt.id,
+      categoryId: shirt.categoryId,
+      name: shirt.name,
+      description: null,
+      unit: shirt.unit,
+      pricePaise: shirt.pricePaise,
+      offerPricePaise: null,
+      effectivePricePaise: shirt.effectivePricePaise,
+      imageUrl: 'https://example.test/shirt.webp',
+      sortOrder: 0,
+      isActive: true,
+    );
+    final catalog = [
+      testCategory('ironing', 'Ironing', [photographed, testItem('saree', 'Saree', 5000, sortOrder: 1)]),
+    ];
+    await tester.pumpWidget(
+      themed(
+        const BasketScreen(),
+        overrides: await basketOverrides(
+          saved: {'basket.v1': '{"lines":{"shirt":2,"saree":1},"promoCode":null}'},
+          catalog: catalog,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final photos = tester.widgetList<ItemPhoto>(find.byType(ItemPhoto)).toList();
+    expect(photos.map((p) => p.name), ['Shirt / T-shirt', 'Saree']);
+    expect(photos.first.url, 'https://example.test/shirt.webp');
+    expect(photos.last.url, isNull);
+    // Let the photo's failed network load (tests have no network) finish before the test ends.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }
