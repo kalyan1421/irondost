@@ -17,6 +17,8 @@ Services in order: Wash & Fold (`wash-and-fold`), Dry Cleaning (`dry-cleaning`),
 
 ## Changes required
 
+> **Resume note (2 Dec, 19:15):** an earlier run stopped on a quota error after step 1. `lib/design/widgets/item_photo.dart` exists and `item_row.dart` already uses it. Check that step 1 matches the brief, fix it if not, then do steps 2–5.
+
 ### 1. One shared item photo widget (new `lib/design/widgets/item_photo.dart`)
 Move `_Thumb` out of `lib/features/catalogue/item_row.dart` into a public `ItemPhoto` widget:
 - `const ItemPhoto({required String name, String? url, double size = IdSize.thumb})`.
