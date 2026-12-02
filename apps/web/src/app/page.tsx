@@ -5,7 +5,7 @@ import { GuideCards } from "@/components/guide-cards";
 import { Journey } from "@/components/journey/journey";
 import { StoreButtons } from "@/components/store-buttons";
 import { areaServed, localities } from "@/lib/areas";
-import { priceList } from "@/lib/prices";
+import { priceCategory } from "@/lib/prices";
 import { site } from "@/lib/site";
 
 const title = "Dry Cleaning and Wash & Fold Pickup in LB Nagar, Hyderabad";
@@ -27,8 +27,8 @@ const steps = [
 ];
 
 const from = (slug: string) => {
-  const prices = priceList.find((c) => c.slug === slug)?.items.map((i) => i.offer ?? i.price) ?? [];
-  return prices.length ? `from ₹${Math.min(...prices)}` : "";
+  const prices = priceCategory(slug).items.map((i) => i.offer ?? i.price);
+  return `from ₹${Math.min(...prices)}`;
 };
 
 /** Dry cleaning and Wash & Fold lead (owner, 30 November 2026): they are the two featured cards. */

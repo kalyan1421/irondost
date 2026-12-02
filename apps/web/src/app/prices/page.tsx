@@ -2,17 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StoreButtons } from "@/components/store-buttons";
 import { formatDate } from "@/lib/posts";
-import { priceList, pricesUpdated, type PriceItem } from "@/lib/prices";
+import { currentPrice as now, priceItem, priceList, pricesUpdated } from "@/lib/prices";
 import { site } from "@/lib/site";
 
-const find = (category: string, name: string) =>
-  priceList.find((c) => c.slug === category)?.items.find((i) => i.name.toLowerCase().startsWith(name.toLowerCase()));
-const now = (i?: PriceItem) => (i ? (i.offer ?? i.price) : undefined);
-
-const shirt = find("ironing", "shirt");
-const saree = find("ironing", "saree");
-const washShirt = find("wash-and-iron", "shirt");
-const suit = find("dry-cleaning", "suit (2");
+// Each throws at build time if the rate card no longer has the item, so the page never quotes a missing price.
+const shirt = priceItem("ironing", "shirt");
+const saree = priceItem("ironing", "saree");
+const washShirt = priceItem("wash-and-iron", "shirt");
+const suit = priceItem("dry-cleaning", "suit (2");
 
 export const metadata: Metadata = {
   title: "Laundry and ironing prices in LB Nagar, Hyderabad",
@@ -58,9 +55,9 @@ export default function PricesPage() {
         Updated <time dateTime={pricesUpdated}>{formatDate(pricesUpdated)}</time> · Per piece · Around LB Nagar, Hyderabad
       </p>
       <p className="mt-6 text-xl leading-relaxed">
-        Laundry, washed and ironed, costs {rupees(now(washShirt) ?? 0)} a shirt. Shirt ironing alone is {rupees(now(shirt) ?? 0)} a piece
-        {shirt?.offer ? ` on the current offer (${rupees(shirt.price)} regular)` : ""}, saree ironing {rupees(now(saree) ?? 0)}, and suit dry
-        cleaning {rupees(now(suit) ?? 0)}. You see every price and the total in the app
+        Laundry, washed and ironed, costs {rupees(now(washShirt))} a shirt. Shirt ironing alone is {rupees(now(shirt))} a piece
+        {shirt.offer ? ` on the current offer (${rupees(shirt.price)} regular)` : ""}, saree ironing {rupees(now(saree))}, and suit dry
+        cleaning {rupees(now(suit))}. You see every price and the total in the app
         before you confirm. Pickup and drop is free on orders of ₹200 or more; below ₹200 there is a ₹30 pickup charge.
       </p>
 
