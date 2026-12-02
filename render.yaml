@@ -75,6 +75,17 @@ services:
       # Supabase dashboard → Project Settings → API Keys → the secret key (service_role). Server-side only.
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      # New-order emails to the team, sent through Resend (resend.com). Both are needed; without them no order email is
+      # sent. The sender's domain must be verified in Resend first. Recipients, the subject and on/off are in admin
+      # Settings → Order emails.
+      - key: RESEND_API_KEY
+        sync: false
+      # Sender, e.g. IronDost Orders <orders@your-verified-domain>.
+      - key: ORDER_EMAIL_FROM
+        sync: false
+      # The admin console, so the order email can link to the order.
+      - key: ADMIN_APP_URL
+        value: https://admin.irondost.in
 
   # Admin console: a Next.js app that talks only to the API. The NEXT_PUBLIC_* values are compiled into the browser
   # bundle, so they are public by design: the API address and the Firebase *web* config (not a secret; the real
