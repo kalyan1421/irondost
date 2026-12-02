@@ -88,9 +88,9 @@ Future<void> resetAppData() async {
   await const FlutterSecureStorage().deleteAll();
 }
 
-/// Set `G6_NULL_PHONE_WORKAROUND=false` in the env file to see the API bug the workaround hides (flow 1 then fails at
-/// the name step with "We couldn't save that").
-const dropNullPhoneWorkaround = bool.fromEnvironment('G6_NULL_PHONE_WORKAROUND', defaultValue: true);
+/// Off by default since the API fix (#26, 2 Dec 2026): flow 1 now sends the real `"phone": null` and guards against the
+/// 500 coming back. Set `G6_NULL_PHONE_WORKAROUND=true` only to test against an API older than #26.
+const dropNullPhoneWorkaround = bool.fromEnvironment('G6_NULL_PHONE_WORKAROUND', defaultValue: false);
 
 /// Leaves a null `phone` out of PATCH /v1/me, which is what the API's `@IsOptional() phone?: string` expects.
 class _DropNullPhone extends Interceptor {

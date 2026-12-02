@@ -262,9 +262,8 @@ clock) and leaves that customer and a cancelled order in the local database. Nev
 Flow 1 starts from a clean slate: it clears the app's saved settings and sign-in on the device (the iOS keychain
 survives reinstalling, so the app would otherwise still be signed in, in its last language).
 
-The flows carry one temporary workaround for an API bug (PATCH /v1/me answers 500 to `"phone": null`, which the
-name step sends): see `docs/gemini-tasks/G6-device-tests-notes.md`. Add `"G6_NULL_PHONE_WORKAROUND": "false"` to the
-env file to run without it.
+Flow 1 sends the name step's real `"phone": null`, so it fails if the API bug fixed in #26 (PATCH /v1/me answered 500)
+ever comes back. Against an API older than #26, add `"G6_NULL_PHONE_WORKAROUND": "true"` to the env file.
 
 The phone's location is the one thing replaced: the flows answer "where am I" with the hub, because the system
 location prompt is native UI a Flutter test cannot tap. A failed step says what it waited for and lists the text that
