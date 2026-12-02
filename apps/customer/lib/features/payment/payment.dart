@@ -68,9 +68,13 @@ class PaymentState {
 
 /// How long to wait for the server to confirm a payment Razorpay says was made.
 class PaymentPolling {
-  const PaymentPolling({this.attempts = 8, this.every = const Duration(seconds: 3)});
+  const PaymentPolling({this.attempts = 8, this.every = const Duration(seconds: 3), this.limit = const Duration(seconds: 45)});
   final int attempts;
   final Duration every;
+
+  /// The most the customer waits on the confirming spinner (Back is blocked there), verify and every try together.
+  /// After it the screen says "still confirming" with Check again, and the customer can leave.
+  final Duration limit;
 }
 
 final paymentPollingProvider = Provider<PaymentPolling>((ref) => const PaymentPolling());
@@ -181,29 +185,41 @@ class PaymentController extends Notifier<PaymentState> {
 
   Future<void> _verify(CheckoutPaid paid) async {
     state = const PaymentState(phase: PaymentPhase.confirming);
+    final clock = Stopwatch()..start();
     try {
-      await _payments.verify(razorpayOrderId: paid.orderId, razorpayPaymentId: paid.paymentId, razorpaySignature: paid.signature);
+      await _payments
+          .verify(razorpayOrderId: paid.orderId, razorpayPaymentId: paid.paymentId, razorpaySignature: paid.signature)
+          .timeout(ref.read(paymentPollingProvider).limit);
     } catch (error) {
       if (ApiFailure.from(error).code == 'INVALID_SIGNATURE') {
         _fail(PaymentFailure.other);
         return;
       }
       // No answer (offline, timeout, 5xx): the money may have moved, so ask again instead of failing.
-      await _settle();
+      await _settle(clock: clock);
       return;
     }
-    await _settle(attempts: 1);
+    await _settle(attempts: 1, clock: clock);
   }
 
-  /// Asks the server until it reports the order paid, for [attempts] tries.
-  Future<void> _settle({int? attempts}) async {
+  /// Asks the server until it reports the order paid, for [attempts] tries and at most [PaymentPolling.limit]
+  /// since [clock] started (now, when not given).
+  Future<void> _settle({int? attempts, Stopwatch? clock}) async {
     state = const PaymentState(phase: PaymentPhase.confirming);
     final polling = ref.read(paymentPollingProvider);
+    final watch = clock ?? (Stopwatch()..start());
+    Duration left() => polling.limit - watch.elapsed;
     final tries = attempts ?? polling.attempts;
-    for (var i = 0; i < tries; i++) {
-      if (i > 0) await Future<void>.delayed(polling.every);
+    OrderDto? seen;
+    for (var i = 0; i < tries && left() > Duration.zero; i++) {
+      if (i > 0) {
+        final pause = left() < polling.every ? left() : polling.every;
+        await Future<void>.delayed(pause);
+        if (left() <= Duration.zero) break;
+      }
       try {
-        final order = await _orders.get(orderId);
+        final order = await _orders.get(orderId).timeout(left());
+        seen = order;
         if (order.paymentStatus == PaymentStatus.paid || order.amountDuePaise <= 0) {
           _paid(order);
           return;
@@ -212,7 +228,7 @@ class PaymentController extends Notifier<PaymentState> {
         // Try again after the pause.
       }
     }
-    state = const PaymentState(phase: PaymentPhase.unconfirmed);
+    state = PaymentState(phase: PaymentPhase.unconfirmed, order: seen);
   }
 
   void _paid(OrderDto order) {

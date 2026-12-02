@@ -695,10 +695,14 @@ class FakeOrderRepository implements OrderRepository {
 
   int getCount = 0;
 
+  /// While set, [get] waits for it: a server that never answers.
+  Completer<void>? getHold;
+
   @override
   Future<OrderDto> get(String id) async {
     getCount++;
     getHook?.call();
+    if (getHold != null) await getHold!.future;
     if (getFailure != null) throw getFailure!;
     return orders[id] ?? testOrder(id: id);
   }
@@ -809,6 +813,9 @@ class FakePaymentRepository implements PaymentRepository {
   final startFailures = <Object>[];
   Object? verifyFailure;
 
+  /// While set, [verify] waits for it: a server that never answers.
+  Completer<void>? verifyHold;
+
   @override
   Future<CheckoutParamsDto> start(String orderId) async {
     started.add(orderId);
@@ -827,6 +834,7 @@ class FakePaymentRepository implements PaymentRepository {
   @override
   Future<PaymentStatusDto> verify({required String razorpayOrderId, required String razorpayPaymentId, required String razorpaySignature}) async {
     verified.add((orderId: razorpayOrderId, paymentId: razorpayPaymentId, signature: razorpaySignature));
+    if (verifyHold != null) await verifyHold!.future;
     if (verifyFailure != null) throw verifyFailure!;
     markPaid(razorpayOrderId.replaceFirst('order_', ''));
     return const PaymentStatusDto(paymentStatus: 'PAID');
