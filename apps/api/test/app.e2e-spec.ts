@@ -516,7 +516,7 @@ describe('Laundry API (e2e)', () => {
       expect(due.body).toMatchObject({ code: 'PAYMENT_DUE', details: { amountDuePaise: 10350 } });
       // A photo of the handover is required too; nothing is recorded without it.
       const noPhoto = await http.post(`/v1/driver/orders/${order1Id}/delivered`).set(bearer(PHONES.driver2)).send({ code, collectedCash: true }).expect(400);
-      expect(noPhoto.body).toMatchObject({ code: 'DELIVERY_PHOTO_REQUIRED', message: 'Take a photo of the handover' });
+      expect(noPhoto.body).toMatchObject({ code: 'DELIVERY_PHOTO_REQUIRED', message: 'Take a photo of the handover. No photo step? Close and reopen the partner app to update it.' });
       expect(await prisma.payment.count({ where: { orderId: order1Id, provider: 'CASH' } })).toBe(0);
 
       const photo = await handoverPhoto(driver2Id);
@@ -4975,7 +4975,7 @@ describe('Laundry API (e2e)', () => {
       it('needs a photo before Picked up, records it as the intake, and closes photos once picked up', async () => {
         const order = await assignedToP3(2);
         expect((await pickUp(order.id).expect(409)).body.code).toBe('PICKUP_PHOTOS_REQUIRED');
-        expect((await pickUp(order.id).expect(409)).body.message).toBe('Add at least one photo of the clothes before marking picked up');
+        expect((await pickUp(order.id).expect(409)).body.message).toBe('Add at least one photo of the clothes before marking picked up. No photo step? Close and reopen the partner app to update it.');
 
         const first = (await upload(bearer(P3)).expect(201)).body;
         const second = (await upload(bearer(P3)).expect(201)).body;

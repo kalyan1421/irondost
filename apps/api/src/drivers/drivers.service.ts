@@ -116,7 +116,7 @@ export class DriversService {
       note,
       inTx: async (tx) => {
         if ((await tx.orderIntakePhoto.count({ where: { orderId } })) === 0) {
-          throw AppError.conflict('PICKUP_PHOTOS_REQUIRED', 'Add at least one photo of the clothes before marking picked up');
+          throw AppError.conflict('PICKUP_PHOTOS_REQUIRED', 'Add at least one photo of the clothes before marking picked up. No photo step? Close and reopen the partner app to update it.');
         }
       },
     });
@@ -211,7 +211,7 @@ export class DriversService {
         if (before.deliveryCode !== null && before.deliveryCode !== code) {
           throw AppError.unprocessable('DELIVERY_CODE_WRONG', 'That code is not right.', { attemptsLeft: attemptsLeft(before.deliveryCodeAttempts) });
         }
-        if (keys.length === 0) throw AppError.badRequest('DELIVERY_PHOTO_REQUIRED', 'Take a photo of the handover');
+        if (keys.length === 0) throw AppError.badRequest('DELIVERY_PHOTO_REQUIRED', 'Take a photo of the handover. No photo step? Close and reopen the partner app to update it.');
         // The partner's own fresh uploads, not on any order. Claimed with orderId still null, so two deliveries cannot share one.
         const uploads = await tx.orderDeliveryPhoto.findMany({
           where: { key: { in: keys } },
