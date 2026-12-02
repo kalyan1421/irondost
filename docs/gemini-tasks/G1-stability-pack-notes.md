@@ -103,3 +103,28 @@
 - `apps/customer/test/features/payment_screen_test.dart`
 - `apps/customer/test/features/account_test.dart`
 - `docs/gemini-tasks/G1-stability-pack-notes.md`
+
+---
+
+## Review fixes 3a
+
+1. **Keep `due` through a resume (`pending_payment.dart`, `payment.dart`, `payment_screen.dart`):**
+   - Updated `PendingPaymentStore.save(orderId, {required customerId, bool due = false, now})` to persist `"due": due`, and `PendingPaymentStore.read(...)` to return `({String orderId, bool due})?` (defaulting a missing `due` key to `false` and clearing invalid non-boolean `due` entries).
+   - Added `{bool due = false}` to `PaymentController.start({bool due = false})` and saved `due` with the pending marker before opening Razorpay Checkout.
+   - Updated `PaymentScreen` to pass `due: widget.due` on both initial `start(...)` and `onRetry` (`Try again`).
+   - Updated `ResumePendingPayment` to push `Routes.pay(pending.orderId, due: pending.due, resume: true)` so a resumed due-payment finishes at the receipt (`Routes.paid`) rather than the new-order confirmation.
+2. **Stop reopening the pay screen on every launch (`payment.dart`):**
+   - Cleared the pending-payment marker in `PaymentController.resume()` once `_settle(attempts: 3)` completes regardless of whether it settled as `paid` or `unconfirmed`, while keeping the marker set after a first `unconfirmed` in the normal `start()` flow so an OS kill during confirmation still gets one recheck on the next launch.
+3. **Tests (`payment_test.dart`, `payment_screen_test.dart`):**
+   - Updated `PendingPaymentStore.read` assertions for `({String orderId, bool due})`, covered `due: true` and missing `due` defaulting to `false`, added a test verifying `resume()` clears the marker after ending `unconfirmed`, and tested `ResumePendingPayment` + `PaymentScreen` preserving `due=1` through to the receipt screen.
+4. **Release doc (`docs/customer-app-release.md`):**
+   - Rewrote the section 6 intro sentences around line 120 to state that IronDost has no advertising SDK and uses Firebase for phone sign-in, push notifications, Firebase Analytics (usage events), and Firebase Crashlytics (crash and diagnostic data, not linked to the user, with no user ID set), leaving the privacy table unchanged.
+
+### Files changed in Review fixes 3a
+- `apps/customer/lib/features/payment/pending_payment.dart`
+- `apps/customer/lib/features/payment/payment.dart`
+- `apps/customer/lib/features/payment/payment_screen.dart`
+- `apps/customer/test/features/payment_test.dart`
+- `apps/customer/test/features/payment_screen_test.dart`
+- `docs/customer-app-release.md`
+- `docs/gemini-tasks/G1-stability-pack-notes.md`

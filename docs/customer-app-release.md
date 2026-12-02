@@ -117,8 +117,9 @@ Check that "Available in Hyderabad" is still true when you submit (service area 
 
 ## 6. Privacy answers (draft, please review)
 
-IronDost has no analytics, advertising or crash-reporting SDK in the app as far as I built it. Firebase is used only for phone sign-in and
-push notifications. Payments are handled by Razorpay's checkout, so card and UPI details never reach IronDost.
+IronDost has no advertising SDK. It uses Firebase for phone sign-in, push notifications, Firebase Analytics (usage events) and Firebase
+Crashlytics (crash and diagnostic data, not linked to the user, with no user ID set). Payments are handled by Razorpay's checkout, so card
+and UPI details never reach IronDost.
 
 | Data | Collected | Linked to the user | Purpose | Shared |
 |---|---|---|---|---|

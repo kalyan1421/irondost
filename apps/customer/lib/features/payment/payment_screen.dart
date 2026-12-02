@@ -52,7 +52,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final notifier = ref.read(paymentProvider(widget.orderId).notifier);
-      unawaited(widget.resume ? notifier.resume() : notifier.start());
+      unawaited(widget.resume ? notifier.resume() : notifier.start(due: widget.due));
     });
   }
 
@@ -102,7 +102,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               failure: payment.failure ?? PaymentFailure.other,
               order: order,
               due: widget.due,
-              onRetry: controller.start,
+              onRetry: () => controller.start(due: widget.due),
               onCash: () => _cash(controller),
             ),
             PaymentPhase.unconfirmed => _Unconfirmed(

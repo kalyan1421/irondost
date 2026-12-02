@@ -91,22 +91,24 @@ class PaymentController extends Notifier<PaymentState> {
   PaymentState build() => const PaymentState();
 
   /// Opens the payment. Does nothing while one is already under way.
-  Future<void> start() async {
+  Future<void> start({bool due = false}) async {
     if (_starting) return;
     _starting = true;
     try {
-      await _run();
+      await _run(due: due);
     } finally {
       _starting = false;
     }
   }
 
   /// Checks with the server after the phone closed the app while the customer was in a UPI or wallet app.
+  /// Clears the marker once done so later launches do not keep reopening this screen.
   Future<void> resume() async {
     if (_starting) return;
     _starting = true;
     try {
       await _settle(attempts: 3);
+      ref.read(pendingPaymentStoreProvider).clear();
     } finally {
       _starting = false;
     }
@@ -119,7 +121,7 @@ class PaymentController extends Notifier<PaymentState> {
     state = PaymentState(phase: PaymentPhase.failed, failure: failure, message: message);
   }
 
-  Future<void> _run() async {
+  Future<void> _run({required bool due}) async {
     state = const PaymentState();
 
     final CheckoutParamsDto params;
@@ -144,7 +146,7 @@ class PaymentController extends Notifier<PaymentState> {
     state = const PaymentState(phase: PaymentPhase.inCheckout);
     final customerId = signedInCustomerId(ref);
     if (customerId != null) {
-      ref.read(pendingPaymentStoreProvider).save(orderId, customerId: customerId);
+      ref.read(pendingPaymentStoreProvider).save(orderId, customerId: customerId, due: due);
     }
     final result = await ref.read(razorpayCheckoutProvider).open(params);
     switch (result) {

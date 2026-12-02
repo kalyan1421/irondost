@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irondost_customer/core/slots.dart';
@@ -13,6 +14,7 @@ import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
 import 'package:irondost_customer/features/payment/payment_receipt_screen.dart';
 import 'package:irondost_customer/features/payment/payment_screen.dart';
+import 'package:irondost_customer/features/payment/pending_payment.dart';
 import 'package:irondost_customer/features/payment/razorpay_checkout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -291,6 +293,56 @@ void main() {
       expect(find.text('ORDER PAGE'), findsOneWidget);
       expect(find.textContaining("You'll pay in cash when your clothes are delivered"), findsOneWidget);
     });
+
+    testWidgets('saves due with the pending marker, and resuming a paid due order ends on the receipt', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390 * 3, 844 * 3)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final order = testOrder(status: OrderStatus.processing, method: PaymentMethod.cod, totalPaise: 18000);
+      final orders = FakeOrderRepository()..orders[order.id] = order;
+      final payments = FakePaymentRepository(orders);
+      final hold = Completer<void>();
+      final razorpay = FakeRazorpayCheckout([const CheckoutCancelled()])..hold = hold;
+      final router = testRouter(
+        {
+          '/base': () => const Scaffold(body: Text('ORDER PAGE')),
+          Routes.orderPay: () => const _DuePay(),
+          Routes.orderPaid: () => const _Receipt(),
+          Routes.orderConfirmed: () => const Text('CONFIRMED PAGE'),
+          Routes.home: () => const Text('HOME PAGE'),
+        },
+        initial: '/base',
+      );
+      await tester.pumpWidget(
+        themedRouter(router, overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          sessionProvider.overrideWith(SignedInSession.new),
+          orderRepositoryProvider.overrideWithValue(orders),
+          paymentRepositoryProvider.overrideWithValue(payments),
+          razorpayCheckoutProvider.overrideWithValue(razorpay),
+          paymentPollingProvider.overrideWithValue(instantPolling),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await ProviderScope.containerOf(tester.element(find.text('ORDER PAGE'))).read(sessionProvider.future);
+      unawaited(router.push(Routes.pay(order.id, due: true), extra: order));
+      await tester.pump();
+      await tester.pump();
+      expect(PendingPaymentStore(prefs).read(customerId: 'u1'), (orderId: order.id, due: true));
+
+      hold.complete();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Back to order'));
+      await tester.pumpAndSettle();
+
+      payments.markPaid(order.id);
+      unawaited(router.push(Routes.pay(order.id, due: true, resume: true)));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.paid(order.id));
+      expect(find.text('₹180 paid'), findsOneWidget);
+      expect(find.text('CONFIRMED PAGE'), findsNothing);
+    });
   });
 }
 
@@ -313,7 +365,12 @@ class _DuePay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = GoRouterState.of(context);
-    return PaymentScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?, due: state.uri.queryParameters['due'] == '1');
+    return PaymentScreen(
+      orderId: state.pathParameters['id']!,
+      initial: state.extra as OrderDto?,
+      due: state.uri.queryParameters['due'] == '1',
+      resume: state.uri.queryParameters['resume'] == '1',
+    );
   }
 }
 

@@ -31,16 +31,17 @@ class PendingPaymentStore {
 
   final SharedPreferences _prefs;
 
-  void save(String orderId, {required String customerId, DateTime? now}) {
+  void save(String orderId, {required String customerId, bool due = false, DateTime? now}) {
     final encoded = jsonEncode({
       'orderId': orderId,
       'customerId': customerId,
+      'due': due,
       'at': (now ?? DateTime.now()).millisecondsSinceEpoch,
     });
     unawaited(_prefs.setString(_key, encoded));
   }
 
-  String? read({required String customerId, DateTime? now}) {
+  ({String orderId, bool due})? read({required String customerId, DateTime? now}) {
     final raw = _prefs.getString(_key);
     if (raw == null) return null;
     try {
@@ -52,12 +53,14 @@ class PendingPaymentStore {
       final map = decoded.cast<String, Object?>();
       final orderId = map['orderId'];
       final storedCustomer = map['customerId'];
+      final due = map['due'];
       final at = map['at'];
       if (orderId is! String ||
           orderId.isEmpty ||
           storedCustomer is! String ||
           storedCustomer.isEmpty ||
           storedCustomer != customerId ||
+          due is! bool? ||
           at is! int) {
         clear();
         return null;
@@ -67,7 +70,7 @@ class PendingPaymentStore {
         clear();
         return null;
       }
-      return orderId;
+      return (orderId: orderId, due: due ?? false);
     } on Object {
       clear();
       return null;
@@ -104,9 +107,9 @@ class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
       final customerId = _customerId(ref);
       if (customerId == null) return;
       _checked = true;
-      final orderId = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
-      if (orderId != null) {
-        unawaited(context.push(Routes.pay(orderId, resume: true)));
+      final pending = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
+      if (pending != null) {
+        unawaited(context.push(Routes.pay(pending.orderId, due: pending.due, resume: true)));
       }
     });
   }
