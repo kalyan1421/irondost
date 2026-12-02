@@ -30,15 +30,39 @@ void main() {
     test('the website paths the app opens', () {
       expect(app('https://irondost.in/get?src=ig&c=diwali'), const AppLink(Routes.home, src: 'ig', campaign: 'diwali'));
       expect(app('https://www.irondost.in/offers')!.route, Routes.offers);
-      expect(app('https://irondost.in/o/ord_123')!.route, Routes.order('ord_123'));
+      expect(app('https://irondost.in/o/ID001046')!.route, Routes.order('ID001046'));
       expect(app('https://irondost.in/r/ravi50'), const AppLink(Routes.home, referralCode: 'ravi50'));
+    });
+
+    test('an id that does not look like the API\'s opens the list instead of an odd path', () {
+      expect(app('/orders/..%2Fadmin')!.route, Routes.orders);
+      expect(app('/orders/o 1')!.route, Routes.orders);
+      expect(app('https://irondost.in/o/abc')!.route, Routes.orders);
+      expect(app('/reports/not-an-id')!.route, Routes.issues);
+      expect(app('/reports/6f1c2a40-0000-4000-8000-000000000011')!.route, Routes.issue('6f1c2a40-0000-4000-8000-000000000011'));
+    });
+
+    test('an own-site page with no screen opens in the browser over https', () {
+      expect(resolveLink('http://irondost.in/blog/ironing-tips'), WebLink(Uri.parse('https://irondost.in/blog/ironing-tips')));
+      expect(resolveLink('https://irondost.in/blog/ironing-tips'), WebLink(Uri.parse('https://irondost.in/blog/ironing-tips')));
+    });
+
+    test('route builders keep an id to one path segment', () {
+      expect(Routes.order('a/b?c=1'), '/order/a%2Fb%3Fc%3D1');
+      expect(Routes.issue('x/y'), '/reports/x%2Fy');
+      expect(Routes.pay('a/b', due: true), '/order/a%2Fb/pay?due=1');
+      expect(Routes.isEntityId('6F1C2A40-0000-4000-8000-000000000001'), isTrue);
+      expect(Routes.isEntityId('ID001046'), isTrue);
+      expect(Routes.isEntityId('o-1'), isFalse);
+      expect(Routes.isEntityId(''), isFalse);
+      expect(Routes.isEntityId(null), isFalse);
     });
 
     test('in-app paths a campaign can point at', () {
       expect(app('/offers')!.route, Routes.offers);
-      expect(app('/orders/o-9')!.route, Routes.order('o-9'));
-      expect(app('/orders/o-9?rate=1')!.route, '${Routes.order('o-9')}?rate=1');
-      expect(app('https://irondost.in/o/o-9?rate=1')!.route, '${Routes.order('o-9')}?rate=1');
+      expect(app('/orders/6f1c2a40-0000-4000-8000-000000000009')!.route, Routes.order('6f1c2a40-0000-4000-8000-000000000009'));
+      expect(app('/orders/6f1c2a40-0000-4000-8000-000000000009?rate=1')!.route, '${Routes.order('6f1c2a40-0000-4000-8000-000000000009')}?rate=1');
+      expect(app('https://irondost.in/o/6f1c2a40-0000-4000-8000-000000000009?rate=1')!.route, '${Routes.order('6f1c2a40-0000-4000-8000-000000000009')}?rate=1');
       expect(app('/orders')!.route, Routes.orders);
       expect(app('/catalogue')!.route, Routes.book);
       expect(app('/catalogue?service=dry-cleaning')!.route, '${Routes.book}?service=dry-cleaning');
@@ -96,19 +120,19 @@ void main() {
     });
 
     test('the launch link coming down the stream as well is opened once', () async {
-      final (c, links, _) = await start(initial: Uri.parse('https://irondost.in/o/o-7'));
-      expect(c.read(pendingLinkProvider), Routes.order('o-7'));
+      final (c, links, _) = await start(initial: Uri.parse('https://irondost.in/o/6f1c2a40-0000-4000-8000-000000000007'));
+      expect(c.read(pendingLinkProvider), Routes.order('6f1c2a40-0000-4000-8000-000000000007'));
       c.read(pendingLinkProvider.notifier).done();
-      links.controller.add(Uri.parse('https://irondost.in/o/o-7'));
+      links.controller.add(Uri.parse('https://irondost.in/o/6f1c2a40-0000-4000-8000-000000000007'));
       await pumpEventQueue();
       expect(c.read(pendingLinkProvider), isNull);
     });
 
     test('an order link opens that order', () async {
       final (c, links, _) = await start();
-      links.controller.add(Uri.parse('https://irondost.in/o/o-7'));
+      links.controller.add(Uri.parse('https://irondost.in/o/6f1c2a40-0000-4000-8000-000000000007'));
       await pumpEventQueue();
-      expect(c.read(pendingLinkProvider), Routes.order('o-7'));
+      expect(c.read(pendingLinkProvider), Routes.order('6f1c2a40-0000-4000-8000-000000000007'));
     });
 
     test('URLs that are not irondost.in (the phone-check callback, Google sign-in) are left alone', () async {

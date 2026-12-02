@@ -47,6 +47,7 @@ void main() {
         Routes.basket: () => const Text('BASKET PAGE'),
         Routes.orderPay: () => const Text('PAY PAGE'),
         Routes.book: () => const Text('CATALOGUE PAGE'),
+        Routes.orderReschedule: () => const Text('RESCHEDULE PAGE'),
       },
       initial: Routes.order(order.id),
       initialExtra: seedInitial ? order : null,
@@ -533,6 +534,37 @@ void main() {
       await tester.tap(inSheet('Cancel order'));
       await tester.pumpAndSettle();
       expect(repo.cancelled, [('o-1', null)]);
+    });
+
+    testWidgets('not home, or the wrong time: changing the time is offered first, and opens the reschedule screen', (tester) async {
+      final (router, repo, _) = await pump(tester, testOrder(pickupDate: today, canReschedule: true));
+      await openSheet(tester);
+      expect(inSheet('Change the time instead'), findsNothing, reason: 'not before a reason that a new time solves');
+
+      await tester.tap(find.text('I booked by mistake'));
+      await tester.pump();
+      expect(inSheet('Change the time instead'), findsNothing);
+
+      await tester.tap(find.text("The time doesn't suit me"));
+      await tester.pump();
+      expect(inSheet('Change the time instead'), findsOneWidget);
+      expect(inSheet('Cancel order'), findsOneWidget, reason: 'cancel stays available');
+
+      await tester.tap(find.text("I won't be at home"));
+      await tester.pump();
+      await tester.tap(inSheet('Change the time instead'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.reschedule('o-1'));
+      expect(repo.cancelled, isEmpty);
+    });
+
+    testWidgets('an order with no changes left is not offered a new time', (tester) async {
+      await pump(tester, testOrder(pickupDate: today, rescheduleCount: 2, canReschedule: false));
+      await openSheet(tester);
+      await tester.tap(find.text("I won't be at home"));
+      await tester.pump();
+      expect(inSheet('Change the time instead'), findsNothing);
+      expect(inSheet('Cancel order'), findsOneWidget);
     });
 
     testWidgets('a paid order says how the refund works', (tester) async {

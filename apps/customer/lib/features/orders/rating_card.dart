@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,8 +28,9 @@ class ApiOrderRatingRepository implements OrderRatingRepository {
   Future<OrderRatingDto> rate(String orderId, {required int stars, String? comment}) async {
     try {
       return await _api.orders.orderRatingControllerRate(id: orderId, body: RateOrderDto(stars: stars, comment: comment));
-    } on DioException catch (e) {
-      throw ApiFailure.from(e);
+    } catch (e, st) {
+      // Anything, not only Dio: a body the generated client cannot parse must still reach the UI as an ApiFailure.
+      Error.throwWithStackTrace(ApiFailure.from(e), st);
     }
   }
 }

@@ -19,10 +19,11 @@ String routeForPush(PushMessage m) {
   final link = resolveLink(m.data['link']);
   if (link is AppLink) return link.route;
   if (link is WebLink) return link.uri.toString();
+  // Ids that do not look like the API's are ignored, so a malformed push cannot open an odd path.
   final issueId = m.data['issueId'];
-  if (issueId != null && issueId.isNotEmpty) return Routes.issue(issueId);
+  if (Routes.isEntityId(issueId)) return Routes.issue(issueId!);
   final orderId = m.orderId;
-  if (orderId != null && orderId.isNotEmpty) return Routes.order(orderId);
+  if (Routes.isEntityId(orderId)) return Routes.order(orderId!);
   if (m.type.contains('offer') || m.type.contains('promo')) return Routes.offers;
   return Routes.notifications;
 }

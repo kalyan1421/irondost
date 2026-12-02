@@ -2035,12 +2035,6 @@ abstract class AppLocalizations {
   /// **'We\'re not in {area} yet. Choose another address to book.'**
   String checkoutScreenNotServed(String area);
 
-  /// No description provided for @checkoutScreenQuoteFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t work out the total. Check your connection.'**
-  String get checkoutScreenQuoteFailed;
-
   /// Payment method card (half width).
   ///
   /// In en, this message translates to:
@@ -5303,6 +5297,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep order'**
   String get cancelOrderKeep;
+
+  /// Cancel sheet: offered when the reason is not being home or the time not suiting; opens the change-time screen instead of cancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the time instead'**
+  String get cancelOrderRescheduleInstead;
 
   /// No description provided for @payDueCashOk.
   ///

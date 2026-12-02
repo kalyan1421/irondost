@@ -10,6 +10,7 @@ import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/home/banners.dart';
 import 'package:irondost_customer/features/home/home_screen.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
+import 'package:irondost_customer/features/schedule/schedule.dart';
 import 'package:irondost_customer/features/auth/welcome_screen.dart';
 import 'package:irondost_customer/design/widgets/service_visual.dart';
 
@@ -230,8 +231,9 @@ void main() {
   group('Repeat last order', () {
     Future<(FakeOrderRepository, ProviderContainer)> open(
       WidgetTester tester,
-      List<OrderDto> orders,
-    ) async {
+      List<OrderDto> orders, {
+      FakeScheduleRepository? schedule,
+    }) async {
       tester.view
         ..physicalSize = const Size(390 * 2, 1800 * 2)
         ..devicePixelRatio = 2;
@@ -240,6 +242,8 @@ void main() {
       final router = testRouter({
         Routes.home: () => const HomeScreen(),
         Routes.basket: () => const Text('BASKET PAGE'),
+        Routes.schedule: () => const Text('SCHEDULE PAGE'),
+        Routes.checkout: () => const Text('CHECKOUT PAGE'),
       }, initial: Routes.home);
       await tester.pumpWidget(
         themedRouter(
@@ -250,6 +254,7 @@ void main() {
               FakeAddressRepository([testAddress()]),
             ),
             orderRepositoryProvider.overrideWithValue(repo),
+            scheduleRepositoryProvider.overrideWithValue(schedule ?? FakeScheduleRepository()),
           ],
         ),
       );
@@ -279,10 +284,33 @@ void main() {
         await tester.tap(find.text('Repeat last order · 12 items'));
         await tester.pumpAndSettle();
 
-        expect(find.text('BASKET PAGE'), findsOneWidget);
+        expect(find.text('CHECKOUT PAGE'), findsOneWidget, reason: 'lands on checkout, ready to place');
         expect(container.read(basketProvider).quantityOf('shirt'), 12);
+        expect(
+          container.read(scheduleChoiceProvider).pickup,
+          (date: testToday, slot: TimeSlot.evening),
+          reason: 'the earliest open pickup (morning and noon today are over)',
+        );
+        expect(repo.placed, isEmpty, reason: 'nothing is placed for the customer');
+
+        // Back goes to the time picker, with the window chosen.
+        GoRouter.of(tester.element(find.text('CHECKOUT PAGE'))).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('SCHEDULE PAGE'), findsOneWidget);
       },
     );
+
+    testWidgets('with no pickup window to be had it opens the basket as before', (tester) async {
+      final (_, container) = await open(
+        tester,
+        [testOrder(id: 'd1', status: OrderStatus.delivered, pieces: 12)],
+        schedule: FakeScheduleRepository()..pickupFailure = const ApiFailure(ApiFailureKind.offline),
+      );
+      await tester.tap(find.text('Repeat last order · 12 items'));
+      await tester.pumpAndSettle();
+      expect(find.text('BASKET PAGE'), findsOneWidget);
+      expect(container.read(scheduleChoiceProvider).pickup, isNull);
+    });
 
     testWidgets(
       'is not offered while an order is in progress, and past orders are not even loaded',
@@ -344,6 +372,26 @@ void main() {
       expect(find.text('TRACKING'), findsOneWidget);
     },
   );
+  testWidgets('an order under way is the first card, above search and the service tiles', (tester) async {
+    final repo = FakeOrderRepository()
+      ..listed.add(testOrder(id: 'first', status: OrderStatus.processing, deliveryDate: '2099-10-06'));
+    final router = testRouter({Routes.home: () => const HomeScreen()}, initial: Routes.home);
+    await tester.pumpWidget(
+      themedRouter(
+        router,
+        overrides: [
+          ...await basketOverrides(),
+          addressRepositoryProvider.overrideWithValue(FakeAddressRepository([testAddress()])),
+          orderRepositoryProvider.overrideWithValue(repo),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = tester.getTopLeft(find.text('Being cleaned')).dy;
+    expect(card, lessThan(tester.getTopLeft(find.text('What needs freshening today?')).dy));
+    expect(card, lessThan(tester.getTopLeft(find.text('Everything for your clothes')).dy));
+    expect(find.text('Being cleaned'), findsOneWidget, reason: 'shown once, not again lower down');
+  });
   group('spacing and header', () {
     Future<GoRouter> openHome(WidgetTester tester, {List<OrderDto> orders = const []}) async {
       tester.view
