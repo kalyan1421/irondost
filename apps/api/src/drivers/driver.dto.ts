@@ -1,11 +1,27 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsIn, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Length, Matches, MaxLength, ValidateIf } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsIn,
+  IsLatitude,
+  IsLongitude,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 import { blankToNull } from '../common/transforms.js';
 import { fromDbDate } from '../common/time.js';
 import type { DispatchOffer, Order, OrderItem } from '../generated/prisma/client.js';
-import { DispatchLeg, PaymentMethod, TimeSlot } from '../generated/prisma/enums.js';
+import { DispatchLeg, OrderStatus, PaymentMethod, TimeSlot } from '../generated/prisma/enums.js';
 import { DELIVERY_CODE_PATTERN } from '../orders/delivery-code.js';
+import { DELIVERY_PHOTOS_PER_ORDER } from '../orders/delivery-photos.js';
 import type { OrderAddressDto } from '../orders/order.dto.js';
 import { slotLabel } from '../scheduling/schedule-rules.js';
 
@@ -40,6 +56,20 @@ export class DeliverDto {
   @IsOptional()
   @IsBoolean()
   collectedCash?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: DELIVERY_PHOTOS_PER_ORDER,
+    description:
+      'Photos of the handover: 1 to 3 keys from POST /v1/driver/uploads/delivery-photos, uploaded by this partner in the last ' +
+      '12 hours and not on another order. Required: none gives 400 DELIVERY_PHOTO_REQUIRED, an unusable key 400 INVALID_PHOTO.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(DELIVERY_PHOTOS_PER_ORDER)
+  @IsString({ each: true })
+  @MaxLength(80, { each: true })
+  photoKeys?: string[];
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -193,4 +223,49 @@ export class DriverSummaryDto {
   @ApiProperty() cashCollectedPaise!: number;
   /** Oldest first. */
   @ApiProperty({ type: [DriverSummaryJobDto] }) jobs!: DriverSummaryJobDto[];
+}
+
+export class RouteQuery {
+  @ApiPropertyOptional({ example: '2026-12-06', description: 'IST calendar date (YYYY-MM-DD). Default: today in IST.' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'date must be YYYY-MM-DD' })
+  date?: string;
+}
+
+export const ROUTE_ORIGINS = ['PARTNER', 'HUB'] as const;
+export type RouteOrigin = (typeof ROUTE_ORIGINS)[number];
+
+/** One stop on the partner's day: a pickup or a delivery. */
+export class RouteStopDto {
+  /** 1, 2, 3 … in the order to visit; null for a stop already done. */
+  @ApiProperty({ nullable: true, type: Number }) sequence!: number | null;
+  @ApiProperty() orderId!: string;
+  @ApiProperty({ example: 'ID000123' }) orderNumber!: string;
+  @ApiProperty({ enum: SUMMARY_LEGS }) kind!: SummaryLeg;
+  @ApiProperty({ enum: TimeSlot, enumName: 'TimeSlot' }) slot!: TimeSlot;
+  @ApiProperty() slotLabel!: string;
+  /** Locality and city ("Banjara Hills, Hyderabad"). */
+  @ApiProperty() area!: string;
+  /** The full address for a stop still to do; only the area once it is done. */
+  @ApiProperty() address!: string;
+  /** The map pin; null when the address has none (or the stop is done). */
+  @ApiProperty({ nullable: true, type: Number }) latitude!: number | null;
+  @ApiProperty({ nullable: true, type: Number }) longitude!: number | null;
+  @ApiProperty({ enum: OrderStatus, enumName: 'OrderStatus' }) status!: OrderStatus;
+  /** The partner finished this stop (picked up, or delivered). */
+  @ApiProperty() done!: boolean;
+}
+
+/** GET /v1/driver/route: the partner's stops for a day, in the order to visit them. */
+export class DriverRouteDto {
+  @ApiProperty({ example: '2026-12-06' }) date!: string;
+  /**
+   * Where the order starts from: the partner's last known location (sent in the last 12 hours), else the shop's hub
+   * from settings; null when neither is known (the first stop of each window is then the earliest booked).
+   */
+  @ApiProperty({ enum: ROUTE_ORIGINS, nullable: true, type: String }) origin!: RouteOrigin | null;
+  /**
+   * Stops to do first, by slot window and nearest next within a window; then stops without a map pin; then stops done.
+   */
+  @ApiProperty({ type: [RouteStopDto] }) stops!: RouteStopDto[];
 }

@@ -13,6 +13,7 @@ import { APP_ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { User } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
+import { DELIVERY_PHOTO_PREFIX, DELIVERY_PHOTOS_PER_DAY } from '../orders/delivery-photos.js';
 import { INTAKE_PHOTO_PREFIX, INTAKE_PHOTOS_PER_DAY } from '../orders/intake.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { createFileStorage, FileStorage } from './file-storage.js';
@@ -111,6 +112,42 @@ export class IntakePhotoUploads {
   }
 }
 
+/** Stores the photo a delivery partner takes at the handover. Same processing and limits as pickup photos. */
+@Injectable()
+export class DeliveryPhotoUploads {
+  constructor(
+    private readonly storage: FileStorage,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  async upload(actor: User, file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
+    if (!file?.buffer?.length) throw AppError.badRequest('FILE_REQUIRED', 'Choose a photo to upload');
+    let image;
+    try {
+      image = await processImage(file.buffer, 'promotion');
+    } catch (err) {
+      if (err instanceof ImageRejectedError) throw AppError.badRequest('INVALID_IMAGE', err.message);
+      throw err;
+    }
+    const id = randomUUID();
+    const key = `${DELIVERY_PHOTO_PREFIX}${id}.webp`;
+    const day = new Date();
+    day.setUTCHours(0, 0, 0, 0);
+    const today = await this.prisma.orderDeliveryPhoto.count({ where: { uploadedById: actor.id, createdAt: { gte: day } } });
+    if (today >= DELIVERY_PHOTOS_PER_DAY) {
+      throw new AppError(HttpStatus.TOO_MANY_REQUESTS, 'PHOTO_LIMIT', `${DELIVERY_PHOTOS_PER_DAY} delivery photos a day is the limit`);
+    }
+    await this.prisma.orderDeliveryPhoto.create({ data: { id, uploadedById: actor.id, key } });
+    try {
+      await this.storage.put(key, image.data, 'image/webp');
+    } catch (err) {
+      await this.prisma.orderDeliveryPhoto.delete({ where: { id } });
+      throw err;
+    }
+    return { key, url: photoUrl(key) };
+  }
+}
+
 const PHOTO_BODY: ApiBodyOptions = { schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } } };
 const PHOTO_FILE = FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 0 } });
 
@@ -140,7 +177,10 @@ export class IntakeUploadsController {
 @Roles(Role.DRIVER)
 @Controller('driver/uploads')
 export class DriverUploadsController {
-  constructor(private readonly photos: IntakePhotoUploads) {}
+  constructor(
+    private readonly photos: IntakePhotoUploads,
+    private readonly deliveryPhotos: DeliveryPhotoUploads,
+  ) {}
 
   /**
    * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
@@ -154,11 +194,24 @@ export class DriverUploadsController {
   uploadPickupPhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
     return this.photos.upload(actor, file);
   }
+
+  /**
+   * A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as pickup
+   * photos. Upload one at a time; send 1 to 3 keys as photoKeys with POST /v1/driver/orders/:id/delivered, within 12 hours.
+   */
+  @Post('delivery-photos')
+  @HttpCode(201)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody(PHOTO_BODY)
+  @UseInterceptors(PHOTO_FILE)
+  uploadDeliveryPhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
+    return this.deliveryPhotos.upload(actor, file);
+  }
 }
 
 @Module({
   controllers: [UploadsController, IntakeUploadsController, DriverUploadsController, CustomerUploadsController, PhotosController],
   exports: [FileStorage],
-  providers: [IntakePhotoUploads, { provide: FileStorage, inject: [APP_ENV], useFactory: (env: Env) => createFileStorage(env) }],
+  providers: [IntakePhotoUploads, DeliveryPhotoUploads, { provide: FileStorage, inject: [APP_ENV], useFactory: (env: Env) => createFileStorage(env) }],
 })
 export class UploadsModule {}

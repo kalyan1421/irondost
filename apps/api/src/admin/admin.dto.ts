@@ -379,7 +379,11 @@ export class BusinessSettingsDto {
   @ApiProperty() updatedAt!: Date;
 }
 
-export function toSettingsDto(s: Omit<BusinessSettingsDto, 'orderEmailConfigured'> & { id?: number }, orderEmailConfigured: boolean): BusinessSettingsDto {
-  const { id: _id, ...rest } = s;
+export function toSettingsDto(
+  s: Omit<BusinessSettingsDto, 'orderEmailConfigured'> & { id?: number; cashHandoverFrom?: Date | null },
+  orderEmailConfigured: boolean,
+): BusinessSettingsDto {
+  // cashHandoverFrom is set once by a migration and never edited, so it is not part of the settings screen.
+  const { id: _id, cashHandoverFrom: _from, ...rest } = s;
   return { ...rest, orderEmailConfigured };
 }

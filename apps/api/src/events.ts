@@ -1,4 +1,4 @@
-import type { DispatchLeg, OrderStatus, RefundMethod, RefundStatus, Role, TimeSlot } from './generated/prisma/enums.js';
+import type { CashHandoverStatus, DispatchLeg, OrderStatus, RefundMethod, RefundStatus, Role, TimeSlot } from './generated/prisma/enums.js';
 
 /**
  * In-process domain events (via @nestjs/event-emitter). Emitted after the
@@ -20,6 +20,7 @@ export const Events = {
   RefundFailed: 'refund.failed',
   IntakeRecorded: 'order.intake_recorded',
   ReferralRewarded: 'referral.rewarded',
+  CashHandoverDecided: 'cash.handover_decided',
 } as const;
 
 export interface OrderRef {
@@ -147,4 +148,15 @@ export interface ReferralRewardedEvent {
   rewardCode: string;
   rewardPaise: number;
   validTo: Date;
+}
+
+/** Staff counted a partner's cash handover: RECEIVED (the same amount) or DISPUTED. */
+export interface CashHandoverDecidedEvent {
+  handoverId: string;
+  driverId: string;
+  status: CashHandoverStatus;
+  amountPaise: number;
+  receivedAmountPaise: number;
+  /** IST date it was handed over (YYYY-MM-DD). */
+  businessDate: string;
 }

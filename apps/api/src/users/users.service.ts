@@ -140,6 +140,7 @@ export class UsersService {
       ...(await this.prisma.orderCarePhoto.findMany({ where: { userId: user.id }, select: { key: true } })),
       ...(await this.prisma.issuePhoto.findMany({ where: { userId: user.id }, select: { key: true } })),
       ...(await this.prisma.orderIntakePhoto.findMany({ where: { order: { customerId: user.id } }, select: { key: true } })),
+      ...(await this.prisma.orderDeliveryPhoto.findMany({ where: { order: { customerId: user.id } }, select: { key: true } })),
     ].map((p) => p.key);
 
     const now = new Date();
@@ -161,6 +162,8 @@ export class UsersService {
       this.prisma.orderCarePhoto.deleteMany({ where: { userId: user.id } }),
       this.prisma.issuePhoto.deleteMany({ where: { userId: user.id } }),
       this.prisma.orderIntakePhoto.deleteMany({ where: { order: { customerId: user.id } } }),
+      // Handover photos show their door.
+      this.prisma.orderDeliveryPhoto.deleteMany({ where: { order: { customerId: user.id } } }),
       this.prisma.orderIssue.updateMany({ where: { customerId: user.id }, data: { photoUrls: [] } }),
       this.prisma.device.deleteMany({ where: { userId: user.id } }),
       this.prisma.pushDelivery.deleteMany({ where: { userId: user.id } }),

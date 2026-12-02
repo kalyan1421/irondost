@@ -3,20 +3,37 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { normalizeIndianPhone } from '../common/phone.js';
-import { addDays, isIsoDate, istDate, istInstant } from '../common/time.js';
+import { addDays, isIsoDate, istDate, istInstant, toDbDate } from '../common/time.js';
 import { Events, type OrderUpdatedEvent, type PaymentCapturedEvent } from '../events.js';
 import type { User } from '../generated/prisma/client.js';
 import { OrderStatus, PaymentProvider, PaymentRecordStatus, Role } from '../generated/prisma/enums.js';
 import { attemptsLeft, deliveryCodeLocked } from '../orders/delivery-code.js';
+import { DELIVERY_PHOTO_MAX_AGE_MS, unusableDeliveryPhotos } from '../orders/delivery-photos.js';
 import type { OrderWithRelations } from '../orders/order.dto.js';
 import { actorFor, ORDER_INCLUDE, ORDER_LIST_INCLUDE, orderRef, OrdersService } from '../orders/orders.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateDriverDto, DriverListItemDto, DriverSummaryDto, DriverSummaryJobDto, UpdateDriverDto } from './driver.dto.js';
+import { slotLabel } from '../scheduling/schedule-rules.js';
+import { SettingsService } from '../settings/settings.service.js';
+import type { OrderAddressDto } from '../orders/order.dto.js';
+import type {
+  CreateDriverDto,
+  DriverListItemDto,
+  DriverRouteDto,
+  DriverSummaryDto,
+  DriverSummaryJobDto,
+  RouteOrigin,
+  RouteStopDto,
+  UpdateDriverDto,
+} from './driver.dto.js';
+import { orderRoute, type Point } from './route-order.js';
 
 function codeLocked(): AppError {
   return AppError.locked('DELIVERY_CODE_LOCKED', 'Too many wrong codes. Call the shop: staff will finish this delivery.');
 }
+
+/** A last known location older than this is not used to start the day route (the hub is used instead). */
+const ROUTE_LOCATION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 const ACTIVE_DELIVERY = [OrderStatus.DELIVERY_ASSIGNED, OrderStatus.OUT_FOR_DELIVERY];
 /** A pickup stays on the partner's list until they drop the clothes at the workshop. */
@@ -30,6 +47,7 @@ export class DriversService {
     private readonly payments: PaymentsService,
     private readonly events: EventEmitter2,
     private readonly clock: Clock,
+    private readonly settings: SettingsService,
   ) {}
 
   // ───────────── Driver self-service ─────────────
@@ -159,9 +177,18 @@ export class DriversService {
   }
 
   /**
-   * Marks delivered with the customer's 4-digit code. If money is still due, the driver must confirm cash was collected.
+   * Marks delivered with the customer's 4-digit code and at least one photo of the handover. If money is still due, the
+   * driver must confirm cash was collected. Checks run code, then money due, then (inside the delivery transaction, after
+   * the status checks) the photos, which are attached to the order there.
    */
-  async markDelivered(driver: User, orderId: string, code: string, collectedCash: boolean, note?: string): Promise<OrderWithRelations> {
+  async markDelivered(
+    driver: User,
+    orderId: string,
+    code: string,
+    collectedCash: boolean,
+    note?: string,
+    photoKeys: readonly string[] = [],
+  ): Promise<OrderWithRelations> {
     const order = await this.orderFor(driver.id, orderId);
     // The code is checked only when this partner could deliver now; otherwise the status rules refuse it below.
     if (order.status === OrderStatus.OUT_FOR_DELIVERY && order.deliveryDriverId === driver.id) {
@@ -173,6 +200,7 @@ export class DriversService {
         amountDuePaise: due,
       });
     }
+    const keys = [...new Set(photoKeys)];
     let cashPaise = 0;
     const delivered = await this.orders.transition(orderId, OrderStatus.DELIVERED, actorFor(driver, 'DRIVER'), {
       expectDriverId: driver.id,
@@ -182,6 +210,23 @@ export class DriversService {
         if (deliveryCodeLocked(before)) throw codeLocked();
         if (before.deliveryCode !== null && before.deliveryCode !== code) {
           throw AppError.unprocessable('DELIVERY_CODE_WRONG', 'That code is not right.', { attemptsLeft: attemptsLeft(before.deliveryCodeAttempts) });
+        }
+        if (keys.length === 0) throw AppError.badRequest('DELIVERY_PHOTO_REQUIRED', 'Take a photo of the handover');
+        // The partner's own fresh uploads, not on any order. Claimed with orderId still null, so two deliveries cannot share one.
+        const uploads = await tx.orderDeliveryPhoto.findMany({
+          where: { key: { in: keys } },
+          select: { key: true, uploadedById: true, orderId: true, createdAt: true },
+        });
+        const freshFrom = new Date(this.clock.now().getTime() - DELIVERY_PHOTO_MAX_AGE_MS);
+        if (unusableDeliveryPhotos(keys, uploads, driver.id, freshFrom).length > 0) {
+          throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
+        }
+        const claimed = await tx.orderDeliveryPhoto.updateMany({
+          where: { key: { in: keys }, uploadedById: driver.id, orderId: null },
+          data: { orderId },
+        });
+        if (claimed.count !== keys.length) {
+          throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
         }
         if (collectedCash) cashPaise = await this.payments.recordCashInTx(tx, orderId, driver.id);
       },
@@ -242,6 +287,87 @@ export class DriversService {
       cashCollectedPaise: cash.reduce((sum, p) => sum + p.amountPaise, 0),
       jobs,
     };
+  }
+
+  /**
+   * The partner's pickups and deliveries booked for a day (IST, default today), in the order to visit them: by slot
+   * window, then nearest next from their last known location (or the hub). Stops already done come last, area only.
+   */
+  async route(driverId: string, date?: string): Promise<DriverRouteDto> {
+    const now = this.clock.now();
+    const day = date ?? istDate(now);
+    if (!isIsoDate(day)) throw AppError.badRequest('INVALID_DATE', 'date must be a real calendar date (YYYY-MM-DD)');
+    const dbDay = toDbDate(day);
+    const select = {
+      id: true,
+      orderNumber: true,
+      status: true,
+      pickupSlot: true,
+      deliverySlot: true,
+      pickupAddress: true,
+      deliveryAddress: true,
+      pickupLatitude: true,
+      pickupLongitude: true,
+      deliveryLatitude: true,
+      deliveryLongitude: true,
+    } as const;
+    const [pickups, deliveries, profile, settings] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { pickupDriverId: driverId, pickupDate: dbDay, status: { not: OrderStatus.CANCELLED } },
+        select,
+        orderBy: { orderNumber: 'asc' },
+      }),
+      this.prisma.order.findMany({
+        where: { deliveryDriverId: driverId, deliveryDate: dbDay, status: { in: [...ACTIVE_DELIVERY, OrderStatus.DELIVERED] } },
+        select,
+        orderBy: { orderNumber: 'asc' },
+      }),
+      this.prisma.driverProfile.findUnique({ where: { userId: driverId }, select: { latitude: true, longitude: true, locationUpdatedAt: true } }),
+      this.settings.get(),
+    ]);
+
+    const stop = (o: (typeof pickups)[number], kind: 'PICKUP' | 'DELIVERY'): RouteStopDto => {
+      const pickup = kind === 'PICKUP';
+      const address = (pickup ? o.pickupAddress : o.deliveryAddress) as unknown as OrderAddressDto;
+      const done = pickup ? o.status !== OrderStatus.PICKUP_ASSIGNED : o.status === OrderStatus.DELIVERED;
+      const area = [address.area, address.city].filter(Boolean).join(', ');
+      const slot = pickup ? o.pickupSlot : o.deliverySlot;
+      return {
+        sequence: null,
+        orderId: o.id,
+        orderNumber: o.orderNumber,
+        kind,
+        slot,
+        slotLabel: slotLabel(slot),
+        area,
+        // The customer's door only while the stop is still to do, as on the order itself.
+        address: done ? area : address.formatted || area,
+        latitude: done ? null : (pickup ? o.pickupLatitude : o.deliveryLatitude),
+        longitude: done ? null : (pickup ? o.pickupLongitude : o.deliveryLongitude),
+        status: o.status,
+        done,
+      };
+    };
+    const all = [...pickups.map((o) => stop(o, 'PICKUP')), ...deliveries.map((o) => stop(o, 'DELIVERY'))];
+
+    const fresh =
+      profile?.latitude != null &&
+      profile.longitude != null &&
+      profile.locationUpdatedAt !== null &&
+      now.getTime() - profile.locationUpdatedAt.getTime() <= ROUTE_LOCATION_MAX_AGE_MS;
+    let origin: RouteOrigin | null = null;
+    let from: Point | null = null;
+    if (fresh) {
+      origin = 'PARTNER';
+      from = { latitude: profile.latitude!, longitude: profile.longitude! };
+    } else if (settings.serviceCenterLatitude !== null && settings.serviceCenterLongitude !== null) {
+      origin = 'HUB';
+      from = { latitude: settings.serviceCenterLatitude, longitude: settings.serviceCenterLongitude };
+    }
+
+    const todo = orderRoute(all.filter((s) => !s.done), from).map((s, i) => ({ ...s, sequence: i + 1 }));
+    const done = orderRoute(all.filter((s) => s.done), null);
+    return { date: day, origin, stops: [...todo, ...done] };
   }
 
   /** For staff: 404 unless the id is a delivery partner (active or not). */

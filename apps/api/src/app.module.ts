@@ -12,6 +12,7 @@ import { AuthGuard } from './auth/auth.guard.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BannersModule } from './banners/banners.controller.js';
 import { CampaignsModule } from './campaigns/campaigns.controller.js';
+import { CashModule } from './cash/cash.controller.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { APP_ENV, ConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.js';
@@ -70,6 +71,7 @@ import { UsersModule } from './users/users.module.js';
     BannersModule,
     AppVersionsModule,
     OrdersModule,
+    CashModule,
     IssuesModule,
     PaymentsModule,
     LedgerModule,
