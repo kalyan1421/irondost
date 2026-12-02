@@ -65,6 +65,16 @@ export const envSchema = z
     SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
     /** A public bucket that holds the uploaded images. */
     SUPABASE_STORAGE_BUCKET: z.string().default(''),
+    /**
+     * A private bucket for photos of customers' clothes and problems (care-note, problem-report and pickup photos). When
+     * set, those photos are stored there and the apps get short-lived signed links (GET /v1/photos/...) instead of public
+     * URLs. Unset: they go to the public bucket, as before. See docs/privacy-photos.md.
+     */
+    SUPABASE_PRIVATE_BUCKET: z.string().default(''),
+    /**
+     * This API's public address (no /v1), used in signed photo links. Defaults to RENDER_EXTERNAL_URL, which Render sets.
+     */
+    API_PUBLIC_URL: z.string().default(''),
 
     /**
      * Minutes between keep-alive beats: one write to the database plus one request to this service's own public
@@ -145,5 +155,20 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
     const issues = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
+  const bypass = devBypassProblem(source, result.data);
+  if (bypass) throw new Error(`Invalid environment configuration:\n  - AUTH_DEV_BYPASS: ${bypass}`);
   return result.data;
+}
+
+/**
+ * AUTH_DEV_BYPASS lets anyone sign in as any phone number. It is only allowed where NODE_ENV is explicitly development or
+ * test: not when NODE_ENV is missing (it would default to development), and never on Render (which sets RENDER=true).
+ */
+function devBypassProblem(source: NodeJS.ProcessEnv, env: Env): string | null {
+  if (!env.AUTH_DEV_BYPASS) return null;
+  if (source.NODE_ENV !== 'development' && source.NODE_ENV !== 'test') {
+    return 'only allowed when NODE_ENV is set to development or test';
+  }
+  if (source.RENDER === 'true') return 'never allowed on a hosted service';
+  return null;
 }

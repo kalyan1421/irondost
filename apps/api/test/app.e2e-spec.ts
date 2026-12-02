@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -12,6 +12,7 @@ import { configureApp } from '../src/app.setup.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
 import { addDays, istDate, slotEnd, slotStart, toDbDate } from '../src/common/time.js';
 import { TimeSlot } from '../src/generated/prisma/enums.js';
+import { configurePhotoLinks, photoUrl } from '../src/uploads/photo-links.js';
 import { JobScheduler } from '../src/jobs/job-scheduler.js';
 import { RazorpayGateway } from '../src/payments/razorpay.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -482,6 +483,58 @@ describe('Laundry API (e2e)', () => {
     });
   });
 
+  describe('dispatch safety net', () => {
+    const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
+    async function lostOrder(createdAt: Date) {
+      const customerId = (await prisma.user.findUniqueOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id;
+      const address = { label: 'Home', formatted: 'Banjara Hills, Hyderabad', houseNo: '1', street: 'Road 1', city: 'Hyderabad', state: 'Telangana', pincode: '500034' };
+      // Saved straight to the database: no order-created event, so no round was ever queued (as after a crash).
+      return prisma.order.create({
+        data: {
+          orderNumber: `TSSW${randomUUID().slice(0, 8)}`, customerId, status: 'PENDING', createdAt,
+          pickupDate: toDbDate(tomorrow), pickupSlot: 'MORNING', deliveryDate: toDbDate(dayAfter), deliverySlot: 'EVENING',
+          pickupAddress: address, deliveryAddress: address, subtotalPaise: 1500, totalPaise: 1500, paymentMethod: 'COD',
+        },
+      });
+    }
+    const roundsFor = (orderId: string) => jobs.queued.filter((j) => j.queue === 'dispatch-round' && (j.data as { orderId: string }).orderId === orderId);
+
+    it('runs every minute and queues a pickup round for a pending order that never got one, once', async () => {
+      expect(jobs.crons.get('dispatch-sweep')).toBe('* * * * *');
+      const lost = await lostOrder(minutesAgo(3));
+      const fresh = await lostOrder(minutesAgo(1));
+      const queued = await lostOrder(minutesAgo(3));
+      await jobs.schedule('dispatch-round', { orderId: queued.id, leg: 'PICKUP', window: `${tomorrow}|MORNING` });
+
+      await jobs.tick('dispatch-sweep');
+      expect(roundsFor(lost.id)).toEqual([expect.objectContaining({ data: { orderId: lost.id, leg: 'PICKUP', window: `${tomorrow}|MORNING` } })]);
+      expect(roundsFor(fresh.id)).toEqual([]);
+      expect(roundsFor(queued.id)).toHaveLength(1);
+
+      // Idempotent: the next tick finds the job and adds nothing.
+      await jobs.tick('dispatch-sweep');
+      expect(roundsFor(lost.id)).toHaveLength(1);
+
+      // The round then runs as usual: offers go out, or the order is flagged for staff.
+      await jobs.run('dispatch-round', (d) => d.orderId === lost.id);
+      const after = await prisma.order.findUniqueOrThrow({ where: { id: lost.id }, include: { offers: true } });
+      expect(after.offers.length > 0 || after.dispatchFailedAt !== null).toBe(true);
+      // While its offers are live, or its retry is queued, the sweep leaves it alone.
+      const jobsFor = (orderId: string) => jobs.queued.filter((j) => (j.data as { orderId: string }).orderId === orderId).length;
+      const before = jobsFor(lost.id);
+      expect(before).toBeGreaterThan(0);
+      await jobs.tick('dispatch-sweep');
+      expect(jobsFor(lost.id)).toBe(before);
+
+      for (const o of [lost, fresh, queued]) {
+        await prisma.dispatchOffer.deleteMany({ where: { orderId: o.id } });
+        await prisma.order.update({ where: { id: o.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
+        await jobs.run('dispatch-round', (d) => d.orderId === o.id);
+        await jobs.run('dispatch-expire', (d) => d.orderId === o.id);
+      }
+    });
+  });
+
   describe('online payments', () => {
     let orderId: string;
     let total: number;
@@ -637,6 +690,82 @@ describe('Laundry API (e2e)', () => {
     });
   });
 
+
+  describe('online payments: retries, confirmation and overpayment', () => {
+    const customer = bearer(PHONES.customer);
+    const sign = (rpOrder: string, paymentId: string) => createHmac('sha256', razorpay.keySecret).update(`${rpOrder}|${paymentId}`).digest('hex');
+    const verify = (rpOrder: string, paymentId: string) =>
+      http.post('/v1/payments/razorpay/verify').set(customer).send({ razorpayOrderId: rpOrder, razorpayPaymentId: paymentId, razorpaySignature: sign(rpOrder, paymentId) });
+    const webhook = (event: string, entity: Record<string, unknown>) => {
+      const body = JSON.stringify({ event, payload: { payment: { entity } } });
+      return http.post('/v1/webhooks/razorpay').set('content-type', 'application/json')
+        .set('x-razorpay-signature', createHmac('sha256', razorpay.webhookSecret).update(body).digest('hex')).send(body);
+    };
+    const placeOnline = async () =>
+      (await http.post('/v1/orders').set(customer).send({
+        items: [{ catalogItemId: sareeId, quantity: 1 }], pickupDate: tomorrow, pickupSlot: 'MORNING', deliveryDate: dayAfter,
+        deliverySlot: 'EVENING', pickupAddressId: addressId, paymentMethod: 'ONLINE',
+      }).expect(201)).body as { id: string; totalPaise: number };
+
+    it('hands out the same open Razorpay order when checkout is retried for the same amount', async () => {
+      const order = await placeOnline();
+      const made = razorpay.orders.length;
+      const first = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      const again = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      expect(again.body.razorpayOrderId).toBe(first.body.razorpayOrderId);
+      expect(razorpay.orders.length).toBe(made + 1);
+      expect(await prisma.payment.count({ where: { orderId: order.id } })).toBe(1);
+
+      // A failed attempt is not reused, and neither is one for another amount.
+      await webhook('payment.failed', { id: 'pay_failed_1', order_id: first.body.razorpayOrderId, amount: order.totalPaise, status: 'failed' }).expect(200);
+      const afterFailure = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      expect(afterFailure.body.razorpayOrderId).not.toBe(first.body.razorpayOrderId);
+      await prisma.payment.update({ where: { razorpayOrderId: afterFailure.body.razorpayOrderId }, data: { amountPaise: order.totalPaise - 100 } });
+      const otherAmount = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      expect(otherAmount.body.razorpayOrderId).not.toBe(afterFailure.body.razorpayOrderId);
+      expect(razorpay.orders.length).toBe(made + 3);
+    });
+
+    it('records a checkout only once Razorpay says the payment is captured, for the amount it captured', async () => {
+      const order = await placeOnline();
+      const rpOrder = (await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201)).body.razorpayOrderId as string;
+
+      razorpay.payments.set('pay_auth_1', { orderId: rpOrder, amountPaise: order.totalPaise, status: 'authorized' });
+      expect((await verify(rpOrder, 'pay_auth_1').expect(200)).body.paymentStatus).toBe('UNPAID');
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paidPaise).toBe(0);
+
+      // A payment of another Razorpay order is refused, whatever its signature.
+      razorpay.payments.set('pay_elsewhere', { orderId: 'order_someone_else', amountPaise: order.totalPaise, status: 'captured' });
+      expect((await verify(rpOrder, 'pay_elsewhere').expect(400)).body.code).toBe('INVALID_SIGNATURE');
+
+      razorpay.payments.set('pay_auth_1', { orderId: rpOrder, amountPaise: order.totalPaise, status: 'captured' });
+      expect((await verify(rpOrder, 'pay_auth_1').expect(200)).body.paymentStatus).toBe('PAID');
+      const payment = await prisma.payment.findUniqueOrThrow({ where: { razorpayOrderId: rpOrder } });
+      expect(payment).toMatchObject({ status: 'CAPTURED', razorpayPaymentId: 'pay_auth_1', amountPaise: order.totalPaise });
+    });
+
+    it('keeps money captured twice for one order and flags it for a refund, never losing a payment', async () => {
+      const order = await placeOnline();
+      // Two Razorpay orders opened before reuse existed (or from two devices), both paid.
+      for (const n of [1, 2]) {
+        await prisma.payment.create({ data: { orderId: order.id, provider: 'RAZORPAY', status: 'CREATED', amountPaise: order.totalPaise, razorpayOrderId: `order_dup_${order.id}_${n}` } });
+      }
+      for (const n of [1, 2]) {
+        await webhook('payment.captured', { id: `pay_dup_${order.id}_${n}`, order_id: `order_dup_${order.id}_${n}`, amount: order.totalPaise, status: 'captured' }).expect(200);
+      }
+      const stored = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(stored).toMatchObject({ paidPaise: 2 * order.totalPaise, paymentStatus: 'PAID' });
+      expect(await prisma.payment.count({ where: { orderId: order.id, status: 'CAPTURED' } })).toBe(2);
+      const flags = await prisma.auditLog.findMany({ where: { action: 'payment.overpaid', entityId: order.id } });
+      expect(flags).toHaveLength(1);
+      expect(flags[0].data).toMatchObject({ excessPaise: order.totalPaise });
+      const due = await http.get('/v1/admin/orders').set(bearer(PHONES.admin)).query({ refundDue: true, pageSize: 100 }).expect(200);
+      expect(due.body.items.map((o: { id: string }) => o.id)).toContain(order.id);
+      // The same webhook again changes nothing.
+      await webhook('payment.captured', { id: `pay_dup_${order.id}_2`, order_id: `order_dup_${order.id}_2`, amount: order.totalPaise, status: 'captured' }).expect(200);
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paidPaise).toBe(2 * order.totalPaise);
+    });
+  });
 
   describe('service area, order filters and retries', () => {
     // Hub at Banjara Hills with an 8 km radius.
@@ -2340,6 +2469,71 @@ describe('Laundry API (e2e)', () => {
       expect(erased).toBe(1);
     });
 
+    it('scrubs the contact and door details from past orders and addresses, and deletes the customer\'s photos', async () => {
+      const user = await prisma.user.create({
+        data: { firebaseUid: 'dev-919000000007', phone: '+919000000007', name: 'Leaving Customer', email: 'leaving@example.com', role: 'CUSTOMER' },
+      });
+      const address = await prisma.address.create({
+        data: {
+          userId: user.id, label: "Amma's house", houseNo: 'Flat 4B', building: 'Lotus Residency', street: 'Road No. 12', area: 'Banjara Hills',
+          landmark: 'Opposite the park', city: 'Hyderabad', state: 'Telangana', pincode: '500034', latitude: 17.41, longitude: 78.44,
+        },
+      });
+      const snapshot = {
+        label: "Amma's house", formatted: 'Flat 4B, Lotus Residency, Road No. 12, Banjara Hills, Hyderabad 500034', houseNo: 'Flat 4B',
+        building: 'Lotus Residency', street: 'Road No. 12', area: 'Banjara Hills', landmark: 'Opposite the park', city: 'Hyderabad',
+        state: 'Telangana', pincode: '500034', latitude: 17.41, longitude: 78.44, contactName: 'Leaving Customer', contactPhone: '+919000000007',
+      };
+      const order = await prisma.order.create({
+        data: {
+          orderNumber: `TSDEL${Date.now() % 100000}`, customerId: user.id, status: 'DELIVERED', pickupDate: toDbDate(tomorrow), pickupSlot: 'MORNING',
+          deliveryDate: toDbDate(dayAfter), deliverySlot: 'EVENING', pickupAddressId: address.id, pickupAddress: snapshot, deliveryAddress: snapshot,
+          pickupLatitude: 17.41, pickupLongitude: 78.44, deliveryLatitude: 17.41, deliveryLongitude: 78.44, instructions: 'Gate code 4410, call Amma',
+          subtotalPaise: 3000, totalPaise: 3000, paymentMethod: 'COD',
+        },
+      });
+      const keys = [`care/${user.id}/${randomUUID()}.webp`, `issues/${user.id}/${randomUUID()}.webp`, `intake/${randomUUID()}.webp`];
+      for (const key of keys) {
+        mkdirSync(dirname(join(uploadDir, key)), { recursive: true });
+        writeFileSync(join(uploadDir, key), 'img');
+      }
+      await prisma.orderCarePhoto.create({ data: { userId: user.id, orderId: order.id, key: keys[0] } });
+      await prisma.issuePhoto.create({ data: { userId: user.id, key: keys[1] } });
+      await prisma.orderIntakePhoto.create({ data: { orderId: order.id, uploadedById: driver1Id, key: keys[2] } });
+      const issue = await prisma.orderIssue.create({
+        data: { orderId: order.id, customerId: user.id, category: 'DAMAGED', description: 'Torn sleeve', photoUrls: [`http://localhost:4999/uploads/${keys[1]}`] },
+      });
+      // Someone else's photo stays.
+      const otherKey = `intake/${randomUUID()}.webp`;
+      writeFileSync(join(uploadDir, otherKey), 'img');
+
+      await http.delete(`/v1/admin/customers/${user.id}`).set(bearer(PHONES.admin)).expect(204);
+
+      const kept = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      const erased = {
+        label: 'Other', formatted: 'Banjara Hills, Hyderabad', houseNo: '', building: null, street: '', area: 'Banjara Hills', landmark: null,
+        city: 'Hyderabad', state: 'Telangana', pincode: '500034', latitude: null, longitude: null, contactName: 'Deleted customer', contactPhone: '',
+      };
+      expect(kept).toMatchObject({
+        pickupAddress: erased, deliveryAddress: erased, pickupLatitude: null, pickupLongitude: null, deliveryLatitude: null, deliveryLongitude: null,
+        instructions: null, totalPaise: 3000, status: 'DELIVERED',
+      });
+      expect(JSON.stringify(kept)).not.toMatch(/Flat 4B|Lotus|Road No|Opposite|Amma|Leaving|9000000007/);
+      expect(await prisma.address.findUniqueOrThrow({ where: { id: address.id } })).toMatchObject({
+        houseNo: '', building: null, street: '', landmark: null, latitude: null, longitude: null, area: 'Banjara Hills', pincode: '500034',
+        isPrimary: false, deletedAt: expect.any(Date),
+      });
+      expect(await prisma.orderCarePhoto.count({ where: { key: keys[0] } })).toBe(0);
+      expect(await prisma.issuePhoto.count({ where: { key: keys[1] } })).toBe(0);
+      expect(await prisma.orderIntakePhoto.count({ where: { key: keys[2] } })).toBe(0);
+      expect((await prisma.orderIssue.findUniqueOrThrow({ where: { id: issue.id } })).photoUrls).toEqual([]);
+      for (const key of keys) expect(existsSync(join(uploadDir, key))).toBe(false);
+      expect(existsSync(join(uploadDir, otherKey))).toBe(true);
+      // Staff still see the order for the books, with the area only.
+      const seen = await http.get(`/v1/admin/orders/${order.id}`).set(bearer(PHONES.admin)).expect(200);
+      expect(seen.body).toMatchObject({ pickupAddress: { contactName: 'Deleted customer', pincode: '500034' }, carePhotoUrls: [], totalPaise: 3000 });
+    });
+
     describe('on a customer\'s request (website: delete-account)', () => {
       it('lets an administrator delete a customer who cannot open the app, and records who did it', async () => {
         // Created by staff, as for a phone order: the session endpoint is rate limited and this suite has used its share.
@@ -2368,6 +2562,28 @@ describe('Laundry API (e2e)', () => {
         await http.delete(`/v1/admin/customers/${me.body.id}`).set(bearer(PHONES.customer)).expect(403);
         await http.delete(`/v1/admin/customers/${me.body.id}`).expect(401);
       });
+    });
+  });
+
+  describe("changing a customer's sign-in number", () => {
+    it('is for a super admin only, is audited, and a clash does not reveal column names', async () => {
+      const created = await http.post('/v1/admin/customers').set(bearer(PHONES.admin)).send({ phone: '9000000008', name: 'Moving Number' }).expect(201);
+      const path = `/v1/admin/customers/${created.body.id}`;
+
+      const denied = await http.patch(path).set(bearer(PHONES.admin)).send({ phone: '9000000009' }).expect(403);
+      expect(denied.body.code).toBe('SUPER_ADMIN_ONLY');
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: created.body.id } })).phone).toBe('+919000000008');
+      // Other edits, and sending the same number back, are still fine for an admin.
+      await http.patch(path).set(bearer(PHONES.admin)).send({ name: 'Moving Number S', phone: '9000000008' }).expect(200);
+
+      const moved = await http.patch(path).set(bearer(PHONES.superAdmin)).send({ phone: '9000000009' }).expect(200);
+      expect(moved.body.phone).toBe('+919000000009');
+      const audited = () => prisma.auditLog.findFirst({ where: { action: 'customer.phone_changed', entityId: created.body.id } });
+      await waitFor(async () => (await audited()) !== null);
+      expect((await audited())!.data).toEqual({ from: '+919000000008', to: '+919000000009' });
+
+      const clash = await http.patch(path).set(bearer(PHONES.superAdmin)).send({ phone: PHONES.otherCustomer }).expect(409);
+      expect(clash.body).toEqual({ statusCode: 409, code: 'ALREADY_EXISTS', message: 'A record with these details already exists' });
     });
   });
 
@@ -3350,6 +3566,108 @@ describe('Laundry API (e2e)', () => {
       expect((await http.post('/v1/admin/orders').set(staff).set('Idempotency-Key', key).send(phone).expect(201)).body.id).toBe(first.body.id);
       const changed = await http.post('/v1/admin/orders').set(staff).set('Idempotency-Key', key).send({ ...phone, careNote: 'Something else' }).expect(409);
       expect(changed.body.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    });
+  });
+
+  describe('private photos: signed links', () => {
+    const STORAGE = 'http://localhost:4999/uploads';
+    const customer = bearer(PHONES.customer);
+    let api: string;
+    let customerId: string;
+    let orderId: string;
+    let careKey: string;
+
+    const link = (url: string) => {
+      const u = new URL(url);
+      return { path: `${u.pathname}${u.search}`, key: u.pathname.replace('/v1/photos/', ''), exp: u.searchParams.get('exp')!, sig: u.searchParams.get('sig')! };
+    };
+
+    beforeAll(async () => {
+      api = `http://127.0.0.1:${(app.getHttpServer().address() as { port: number }).port}`;
+      configurePhotoLinks({ STORAGE_PUBLIC_BASE_URL: STORAGE }, { apiBaseUrl: api, secret: Buffer.from('e2e-photo-secret'), ttlSeconds: 600 });
+      customerId = (await http.get('/v1/me').set(customer).expect(200)).body.id;
+      careKey = `care/${customerId}/${randomUUID()}.webp`;
+      await prisma.orderCarePhoto.create({ data: { userId: customerId, key: careKey } });
+    });
+
+    afterAll(() => configurePhotoLinks({ STORAGE_PUBLIC_BASE_URL: STORAGE }, null));
+
+    it('gives the customer a signed link to their own care photo, accepts it back on the order, and opens it', async () => {
+      const sent = photoUrl(careKey);
+      expect(sent.startsWith(`${api}/v1/photos/${careKey}?exp=`)).toBe(true);
+      const res = await http
+        .post('/v1/orders')
+        .set(customer)
+        .send({
+          items: [{ catalogItemId: shirtId, quantity: 1 }],
+          pickupDate: addDays(tomorrow, 2), pickupSlot: 'NOON', deliveryDate: addDays(tomorrow, 4), deliverySlot: 'EVENING',
+          pickupAddressId: addressId, paymentMethod: 'COD', careNote: 'Stain', carePhotoUrls: [sent],
+        })
+        .expect(201);
+      orderId = res.body.id;
+      const shown = link(res.body.carePhotoUrls[0]);
+      expect(shown.key).toBe(careKey);
+      const opened = await http.get(shown.path).expect(302);
+      expect(opened.headers.location).toBe(`${STORAGE}/${careKey}`);
+      expect(opened.headers['cache-control']).toBe('private, no-store');
+      // Anyone holding a valid link can open it until it expires, so links only go to people allowed to see the order.
+      const mine = await http.get(`/v1/orders/${orderId}`).set(customer).expect(200);
+      expect(link(mine.body.carePhotoUrls[0]).key).toBe(careKey);
+      expect((await http.get(`/v1/admin/orders/${orderId}`).set(bearer(PHONES.admin)).expect(200)).body.carePhotoUrls[0]).toContain('/v1/photos/');
+    });
+
+    it('gives no link to another customer or a partner who does not hold the order, and refuses forged or old links', async () => {
+      await http.get(`/v1/orders/${orderId}`).set(bearer(PHONES.otherCustomer)).expect(404);
+      await http.get(`/v1/driver/orders/${orderId}`).set(bearer(PHONES.driver2)).expect(404);
+
+      const { exp, sig } = link(photoUrl(careKey));
+      // The bare path, a signature for another photo, a changed expiry and a made-up signature.
+      expect((await http.get(`/v1/photos/${careKey}`).expect(403)).body.code).toBe('INVALID_PHOTO_LINK');
+      const otherKey = `care/${customerId}/${randomUUID()}.webp`;
+      await http.get(`/v1/photos/${otherKey}?exp=${exp}&sig=${sig}`).expect(403);
+      await http.get(`/v1/photos/${careKey}?exp=${Number(exp) + 86_400}&sig=${sig}`).expect(403);
+      await http.get(`/v1/photos/${careKey}?exp=${exp}&sig=${'A'.repeat(43)}`).expect(403);
+      const old = link(photoUrl(careKey, Date.now() - 3_600_000));
+      expect((await http.get(old.path).expect(410)).body.code).toBe('PHOTO_LINK_EXPIRED');
+      // Only customer photos are served here; nothing else in storage, and no path tricks.
+      await http.get(`/v1/photos/banner/2026/10/${randomUUID()}.webp?exp=${exp}&sig=${sig}`).expect(404);
+      await http.get(`/v1/photos/care/${customerId}/..%2F..%2Fbanner.webp?exp=${exp}&sig=${sig}`).expect(404);
+    });
+
+    it('signs pickup photos for the assigned partner, staff and the customer', async () => {
+      await http.post(`/v1/admin/orders/${orderId}/assign`).set(bearer(PHONES.admin)).send({ leg: 'PICKUP', driverId: driver1Id }).expect(200);
+      const image = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#335577' } }).jpeg().toBuffer();
+      const up = await http.post('/v1/driver/uploads/pickup-photos').set(bearer(PHONES.driver1)).attach('file', image, 'door.jpg').expect(201);
+      expect(link(up.body.url).key).toBe(up.body.key);
+      const saved = await http.put(`/v1/driver/orders/${orderId}/pickup-photos`).set(bearer(PHONES.driver1)).send({ photoKeys: [up.body.key] }).expect(200);
+      expect(link(saved.body.intake.photoUrls[0]).key).toBe(up.body.key);
+      await http.get(link(saved.body.intake.photoUrls[0]).path).expect(302);
+      const seen = await http.get(`/v1/orders/${orderId}`).set(customer).expect(200);
+      expect(link(seen.body.intake.photoUrls[0]).key).toBe(up.body.key);
+      await http.get(`/v1/driver/orders/${orderId}`).set(bearer(PHONES.driver2)).expect(404);
+      await http.post(`/v1/admin/orders/${orderId}/status`).set(bearer(PHONES.admin)).send({ status: 'CANCELLED', note: 'Test finished' }).expect(200);
+    });
+
+    it('keeps report photos as plain storage URLs and signs them for the customer and staff only', async () => {
+      const key = `issues/${customerId}/${randomUUID()}.webp`;
+      await prisma.issuePhoto.create({ data: { userId: customerId, key } });
+      const created = await http
+        .post(`/v1/orders/${orderId}/issues`)
+        .set(customer)
+        .send({ category: 'DAMAGED', description: 'Torn sleeve', photoUrls: [photoUrl(key)] })
+        .expect(201);
+      expect(link(created.body.photoUrls[0]).key).toBe(key);
+      const stored = await prisma.orderIssue.findUniqueOrThrow({ where: { id: created.body.id } });
+      expect(stored.photoUrls).toEqual([`${STORAGE}/${key}`]);
+      expect(link((await http.get(`/v1/admin/issues/${created.body.id}`).set(bearer(PHONES.admin)).expect(200)).body.photoUrls[0]).key).toBe(key);
+      await http.get(`/v1/me/issues/${created.body.id}`).set(bearer(PHONES.otherCustomer)).expect(404);
+      // The same photo twice, once as a link and once as the plain URL, is still one photo.
+      const twice = await http
+        .post(`/v1/orders/${orderId}/issues`)
+        .set(customer)
+        .send({ category: 'DAMAGED', description: 'Again', photoUrls: [photoUrl(key), `${STORAGE}/${key}`] })
+        .expect(400);
+      expect(twice.body.code).toBe('INVALID_PHOTO');
     });
   });
 

@@ -17,7 +17,7 @@ class ImageUploadDto {
   
   factory ImageUploadDto.fromJson(Map<String, Object?> json) => _$ImageUploadDtoFromJson(json);
   
-  /// Public URL to save in imageUrl fields
+  /// URL of the stored image: public for admin uploads (save it in imageUrl fields); for customer photos, a link to send back with the report or order (short-lived and signed when photos are private)
   final String url;
   final num width;
   final num height;

@@ -23,6 +23,12 @@ import { SettingsService } from '../settings/settings.service.js';
 
 export const QUEUE_ROUND = 'dispatch-round';
 export const QUEUE_EXPIRE = 'dispatch-expire';
+/** Every minute: finds new orders that never got a pickup round queued, and queues one. */
+export const QUEUE_SWEEP = 'dispatch-sweep';
+/** A new order is left alone this long: its first round is queued by the order-created event. */
+const SWEEP_GRACE_MS = 2 * 60_000;
+/** Orders older than this are not looked at: their pickup slot has long passed. */
+const SWEEP_LOOKBACK_MS = 8 * 24 * 60 * 60_000;
 
 interface RoundJob {
   orderId: string;
@@ -97,6 +103,40 @@ export class DispatchService implements OnModuleInit {
   onModuleInit(): void {
     this.jobs.register<RoundJob>(QUEUE_ROUND, (j) => this.runRound(j.orderId, j.leg, j.window));
     this.jobs.register<ExpireJob>(QUEUE_EXPIRE, (j) => this.expireRound(j.orderId, j.leg, j.round, j.window));
+    this.jobs.register(QUEUE_SWEEP, async () => void (await this.sweep()), { cron: '* * * * *' });
+  }
+
+  /**
+   * Safety net for the pickup leg. The first round is queued when the order-created event is handled after the order is
+   * saved; if that fails (the process stops in between, or the queue is briefly unreachable) the order would wait for ever.
+   * This finds PENDING orders older than two minutes whose pickup slot has not ended, with no live offer and no round or
+   * expiry job waiting or running for their current pickup window, and queues their round as the event would have. It is
+   * safe to run any number of times: an order that has a job is skipped, and rounds take the per-leg advisory lock and
+   * skip an order that already has live offers. Orders in the last retry interval of their slot are left alone, since
+   * rounds stop retrying there on purpose. Returns how many orders it queued.
+   */
+  async sweep(): Promise<number> {
+    const now = this.clock.now();
+    const settings = await this.settings.get();
+    const orders = await this.prisma.order.findMany({
+      where: {
+        status: AWAITING_DRIVER[DispatchLeg.PICKUP],
+        createdAt: { lt: new Date(now.getTime() - SWEEP_GRACE_MS), gt: new Date(now.getTime() - SWEEP_LOOKBACK_MS) },
+        offers: { none: { leg: DispatchLeg.PICKUP, status: OfferStatus.PENDING, expiresAt: { gt: now } } },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 200,
+    });
+    let queued = 0;
+    for (const order of orders) {
+      if (this.legSlotEnd(order, DispatchLeg.PICKUP).getTime() - now.getTime() <= settings.dispatchRetryMinutes * 60_000) continue;
+      const job = { orderId: order.id, leg: DispatchLeg.PICKUP, window: legWindow(order, DispatchLeg.PICKUP) };
+      if ((await this.jobs.hasLiveJob(QUEUE_ROUND, job)) || (await this.jobs.hasLiveJob(QUEUE_EXPIRE, job))) continue;
+      this.logger.warn(`Order ${order.orderNumber} had no pickup dispatch queued; queuing it now`);
+      await this.scheduleLeg(order.id, DispatchLeg.PICKUP);
+      queued += 1;
+    }
+    return queued;
   }
 
   // ───────────── Triggers ─────────────

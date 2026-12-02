@@ -42,7 +42,7 @@ Everything about building and auditing the IronDost platform in one place. Updat
 4. Store-listing wording: "Available in Hyderabad" and the iOS subtitle "in a day".
 5. Trademark and handle searches for IronDost.
 6. Partner app: Android first, folder name, distribution, location-consent text.
-7. One support phone number. The app screens show +91 90632 90012; marketing uses 79934 34932.
+7. One support phone number. The app screens showed the owner's personal number; marketing uses 79934 34932 (now the app's support line too).
 
 ## Audits on file
 

@@ -81,6 +81,17 @@ describe('AuthService.passwordLogin', () => {
     expect(createCustomToken).not.toHaveBeenCalled();
   });
 
+  it('locks an unknown email the same way, so the lock does not reveal which emails are admins', async () => {
+    const real = setup(await adminUser());
+    const ghost = setup(null);
+    for (let i = 0; i < 8; i++) {
+      await codeOf(real.service.passwordLogin('admin@example.com', 'nope'));
+      await codeOf(ghost.service.passwordLogin('ghost@example.com', 'nope'));
+    }
+    expect(await codeOf(real.service.passwordLogin('admin@example.com', 'nope'))).toBe('TOO_MANY_ATTEMPTS');
+    expect(await codeOf(ghost.service.passwordLogin('ghost@example.com', 'nope'))).toBe('TOO_MANY_ATTEMPTS');
+  });
+
   it('reports a server problem when Firebase is not configured', async () => {
     const { service } = setup(await adminUser(), { firebaseOn: false });
     expect(await codeOf(service.passwordLogin('admin@example.com', PASSWORD))).toBe('AUTH_UNAVAILABLE');

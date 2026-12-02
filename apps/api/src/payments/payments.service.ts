@@ -49,29 +49,47 @@ export class PaymentsService {
     }
   }
 
-  /** Starts an online payment for whatever is still due on the order. */
+  /**
+   * Starts an online payment for whatever is still due on the order. A Razorpay order already made for this order and the
+   * same amount, and not yet paid or failed, is handed out again: retrying checkout must not leave several open Razorpay
+   * orders that could each be paid.
+   */
   async createRazorpayOrder(customer: User, orderId: string): Promise<CheckoutParams> {
     this.requireRazorpay();
-    const order = await this.prisma.order.findFirst({ where: { id: orderId, customerId: customer.id } });
-    if (!order) throw AppError.notFound('Order');
-    await this.requireNoPendingAdjustment(orderId);
-    if (order.status === OrderStatus.CANCELLED) throw AppError.conflict('ORDER_CANCELLED', 'This order was cancelled');
-    const due = order.totalPaise - order.paidPaise;
-    if (due <= 0) throw AppError.conflict('NOTHING_DUE', 'This order is already paid');
+    const { order, due, razorpayOrderId } = await this.prisma.$transaction(
+      async (tx) => {
+        // One checkout at a time per order, so two taps cannot make two Razorpay orders.
+        await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid AND customer_id = ${customer.id}::uuid FOR UPDATE`;
+        const order = await tx.order.findFirst({ where: { id: orderId, customerId: customer.id } });
+        if (!order) throw AppError.notFound('Order');
+        await this.requireNoPendingAdjustment(orderId, tx);
+        if (order.status === OrderStatus.CANCELLED) throw AppError.conflict('ORDER_CANCELLED', 'This order was cancelled');
+        const due = order.totalPaise - order.paidPaise;
+        if (due <= 0) throw AppError.conflict('NOTHING_DUE', 'This order is already paid');
 
-    const rp = await this.razorpay.createOrder(due, order.orderNumber, { orderId: order.id });
-    await this.prisma.payment.create({
-      data: {
-        orderId: order.id,
-        provider: PaymentProvider.RAZORPAY,
-        status: PaymentRecordStatus.CREATED,
-        amountPaise: due,
-        razorpayOrderId: rp.id,
+        const open = await tx.payment.findFirst({
+          where: { orderId, provider: PaymentProvider.RAZORPAY, status: PaymentRecordStatus.CREATED, amountPaise: due, razorpayOrderId: { not: null } },
+          orderBy: { createdAt: 'desc' },
+        });
+        if (open?.razorpayOrderId) return { order, due, razorpayOrderId: open.razorpayOrderId };
+
+        const rp = await this.razorpay.createOrder(due, order.orderNumber, { orderId: order.id });
+        await tx.payment.create({
+          data: {
+            orderId: order.id,
+            provider: PaymentProvider.RAZORPAY,
+            status: PaymentRecordStatus.CREATED,
+            amountPaise: due,
+            razorpayOrderId: rp.id,
+          },
+        });
+        return { order, due, razorpayOrderId: rp.id };
       },
-    });
+      { timeout: 20_000 },
+    );
     return {
       keyId: this.razorpay.keyId,
-      razorpayOrderId: rp.id,
+      razorpayOrderId,
       amountPaise: due,
       currency: 'INR',
       orderNumber: order.orderNumber,
@@ -79,7 +97,11 @@ export class PaymentsService {
     };
   }
 
-  /** Checkout success callback from the app. The webhook confirms the same payment independently. */
+  /**
+   * Checkout success callback from the app. The signature proves the app saw a payment for this Razorpay order; when
+   * Razorpay can be reached, the payment is also looked up and recorded only once Razorpay says it is captured, for the
+   * amount it captured. The webhook confirms the same payment independently and stays the source of truth.
+   */
   async verifyCheckout(
     customer: User,
     razorpayOrderId: string,
@@ -95,7 +117,24 @@ export class PaymentsService {
     if (!verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, signature, this.razorpay.keySecret)) {
       throw AppError.badRequest('INVALID_SIGNATURE', 'Payment could not be verified');
     }
-    const order = await this.capture(payment, razorpayPaymentId, payment.amountPaise, { source: 'checkout' });
+    let amountPaise = payment.amountPaise;
+    let confirmed;
+    try {
+      confirmed = await this.razorpay.fetchPayment(razorpayPaymentId);
+    } catch (err) {
+      // Razorpay is unreachable: the signature is still proof the payment went through, as before.
+      this.logger.warn(`Could not look up Razorpay payment ${razorpayPaymentId}, recording it on the checkout signature: ${String(err)}`);
+    }
+    if (confirmed) {
+      if (confirmed.orderId !== razorpayOrderId) throw AppError.badRequest('INVALID_SIGNATURE', 'Payment could not be verified');
+      if (confirmed.status !== 'captured') {
+        // Authorized but not captured yet (or failed): nothing is recorded now. The payment.captured webhook records it.
+        this.logger.log(`Razorpay payment ${razorpayPaymentId} is ${confirmed.status}; waiting for the webhook`);
+        return { paymentStatus: payment.order.paymentStatus };
+      }
+      amountPaise = confirmed.amountPaise;
+    }
+    const order = await this.capture(payment, razorpayPaymentId, amountPaise, { source: 'checkout' });
     return { paymentStatus: order.paymentStatus };
   }
 
@@ -214,7 +253,31 @@ export class PaymentsService {
     }
   }
 
+  /**
+   * Adds money received to the order. Money Razorpay captured is real and is always recorded, even when it is more than the
+   * order's total (two checkouts paid, or the total lowered meanwhile): refusing it would lose track of the customer's money.
+   * The excess stays in paidPaise, which puts the order on the refund-due list (paid − refunded > total), and is flagged in
+   * the audit log and the logs for staff to refund. paidPaise is never capped: refunds can only return what it holds.
+   */
   private async addPaid(tx: Tx, orderId: string, amountPaise: number) {
+    await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+    const before = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
+    const held = before.paidPaise - before.refundedPaise;
+    const owed = before.status === OrderStatus.CANCELLED ? 0 : before.totalPaise;
+    // Only what this payment adds above the total: an order already overpaid was flagged when that happened.
+    const excess = Math.min(amountPaise, Math.max(0, held + amountPaise - owed) - Math.max(0, held - owed));
+    if (excess > 0) {
+      this.logger.warn(`Order ${before.orderNumber} received ${excess} paise more than it owes: refund due`);
+      await tx.auditLog.create({
+        data: {
+          actorId: null,
+          action: 'payment.overpaid',
+          entity: 'order',
+          entityId: orderId,
+          data: { amountPaise, excessPaise: excess, totalPaise: before.totalPaise, paidPaiseBefore: before.paidPaise },
+        },
+      });
+    }
     const updated = await tx.order.update({
       where: { id: orderId },
       data: { paidPaise: { increment: amountPaise } },

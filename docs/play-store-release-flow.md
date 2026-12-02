@@ -42,7 +42,7 @@ Only the owner can do these before pressing "Add for Review":
 
 This corrects the older text below, which says nothing was uploaded.
 
-- The Play developer account is **"kalyan kumar b"** (an organization account), opened with `cloudironingfactory@gmail.com`. The app
+- The Play developer account is **"kalyan kumar b"** (an organization account), opened with the business's Google account. The app
   `com.irondost.customer` is **live in production**: release **2.0.0 (100)**, 100% rollout, India, 3 installs. Build 100 has no Google sign-in.
 - **Play App Signing fingerprints**, added on 3 Nov 2026 to the Firebase Android app `1:264618787416:android:ad3c715399093417c7c02d`
   (`firebase apps:android:sha:create` equivalent): SHA-1 `BB:68:65:75:43:B4:84:E2:BD:23:6B:F3:64:EF:C6:33:31:43:8D:59`, SHA-256
@@ -61,7 +61,7 @@ This corrects the older text below, which says nothing was uploaded.
 
 | Step | App Store | Google Play |
 |---|---|---|
-| Developer account | Working (`kalyan91333@gmail.com`) | Developer account "akvega" (organization), signed in as `cloudironingfactory@gmail.com` in the kalyan Chrome profile. The other Play account on `kalyan91333@gmail.com` was removed in 2023 and is not used. |
+| Developer account | Working (the owner's Google account) | Developer account "akvega" (organization), signed in with the business's Google account in the owner's Chrome profile. An older Play account on the owner's personal Google account was removed in 2023 and is not used. |
 | App record | Exists: IronDost: Laundry & Ironing, `com.irondost.customer` | Created 6 Oct 2026: IronDost: Laundry & Ironing, package `com.irondost.customer` (permanent), Free, English (US). Status: Draft. |
 | Signing | Automatic, team `AQLMTLP6PD` | Upload keystore created 6 Oct 2026 at `~/irondost-upload.jks` (alias `upload`); its passwords are only in the gitignored `apps/customer/android/key.properties`. Release builds are signed with it. **Back up both files.** |
 | Build | Build 100 (2.0.0) uploaded and processed | `app-release.aab` built (68.9 MB, `com.irondost.customer`, version 2.0.0+100, upload-signed). Not uploaded yet. |
@@ -87,7 +87,7 @@ Still open on iOS: EU Digital Services Act trader details (account level), the A
 
 ## Google Play: the same flow, in order
 
-1. **Account.** Done: developer account "akvega" (organization), signed in as `cloudironingfactory@gmail.com`. The IronDost app was created in it on 6 Oct 2026.
+1. **Account.** Done: developer account "akvega" (organization), signed in with the business's Google account. The IronDost app was created in it on 6 Oct 2026.
 2. **Upload key.** Done: see the status table and the section below.
 3. **Android project and Firebase.** Done: see the next section.
 4. **Build.** `cd apps/customer && flutter build appbundle --release --dart-define-from-file=env/prod.json`. Raise the `+100` in `pubspec.yaml` if the console already holds a higher version code.
