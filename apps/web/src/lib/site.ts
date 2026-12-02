@@ -29,7 +29,9 @@ export const site = {
     addressCountry: "IN",
   },
   /** Approximate map position of the shop in Jillalguda. Replace with the Google Business Profile pin when known. */
-  geo: { latitude: 17.3166, longitude: 78.5226 },
+  // Map pin for structured data: add the shop's real coordinates here (from its Google Maps pin). Left out until then,
+  // because a guessed pin is worse than none; the street address is enough for Google.
+  geo: null as { latitude: number; longitude: number } | null,
   /**
    * Where the site is served, used for sharing previews, robots.txt and the sitemap. Unset, a build uses the live
    * domain, so a plain `next build` can never publish localhost links; only `next dev` falls back to localhost.

@@ -106,7 +106,7 @@ const jsonLd = {
   telephone: site.phone.tel,
   email: site.email,
   address: { "@type": "PostalAddress", ...site.address },
-  geo: { "@type": "GeoCoordinates", ...site.geo },
+  ...(site.geo ? { geo: { "@type": "GeoCoordinates", ...site.geo } } : {}),
   areaServed: [{ "@type": "City", name: "Hyderabad" }, ...areaServed],
   foundingDate: "2026-11-01",
   paymentAccepted: "UPI, credit card, debit card, cash",
