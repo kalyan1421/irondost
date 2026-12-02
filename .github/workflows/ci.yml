@@ -61,6 +61,41 @@ jobs:
               - 'packages/contracts/**'
               - 'pnpm-lock.yaml'
 
+  audit:
+    name: Dependency audit (production, high and critical)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      # Reads only the lockfile, so no install. Report-only for now: the step is allowed to fail and the counts go to
+      # the run summary. Once the backlog is cleared, delete `continue-on-error` to make new high/critical advisories
+      # block the merge.
+      - name: pnpm audit --prod --audit-level high
+        id: audit
+        continue-on-error: true
+        run: pnpm audit --prod --audit-level high
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Dependency audit (production dependencies)"
+            echo
+            if [ "${{ steps.audit.outcome }}" = "success" ]; then
+              echo "No high or critical advisories."
+            else
+              echo "High or critical advisories found (not blocking yet). Counts by severity:"
+              echo
+              echo '```'
+              pnpm audit --prod --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.stringify(JSON.parse(s).metadata.vulnerabilities,null,2))}catch{console.log("(could not read pnpm audit --json)")}})'
+              echo '```'
+              echo
+              echo "Run \`pnpm audit --prod\` locally for the details."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   api:
     name: API (typecheck, lint, unit and e2e tests)
     runs-on: ubuntu-latest
