@@ -12,6 +12,16 @@ export const site = {
   /** Social profiles. Used in the homepage JSON-LD sameAs and the footer. */
   instagramUrl: "https://www.instagram.com/iron_dost/",
   youtubeUrl: "https://www.youtube.com/@irondost-m3z",
+  /** The shop's public address. Used in the homepage JSON-LD. */
+  address: {
+    streetAddress: "1-201, Kala Nagar, New Vivek Nagar Colony, Jillalguda",
+    addressLocality: "Hyderabad",
+    addressRegion: "Telangana",
+    postalCode: "500097",
+    addressCountry: "IN",
+  },
+  /** Approximate map position of the shop in Jillalguda. Replace with the Google Business Profile pin when known. */
+  geo: { latitude: 17.3166, longitude: 78.5226 },
   /** Where the site is served. Set NEXT_PUBLIC_SITE_URL in production; it is used for sharing previews and the sitemap. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3002",
   /** Live IronDost listings (Play: com.irondost.customer; App Store id 6819166862, India). */

@@ -105,10 +105,13 @@ const jsonLd = {
   image: `${site.url}/redesign/hero-suit-cover.webp`,
   telephone: site.phone.tel,
   email: site.email,
-  areaServed,
+  address: { "@type": "PostalAddress", ...site.address },
+  geo: { "@type": "GeoCoordinates", ...site.geo },
+  areaServed: [{ "@type": "City", name: "Hyderabad" }, ...areaServed],
   foundingDate: "2026-11-01",
   paymentAccepted: "UPI, credit card, debit card, cash",
   // Business hours (10:00-21:00, every day). Pickup windows are separate and are not listed here.
+  openingHours: "Mo-Su 10:00-21:00",
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
