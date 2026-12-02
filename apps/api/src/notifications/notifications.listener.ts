@@ -21,7 +21,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { deliveryCodeLine } from '../orders/delivery-code.js';
 import { partnerRescheduleCopy, staffRescheduleCopy } from '../orders/reschedule-copy.js';
 import { itemsChangedCopy } from './items-changed-copy.js';
-import { intakeCopy, referralRewardCopy } from './release-2-2-copy.js';
+import { intakeCopy, pickupPhotosCopy, referralRewardCopy } from './release-2-2-copy.js';
 import { PushService } from './push.service.js';
 import { refundCopy, type RefundStage } from './refund-copy.js';
 
@@ -127,7 +127,7 @@ export class NotificationsListener {
   @OnEvent(Events.IntakeRecorded, { async: true, suppressErrors: true })
   async intakeRecorded(e: IntakeRecordedEvent): Promise<void> {
     if (!e.first) return;
-    const copy = intakeCopy(e.orderNumber, e.count, e.photoCount);
+    const copy = e.byPartner ? pickupPhotosCopy(e.orderNumber, e.photoCount) : intakeCopy(e.orderNumber, e.count, e.photoCount);
     await this.inboxAndPush([e.customerId], 'intake_recorded', copy.title, copy.body,
       { orderId: e.orderId, orderNumber: e.orderNumber, link: `/orders/${e.orderId}` }, ClientApp.CUSTOMER);
   }
