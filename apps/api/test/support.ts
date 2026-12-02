@@ -1,4 +1,4 @@
-import { JobScheduler, type JobHandler, type ScheduleOptions } from '../src/jobs/job-scheduler.js';
+import { JobScheduler, type JobHandler, type ScheduleOptions, type WorkerOptions } from '../src/jobs/job-scheduler.js';
 import { RazorpayGateway, type GatewayPayment, type GatewayRefund } from '../src/payments/razorpay.gateway.js';
 
 interface QueuedJob {
@@ -13,8 +13,21 @@ export class MemoryScheduler extends JobScheduler {
   private readonly handlers = new Map<string, JobHandler<object>>();
   readonly queued: QueuedJob[] = [];
 
-  register<T extends object>(queue: string, handler: JobHandler<T>): void {
+  /** Queues registered with a cron schedule, and the schedule. Tests run a tick with tick(). */
+  readonly crons = new Map<string, string>();
+
+  register<T extends object>(queue: string, handler: JobHandler<T>, options: WorkerOptions = {}): void {
     this.handlers.set(queue, handler as JobHandler<object>);
+    if (options.cron) this.crons.set(queue, options.cron);
+  }
+
+  /** One cron tick of `queue`. */
+  async tick(queue: string): Promise<void> {
+    await this.handlers.get(queue)!({});
+  }
+
+  async hasLiveJob(queue: string, data: object): Promise<boolean> {
+    return this.has(queue, (d) => Object.entries(data).every(([k, v]) => d[k] === v));
   }
 
   async schedule<T extends object>(queue: string, data: T, options: ScheduleOptions = {}): Promise<void> {

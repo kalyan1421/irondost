@@ -33,6 +33,7 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
       await boss.work<object>(queue, { pollingIntervalSeconds }, async (jobs) => {
         for (const job of jobs) await handler(job.data);
       });
+      if (options.cron) await boss.schedule(queue, options.cron, {}, { tz: 'UTC' });
     }
     this.boss = boss;
     this.logger.log(`Job workers started: ${[...this.handlers.keys()].join(', ')}`);
@@ -40,6 +41,13 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
 
   async onApplicationShutdown(): Promise<void> {
     await this.boss?.stop({ graceful: true, timeout: 10_000 });
+  }
+
+  async hasLiveJob(queue: string, data: object): Promise<boolean> {
+    // Without workers nothing can be queued anyway; say yes so callers do not try.
+    if (!this.boss) return true;
+    const jobs = await this.boss.findJobs(queue, { data });
+    return jobs.some((j) => j.state === 'created' || j.state === 'retry' || j.state === 'active');
   }
 
   async schedule<T extends object>(queue: string, data: T, options: ScheduleOptions = {}): Promise<void> {

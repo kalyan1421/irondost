@@ -478,6 +478,58 @@ describe('Laundry API (e2e)', () => {
     });
   });
 
+  describe('dispatch safety net', () => {
+    const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
+    async function lostOrder(createdAt: Date) {
+      const customerId = (await prisma.user.findUniqueOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id;
+      const address = { label: 'Home', formatted: 'Banjara Hills, Hyderabad', houseNo: '1', street: 'Road 1', city: 'Hyderabad', state: 'Telangana', pincode: '500034' };
+      // Saved straight to the database: no order-created event, so no round was ever queued (as after a crash).
+      return prisma.order.create({
+        data: {
+          orderNumber: `TSSW${randomUUID().slice(0, 8)}`, customerId, status: 'PENDING', createdAt,
+          pickupDate: toDbDate(tomorrow), pickupSlot: 'MORNING', deliveryDate: toDbDate(dayAfter), deliverySlot: 'EVENING',
+          pickupAddress: address, deliveryAddress: address, subtotalPaise: 1500, totalPaise: 1500, paymentMethod: 'COD',
+        },
+      });
+    }
+    const roundsFor = (orderId: string) => jobs.queued.filter((j) => j.queue === 'dispatch-round' && (j.data as { orderId: string }).orderId === orderId);
+
+    it('runs every minute and queues a pickup round for a pending order that never got one, once', async () => {
+      expect(jobs.crons.get('dispatch-sweep')).toBe('* * * * *');
+      const lost = await lostOrder(minutesAgo(3));
+      const fresh = await lostOrder(minutesAgo(1));
+      const queued = await lostOrder(minutesAgo(3));
+      await jobs.schedule('dispatch-round', { orderId: queued.id, leg: 'PICKUP', window: `${tomorrow}|MORNING` });
+
+      await jobs.tick('dispatch-sweep');
+      expect(roundsFor(lost.id)).toEqual([expect.objectContaining({ data: { orderId: lost.id, leg: 'PICKUP', window: `${tomorrow}|MORNING` } })]);
+      expect(roundsFor(fresh.id)).toEqual([]);
+      expect(roundsFor(queued.id)).toHaveLength(1);
+
+      // Idempotent: the next tick finds the job and adds nothing.
+      await jobs.tick('dispatch-sweep');
+      expect(roundsFor(lost.id)).toHaveLength(1);
+
+      // The round then runs as usual: offers go out, or the order is flagged for staff.
+      await jobs.run('dispatch-round', (d) => d.orderId === lost.id);
+      const after = await prisma.order.findUniqueOrThrow({ where: { id: lost.id }, include: { offers: true } });
+      expect(after.offers.length > 0 || after.dispatchFailedAt !== null).toBe(true);
+      // While its offers are live, or its retry is queued, the sweep leaves it alone.
+      const jobsFor = (orderId: string) => jobs.queued.filter((j) => (j.data as { orderId: string }).orderId === orderId).length;
+      const before = jobsFor(lost.id);
+      expect(before).toBeGreaterThan(0);
+      await jobs.tick('dispatch-sweep');
+      expect(jobsFor(lost.id)).toBe(before);
+
+      for (const o of [lost, fresh, queued]) {
+        await prisma.dispatchOffer.deleteMany({ where: { orderId: o.id } });
+        await prisma.order.update({ where: { id: o.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
+        await jobs.run('dispatch-round', (d) => d.orderId === o.id);
+        await jobs.run('dispatch-expire', (d) => d.orderId === o.id);
+      }
+    });
+  });
+
   describe('online payments', () => {
     let orderId: string;
     let total: number;
