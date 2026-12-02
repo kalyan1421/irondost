@@ -634,6 +634,82 @@ describe('Laundry API (e2e)', () => {
   });
 
 
+  describe('online payments: retries, confirmation and overpayment', () => {
+    const customer = bearer(PHONES.customer);
+    const sign = (rpOrder: string, paymentId: string) => createHmac('sha256', razorpay.keySecret).update(`${rpOrder}|${paymentId}`).digest('hex');
+    const verify = (rpOrder: string, paymentId: string) =>
+      http.post('/v1/payments/razorpay/verify').set(customer).send({ razorpayOrderId: rpOrder, razorpayPaymentId: paymentId, razorpaySignature: sign(rpOrder, paymentId) });
+    const webhook = (event: string, entity: Record<string, unknown>) => {
+      const body = JSON.stringify({ event, payload: { payment: { entity } } });
+      return http.post('/v1/webhooks/razorpay').set('content-type', 'application/json')
+        .set('x-razorpay-signature', createHmac('sha256', razorpay.webhookSecret).update(body).digest('hex')).send(body);
+    };
+    const placeOnline = async () =>
+      (await http.post('/v1/orders').set(customer).send({
+        items: [{ catalogItemId: sareeId, quantity: 1 }], pickupDate: tomorrow, pickupSlot: 'MORNING', deliveryDate: dayAfter,
+        deliverySlot: 'EVENING', pickupAddressId: addressId, paymentMethod: 'ONLINE',
+      }).expect(201)).body as { id: string; totalPaise: number };
+
+    it('hands out the same open Razorpay order when checkout is retried for the same amount', async () => {
+      const order = await placeOnline();
+      const made = razorpay.orders.length;
+      const first = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      const again = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      expect(again.body.razorpayOrderId).toBe(first.body.razorpayOrderId);
+      expect(razorpay.orders.length).toBe(made + 1);
+      expect(await prisma.payment.count({ where: { orderId: order.id } })).toBe(1);
+
+      // A failed attempt is not reused, and neither is one for another amount.
+      await webhook('payment.failed', { id: 'pay_failed_1', order_id: first.body.razorpayOrderId, amount: order.totalPaise, status: 'failed' }).expect(200);
+      const afterFailure = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      expect(afterFailure.body.razorpayOrderId).not.toBe(first.body.razorpayOrderId);
+      await prisma.payment.update({ where: { razorpayOrderId: afterFailure.body.razorpayOrderId }, data: { amountPaise: order.totalPaise - 100 } });
+      const otherAmount = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201);
+      expect(otherAmount.body.razorpayOrderId).not.toBe(afterFailure.body.razorpayOrderId);
+      expect(razorpay.orders.length).toBe(made + 3);
+    });
+
+    it('records a checkout only once Razorpay says the payment is captured, for the amount it captured', async () => {
+      const order = await placeOnline();
+      const rpOrder = (await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(customer).expect(201)).body.razorpayOrderId as string;
+
+      razorpay.payments.set('pay_auth_1', { orderId: rpOrder, amountPaise: order.totalPaise, status: 'authorized' });
+      expect((await verify(rpOrder, 'pay_auth_1').expect(200)).body.paymentStatus).toBe('UNPAID');
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paidPaise).toBe(0);
+
+      // A payment of another Razorpay order is refused, whatever its signature.
+      razorpay.payments.set('pay_elsewhere', { orderId: 'order_someone_else', amountPaise: order.totalPaise, status: 'captured' });
+      expect((await verify(rpOrder, 'pay_elsewhere').expect(400)).body.code).toBe('INVALID_SIGNATURE');
+
+      razorpay.payments.set('pay_auth_1', { orderId: rpOrder, amountPaise: order.totalPaise, status: 'captured' });
+      expect((await verify(rpOrder, 'pay_auth_1').expect(200)).body.paymentStatus).toBe('PAID');
+      const payment = await prisma.payment.findUniqueOrThrow({ where: { razorpayOrderId: rpOrder } });
+      expect(payment).toMatchObject({ status: 'CAPTURED', razorpayPaymentId: 'pay_auth_1', amountPaise: order.totalPaise });
+    });
+
+    it('keeps money captured twice for one order and flags it for a refund, never losing a payment', async () => {
+      const order = await placeOnline();
+      // Two Razorpay orders opened before reuse existed (or from two devices), both paid.
+      for (const n of [1, 2]) {
+        await prisma.payment.create({ data: { orderId: order.id, provider: 'RAZORPAY', status: 'CREATED', amountPaise: order.totalPaise, razorpayOrderId: `order_dup_${order.id}_${n}` } });
+      }
+      for (const n of [1, 2]) {
+        await webhook('payment.captured', { id: `pay_dup_${order.id}_${n}`, order_id: `order_dup_${order.id}_${n}`, amount: order.totalPaise, status: 'captured' }).expect(200);
+      }
+      const stored = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(stored).toMatchObject({ paidPaise: 2 * order.totalPaise, paymentStatus: 'PAID' });
+      expect(await prisma.payment.count({ where: { orderId: order.id, status: 'CAPTURED' } })).toBe(2);
+      const flags = await prisma.auditLog.findMany({ where: { action: 'payment.overpaid', entityId: order.id } });
+      expect(flags).toHaveLength(1);
+      expect(flags[0].data).toMatchObject({ excessPaise: order.totalPaise });
+      const due = await http.get('/v1/admin/orders').set(bearer(PHONES.admin)).query({ refundDue: true, pageSize: 100 }).expect(200);
+      expect(due.body.items.map((o: { id: string }) => o.id)).toContain(order.id);
+      // The same webhook again changes nothing.
+      await webhook('payment.captured', { id: `pay_dup_${order.id}_2`, order_id: `order_dup_${order.id}_2`, amount: order.totalPaise, status: 'captured' }).expect(200);
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paidPaise).toBe(2 * order.totalPaise);
+    });
+  });
+
   describe('service area, order filters and retries', () => {
     // Hub at Banjara Hills with an 8 km radius.
     const HUB = { serviceCenterLatitude: 17.4126, serviceCenterLongitude: 78.4482, serviceRadiusKm: 8 };

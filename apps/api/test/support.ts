@@ -1,5 +1,5 @@
 import { JobScheduler, type JobHandler, type ScheduleOptions } from '../src/jobs/job-scheduler.js';
-import { RazorpayGateway, type GatewayRefund } from '../src/payments/razorpay.gateway.js';
+import { RazorpayGateway, type GatewayPayment, type GatewayRefund } from '../src/payments/razorpay.gateway.js';
 
 interface QueuedJob {
   queue: string;
@@ -54,9 +54,11 @@ export class FakeRazorpay extends RazorpayGateway {
     return true;
   }
 
-  async createOrder(): Promise<{ id: string }> {
+  async createOrder(amountPaise: number): Promise<{ id: string }> {
     this.n += 1;
-    return { id: `order_test_${this.n}` };
+    const id = `order_test_${this.n}`;
+    this.orders.push({ id, amountPaise });
+    return { id };
   }
 
   /**
@@ -65,6 +67,20 @@ export class FakeRazorpay extends RazorpayGateway {
    */
   queueRefunds(...outcomes: RefundOutcome[]): void {
     this.refundOutcomes.push(...outcomes);
+  }
+
+  /** Every Razorpay order made, in call order. */
+  readonly orders: { id: string; amountPaise: number }[] = [];
+  /**
+   * What a payment lookup answers, by payment id. A payment not listed here cannot be looked up, as when Razorpay cannot
+   * be reached: checkout then relies on the signature alone.
+   */
+  readonly payments = new Map<string, Omit<GatewayPayment, 'id'>>();
+
+  async fetchPayment(paymentId: string): Promise<GatewayPayment> {
+    const payment = this.payments.get(paymentId);
+    if (!payment) throw new Error('fake Razorpay: unreachable');
+    return { id: paymentId, ...payment };
   }
 
   async refund(paymentId: string, amountPaise: number, notes: Record<string, string>): Promise<GatewayRefund> {

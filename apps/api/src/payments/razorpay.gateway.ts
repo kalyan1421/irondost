@@ -8,6 +8,15 @@ export interface GatewayRefund {
   status: 'pending' | 'processed' | 'failed';
 }
 
+/** A payment as Razorpay reports it. */
+export interface GatewayPayment {
+  id: string;
+  /** The Razorpay order it paid, when it paid one. */
+  orderId: string | null;
+  amountPaise: number;
+  status: 'created' | 'authorized' | 'captured' | 'refunded' | 'failed';
+}
+
 /** The slice of Razorpay we use. Abstract so tests can substitute a fake. */
 export abstract class RazorpayGateway {
   abstract readonly keyId: string;
@@ -17,10 +26,14 @@ export abstract class RazorpayGateway {
   abstract createOrder(amountPaise: number, receipt: string, notes: Record<string, string>): Promise<{ id: string }>;
   /** Refunds part or all of a captured payment. Throws with Razorpay's own message when it refuses. */
   abstract refund(paymentId: string, amountPaise: number, notes: Record<string, string>): Promise<GatewayRefund>;
+  /** Looks a payment up. Throws when Razorpay cannot be reached or does not know the payment. */
+  abstract fetchPayment(paymentId: string): Promise<GatewayPayment>;
 }
 
 const RAZORPAY_API = 'https://api.razorpay.com/v1';
 const REFUND_TIMEOUT_MS = 15_000;
+/** Checkout waits on this lookup, so it gives up sooner than a refund. */
+const FETCH_TIMEOUT_MS = 8_000;
 
 @Injectable()
 export class RazorpaySdkGateway extends RazorpayGateway {
@@ -73,5 +86,23 @@ export class RazorpaySdkGateway extends RazorpayGateway {
     if (!body?.id) throw new Error('Razorpay sent an unexpected reply');
     const status = body.status === 'processed' || body.status === 'failed' ? body.status : 'pending';
     return { id: body.id, status };
+  }
+
+  async fetchPayment(paymentId: string): Promise<GatewayPayment> {
+    if (!this.client) throw new Error('Razorpay is not configured');
+    const res = await fetch(`${RAZORPAY_API}/payments/${encodeURIComponent(paymentId)}`, {
+      headers: { Authorization: `Basic ${Buffer.from(`${this.keyId}:${this.keySecret}`).toString('base64')}` },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    const body = (await res.json().catch(() => null)) as {
+      id?: string;
+      order_id?: string | null;
+      amount?: number;
+      status?: GatewayPayment['status'];
+    } | null;
+    if (!res.ok || !body?.id || typeof body.amount !== 'number' || !body.status) {
+      throw new Error(`Razorpay could not look up the payment (HTTP ${res.status})`);
+    }
+    return { id: body.id, orderId: body.order_id ?? null, amountPaise: body.amount, status: body.status };
   }
 }
