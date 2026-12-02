@@ -5,6 +5,8 @@ export interface ScheduleOptions {
   startAfter?: Date;
   /** A UUID. A second job with the same id in the same queue is ignored, so recovery on boot cannot queue duplicates. */
   jobId?: string;
+  /** Retries after a failed run (the handler threw). Defaults to 3, so at most 4 runs in all. */
+  retryLimit?: number;
 }
 
 /**

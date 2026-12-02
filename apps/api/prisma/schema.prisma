@@ -741,6 +741,12 @@ model BusinessSettings {
   dispatchMode                DispatchMode @default(OFFERS) @map("dispatch_mode")
   /// The partner who gets every leg in SINGLE_PARTNER mode. Kept (unused) in the other modes.
   singlePartnerId             String?      @map("single_partner_id") @db.Uuid
+  /// Email the team (through Resend) for every new order. Needs RESEND_API_KEY and ORDER_EMAIL_FROM on the server.
+  orderEmailEnabled           Boolean      @default(false) @map("order_email_enabled")
+  /// Who gets the new-order email: up to 10 lower-cased addresses, no duplicates (checked by the API).
+  orderEmailRecipients        String[]     @default([]) @map("order_email_recipients")
+  /// Subject of the new-order email, up to 120 characters. Placeholders: {orderNumber} {total} {customerName} {area} {pickupSlot}.
+  orderEmailSubject           String       @default("New order {orderNumber} · {total}") @map("order_email_subject")
   updatedAt                   DateTime     @updatedAt @map("updated_at")
 
   singlePartner User? @relation("SinglePartner", fields: [singlePartnerId], references: [id], onDelete: SetNull)
