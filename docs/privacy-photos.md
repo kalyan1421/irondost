@@ -90,4 +90,6 @@ Delete `keys.txt` and `delete.json` afterwards.
 
 - Report photos are kept on the report as plain storage URLs (`.../irondost-uploads/issues/...`). That is only an
   identifier: the API turns it into a signed link for each viewer, whichever bucket the file is in.
+- Deleting an account deletes that customer's care, report and pickup photos from storage (both buckets), right after the
+  account is erased. A storage failure there is logged, not retried.
 - Local development (`STORAGE_DRIVER=local`) has no private area: photos are served from `/uploads` as before.

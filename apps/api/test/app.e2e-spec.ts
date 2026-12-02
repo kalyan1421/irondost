@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -2334,6 +2334,71 @@ describe('Laundry API (e2e)', () => {
       expect(again.body).toMatchObject({ name: null, email: null });
       const erased = await prisma.user.count({ where: { deletedAt: { not: null }, name: null, phone: { startsWith: 'deleted:' } } });
       expect(erased).toBe(1);
+    });
+
+    it('scrubs the contact and door details from past orders and addresses, and deletes the customer\'s photos', async () => {
+      const user = await prisma.user.create({
+        data: { firebaseUid: 'dev-919000000007', phone: '+919000000007', name: 'Leaving Customer', email: 'leaving@example.com', role: 'CUSTOMER' },
+      });
+      const address = await prisma.address.create({
+        data: {
+          userId: user.id, label: "Amma's house", houseNo: 'Flat 4B', building: 'Lotus Residency', street: 'Road No. 12', area: 'Banjara Hills',
+          landmark: 'Opposite the park', city: 'Hyderabad', state: 'Telangana', pincode: '500034', latitude: 17.41, longitude: 78.44,
+        },
+      });
+      const snapshot = {
+        label: "Amma's house", formatted: 'Flat 4B, Lotus Residency, Road No. 12, Banjara Hills, Hyderabad 500034', houseNo: 'Flat 4B',
+        building: 'Lotus Residency', street: 'Road No. 12', area: 'Banjara Hills', landmark: 'Opposite the park', city: 'Hyderabad',
+        state: 'Telangana', pincode: '500034', latitude: 17.41, longitude: 78.44, contactName: 'Leaving Customer', contactPhone: '+919000000007',
+      };
+      const order = await prisma.order.create({
+        data: {
+          orderNumber: `TSDEL${Date.now() % 100000}`, customerId: user.id, status: 'DELIVERED', pickupDate: toDbDate(tomorrow), pickupSlot: 'MORNING',
+          deliveryDate: toDbDate(dayAfter), deliverySlot: 'EVENING', pickupAddressId: address.id, pickupAddress: snapshot, deliveryAddress: snapshot,
+          pickupLatitude: 17.41, pickupLongitude: 78.44, deliveryLatitude: 17.41, deliveryLongitude: 78.44, instructions: 'Gate code 4410, call Amma',
+          subtotalPaise: 3000, totalPaise: 3000, paymentMethod: 'COD',
+        },
+      });
+      const keys = [`care/${user.id}/${randomUUID()}.webp`, `issues/${user.id}/${randomUUID()}.webp`, `intake/${randomUUID()}.webp`];
+      for (const key of keys) {
+        mkdirSync(dirname(join(uploadDir, key)), { recursive: true });
+        writeFileSync(join(uploadDir, key), 'img');
+      }
+      await prisma.orderCarePhoto.create({ data: { userId: user.id, orderId: order.id, key: keys[0] } });
+      await prisma.issuePhoto.create({ data: { userId: user.id, key: keys[1] } });
+      await prisma.orderIntakePhoto.create({ data: { orderId: order.id, uploadedById: driver1Id, key: keys[2] } });
+      const issue = await prisma.orderIssue.create({
+        data: { orderId: order.id, customerId: user.id, category: 'DAMAGED', description: 'Torn sleeve', photoUrls: [`http://localhost:4999/uploads/${keys[1]}`] },
+      });
+      // Someone else's photo stays.
+      const otherKey = `intake/${randomUUID()}.webp`;
+      writeFileSync(join(uploadDir, otherKey), 'img');
+
+      await http.delete(`/v1/admin/customers/${user.id}`).set(bearer(PHONES.admin)).expect(204);
+
+      const kept = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      const erased = {
+        label: 'Other', formatted: 'Banjara Hills, Hyderabad', houseNo: '', building: null, street: '', area: 'Banjara Hills', landmark: null,
+        city: 'Hyderabad', state: 'Telangana', pincode: '500034', latitude: null, longitude: null, contactName: 'Deleted customer', contactPhone: '',
+      };
+      expect(kept).toMatchObject({
+        pickupAddress: erased, deliveryAddress: erased, pickupLatitude: null, pickupLongitude: null, deliveryLatitude: null, deliveryLongitude: null,
+        instructions: null, totalPaise: 3000, status: 'DELIVERED',
+      });
+      expect(JSON.stringify(kept)).not.toMatch(/Flat 4B|Lotus|Road No|Opposite|Amma|Leaving|9000000007/);
+      expect(await prisma.address.findUniqueOrThrow({ where: { id: address.id } })).toMatchObject({
+        houseNo: '', building: null, street: '', landmark: null, latitude: null, longitude: null, area: 'Banjara Hills', pincode: '500034',
+        isPrimary: false, deletedAt: expect.any(Date),
+      });
+      expect(await prisma.orderCarePhoto.count({ where: { key: keys[0] } })).toBe(0);
+      expect(await prisma.issuePhoto.count({ where: { key: keys[1] } })).toBe(0);
+      expect(await prisma.orderIntakePhoto.count({ where: { key: keys[2] } })).toBe(0);
+      expect((await prisma.orderIssue.findUniqueOrThrow({ where: { id: issue.id } })).photoUrls).toEqual([]);
+      for (const key of keys) expect(existsSync(join(uploadDir, key))).toBe(false);
+      expect(existsSync(join(uploadDir, otherKey))).toBe(true);
+      // Staff still see the order for the books, with the area only.
+      const seen = await http.get(`/v1/admin/orders/${order.id}`).set(bearer(PHONES.admin)).expect(200);
+      expect(seen.body).toMatchObject({ pickupAddress: { contactName: 'Deleted customer', pincode: '500034' }, carePhotoUrls: [], totalPaise: 3000 });
     });
 
     describe('on a customer\'s request (website: delete-account)', () => {

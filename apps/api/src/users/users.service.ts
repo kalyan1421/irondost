@@ -2,9 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { FirebaseService } from '../auth/firebase.service.js';
 import { AppError } from '../common/errors.js';
 import { normalizeIndianPhone } from '../common/phone.js';
-import type { User } from '../generated/prisma/client.js';
 import { OrderStatus, Role } from '../generated/prisma/enums.js';
+import { Prisma, type User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { FileStorage } from '../uploads/file-storage.js';
 import {
   toDriverProfileDto,
   toUserDto,
@@ -15,7 +16,21 @@ import {
   type UpdateNotificationSettingsDto,
 } from './user.dto.js';
 
+/** Shown instead of the name on a deleted customer's orders. */
+export const DELETED_CUSTOMER = 'Deleted customer';
+
 const TERMINAL: OrderStatus[] = [OrderStatus.DELIVERED, OrderStatus.CANCELLED];
+
+/** An order's address copy reduced to its area, city, state and PIN code, with the contact replaced (SQL, per column). */
+const ERASED_ADDRESS = (column: 'pickup_address' | 'delivery_address') => {
+  const c = Prisma.raw(column);
+  return Prisma.sql`jsonb_build_object(
+    'label', CASE WHEN ${c}->>'label' IN ('Home', 'Work', 'Other') THEN ${c}->>'label' ELSE 'Other' END,
+    'formatted', concat_ws(', ', NULLIF(${c}->>'area', ''), ${c}->>'city'),
+    'houseNo', '', 'building', NULL, 'street', '', 'area', ${c}->'area', 'landmark', NULL,
+    'city', ${c}->'city', 'state', ${c}->'state', 'pincode', ${c}->'pincode',
+    'latitude', NULL, 'longitude', NULL, 'contactName', ${DELETED_CUSTOMER}::text, 'contactPhone', '')`;
+};
 
 @Injectable()
 export class UsersService {
@@ -24,6 +39,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly firebase: FirebaseService,
+    private readonly storage: FileStorage,
   ) {}
 
   async me(user: User): Promise<MeDto> {
@@ -91,8 +107,14 @@ export class UsersService {
 
   /**
    * In-app account deletion (App Store guideline 5.1.1(v)).
-   * Personal data is erased; orders are kept for accounting but no longer
-   * linked to a phone number or name.
+   *
+   * Erased: the account's name, phone numbers, email and sign-in; devices, notifications and the waiting list; the door
+   * details of every saved address (house, building, street, landmark, map pin); on every order, the contact name and phone
+   * and the door details and map pins of the pickup and delivery address copies, and the pickup instructions; every care,
+   * problem-report and pickup photo (rows now, files from storage right after).
+   *
+   * Kept, for accounting and tax records: the orders themselves (items, amounts, payments, refunds, dates) with only the
+   * area, city and PIN code of each address, and problem reports' text. They stay linked to the (now empty) account row.
    *
    * [actorId] is who asked for it: the customer themselves in the app, or an administrator acting on a request
    * made by email or phone (for people who can no longer open the app).
@@ -112,12 +134,32 @@ export class UsersService {
       );
     }
 
+    const photoKeys = [
+      ...(await this.prisma.orderCarePhoto.findMany({ where: { userId: user.id }, select: { key: true } })),
+      ...(await this.prisma.issuePhoto.findMany({ where: { userId: user.id }, select: { key: true } })),
+      ...(await this.prisma.orderIntakePhoto.findMany({ where: { order: { customerId: user.id } }, select: { key: true } })),
+    ].map((p) => p.key);
+
     const now = new Date();
     await this.prisma.$transaction([
+      // Every saved address, including ones already removed: keep only the area, city and PIN code.
       this.prisma.address.updateMany({
-        where: { userId: user.id, deletedAt: null },
-        data: { deletedAt: now, isPrimary: false },
+        where: { userId: user.id },
+        data: { houseNo: '', building: null, street: '', landmark: null, latitude: null, longitude: null, isPrimary: false },
       }),
+      this.prisma.address.updateMany({ where: { userId: user.id, deletedAt: null }, data: { deletedAt: now } }),
+      // The address copies on each order carry the contact name and phone too.
+      this.prisma.$executeRaw`
+        UPDATE orders SET
+          pickup_address = ${ERASED_ADDRESS('pickup_address')},
+          delivery_address = ${ERASED_ADDRESS('delivery_address')},
+          pickup_latitude = NULL, pickup_longitude = NULL, delivery_latitude = NULL, delivery_longitude = NULL,
+          instructions = NULL
+        WHERE customer_id = ${user.id}::uuid`,
+      this.prisma.orderCarePhoto.deleteMany({ where: { userId: user.id } }),
+      this.prisma.issuePhoto.deleteMany({ where: { userId: user.id } }),
+      this.prisma.orderIntakePhoto.deleteMany({ where: { order: { customerId: user.id } } }),
+      this.prisma.orderIssue.updateMany({ where: { customerId: user.id }, data: { photoUrls: [] } }),
       this.prisma.device.deleteMany({ where: { userId: user.id } }),
       this.prisma.pushDelivery.deleteMany({ where: { userId: user.id } }),
       // Where they live and how to reach them: nothing to keep once the account is gone.
@@ -136,9 +178,17 @@ export class UsersService {
         },
       }),
       this.prisma.auditLog.create({
-        data: { actorId, action: 'account.deleted', entity: 'user', entityId: user.id },
+        data: { actorId, action: 'account.deleted', entity: 'user', entityId: user.id, data: { photosDeleted: photoKeys.length } },
       }),
     ]);
+
+    // The rows are gone, so nothing links to the files any more. A failure here leaves orphaned files, not personal data
+    // in the app; it is logged for staff to clear by hand.
+    if (photoKeys.length) {
+      await this.storage.remove(photoKeys).catch((err: unknown) => {
+        this.logger.error(`Could not delete ${photoKeys.length} photo(s) of deleted account ${user.id}: ${String(err)}`);
+      });
+    }
 
     if (this.firebase.auth && user.firebaseUid && !user.firebaseUid.startsWith('dev-')) {
       await this.firebase.auth.deleteUser(user.firebaseUid).catch((err: unknown) => {
