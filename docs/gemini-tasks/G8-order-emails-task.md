@@ -4,6 +4,8 @@ Branch `gemini/order-emails`, worktree `Code/irondost-g8`. Coder: Gemini. Review
 
 Why: the owner wants an email to the team as soon as a customer places an order, sent with Resend (https://resend.com). Admin sets who gets it, the subject, and whether it is on. The repository is **public**: never put an email address, API key or sender address in code, tests (use `example.com` addresses), seeds or migrations.
 
+**Work directly:** read the files yourself and make every edit in this run. Do not hand the work to a sub-agent and do not stop after planning; the task is only done when the files below are changed.
+
 ## What already exists (read these first)
 - Events: `apps/api/src/events.ts` (`Events.OrderCreated = 'order.created'`, payload `OrderRef`). Listeners use `@OnEvent(..., { async: true, suppressErrors: true })`; see `apps/api/src/notifications/notifications.listener.ts`.
 - Background jobs: `apps/api/src/jobs/` (`JobScheduler` port, pg-boss in production). Use a job so a slow or failing email never delays placing the order, and so failures retry.
