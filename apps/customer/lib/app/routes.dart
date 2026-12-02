@@ -48,8 +48,13 @@ abstract final class Routes {
 
   /// Paying an order online (just placed, or one with an amount still due).
   static const orderPay = '/order/:id/pay';
-  static String pay(String orderId, {bool due = false}) =>
-      '/order/$orderId/pay${due ? '?due=1' : ''}';
+  static String pay(String orderId, {bool due = false, bool resume = false}) {
+    final query = [
+      if (due) 'due=1',
+      if (resume) 'resume=1',
+    ];
+    return '/order/$orderId/pay${query.isEmpty ? '' : '?${query.join('&')}'}';
+  }
 
   /// The receipt after paying what was due on an existing order.
   static const orderPaid = '/order/:id/paid';

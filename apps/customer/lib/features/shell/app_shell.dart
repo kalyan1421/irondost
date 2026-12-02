@@ -11,6 +11,7 @@ import '../../design/theme.dart';
 import '../push/push_handler.dart';
 import '../push/push_source.dart';
 import '../orders/order_milestones.dart';
+import '../payment/pending_payment.dart';
 import '../realtime/realtime.dart';
 import 'open_target.dart';
 import 'offline_banner.dart';
@@ -55,19 +56,21 @@ class AppShell extends ConsumerWidget {
       });
     }
     final basketCount = ref.watch(basketProvider.select((b) => b.count));
-    return Scaffold(
-      extendBody: false,
-      body: Column(
-        children: [
-          Expanded(child: shell),
-          const OfflineBanner(),
-        ],
-      ),
-      bottomNavigationBar: PillNav(
-        selectedIndex: shell.currentIndex,
-        onSelect: (i) =>
-            shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        basketCount: basketCount,
+    return ResumePendingPayment(
+      child: Scaffold(
+        extendBody: false,
+        body: Column(
+          children: [
+            Expanded(child: shell),
+            const OfflineBanner(),
+          ],
+        ),
+        bottomNavigationBar: PillNav(
+          selectedIndex: shell.currentIndex,
+          onSelect: (i) =>
+              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          basketCount: basketCount,
+        ),
       ),
     );
   }

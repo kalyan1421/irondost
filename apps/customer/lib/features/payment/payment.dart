@@ -4,6 +4,7 @@ import '../../data/api_client.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
 import 'payment_repository.dart';
+import 'pending_payment.dart';
 import 'razorpay_checkout.dart';
 
 enum PaymentPhase {
@@ -90,11 +91,24 @@ class PaymentController extends Notifier<PaymentState> {
   PaymentState build() => const PaymentState();
 
   /// Opens the payment. Does nothing while one is already under way.
-  Future<void> start() async {
+  Future<void> start({bool due = false}) async {
     if (_starting) return;
     _starting = true;
     try {
-      await _run();
+      await _run(due: due);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  /// Checks with the server after the phone closed the app while the customer was in a UPI or wallet app.
+  /// Clears the marker once done so later launches do not keep reopening this screen.
+  Future<void> resume() async {
+    if (_starting) return;
+    _starting = true;
+    try {
+      await _settle(attempts: 3);
+      ref.read(pendingPaymentStoreProvider).clear();
     } finally {
       _starting = false;
     }
@@ -102,7 +116,12 @@ class PaymentController extends Notifier<PaymentState> {
 
   bool _starting = false;
 
-  Future<void> _run() async {
+  void _fail(PaymentFailure failure, {String? message}) {
+    ref.read(pendingPaymentStoreProvider).clear();
+    state = PaymentState(phase: PaymentPhase.failed, failure: failure, message: message);
+  }
+
+  Future<void> _run({required bool due}) async {
     state = const PaymentState();
 
     final CheckoutParamsDto params;
@@ -115,24 +134,28 @@ class PaymentController extends Notifier<PaymentState> {
           await _settle(attempts: 1);
           return;
         case 'ORDER_CANCELLED':
-          state = const PaymentState(phase: PaymentPhase.failed, failure: PaymentFailure.orderCancelled);
+          _fail(PaymentFailure.orderCancelled);
         case 'PAYMENTS_UNAVAILABLE':
-          state = const PaymentState(phase: PaymentPhase.failed, failure: PaymentFailure.unavailable);
+          _fail(PaymentFailure.unavailable);
         default:
-          state = PaymentState(phase: PaymentPhase.failed, failure: e.isConnectivity ? PaymentFailure.offline : PaymentFailure.other);
+          _fail(e.isConnectivity ? PaymentFailure.offline : PaymentFailure.other);
       }
       return;
     }
 
     state = const PaymentState(phase: PaymentPhase.inCheckout);
+    final customerId = signedInCustomerId(ref);
+    if (customerId != null) {
+      ref.read(pendingPaymentStoreProvider).save(orderId, customerId: customerId, due: due);
+    }
     final result = await ref.read(razorpayCheckoutProvider).open(params);
     switch (result) {
       case CheckoutPaid():
         await _verify(result);
       case CheckoutCancelled():
-        state = const PaymentState(phase: PaymentPhase.failed, failure: PaymentFailure.cancelled);
+        _fail(PaymentFailure.cancelled);
       case CheckoutFailed(:final message):
-        state = PaymentState(phase: PaymentPhase.failed, failure: PaymentFailure.declined, message: message);
+        _fail(PaymentFailure.declined, message: message);
       case CheckoutExternalWallet():
         // The wallet app finishes the payment; the server hears about it from Razorpay.
         await _settle();
@@ -145,7 +168,7 @@ class PaymentController extends Notifier<PaymentState> {
       await _payments.verify(razorpayOrderId: paid.orderId, razorpayPaymentId: paid.paymentId, razorpaySignature: paid.signature);
     } on ApiFailure catch (e) {
       if (e.code == 'INVALID_SIGNATURE') {
-        state = const PaymentState(phase: PaymentPhase.failed, failure: PaymentFailure.other);
+        _fail(PaymentFailure.other);
         return;
       }
       // No answer (offline, timeout, 5xx): the money may have moved, so ask again instead of failing.
@@ -176,6 +199,7 @@ class PaymentController extends Notifier<PaymentState> {
   }
 
   void _paid(OrderDto order) {
+    ref.read(pendingPaymentStoreProvider).clear();
     ref.invalidate(orderProvider(orderId));
     ref.invalidate(ordersListProvider(Scope.active));
     state = PaymentState(phase: PaymentPhase.paid, order: order);
@@ -194,6 +218,7 @@ class PaymentController extends Notifier<PaymentState> {
     state = const PaymentState(phase: PaymentPhase.preparing);
     try {
       final order = await _orders.payOnDelivery(orderId);
+      ref.read(pendingPaymentStoreProvider).clear();
       ref.invalidate(orderProvider(orderId));
       ref.invalidate(ordersListProvider(Scope.active));
       state = PaymentState(phase: PaymentPhase.cash, order: order);
@@ -203,6 +228,7 @@ class PaymentController extends Notifier<PaymentState> {
       if (e.code == 'ALREADY_PAID') {
         await _settle(attempts: 1);
       } else {
+        if (before.phase == PaymentPhase.failed) ref.read(pendingPaymentStoreProvider).clear();
         state = PaymentState(phase: before.phase, failure: before.failure, message: before.message);
       }
       return false;

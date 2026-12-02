@@ -43,9 +43,13 @@ List<BannerDto> activeBanners(List<BannerDto> all) =>
     all.where((b) => b.isActive).toList()
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
-/// Overridable for offline renders; production always loads the admin image URL.
+/// Overridable for offline renders; production always loads the admin image URL, decoded to phone width.
 final bannerImageProvider = Provider.family<ImageProvider, String>(
-  (ref, url) => NetworkImage(url),
+  (ref, url) => ResizeImage(
+    NetworkImage(url),
+    width: 1080,
+    policy: ResizeImagePolicy.fit,
+  ),
 );
 
 /// Supported customer destinations; promotional links never submit or pay for an order.

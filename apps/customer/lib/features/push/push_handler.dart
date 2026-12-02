@@ -61,6 +61,9 @@ class PushTap extends Notifier<String?> {
   void done() => state = null;
 }
 
+/// The notification that launched the app, asked from the platform only once.
+final launchPushProvider = FutureProvider<PushMessage?>((ref) => ref.watch(pushSourceProvider).launchedBy());
+
 /// Listens for pushes while the signed-in tabs are on screen: an arriving one refreshes the inbox and
 /// the order it is about and is offered as a banner; a tapped one opens where it points. Watch it from the shell.
 final pushHandlerProvider = Provider<void>((ref) {
@@ -89,8 +92,8 @@ final pushHandlerProvider = Provider<void>((ref) {
 
   // The app was started by tapping a notification.
   unawaited(
-    source.launchedBy().then((m) {
-      if (m != null) ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m));
+    ref.read(launchPushProvider.future).then((m) {
+      if (m != null && ref.mounted) ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m));
     }, onError: (_) {}),
   );
 });

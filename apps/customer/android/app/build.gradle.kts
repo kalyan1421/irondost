@@ -65,7 +65,17 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+}
+
+// A release without the Maps key would ship a blank map; stop the build instead (see secrets.properties.example).
+tasks.configureEach {
+    if (name == "preReleaseBuild" && secrets.getProperty("MAPS_API_KEY").isNullOrBlank()) {
+        doFirst { throw GradleException("MAPS_API_KEY is missing from android/secrets.properties") }
     }
 }
 

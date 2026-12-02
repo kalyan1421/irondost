@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +25,7 @@ class PaymentScreen extends ConsumerStatefulWidget {
     required this.orderId,
     this.initial,
     this.due = false,
+    this.resume = false,
   });
 
   final String orderId;
@@ -30,6 +33,9 @@ class PaymentScreen extends ConsumerStatefulWidget {
   /// Paying what is still owed on an existing order, not a booking that was just made: ends at the
   /// receipt, and backing out returns to the order instead of Home.
   final bool due;
+
+  /// Re-opened after the phone closed the app mid-payment: checks the order instead of opening Razorpay again.
+  final bool resume;
 
   /// The order as just placed or listed, shown at once; fetched again if missing.
   final OrderDto? initial;
@@ -44,7 +50,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     super.initState();
     // After the first frame: a provider must not change while the tree is building.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(paymentProvider(widget.orderId).notifier).start();
+      if (!mounted) return;
+      final notifier = ref.read(paymentProvider(widget.orderId).notifier);
+      unawaited(widget.resume ? notifier.resume() : notifier.start(due: widget.due));
     });
   }
 
@@ -94,7 +102,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               failure: payment.failure ?? PaymentFailure.other,
               order: order,
               due: widget.due,
-              onRetry: controller.start,
+              onRetry: () => controller.start(due: widget.due),
               onCash: () => _cash(controller),
             ),
             PaymentPhase.unconfirmed => _Unconfirmed(

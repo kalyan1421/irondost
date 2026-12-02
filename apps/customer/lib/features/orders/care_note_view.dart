@@ -93,6 +93,7 @@ class _Viewer extends StatelessWidget {
               child: Image.network(
                 url,
                 fit: BoxFit.contain,
+                cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context) * 2).round(),
                 semanticLabel: label,
                 errorBuilder: (_, _, _) => const Padding(padding: EdgeInsets.all(IdSpace.s6), child: _PhotoMissing()),
               ),

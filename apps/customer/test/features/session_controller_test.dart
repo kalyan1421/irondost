@@ -9,7 +9,9 @@ import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/data/wake_retry.dart';
 import 'package:irondost_customer/features/auth/auth_repository.dart';
 import 'package:irondost_customer/features/auth/session.dart';
+import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/push/device_registrar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
 
@@ -58,8 +60,11 @@ void main() {
   late FakeAuth auth;
   late ProviderContainer container;
 
-  setUp(() {
+  setUp(() async {
     WakeRetry.delay = Duration.zero;
+    // Signing out also clears any interrupted payment kept in preferences.
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
     http = _Api();
     auth = FakeAuth()..signedIn = true;
     final api = IronDostApi(Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = http);
@@ -67,6 +72,7 @@ void main() {
       authRepositoryProvider.overrideWithValue(auth),
       apiProvider.overrideWithValue(api),
       deviceRegistrarProvider.overrideWithValue(_NoPush(api)),
+      sharedPreferencesProvider.overrideWithValue(prefs),
     ]);
     addTearDown(container.dispose);
   });
