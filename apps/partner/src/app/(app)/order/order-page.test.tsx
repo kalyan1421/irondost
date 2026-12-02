@@ -45,6 +45,15 @@ const quoteOf = (oldTotalPaise: number, newTotalPaise: number) => ({
   requiresApproval: newTotalPaise > oldTotalPaise,
 });
 
+const HANDOVER = { key: "delivery/k1.webp", url: "https://cdn.test/delivery/k1.webp" };
+
+/** In the Delivered sheet: takes the handover photo, then goes on to the code. */
+async function takeHandoverPhoto(user: ReturnType<typeof userEvent.setup>) {
+  await user.upload(screen.getByLabelText(en.deliver.takePhoto), new File(["jpeg"], "door.jpg", { type: "image/jpeg" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: en.deliver.next })).toBeEnabled());
+  await user.click(screen.getByRole("button", { name: en.deliver.next }));
+}
+
 /** After a step the order, the active and history lists and the day's totals must all refresh. */
 const STEP_REFRESHES = [["tasks", "active"], ["tasks", "history"], ["summary"]].map((k) => JSON.stringify(k));
 
@@ -88,6 +97,7 @@ describe("Order page steps", () => {
   it("Delivered: the right code goes to the API and the delivery completes", async () => {
     const api = mockApi({
       "GET /driver/orders/o1": () => outForDelivery(),
+      "POST /driver/uploads/delivery-photos": () => HANDOVER,
       "POST /driver/orders/o1/delivered": () => outForDelivery({ status: "DELIVERED" }),
     });
     const { queryClient } = renderWithProviders(<OrderPage />);
@@ -95,11 +105,15 @@ describe("Order page steps", () => {
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: en.steps.delivered }));
+    // The photo comes first: no code box until one has uploaded.
+    expect(screen.queryByLabelText(en.deliver.codeLabel)).not.toBeInTheDocument();
+    await takeHandoverPhoto(user);
     await user.type(screen.getByLabelText(en.deliver.codeLabel), "4821{Enter}");
 
     expect(await screen.findByText(en.steps.done.delivered)).toBeInTheDocument();
-    expect(api.sent("POST", "/driver/orders/o1/delivered").map((r) => r.body)).toEqual([{ code: "4821" }]);
-    expect(invalidated).toEqual(expect.arrayContaining(STEP_REFRESHES));
+    expect(api.sent("POST", "/driver/uploads/delivery-photos")).toHaveLength(1);
+    expect(api.sent("POST", "/driver/orders/o1/delivered").map((r) => r.body)).toEqual([{ code: "4821", photoKeys: [HANDOVER.key] }]);
+    expect(invalidated).toEqual(expect.arrayContaining([...STEP_REFRESHES, JSON.stringify(["cash"]), JSON.stringify(["route"])]));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -108,11 +122,13 @@ describe("Order page steps", () => {
       "GET /driver/orders/o1": () => outForDelivery(),
       "POST /driver/orders/o1/delivered": () =>
         apiError(422, "DELIVERY_CODE_WRONG", "That code is not right.", { attemptsLeft: 4 }),
+      "POST /driver/uploads/delivery-photos": () => HANDOVER,
     });
     renderWithProviders(<OrderPage />);
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: en.steps.delivered }));
+    await takeHandoverPhoto(user);
     await user.type(screen.getByLabelText(en.deliver.codeLabel), "1111{Enter}");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Wrong code. 4 tries left.");

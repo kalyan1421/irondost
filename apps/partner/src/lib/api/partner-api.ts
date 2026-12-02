@@ -1,8 +1,11 @@
 import { request } from "./client";
 import type {
   CatalogCategory,
+  CashHandover,
   DeliverRequest,
+  DriverCash,
   DriverOrder,
+  DriverRoute,
   DriverSummary,
   ItemsQuote,
   ItemsRequest,
@@ -46,10 +49,20 @@ export const partnerApi = {
   pickedUp: (id: string) => request<DriverOrder>("POST", `/driver/orders/${id}/picked-up`),
   atWorkshop: (id: string) => request<DriverOrder>("POST", `/driver/orders/${id}/at-workshop`),
   outForDelivery: (id: string) => request<DriverOrder>("POST", `/driver/orders/${id}/out-for-delivery`),
+  /** One photo of the handover at the door; send the returned keys as photoKeys with delivered. */
+  uploadDeliveryPhoto: (file: Blob, filename = "photo.jpg") => {
+    const body = new FormData();
+    body.append("file", file, filename);
+    return request<PhotoUpload>("POST", "/driver/uploads/delivery-photos", { body });
+  },
   delivered: (id: string, body: DeliverRequest) =>
     request<DriverOrder>("POST", `/driver/orders/${id}/delivered`, { body }),
 
   summary: (date: string) => request<DriverSummary>("GET", "/driver/summary", { query: { date } }),
+
+  cash: () => request<DriverCash>("GET", "/driver/cash"),
+  handOverCash: (amountPaise: number) => request<CashHandover>("POST", "/driver/cash/handovers", { body: { amountPaise } }),
+  route: (date: string) => request<DriverRoute>("GET", "/driver/route", { query: { date } }),
 };
 
 /** React Query keys, so realtime events can refresh exactly the lists they affect. */
@@ -60,6 +73,8 @@ export const keys = {
   order: (id: string) => ["order", id] as const,
   summaryAll: ["summary"] as const,
   summary: (date: string) => ["summary", date] as const,
+  cash: ["cash"] as const,
+  route: (date: string) => ["route", date] as const,
   me: ["me"] as const,
   config: ["config"] as const,
   catalog: ["catalog"] as const,

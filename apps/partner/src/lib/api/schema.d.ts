@@ -261,6 +261,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/uploads/delivery-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as pickup
+         *     photos. Upload one at a time; send 1 to 3 keys as photoKeys with POST /v1/driver/orders/:id/delivered, within 12 hours.
+         */
+        post: operations["DriverUploadsController_uploadDeliveryPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/uploads/images": {
         parameters: {
             query?: never;
@@ -1014,6 +1034,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash collected at deliveries and not yet handed over, handovers waiting for the shop, and the last one decided. */
+        get: operations["DriverCashController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/driver/cash/handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409
+         *     NOTHING_TO_HAND_OVER when there is none, 409 CASH_CHANGED when amountPaise is no longer the cash with you.
+         */
+        post: operations["DriverCashController_handOver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cash-handovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Partners' cash handovers, pending first then newest; filter by status, partner and business date. */
+        get: operations["AdminCashController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cash-handovers/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The cash was counted. receivedAmountPaise equal to the handover marks it RECEIVED, any other amount DISPUTED (both
+         *     figures kept). The partner is told either way. 409 ALREADY_DECIDED when it was marked before.
+         */
+        post: operations["AdminCashController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{id}/issues": {
         parameters: {
             query?: never;
@@ -1280,6 +1374,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The partner's pickups and deliveries for a day (IST, default today) in the order to visit them: by slot window, then
+         *     nearest next from their last known location or the hub. No routing service: straight-line distances only.
+         */
+        get: operations["DriverController_route"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/driver/orders/{id}": {
         parameters: {
             query?: never;
@@ -1422,6 +1536,8 @@ export interface paths {
         /**
          * Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong
          *     codes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).
+         *     At least one handover photo is required (photoKeys; 400 DELIVERY_PHOTO_REQUIRED, or 400 INVALID_PHOTO for a key that is
+         *     not this partner's fresh, unused upload).
          */
         post: operations["DriverController_delivered"];
         delete?: never;
@@ -2734,6 +2850,18 @@ export interface components {
             /** @description Staff member who recorded it. Admin view only. */
             recordedBy?: components["schemas"]["StaffRefDto"] | null;
         };
+        DeliveryPhotoDto: {
+            /** @description Full-size URL: a short-lived signed link when photos are private. */
+            url: string;
+            /** Format: date-time */
+            takenAt: string;
+            /** @description The partner who took it. Admin view only. */
+            takenBy?: components["schemas"]["StaffRefDto"] | null;
+        };
+        OrderDeliveryDto: {
+            /** @description Oldest first; at least one on every order a partner marked delivered since photos were required. */
+            photos: components["schemas"]["DeliveryPhotoDto"][];
+        };
         OrderDto: {
             revision?: number;
             adjustments?: components["schemas"]["OrderAdjustmentDto"][];
@@ -2830,6 +2958,11 @@ export interface components {
             canRate: boolean;
             /** @description Pieces and photos recorded at pickup. Null until staff record them. */
             intake: components["schemas"]["OrderIntakeDto"] | null;
+            /**
+             * @description The handover photos the delivery partner took. On a single order (not list rows) for the customer who owns it, staff
+             *     and the order's delivery partner; null when there are none (staff deliveries and orders delivered before photos).
+             */
+            delivery?: components["schemas"]["OrderDeliveryDto"] | null;
             /**
              * @description The customer's 4-digit delivery code, which the partner types in to mark the order delivered. Admin: always.
              *     Customer: only while the order is READY_FOR_DELIVERY, DELIVERY_ASSIGNED or OUT_FOR_DELIVERY (null otherwise).
@@ -3083,6 +3216,78 @@ export interface components {
             pageSize: number;
             total: number;
         };
+        CashCollectionDto: {
+            paymentId: string;
+            orderId: string;
+            /** @example ID000123 */
+            orderNumber: string;
+            amountPaise: number;
+            /**
+             * Format: date-time
+             * @description When the partner recorded it (marked delivered with cash).
+             */
+            collectedAt: string;
+        };
+        /** @enum {string} */
+        CashHandoverStatus: "PENDING" | "RECEIVED" | "DISPUTED";
+        CashHandoverDto: {
+            id: string;
+            /** @description The partner who handed it over. */
+            driver: components["schemas"]["PersonRefDto"];
+            /**
+             * @description IST calendar day it was handed over (YYYY-MM-DD).
+             * @example 2026-12-06
+             */
+            businessDate: string;
+            /** @description The sum of the cash payments it covers. */
+            amountPaise: number;
+            status: components["schemas"]["CashHandoverStatus"];
+            /** @description What staff counted. Null while PENDING. */
+            receivedAmountPaise: number | null;
+            /** Format: date-time */
+            receivedAt: string | null;
+            /** @description Staff member who counted it. Admin view only. */
+            receivedBy?: components["schemas"]["StaffRefDto"] | null;
+            /** @description Staff note on receiving or disputing it. */
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The cash payments it covers, oldest first. */
+            collections: components["schemas"]["CashCollectionDto"][];
+        };
+        DriverCashDto: {
+            /** @description Cash collected and not yet handed over (since handovers started). */
+            cashWithYouPaise: number;
+            /** @description The payments that make it up, oldest first. */
+            collections: components["schemas"]["CashCollectionDto"][];
+            /** @description Handovers waiting for the shop to count them, oldest first. */
+            pending: components["schemas"]["CashHandoverDto"][];
+            /** @description The latest handover the shop received or disputed in the last 7 days, if any. */
+            lastDecided: components["schemas"]["CashHandoverDto"] | null;
+        };
+        CreateCashHandoverDto: {
+            /**
+             * @description The amount the partner saw and confirmed. If it no longer matches the cash with them: 409 CASH_CHANGED.
+             * @example 16350
+             */
+            amountPaise: number;
+        };
+        CashHandoverPageDto: {
+            items: components["schemas"]["CashHandoverDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+            /** @description All PENDING handovers' amounts added up, whatever the filters. */
+            pendingPaise: number;
+        };
+        ReceiveCashHandoverDto: {
+            /**
+             * @description What staff counted. The handover amount marks it RECEIVED; any other amount DISPUTED.
+             * @example 16350
+             */
+            receivedAmountPaise: number;
+            note?: string;
+        };
         /** @enum {string} */
         IssueCategory: "LATE" | "MISSED_PICKUP" | "DAMAGED" | "MISSING_ITEM" | "QUALITY" | "BILLING" | "RIDER" | "OTHER";
         CreateIssueDto: {
@@ -3253,6 +3458,39 @@ export interface components {
             /** @description Oldest first. */
             jobs: components["schemas"]["DriverSummaryJobDto"][];
         };
+        RouteStopDto: {
+            /** @description 1, 2, 3 … in the order to visit; null for a stop already done. */
+            sequence: number | null;
+            orderId: string;
+            /** @example ID000123 */
+            orderNumber: string;
+            /** @enum {string} */
+            kind: "PICKUP" | "DELIVERY";
+            slot: components["schemas"]["TimeSlot"];
+            slotLabel: string;
+            /** @description Locality and city ("Banjara Hills, Hyderabad"). */
+            area: string;
+            /** @description The full address for a stop still to do; only the area once it is done. */
+            address: string;
+            /** @description The map pin; null when the address has none (or the stop is done). */
+            latitude: number | null;
+            longitude: number | null;
+            status: components["schemas"]["OrderStatus"];
+            /** @description The partner finished this stop (picked up, or delivered). */
+            done: boolean;
+        };
+        DriverRouteDto: {
+            /** @example 2026-12-06 */
+            date: string;
+            /**
+             * @description Where the order starts from: the partner's last known location (sent in the last 12 hours), else the shop's hub
+             *     from settings; null when neither is known (the first stop of each window is then the earliest booked).
+             * @enum {string|null}
+             */
+            origin: "PARTNER" | "HUB" | null;
+            /** @description Stops to do first, by slot window and nearest next within a window; then stops without a map pin; then stops done. */
+            stops: components["schemas"]["RouteStopDto"][];
+        };
         PickupPhotosDto: {
             /** @description Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos. */
             photoKeys: string[];
@@ -3267,6 +3505,8 @@ export interface components {
             code: string;
             /** @description Set true when cash for the amount due was collected */
             collectedCash?: boolean;
+            /** @description Photos of the handover: 1 to 3 keys from POST /v1/driver/uploads/delivery-photos, uploaded by this partner in the last 12 hours and not on another order. Required: none gives 400 DELIVERY_PHOTO_REQUIRED, an unusable key 400 INVALID_PHOTO. */
+            photoKeys?: string[];
             note?: string;
         };
         DriverListItemDto: {
@@ -4241,6 +4481,32 @@ export interface operations {
         };
     };
     DriverUploadsController_uploadPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
+                };
+            };
+        };
+    };
+    DriverUploadsController_uploadDeliveryPhoto: {
         parameters: {
             query?: never;
             header?: never;
@@ -5537,6 +5803,102 @@ export interface operations {
             };
         };
     };
+    DriverCashController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverCashDto"];
+                };
+            };
+        };
+    };
+    DriverCashController_handOver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCashHandoverDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashHandoverDto"];
+                };
+            };
+        };
+    };
+    AdminCashController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description DECIDED = RECEIVED or DISPUTED. Default: all, pending first. */
+                status?: "PENDING" | "RECEIVED" | "DISPUTED" | "DECIDED";
+                driverId?: string;
+                /** @description First business date (IST, YYYY-MM-DD) */
+                from?: string;
+                /** @description Last business date (IST, YYYY-MM-DD) */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashHandoverPageDto"];
+                };
+            };
+        };
+    };
+    AdminCashController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveCashHandoverDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashHandoverDto"];
+                };
+            };
+        };
+    };
     CustomerIssuesController_create: {
         parameters: {
             query?: never;
@@ -5941,6 +6303,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DriverSummaryDto"];
+                };
+            };
+        };
+    };
+    DriverController_route: {
+        parameters: {
+            query?: {
+                /** @description IST calendar date (YYYY-MM-DD). Default: today in IST. */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverRouteDto"];
                 };
             };
         };

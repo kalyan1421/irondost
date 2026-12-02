@@ -17,7 +17,24 @@ const wrong = (attemptsLeft?: number) =>
 const lockedError = () =>
   ApiError.from(423, { statusCode: 423, code: "DELIVERY_CODE_LOCKED", message: "Too many wrong codes." });
 
-function setup({ amountDuePaise = 0, submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>().mockResolvedValue({}) } = {}) {
+const KEY = "delivery/11111111-1111-1111-1111-111111111111.webp";
+const photoFile = () => new File(["jpeg"], "door.jpg", { type: "image/jpeg" });
+const fileInput = () => document.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+type Upload = (file: Blob) => Promise<{ key: string; url: string }>;
+
+/** Renders the sheet; unless `photo: false`, takes a handover photo and goes on to the code. */
+async function setup({
+  amountDuePaise = 0,
+  submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>().mockResolvedValue({}),
+  uploadPhoto = vi.fn<Upload>().mockResolvedValue({ key: KEY, url: "https://example.com/p.webp" }),
+  photo = true,
+}: {
+  amountDuePaise?: number;
+  submit?: (b: DeliverRequest) => Promise<unknown>;
+  uploadPhoto?: Upload;
+  photo?: boolean;
+} = {}) {
   const onClose = vi.fn();
   render(
     <I18nProvider>
@@ -28,16 +45,23 @@ function setup({ amountDuePaise = 0, submit = vi.fn<(b: DeliverRequest) => Promi
         supportPhone="79934 34932"
         submit={submit}
         onClose={onClose}
+        uploadPhoto={uploadPhoto}
       />
     </I18nProvider>,
   );
   const input = () => screen.getByLabelText(en.deliver.codeLabel);
-  return { submit, onClose, input, user: userEvent.setup() };
+  const user = userEvent.setup();
+  if (photo) {
+    await user.upload(fileInput(), photoFile());
+    await waitFor(() => expect(screen.getByRole("button", { name: en.deliver.next })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: en.deliver.next }));
+  }
+  return { submit: submit as ReturnType<typeof vi.fn>, onClose, input, user, uploadPhoto };
 }
 
 describe("DeliverSheet: the customer's 4-digit code", () => {
   it("only accepts digits, at most four, and waits for all four", async () => {
-    const { input, user } = setup();
+    const { input, user } = await setup();
     const submitButton = screen.getByRole("button", { name: en.deliver.submit });
     expect(submitButton).toBeDisabled();
 
@@ -51,25 +75,25 @@ describe("DeliverSheet: the customer's 4-digit code", () => {
   });
 
   it("keeps a leading zero", async () => {
-    const { input, user, submit } = setup();
+    const { input, user, submit } = await setup();
     await user.type(input(), "0071{Enter}");
-    await waitFor(() => expect(submit).toHaveBeenCalledWith({ code: "0071" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledWith({ code: "0071", photoKeys: [KEY] }));
   });
 
   it("the right code completes the delivery and closes the sheet", async () => {
-    const { input, user, submit, onClose } = setup();
+    const { input, user, submit, onClose } = await setup();
     await user.type(input(), "4821");
     await user.click(screen.getByRole("button", { name: en.deliver.submit }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(submit).toHaveBeenCalledTimes(1);
-    expect(submit).toHaveBeenCalledWith({ code: "4821" });
+    expect(submit).toHaveBeenCalledWith({ code: "4821", photoKeys: [KEY] });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("a wrong code shows the tries left, clears the box and does not complete", async () => {
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>().mockRejectedValue(wrong(3));
-    const { input, user, onClose } = setup({ submit });
+    const { input, user, onClose } = await setup({ submit });
     await user.type(input(), "1111{Enter}");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Wrong code. 3 tries left.");
@@ -81,19 +105,19 @@ describe("DeliverSheet: the customer's 4-digit code", () => {
 
   it("after a wrong code, the right one still goes through", async () => {
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>().mockRejectedValueOnce(wrong(4)).mockResolvedValueOnce({});
-    const { input, user, onClose } = setup({ submit });
+    const { input, user, onClose } = await setup({ submit });
     await user.type(input(), "1111{Enter}");
     await screen.findByRole("alert");
 
     await user.type(input(), "4821{Enter}");
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(submit).toHaveBeenLastCalledWith({ code: "4821" });
+    expect(submit).toHaveBeenLastCalledWith({ code: "4821", photoKeys: [KEY] });
   });
 
   it("a double tap on Mark delivered sends the code once", async () => {
     let finish!: () => void;
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>(() => new Promise((r) => (finish = () => r({}))));
-    const { input, user, onClose } = setup({ submit });
+    const { input, user, onClose } = await setup({ submit });
     await user.type(input(), "4821");
     const button = screen.getByRole("button", { name: en.deliver.submit });
 
@@ -110,7 +134,7 @@ describe("DeliverSheet: the customer's 4-digit code", () => {
   it("cannot be closed while the code is being sent", async () => {
     let finish!: () => void;
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>(() => new Promise((r) => (finish = () => r({}))));
-    const { input, user, onClose } = setup({ submit });
+    const { input, user, onClose } = await setup({ submit });
     await user.type(input(), "4821{Enter}");
 
     expect(screen.getByRole("button", { name: en.common.cancel })).toBeDisabled();
@@ -123,7 +147,7 @@ describe("DeliverSheet: the customer's 4-digit code", () => {
 
   it("five wrong codes lock it: the shop's number shows and no more codes can be typed", async () => {
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>().mockRejectedValue(lockedError());
-    const { input, user } = setup({ submit });
+    const { input, user } = await setup({ submit });
     await user.type(input(), "1111{Enter}");
 
     const alert = await screen.findByRole("alert");
@@ -136,7 +160,7 @@ describe("DeliverSheet: the customer's 4-digit code", () => {
 
   it("the last wrong try (no tries left) locks it straight away instead of asking for another code", async () => {
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>().mockRejectedValue(wrong(0));
-    const { input, user } = setup({ submit });
+    const { input, user } = await setup({ submit });
     await user.type(input(), "1111{Enter}");
 
     const alert = await screen.findByRole("alert");
@@ -146,19 +170,21 @@ describe("DeliverSheet: the customer's 4-digit code", () => {
     expect(screen.queryByRole("button", { name: en.deliver.submit })).not.toBeInTheDocument();
   });
 
-  it("Cancel closes and forgets the typed code", async () => {
-    const { input, user, onClose, submit } = setup();
+  it("Cancel closes and forgets the typed code, but keeps the photo taken", async () => {
+    const { input, user, onClose, submit } = await setup();
     await user.type(input(), "48");
     await user.click(screen.getByRole("button", { name: en.common.cancel }));
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(input()).toHaveValue("");
     expect(submit).not.toHaveBeenCalled();
+    // Opened again: the photo is still there, so Next goes straight on to an empty code box.
+    await user.click(screen.getByRole("button", { name: en.deliver.next }));
+    expect(input()).toHaveValue("");
   });
 });
 
 describe("DeliverSheet: cash due", () => {
   it("asks about the cash after the code, then sends both", async () => {
-    const { input, user, submit, onClose } = setup({ amountDuePaise: 45_000 });
+    const { input, user, submit, onClose } = await setup({ amountDuePaise: 45_000 });
     await user.type(input(), "4821");
     await user.click(screen.getByRole("button", { name: en.deliver.next }));
 
@@ -167,7 +193,7 @@ describe("DeliverSheet: cash due", () => {
     await user.click(screen.getByRole("button", { name: en.deliver.cashYes }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(submit).toHaveBeenCalledWith({ code: "4821", collectedCash: true });
+    expect(submit).toHaveBeenCalledWith({ code: "4821", photoKeys: [KEY], collectedCash: true });
   });
 
   it("Not collected is sent as such, and the API's refusal is shown", async () => {
@@ -176,18 +202,18 @@ describe("DeliverSheet: cash due", () => {
       .mockRejectedValue(
         ApiError.from(400, { statusCode: 400, code: "PAYMENT_DUE", message: "x", details: { amountDuePaise: 45_000 } }),
       );
-    const { input, user, onClose } = setup({ amountDuePaise: 45_000, submit });
+    const { input, user, onClose } = await setup({ amountDuePaise: 45_000, submit });
     await user.type(input(), "4821{Enter}");
     await user.click(screen.getByRole("button", { name: en.deliver.cashNo }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("₹450 is still due");
-    expect(submit).toHaveBeenCalledWith({ code: "4821", collectedCash: false });
+    expect(submit).toHaveBeenCalledWith({ code: "4821", photoKeys: [KEY], collectedCash: false });
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it("a wrong code found at the cash step goes back to the code with the error", async () => {
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>().mockRejectedValue(wrong(2));
-    const { input, user } = setup({ amountDuePaise: 45_000, submit });
+    const { input, user } = await setup({ amountDuePaise: 45_000, submit });
     await user.type(input(), "1111{Enter}");
     await user.click(screen.getByRole("button", { name: en.deliver.cashYes }));
 
@@ -199,7 +225,7 @@ describe("DeliverSheet: cash due", () => {
   it("a double tap on Yes, collected records the cash once", async () => {
     let finish!: () => void;
     const submit = vi.fn<(b: DeliverRequest) => Promise<unknown>>(() => new Promise((r) => (finish = () => r({}))));
-    const { input, user, onClose } = setup({ amountDuePaise: 45_000, submit });
+    const { input, user, onClose } = await setup({ amountDuePaise: 45_000, submit });
     await user.type(input(), "4821{Enter}");
     const yes = screen.getByRole("button", { name: en.deliver.cashYes });
 
@@ -209,5 +235,74 @@ describe("DeliverSheet: cash due", () => {
 
     finish();
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe("DeliverSheet: the handover photo", () => {
+  it("starts with the photo: Next stays off until a photo has uploaded", async () => {
+    let finish!: (v: { key: string; url: string }) => void;
+    const uploadPhoto = vi.fn<Upload>(() => new Promise((r) => (finish = r)));
+    const { user } = await setup({ photo: false, uploadPhoto });
+    expect(screen.getByRole("dialog", { name: en.deliver.photoTitle })).toBeInTheDocument();
+    expect(screen.queryByLabelText(en.deliver.codeLabel)).not.toBeInTheDocument();
+    const next = screen.getByRole("button", { name: en.deliver.next });
+    expect(next).toBeDisabled();
+    expect(screen.getByText(en.deliver.needPhoto)).toBeInTheDocument();
+
+    await user.upload(fileInput(), photoFile());
+    expect(screen.getByRole("status")).toHaveTextContent(en.deliver.uploading);
+    expect(next).toBeDisabled();
+    finish({ key: KEY, url: "u" });
+    await waitFor(() => expect(next).toBeEnabled());
+    expect(uploadPhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it("a failed upload can be tried again, and a photo can be removed", async () => {
+    const uploadPhoto = vi.fn<Upload>().mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ key: KEY, url: "u" });
+    const { user } = await setup({ photo: false, uploadPhoto });
+    await user.upload(fileInput(), photoFile());
+    expect(await screen.findByRole("alert")).toHaveTextContent(en.deliver.uploadFailed);
+    expect(screen.getByRole("button", { name: en.deliver.next })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: en.deliver.retryPhoto(1) }));
+    await waitFor(() => expect(screen.getByRole("button", { name: en.deliver.next })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: en.deliver.removePhoto(1) }));
+    expect(screen.getByRole("button", { name: en.deliver.next })).toBeDisabled();
+  });
+
+  it("takes at most 3 photos and sends every key with the code", async () => {
+    let n = 0;
+    const uploadPhoto = vi.fn<Upload>(async () => ({ key: `delivery/k${++n}.webp`, url: "u" }));
+    const { user, input, submit } = await setup({ photo: false, uploadPhoto });
+    await user.upload(fileInput(), [photoFile(), photoFile(), photoFile(), photoFile()]);
+    expect(screen.getByText(en.deliver.photosMax)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: en.deliver.next })).toBeEnabled());
+    expect(uploadPhoto).toHaveBeenCalledTimes(3);
+    expect(fileInput()).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: en.deliver.next }));
+    await user.type(input(), "4821{Enter}");
+    await waitFor(() => expect(submit).toHaveBeenCalled());
+    expect((submit.mock.calls[0][0] as DeliverRequest).photoKeys?.slice().sort()).toEqual(["delivery/k1.webp", "delivery/k2.webp", "delivery/k3.webp"]);
+  });
+
+  it("a refused photo goes back to the photo step with the reason, to take it again", async () => {
+    const submit = vi
+      .fn<(b: DeliverRequest) => Promise<unknown>>()
+      .mockRejectedValue(ApiError.from(400, { statusCode: 400, code: "INVALID_PHOTO", message: "x" }));
+    const { user, input, onClose } = await setup({ submit });
+    await user.type(input(), "4821{Enter}");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(en.errors.INVALID_PHOTO);
+    expect(screen.getByRole("dialog", { name: en.deliver.photoTitle })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.deliver.next })).toBeDisabled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("Back on the code step returns to the photos", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: en.common.back }));
+    expect(screen.getByRole("dialog", { name: en.deliver.photoTitle })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.deliver.next })).toBeEnabled();
   });
 });

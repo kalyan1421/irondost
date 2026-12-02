@@ -39,7 +39,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     socket.on("connect", () => {
       setConnected(true);
       // Only a reconnect can have missed updates; the first connect follows a fresh load.
-      if (connectedBefore) refresh(keys.offers, keys.activeTasks, ["order"], keys.summaryAll);
+      if (connectedBefore) refresh(keys.offers, keys.activeTasks, ["order"], keys.summaryAll, keys.cash, ["route"]);
       connectedBefore = true;
     });
     socket.on("disconnect", () => setConnected(false));
@@ -48,7 +48,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     socket.on("offer.created", () => refresh(keys.offers));
     socket.on("offer.closed", () => refresh(keys.offers, keys.activeTasks));
     socket.on("order.updated", (e: { orderId?: string }) => {
-      refresh(keys.activeTasks, keys.historyTasks, keys.summaryAll, keys.offers);
+      refresh(keys.activeTasks, keys.historyTasks, keys.summaryAll, keys.offers, keys.cash, ["route"]);
       if (e?.orderId) refresh(keys.order(e.orderId));
     });
 

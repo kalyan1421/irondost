@@ -31,6 +31,10 @@ const SIMPLE_CODES = [
   "PICKUP_PHOTOS_REQUIRED",
   "PHOTOS_LOCKED",
   "ITEMS_LOCKED",
+  "DELIVERY_PHOTO_REQUIRED",
+  "INVALID_PHOTO",
+  "NOTHING_TO_HAND_OVER",
+  "CASH_CHANGED",
 ] as const;
 
 type SimpleCode = (typeof SIMPLE_CODES)[number];

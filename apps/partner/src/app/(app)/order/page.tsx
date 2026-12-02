@@ -86,6 +86,8 @@ function OrderView({ id }: { id: string }) {
       queryClient.invalidateQueries({ queryKey: keys.activeTasks }),
       queryClient.invalidateQueries({ queryKey: keys.historyTasks }),
       queryClient.invalidateQueries({ queryKey: keys.summaryAll }),
+      queryClient.invalidateQueries({ queryKey: keys.cash }),
+      queryClient.invalidateQueries({ queryKey: ["route"] }),
     ]);
     setDoneMessage(t.steps.done[done]);
   }
