@@ -14,6 +14,7 @@ export interface ErrorView {
 
 const SIMPLE_CODES = [
   "NETWORK",
+  "TIMEOUT",
   "NOT_REGISTERED",
   "WRONG_APP",
   "ACCOUNT_DISABLED",

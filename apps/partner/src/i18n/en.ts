@@ -193,6 +193,7 @@ export const en = {
 
   errors: {
     NETWORK: "No internet. Check your connection and try again.",
+    TIMEOUT: "Slow network, try again.",
     NOT_REGISTERED: "This number isn't registered as a partner. Ask the shop to add you.",
     WRONG_APP: "This number belongs to a customer or staff account, not a partner. Ask the shop.",
     ACCOUNT_DISABLED: "Your partner account is turned off. Call the shop.",
