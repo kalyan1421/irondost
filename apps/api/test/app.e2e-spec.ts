@@ -2112,6 +2112,25 @@ describe('Laundry API (e2e)', () => {
         await setArea({ pickupCapacityPerSlot: 2 });
       });
 
+      it('never goes over the cap when customer and phone bookings race, and each booking returns the full order', async () => {
+        await setArea({ pickupCapacityPerSlot: 2 });
+        const w = win(13, 'EVENING');
+        const racers = await Promise.all([
+          ...Array.from({ length: 5 }, () => book(w)),
+          ...Array.from({ length: 3 }, () => phoneOrder(w)),
+        ]);
+        const won = racers.filter((r) => r.status === 201);
+        expect(won).toHaveLength(2);
+        for (const r of racers.filter((x) => x.status !== 201)) expect(r.body.code).toBe('SLOT_FULL');
+        expect(await used(w)).toBe(2);
+        // The order is read after the transaction commits, with everything the apps show on the confirmation screen.
+        for (const r of won) {
+          expect(r.body.items.length).toBeGreaterThan(0);
+          expect(r.body).toMatchObject({ status: 'PENDING', pickupDate: w.pickupDate, pickupSlot: 'EVENING' });
+          expect(r.body.orderNumber).toEqual(expect.any(String));
+        }
+      });
+
       it('treats a retry of the booking that took the last place as that booking, not as a second one', async () => {
         await setArea({ pickupCapacityPerSlot: 1 });
         const w = win(19);

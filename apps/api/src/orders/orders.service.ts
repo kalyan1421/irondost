@@ -346,7 +346,9 @@ export class OrdersService implements OnModuleInit {
       });
     }
 
-    const create = () => this.prisma.$transaction(async (tx) => {
+    // The transaction holds the pickup window's lock, so it does only what must be atomic with taking the place: the count,
+    // the referral re-check, the order row and its photos. The full order (with its relations) is read after the commit.
+    const create = () => this.prisma.$transaction(async (tx): Promise<string> => {
       // The place in the pickup window is taken first, under the window's lock, so two bookings cannot share the last one
       // (and a refused booking does not use up an order number).
       const place = await reservePickupWindow(tx, dto.pickupDate, dto.pickupSlot, settings.pickupCapacityPerSlot, {
@@ -426,7 +428,7 @@ export class OrdersService implements OnModuleInit {
             },
           },
         },
-        include: ORDER_INCLUDE,
+        select: { id: true },
       });
       if (referral.match && this.referrals) {
         const recorded = stillReferred !== null && (await this.referrals.recordInTx(tx, customerId, created.id, stillReferred));
@@ -434,22 +436,21 @@ export class OrdersService implements OnModuleInit {
         if (!recorded) {
           // Only the attribution is lost (a typed promo code paid for this order); the order stands without it.
           await tx.order.update({ where: { id: created.id }, data: { referralCode: null } });
-          created.referralCode = null;
         }
       }
-      if (!carePhotoIds.length) return created;
+      if (!carePhotoIds.length) return created.id;
       // Each photo goes to one order: the guard fails when another order of this customer took it after it was checked above.
       const { count } = await tx.orderCarePhoto.updateMany({
         where: { id: { in: carePhotoIds }, userId: customerId, orderId: null },
         data: { orderId: created.id },
       });
       if (count !== carePhotoIds.length) throw AppError.badRequest('INVALID_PHOTO', CARE_PHOTO_REFUSED);
-      return { ...created, carePhotos: await tx.orderCarePhoto.findMany({ where: { orderId: created.id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }) };
+      return created.id;
     });
 
-    let order: OrderWithRelations;
+    let orderId: string;
     try {
-      order = await create();
+      orderId = await create();
     } catch (err) {
       // Two attempts with the same key raced; the other one created the order. (When it took the last place in the window,
       // this one finds the window full, but it is a retry, not a second booking.)
@@ -462,6 +463,7 @@ export class OrdersService implements OnModuleInit {
       throw err;
     }
 
+    const order = await this.prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
     this.events.emit(Events.OrderCreated, { ...orderRef(order), status: order.status } satisfies OrderCreatedEvent);
     return { order, replayed: false };
   }
