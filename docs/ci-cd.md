@@ -22,6 +22,8 @@ Deploy jobs use the GitHub environment `production`. To approve each deploy by h
 | --- | --- |
 | `FIREBASE_SERVICE_ACCOUNT_IRONDOST_APP` | Run `firebase init hosting:github` in `apps/web` once. It creates the service account and stores this secret for you. Answer "no" when it offers to write workflow files, because they already exist. Or: Google Cloud console → IAM → Service accounts → create one with "Firebase Hosting Admin" and "API Keys Viewer", make a JSON key, and paste the whole JSON |
 | `RENDER_DEPLOY_HOOK_API` | Render → irondost-api → Settings → Deploy Hook. Copy the URL and treat it as a secret |
+| `RENDER_API_KEY` (optional) | Render → Account settings → API Keys. Lets `deploy-api` follow the exact deploy to "live" and fail if the build fails. Pair it with the repository **variable** `RENDER_SERVICE_ID_API` (the `srv-…` id in the service's dashboard URL) |
+| `DATABASE_BACKUP_URL`, `BACKUP_PASSPHRASE` | Daily encrypted database backup: see [db-backup-restore.md](db-backup-restore.md) |
 
 The admin's `NEXT_PUBLIC_*` values live in Vercel's Production environment; Vercel's own build reads them. The website needs no secrets beyond the Firebase key: it has no environment variables except `NEXT_PUBLIC_SITE_URL`, which the workflow sets.
 
@@ -39,6 +41,30 @@ Belt and braces (also dashboard-only, not in this repo):
 - GitHub → Settings → Rules → add a branch ruleset for `main` that requires the CI status checks (at least the admin, API, partner and website jobs) and pull requests. Then nothing reaches `main` without passing CI in the first place, which protects every app, not just the admin.
 - Vercel → Settings → Deployment Protection protects *who can view* preview deployments; it does not gate deploys on CI. Do not rely on it for that.
 
+## Checks after each deploy
+
+| Job | What it checks (the job fails if any check fails) |
+| --- | --- |
+| `deploy-api` | With `RENDER_API_KEY` and `RENDER_SERVICE_ID_API` set: follows the deploy id from the hook until Render reports `live` (fails on `build_failed`, `update_failed`, `canceled`...). Without them: waits 5 minutes. Then, within 10 minutes in total, `/v1/health` must report `ok` for the API and the database, `/v1/config` must return 200 and `/v1/catalog` at least one category |
+| `deploy-web` | `https://irondost-app.web.app/` and `https://irondost.in/` return 200 and contain "IronDost" |
+| `deploy-partner` | `https://irondost-partner.web.app/` returns 200 and contains "IronDost Partner" |
+
+Limitation: `/v1/health` has no version or commit field, so without the Render API key the API check proves only that *a*
+healthy API is serving, which may still be the previous version if the new deploy failed. Set `RENDER_API_KEY` to close
+that gap (or, later, add the commit to `/v1/health`).
+
+## Other workflows and checks
+
+| What | Where | Blocking? |
+| --- | --- | --- |
+| Migration drift: migrations replayed into a scratch database must equal `schema.prisma` | `api` job, `pnpm --filter @laundry/api db:drift` | Yes |
+| `pnpm audit --prod --audit-level high` | `audit` job, counts in the run summary | Not yet (`continue-on-error`); remove that line once the backlog is fixed |
+| CodeQL (javascript-typescript) | `.github/workflows/codeql.yml`, pushes, pull requests and weekly. Results: Security → Code scanning | Only if a branch ruleset requires it |
+| Dependabot (actions, npm, pub; weekly, minor and patch grouped) | `.github/dependabot.yml` | No, it opens pull requests |
+| Daily encrypted database backup | `.github/workflows/db-backup.yml`, [db-backup-restore.md](db-backup-restore.md) | n/a |
+
+All workflows give `GITHUB_TOKEN` only `contents: read` by default, and every action is pinned to a commit SHA.
+
 ## Careful with the API
 
-The API applies database migrations when its container starts. A merge to `main` that adds a migration changes the production database as soon as `deploy-api` runs. Before merging, read the migration and follow `docs/ui-ux-audit/review-2026-11-14/RELEASE-CHECKLIST.md`. Render's own auto-deploy should stay off (`autoDeploy: false` in `render.yaml`), so this workflow is the only path to production.
+The API applies database migrations when its container starts. A merge to `main` that adds a migration changes the production database as soon as `deploy-api` runs. Before merging, run the "Database backup" workflow by hand and wait for it to succeed (see [db-backup-restore.md](db-backup-restore.md); migrations must be expand-then-contract), read the migration and follow `docs/ui-ux-audit/review-2026-11-14/RELEASE-CHECKLIST.md`. Render's own auto-deploy should stay off (`autoDeploy: false` in `render.yaml`), so this workflow is the only path to production.
