@@ -301,7 +301,8 @@ export class AdminService implements OnModuleInit {
         .aggregate({
           where: {
             status: PaymentRecordStatus.CAPTURED,
-            updatedAt: { gte: from },
+            // When the money came in, not when the row was last touched (a later refund or note moves updatedAt).
+            capturedAt: { gte: from },
           },
           _sum: { amountPaise: true },
         })

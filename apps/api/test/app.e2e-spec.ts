@@ -4913,5 +4913,19 @@ describe('Laundry API (e2e)', () => {
       await http.post(`/v1/orders/${placed.body.id}/cancel`).set(bearer(PHONES.customer)).send({ reason: 'Test booking' }).expect(200);
       expect((await read()).byStatus.CANCELLED).toBe((after.byStatus.CANCELLED ?? 0) + 1);
     });
+
+    it('counts money collected by when it was captured, not when the payment row last changed', async () => {
+      const order = await prisma.order.findFirstOrThrow({ where: { customer: { phone: `+91${PHONES.customer}` } } });
+      const before = (await dashboard().set(bearer(PHONES.admin)).expect(200)).body;
+      const DAY = 24 * 60 * 60 * 1000;
+      // Captured 40 days ago but touched today (as a later refund or note would): outside every window.
+      await prisma.payment.create({ data: { orderId: order.id, provider: 'CASH', status: 'CAPTURED', amountPaise: 777, capturedAt: new Date(Date.now() - 40 * DAY) } });
+      // Captured 3 days ago: in the last 7 and 30 days, not today.
+      await prisma.payment.create({ data: { orderId: order.id, provider: 'CASH', status: 'CAPTURED', amountPaise: 300, capturedAt: new Date(Date.now() - 3 * DAY) } });
+      const after = (await dashboard().set(bearer(PHONES.admin)).expect(200)).body;
+      expect(after.collectedTodayPaise).toBe(before.collectedTodayPaise);
+      expect(after.collectedLast7DaysPaise).toBe(before.collectedLast7DaysPaise + 300);
+      expect(after.collectedLast30DaysPaise).toBe(before.collectedLast30DaysPaise + 300);
+    });
   });
 });
