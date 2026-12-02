@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiError, onApi } from "@/test/api";
-import { api, ApiError, errorMessage, explainErrors, unwrap } from "./client";
+import { api, ApiError, errorMessage, explainErrors, fetchWithTimeout, REQUEST_TIMEOUT_MS, unwrap } from "./client";
 
 describe("ApiError.from", () => {
   it("keeps the API's code and message", () => {
@@ -53,5 +53,44 @@ describe("explainErrors", () => {
     expect(errorMessage(new ApiError(400, "X", "From the API"))).toBe("From the API");
     expect(errorMessage(new Error("Plain"))).toBe("Plain");
     expect(errorMessage("weird")).toBe("Something went wrong");
+  });
+});
+
+describe("request timeout", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** A server that never answers: the request only ends when its signal aborts. */
+  function neverAnswers() {
+    return vi.spyOn(globalThis, "fetch").mockImplementation(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+        }),
+    );
+  }
+
+  it("gives up after 20 seconds by default", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("[]", { status: 200 }));
+    await fetchWithTimeout(new Request("http://api.test/v1/admin/drivers"));
+    expect(REQUEST_TIMEOUT_MS).toBe(20_000);
+    expect(timeout).toHaveBeenCalledWith(20_000);
+    expect(fetchSpy.mock.calls[0][1]?.signal).toBeDefined();
+  });
+
+  it("turns a request that runs out of time into a TIMEOUT error with a clear message", async () => {
+    neverAnswers();
+    await expect(fetchWithTimeout(new Request("http://api.test/v1/admin/drivers"), 5)).rejects.toMatchObject({
+      status: 0,
+      code: "TIMEOUT",
+      message: "Slow network, try again.",
+    });
+  });
+
+  it("surfaces the timeout through unwrap as an ApiError", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
+    const call = unwrap(api.GET("/v1/admin/drivers"));
+    await expect(call).rejects.toBeInstanceOf(ApiError);
+    await expect(unwrap(api.GET("/v1/admin/drivers"))).rejects.toMatchObject({ code: "TIMEOUT", message: "Slow network, try again." });
   });
 });

@@ -102,7 +102,7 @@ function RecordCashDialog({ order, onClose }: { order: Order; onClose: () => voi
     (amountPaise: number) =>
       unwrap(api.POST("/v1/admin/orders/{id}/payments/cash", { params: { path: { id: order.id } }, body: { amountPaise } })),
     {
-      invalidate: [["order", order.id], ["orders"], ["dashboard"]],
+      invalidate: [["order", order.id], ["orders"], ["dashboard"], ["ledger"]],
       success: "Cash payment recorded",
       onSuccess: onClose,
     },

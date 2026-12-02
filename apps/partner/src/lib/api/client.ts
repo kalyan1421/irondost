@@ -39,6 +39,10 @@ export class ApiError extends Error {
   }
 }
 
+/** A request still unanswered after this long is given up, so a screen never spins forever on a bad connection. */
+export const REQUEST_TIMEOUT_MS = 20_000;
+export const SLOW_NETWORK_MESSAGE = "Slow network, try again.";
+
 type Method = "GET" | "POST" | "PUT";
 
 export async function request<T>(
@@ -63,8 +67,10 @@ export async function request<T>(
       headers,
       body: opts.body === undefined ? undefined : form ? (opts.body as FormData) : JSON.stringify(opts.body),
       cache: "no-store",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-  } catch {
+  } catch (err) {
+    if ((err as { name?: unknown } | null)?.name === "TimeoutError") throw new ApiError(0, "TIMEOUT", SLOW_NETWORK_MESSAGE);
     throw new ApiError(0, "NETWORK", "Cannot reach the server. Check your connection.");
   }
 

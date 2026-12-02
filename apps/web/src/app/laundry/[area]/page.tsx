@@ -5,7 +5,7 @@ import { StoreButtons } from "@/components/store-buttons";
 import { areaPages, getAreaPage, placeFor } from "@/lib/areas";
 import { playStoreUrl } from "@/lib/install-links";
 import { formatDate } from "@/lib/posts";
-import { priceList, pricesUpdated, type PriceItem } from "@/lib/prices";
+import { priceItem, priceList, pricesUpdated, type PriceItem } from "@/lib/prices";
 import { site } from "@/lib/site";
 
 // Static export: one page per locality in lib/areas.ts, built at build time. Anything else is a 404.
@@ -18,7 +18,7 @@ export function generateStaticParams() {
 const now = (i: PriceItem) => i.offer ?? i.price;
 const rupees = (n: number) => `₹${n}`;
 const shown = priceList.filter((c) => c.slug === "wash-and-iron" || c.slug === "ironing");
-const shirt = priceList.find((c) => c.slug === "wash-and-iron")?.items.find((i) => i.name.toLowerCase().startsWith("shirt"));
+const shirt = priceItem("wash-and-iron", "shirt");
 
 const copy = (name: string, pin: string) => ({
   title: `Laundry and ironing pickup in ${name}, Hyderabad ${pin}`,

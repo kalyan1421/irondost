@@ -1,5 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { apiError, held, onApi, sent } from "@/test/api";
 import { makeOrder, makePayment } from "@/test/fixtures";
 import { renderWithApi } from "@/test/render";
@@ -43,7 +43,8 @@ describe("refunds", () => {
   it("defaults to Razorpay for an online payment and sends amount, method and note", async () => {
     stubPayments();
     onApi("POST /v1/admin/orders/:id/refunds", { body: paidOnline });
-    const { user } = await openDialog();
+    const { user, queryClient } = await openDialog();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
     expect(screen.getByText(/₹60 paid · up to ₹60 can be refunded/)).toBeInTheDocument();
     expect(await screen.findByRole("radio", { name: /Razorpay/ })).toBeChecked();
@@ -55,6 +56,8 @@ describe("refunds", () => {
     await waitFor(() => expect(sent("POST", REFUNDS)).toHaveLength(1));
     expect(sent("POST", REFUNDS)[0].body).toEqual({ amountPaise: 6000, method: "RAZORPAY", note: NOTE });
     expect(await screen.findByText("Refund of ₹60 started")).toBeInTheDocument();
+    // The payments ledger lists refunds too.
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["ledger"] });
   });
 
   it("caps a Razorpay refund at what was paid online and lets staff refund the rest in cash", async () => {

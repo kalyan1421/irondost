@@ -3,7 +3,7 @@ import Link from "next/link";
 import { StoreButtons } from "@/components/store-buttons";
 import { localities, areaServed } from "@/lib/areas";
 import { formatDate } from "@/lib/posts";
-import { priceList, pricesUpdated, type PriceItem } from "@/lib/prices";
+import { priceItem, priceList, pricesUpdated, type PriceItem } from "@/lib/prices";
 import { site } from "@/lib/site";
 
 /** Laundry rates come from the rate card (lib/prices.ts): Wash & Iron first, then Wash & Fold (marked in the item name). */
@@ -11,7 +11,7 @@ const items = priceList
   .filter((c) => c.slug === "wash-and-iron" || c.slug === "wash-and-fold")
   .flatMap((c) => c.items.map((i) => (c.slug === "wash-and-fold" ? { ...i, name: `${i.name} (Wash & Fold)` } : i)));
 const now = (i: PriceItem) => i.offer ?? i.price;
-const shirt = items.find((i) => i.name.toLowerCase().startsWith("shirt"));
+const shirt = priceItem("wash-and-iron", "shirt");
 const rupees = (n: number) => `₹${n}`;
 
 const title = "Laundry pickup in LB Nagar, Hyderabad: wash and iron, priced per piece";

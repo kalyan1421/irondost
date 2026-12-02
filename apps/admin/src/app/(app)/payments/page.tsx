@@ -1,8 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowDownLeft, Download, Search, Undo2 } from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, Download, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { EmptyState, ErrorState, PageBody, PageHeader, Pager, TableSkeleton } from "@/components/page";
@@ -11,14 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDebounced } from "@/hooks/use-debounced";
 import { api, unwrap } from "@/lib/api/client";
 import { downloadFile, type DownloadedFile } from "@/lib/api/download";
 import { useApiMutation } from "@/lib/api/mutation";
-import type { LedgerEntry, LedgerKind, LedgerMethod, LedgerStatus, LedgerStatusFilter, LedgerTotals } from "@/lib/api/types";
-import { dateTime, phone, rupees } from "@/lib/format";
+import type { LedgerKind, LedgerMethod, LedgerStatusFilter, LedgerTotals } from "@/lib/api/types";
+import { rupees } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { LedgerCards, LedgerTable } from "./_components/ledger-entries";
 
 const PAGE_SIZE = 25;
 /** The most entries one export holds (the API's limit). */
@@ -45,49 +44,11 @@ const METHODS: { value: LedgerMethod; label: string }[] = [
   { value: "BANK_TRANSFER", label: "Bank transfer / UPI" },
 ];
 
-const METHOD_LABEL = Object.fromEntries(METHODS.map((m) => [m.value, m.label])) as Record<LedgerMethod, string>;
-
-const STATUS_META: Record<LedgerStatus, { label: string; className: string }> = {
-  CREATED: {
-    label: "Started",
-    className: "bg-zinc-100 text-zinc-700 ring-zinc-500/20 dark:bg-zinc-400/10 dark:text-zinc-400 dark:ring-zinc-400/20",
-  },
-  CAPTURED: {
-    label: "Paid",
-    className: "bg-emerald-100 text-emerald-900 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20",
-  },
-  FAILED: {
-    label: "Failed",
-    className: "bg-red-100 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/20",
-  },
-  REFUNDED: {
-    label: "Refunded",
-    className: "bg-zinc-100 text-zinc-700 ring-zinc-500/20 dark:bg-zinc-400/10 dark:text-zinc-400 dark:ring-zinc-400/20",
-  },
-  PENDING: {
-    label: "Pending",
-    className: "bg-amber-100 text-amber-900 ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/20",
-  },
-  PROCESSED: {
-    label: "Refunded",
-    className: "bg-emerald-100 text-emerald-900 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20",
-  },
-};
-
 const IS_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A value from the address bar, or nothing when it is not one of the allowed ones (a hand-edited link). */
 function oneOf<T extends string>(value: string | null, allowed: readonly { value: T }[]): T | undefined {
   return allowed.find((a) => a.value === value)?.value;
-}
-
-function StatusBadge({ status }: { status: LedgerStatus }) {
-  const meta = STATUS_META[status];
-  return (
-    <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", meta.className)}>
-      {meta.label}
-    </span>
-  );
 }
 
 function PaymentsLedger() {
@@ -276,8 +237,12 @@ function PaymentsLedger() {
                 }
               />
             ) : (
-              <div className={cn("rounded-lg border bg-card transition-opacity", ledger.isPlaceholderData && "opacity-60")}>
-                <LedgerTable items={ledger.data.items} />
+              <div className={cn("transition-opacity", ledger.isPlaceholderData && "opacity-60")}>
+                {/* Phones get stacked cards; the wide table needs a tablet or larger. */}
+                <LedgerCards items={ledger.data.items} className="md:hidden" />
+                <div className="hidden rounded-lg border bg-card md:block">
+                  <LedgerTable items={ledger.data.items} />
+                </div>
               </div>
             )}
             {ledger.data.items.length > 0 ? <Pager page={ledger.data.page} pageSize={ledger.data.pageSize} total={ledger.data.total} onPage={(p) => update({ page: String(p) })} /> : null}
@@ -318,69 +283,6 @@ function Totals({ totals, total }: { totals: LedgerTotals; total: number }) {
         {total > EXPORT_LIMIT ? ` An export holds the newest ${EXPORT_LIMIT.toLocaleString("en-IN")}; narrow the dates to export the rest.` : ""}
       </p>
     </section>
-  );
-}
-
-function LedgerTable({ items }: { items: LedgerEntry[] }) {
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Time</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead>Order</TableHead>
-          <TableHead>Customer</TableHead>
-          <TableHead>Method</TableHead>
-          <TableHead className="text-right">Amount</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Reference</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {items.map((e) => {
-          const refund = e.kind === "REFUND";
-          // No money moved for a checkout that was only started, or an entry that failed.
-          const noMoney = e.status === "CREATED" || e.status === "FAILED";
-          return (
-            <TableRow key={`${e.kind}-${e.id}`}>
-              <TableCell className="whitespace-nowrap text-sm">{dateTime(e.occurredAt)}</TableCell>
-              <TableCell>
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm">
-                  {refund ? <Undo2 className="size-3.5 text-muted-foreground" /> : <ArrowDownLeft className="size-3.5 text-muted-foreground" />}
-                  {refund ? "Refund" : "Payment"}
-                </span>
-              </TableCell>
-              <TableCell>
-                <Link href={`/orders/${e.orderId}`} className="font-mono font-medium hover:underline">
-                  {e.orderNumber}
-                </Link>
-              </TableCell>
-              <TableCell>
-                <div className="font-medium">{e.customerName ?? "—"}</div>
-                {e.customerPhone ? <div className="text-xs text-muted-foreground">{phone(e.customerPhone)}</div> : null}
-              </TableCell>
-              <TableCell className="whitespace-nowrap text-sm">{METHOD_LABEL[e.method]}</TableCell>
-              <TableCell className={cn("tabular whitespace-nowrap text-right font-medium", noMoney && "text-muted-foreground line-through")}>
-                {refund ? "−" : ""}
-                {rupees(e.amountPaise)}
-              </TableCell>
-              <TableCell>
-                <StatusBadge status={e.status} />
-              </TableCell>
-              <TableCell className="max-w-64 whitespace-normal">
-                {e.reference ? <span className="break-all font-mono text-xs">{e.reference}</span> : <span className="text-muted-foreground">—</span>}
-                {e.failureReason ? <div className="text-xs text-red-700 dark:text-red-300">{e.failureReason}</div> : null}
-                {e.note ? (
-                  <div className="line-clamp-2 text-xs text-muted-foreground" title={e.note}>
-                    {e.note}
-                  </div>
-                ) : null}
-              </TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
   );
 }
 

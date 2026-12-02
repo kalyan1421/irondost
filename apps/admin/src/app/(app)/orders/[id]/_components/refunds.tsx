@@ -174,7 +174,7 @@ function RefundDialog({ order, onClose }: { order: Order; onClose: () => void })
     (body: { amountPaise: number; method: RefundMethod; note: string }) =>
       unwrap(api.POST("/v1/admin/orders/{id}/refunds", { params: { path: { id: order.id } }, body })),
     {
-      invalidate: [["order", order.id], ["orders"], ["dashboard"]],
+      invalidate: [["order", order.id], ["orders"], ["dashboard"], ["ledger"]],
       success: (_o, v) => (v.method === "RAZORPAY" ? `Refund of ${rupees(v.amountPaise)} started` : `Refund of ${rupees(v.amountPaise)} recorded`),
       onSuccess: onClose,
     },
