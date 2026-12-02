@@ -113,6 +113,8 @@ describe('Laundry API (e2e)', () => {
       .expect(201);
     const orderId = res.body.id as string;
     await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === orderId));
+    // Order emails are switched on in settings, but the suite has no Resend key or sender, so none is queued.
+    expect(jobs.has('order-email')).toBe(false);
     await jobs.run('dispatch-round', (d) => d.orderId === orderId);
     return res.body;
   }
@@ -228,6 +230,40 @@ describe('Laundry API (e2e)', () => {
     it('only lets super admins change settings', async () => {
       await http.patch('/v1/admin/settings').set(bearer(PHONES.admin)).send({ deliveryFeePaise: 0 }).expect(403);
       await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ deliveryFeePaise: 0 }).expect(200);
+    });
+
+    it('saves the order email settings, cleaned up, and refuses bad ones', async () => {
+      const owner = bearer(PHONES.superAdmin);
+      const before = (await http.get('/v1/admin/settings').set(bearer(PHONES.admin)).expect(200)).body;
+      expect(before).toMatchObject({
+        orderEmailEnabled: false,
+        orderEmailRecipients: [],
+        orderEmailSubject: 'New order {orderNumber} · {total}',
+        // The suite runs without a Resend key or sender.
+        orderEmailConfigured: false,
+      });
+      await http.patch('/v1/admin/settings').set(bearer(PHONES.admin)).send({ orderEmailEnabled: true }).expect(403);
+
+      const bad = await http.patch('/v1/admin/settings').set(owner).send({ orderEmailRecipients: ['ops@example.com', 'not-an-email'] }).expect(400);
+      expect(JSON.stringify(bad.body.message)).toContain('valid email address');
+      const many = Array.from({ length: 11 }, (_, i) => `team${i}@example.com`);
+      const tooMany = await http.patch('/v1/admin/settings').set(owner).send({ orderEmailRecipients: many }).expect(400);
+      expect(JSON.stringify(tooMany.body.message)).toContain('at most 10');
+      await http.patch('/v1/admin/settings').set(owner).send({ orderEmailSubject: 'x'.repeat(121) }).expect(400);
+      await http.patch('/v1/admin/settings').set(owner).send({ orderEmailSubject: '   ' }).expect(400);
+
+      const saved = await http
+        .patch('/v1/admin/settings')
+        .set(owner)
+        .send({ orderEmailEnabled: true, orderEmailRecipients: [' Ops@Example.com ', 'ops@example.com', 'owner@example.com'], orderEmailSubject: ' {orderNumber} for {customerName} ' })
+        .expect(200);
+      expect(saved.body).toMatchObject({
+        orderEmailEnabled: true,
+        orderEmailRecipients: ['ops@example.com', 'owner@example.com'],
+        orderEmailSubject: '{orderNumber} for {customerName}',
+        orderEmailConfigured: false,
+      });
+      // Left on for the rest of the suite: without the key and sender no email job is ever queued (checked when ordering).
     });
   });
 

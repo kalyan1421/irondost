@@ -87,6 +87,19 @@ export const envSchema = z
     /** Set by Render itself: this service's public address. */
     RENDER_EXTERNAL_URL: z.string().default(''),
 
+    /**
+     * Resend (https://resend.com) API key for the new-order email to the team. Empty: no order emails are sent. The
+     * sender's domain must be verified in Resend first.
+     */
+    RESEND_API_KEY: z.string().trim().default(''),
+    /** Sender of the new-order email, e.g. `IronDost Orders <orders@your-domain>`, on a domain verified in Resend. Empty: no order emails. */
+    ORDER_EMAIL_FROM: z.string().trim().default(''),
+    /** The admin console's address, e.g. https://admin.example.com. When set, the order email links to the order there. */
+    ADMIN_APP_URL: z
+      .union([z.literal(''), z.url({ protocol: /^https?$/ })])
+      .default('')
+      .transform((u) => u.replace(/\/+$/, '')),
+
     /** Turn off the pg-boss worker (e.g. for one-off scripts). */
     JOBS_ENABLED: z
       .enum(['true', 'false'])

@@ -285,6 +285,41 @@ export class UpdateSettingsDto {
   @ValidateIf((_, v) => v !== null)
   @IsUUID()
   singlePartnerId?: string | null;
+
+  @ApiPropertyOptional({ description: 'Email the team for every new order (needs the Resend key and sender on the server).' })
+  @IsOptional()
+  @IsBoolean()
+  orderEmailEnabled?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: 10,
+    description: 'Who gets the new-order email: up to 10 addresses. Saved trimmed, lower-cased and without duplicates.',
+    example: ['orders@example.com'],
+  })
+  @IsOptional()
+  @Transform(({ value }) => normalizeEmails(value))
+  @IsArray()
+  @ArrayMaxSize(10, { message: 'Add at most 10 order email recipients' })
+  @IsEmail({}, { each: true, message: 'Each order email recipient must be a valid email address' })
+  orderEmailRecipients?: string[];
+
+  @ApiPropertyOptional({
+    maxLength: 120,
+    description: 'Subject of the new-order email. Placeholders: {orderNumber} {total} {customerName} {area} {pickupSlot}.',
+    example: 'New order {orderNumber} · {total}',
+  })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Length(1, 120, { message: 'The order email subject must be 1 to 120 characters' })
+  orderEmailSubject?: string;
+}
+
+/** Trimmed, lower-cased, blank lines dropped, each address once. Anything that is not a list of strings is left for the validators. */
+function normalizeEmails(value: unknown): unknown {
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'string')) return value;
+  return [...new Set((value as string[]).map((v) => v.trim().toLowerCase()).filter(Boolean))];
 }
 
 export class DashboardDto {
@@ -336,10 +371,15 @@ export class BusinessSettingsDto {
   @ApiProperty({ description: 'The smallest Express charge, in paise.' }) expressMinFeePaise!: number;
   @ApiProperty({ enum: DispatchMode, enumName: 'DispatchMode' }) dispatchMode!: DispatchMode;
   @ApiProperty({ nullable: true, type: String, format: 'uuid' }) singlePartnerId!: string | null;
+  @ApiProperty() orderEmailEnabled!: boolean;
+  @ApiProperty({ type: [String] }) orderEmailRecipients!: string[];
+  @ApiProperty() orderEmailSubject!: string;
+  @ApiProperty({ description: 'The server has the Resend key and sender. Order emails are not sent without them, whatever the settings say.' })
+  orderEmailConfigured!: boolean;
   @ApiProperty() updatedAt!: Date;
 }
 
-export function toSettingsDto(s: BusinessSettingsDto & { id?: number }): BusinessSettingsDto {
+export function toSettingsDto(s: Omit<BusinessSettingsDto, 'orderEmailConfigured'> & { id?: number }, orderEmailConfigured: boolean): BusinessSettingsDto {
   const { id: _id, ...rest } = s;
-  return rest;
+  return { ...rest, orderEmailConfigured };
 }

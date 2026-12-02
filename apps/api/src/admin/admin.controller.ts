@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AddressDto, CreateAddressDto, toAddressDto, UpdateAddressDto } from '../addresses/address.dto.js';
 import { AddressesService } from '../addresses/addresses.service.js';
@@ -7,6 +7,9 @@ import { CurrentUser, Roles } from '../auth/decorators.js';
 import type { User } from '../generated/prisma/client.js';
 import { DispatchMode, Role } from '../generated/prisma/enums.js';
 import { AppError } from '../common/errors.js';
+import { APP_ENV } from '../config/config.module.js';
+import type { Env } from '../config/env.js';
+import { orderEmailConfigured } from '../order-emails/order-emails.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { toUserDto, UserDto } from '../users/user.dto.js';
 import { UsersService } from '../users/users.service.js';
@@ -40,6 +43,7 @@ export class AdminController {
     private readonly audit: AuditService,
     private readonly users: UsersService,
     private readonly referrals: ReferralsService,
+    @Inject(APP_ENV) private readonly env: Env,
   ) {}
 
   @Get('dashboard')
@@ -142,7 +146,7 @@ export class AdminController {
 
   @Get('settings')
   async getSettings(): Promise<BusinessSettingsDto> {
-    return toSettingsDto(await this.settings.get());
+    return toSettingsDto(await this.settings.get(), orderEmailConfigured(this.env));
   }
 
   @Roles(Role.SUPER_ADMIN)
@@ -169,7 +173,7 @@ export class AdminController {
     }
     const s = await this.settings.update(dto);
     this.audit.log(actor.id, 'settings.updated', 'business_settings', '1', dto);
-    return toSettingsDto(s);
+    return toSettingsDto(s, orderEmailConfigured(this.env));
   }
 }
 

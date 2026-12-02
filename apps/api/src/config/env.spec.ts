@@ -72,6 +72,20 @@ describe('CORS_ORIGINS', () => {
   });
 });
 
+describe('order email env', () => {
+  const base = { DATABASE_URL: 'postgresql://x' };
+
+  it('is empty unless set, and trims a trailing slash off the admin address', () => {
+    const env = parseEnv(base);
+    expect([env.RESEND_API_KEY, env.ORDER_EMAIL_FROM, env.ADMIN_APP_URL]).toEqual(['', '', '']);
+    expect(parseEnv({ ...base, ADMIN_APP_URL: 'https://admin.example.com/' }).ADMIN_APP_URL).toBe('https://admin.example.com');
+  });
+
+  it('rejects an admin address that is not a web URL', () => {
+    expect(() => parseEnv({ ...base, ADMIN_APP_URL: 'admin.example.com' })).toThrow(/ADMIN_APP_URL/);
+  });
+});
+
 describe('AUTH_DEV_BYPASS', () => {
   const base = { DATABASE_URL: 'postgresql://x', AUTH_DEV_BYPASS: 'true' };
 

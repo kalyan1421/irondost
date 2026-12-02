@@ -3766,6 +3766,11 @@ export interface components {
             dispatchMode: components["schemas"]["DispatchMode"];
             /** Format: uuid */
             singlePartnerId: string | null;
+            orderEmailEnabled: boolean;
+            orderEmailRecipients: string[];
+            orderEmailSubject: string;
+            /** @description The server has the Resend key and sender. Order emails are not sent without them, whatever the settings say. */
+            orderEmailConfigured: boolean;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -3825,6 +3830,20 @@ export interface components {
              * @description The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it.
              */
             singlePartnerId?: string | null;
+            /** @description Email the team for every new order (needs the Resend key and sender on the server). */
+            orderEmailEnabled?: boolean;
+            /**
+             * @description Who gets the new-order email: up to 10 addresses. Saved trimmed, lower-cased and without duplicates.
+             * @example [
+             *       "orders@example.com"
+             *     ]
+             */
+            orderEmailRecipients?: string[];
+            /**
+             * @description Subject of the new-order email. Placeholders: {orderNumber} {total} {customerName} {area} {pickupSlot}.
+             * @example New order {orderNumber} · {total}
+             */
+            orderEmailSubject?: string;
         };
         CreateStaffDto: {
             /** @example 9876543210 */

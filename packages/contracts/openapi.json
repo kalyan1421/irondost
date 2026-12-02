@@ -11854,6 +11854,22 @@
             "nullable": true,
             "format": "uuid"
           },
+          "orderEmailEnabled": {
+            "type": "boolean"
+          },
+          "orderEmailRecipients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "orderEmailSubject": {
+            "type": "string"
+          },
+          "orderEmailConfigured": {
+            "type": "boolean",
+            "description": "The server has the Resend key and sender. Order emails are not sent without them, whatever the settings say."
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -11887,6 +11903,10 @@
           "expressMinFeePaise",
           "dispatchMode",
           "singlePartnerId",
+          "orderEmailEnabled",
+          "orderEmailRecipients",
+          "orderEmailSubject",
+          "orderEmailConfigured",
           "updatedAt"
         ]
       },
@@ -12016,6 +12036,27 @@
             "nullable": true,
             "format": "uuid",
             "description": "The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it."
+          },
+          "orderEmailEnabled": {
+            "type": "boolean",
+            "description": "Email the team for every new order (needs the Resend key and sender on the server)."
+          },
+          "orderEmailRecipients": {
+            "maxItems": 10,
+            "description": "Who gets the new-order email: up to 10 addresses. Saved trimmed, lower-cased and without duplicates.",
+            "example": [
+              "orders@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "orderEmailSubject": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Subject of the new-order email. Placeholders: {orderNumber} {total} {customerName} {area} {pickupSlot}.",
+            "example": "New order {orderNumber} · {total}"
           }
         }
       },
