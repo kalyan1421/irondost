@@ -652,6 +652,52 @@
         ]
       }
     },
+    "/v1/driver/uploads/delivery-photos": {
+      "post": {
+        "operationId": "DriverUploadsController_uploadDeliveryPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as pickup\nphotos. Upload one at a time; send 1 to 3 keys as photoKeys with POST /v1/driver/orders/:id/delivered, within 12 hours.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
     "/v1/me/uploads/images": {
       "post": {
         "operationId": "CustomerUploadsController_upload",
@@ -2984,6 +3030,208 @@
         ]
       }
     },
+    "/v1/driver/cash": {
+      "get": {
+        "operationId": "DriverCashController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverCashDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cash collected at deliveries and not yet handed over, handovers waiting for the shop, and the last one decided.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
+    "/v1/driver/cash/handovers": {
+      "post": {
+        "operationId": "DriverCashController_handOver",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCashHandoverDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashHandoverDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409\nNOTHING_TO_HAND_OVER when there is none, 409 CASH_CHANGED when amountPaise is no longer the cash with you.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
+    "/v1/admin/cash-handovers": {
+      "get": {
+        "operationId": "AdminCashController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "DECIDED = RECEIVED or DISPUTED. Default: all, pending first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "RECEIVED",
+                "DISPUTED",
+                "DECIDED"
+              ]
+            }
+          },
+          {
+            "name": "driverId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First business date (IST, YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last business date (IST, YYYY-MM-DD)",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashHandoverPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Partners' cash handovers, pending first then newest; filter by status, partner and business date.",
+        "tags": [
+          "admin · cash"
+        ]
+      }
+    },
+    "/v1/admin/cash-handovers/{id}/receive": {
+      "post": {
+        "operationId": "AdminCashController_receive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveCashHandoverDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashHandoverDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The cash was counted. receivedAmountPaise equal to the handover marks it RECEIVED, any other amount DISPUTED (both\nfigures kept). The partner is told either way. 409 ALREADY_DECIDED when it was marked before.",
+        "tags": [
+          "admin · cash"
+        ]
+      }
+    },
     "/v1/orders/{id}/issues": {
       "post": {
         "operationId": "CustomerIssuesController_create",
@@ -3839,6 +4087,44 @@
         ]
       }
     },
+    "/v1/driver/route": {
+      "get": {
+        "operationId": "DriverController_route",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "IST calendar date (YYYY-MM-DD). Default: today in IST.",
+            "schema": {
+              "example": "2026-12-06",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverRouteDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The partner's pickups and deliveries for a day (IST, default today) in the order to visit them: by slot window, then\nnearest next from their last known location or the hub. No routing service: straight-line distances only.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
     "/v1/driver/orders/{id}": {
       "get": {
         "operationId": "DriverController_order",
@@ -4159,7 +4445,7 @@
             "bearer": []
           }
         ],
-        "summary": "Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong\ncodes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).",
+        "summary": "Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong\ncodes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).\nAt least one handover photo is required (photoKeys; 400 DELIVERY_PHOTO_REQUIRED, or 400 INVALID_PHOTO for a key that is\nnot this partner's fresh, unused upload).",
         "tags": [
           "driver"
         ]
@@ -8357,6 +8643,48 @@
           "recordedAt"
         ]
       },
+      "DeliveryPhotoDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Full-size URL: a short-lived signed link when photos are private."
+          },
+          "takenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "takenBy": {
+            "nullable": true,
+            "description": "The partner who took it. Admin view only.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "takenAt"
+        ]
+      },
+      "OrderDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "photos": {
+            "description": "Oldest first; at least one on every order a partner marked delivered since photos were required.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryPhotoDto"
+            }
+          }
+        },
+        "required": [
+          "photos"
+        ]
+      },
       "OrderDto": {
         "type": "object",
         "properties": {
@@ -8643,6 +8971,16 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/OrderIntakeDto"
+              }
+            ]
+          },
+          "delivery": {
+            "nullable": true,
+            "description": "The handover photos the delivery partner took. On a single order (not list rows) for the customer who owns it, staff\nand the order's delivery partner; null when there are none (staff deliveries and orders delivered before photos).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderDeliveryDto"
               }
             ]
           },
@@ -9429,6 +9767,224 @@
           "total"
         ]
       },
+      "CashCollectionDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ID000123"
+          },
+          "amountPaise": {
+            "type": "number"
+          },
+          "collectedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the partner recorded it (marked delivered with cash)."
+          }
+        },
+        "required": [
+          "paymentId",
+          "orderId",
+          "orderNumber",
+          "amountPaise",
+          "collectedAt"
+        ]
+      },
+      "CashHandoverStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "RECEIVED",
+          "DISPUTED"
+        ]
+      },
+      "CashHandoverDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "driver": {
+            "description": "The partner who handed it over.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "businessDate": {
+            "type": "string",
+            "description": "IST calendar day it was handed over (YYYY-MM-DD).",
+            "example": "2026-12-06"
+          },
+          "amountPaise": {
+            "type": "number",
+            "description": "The sum of the cash payments it covers."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashHandoverStatus"
+              }
+            ]
+          },
+          "receivedAmountPaise": {
+            "type": "number",
+            "nullable": true,
+            "description": "What staff counted. Null while PENDING."
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "receivedBy": {
+            "nullable": true,
+            "description": "Staff member who counted it. Admin view only.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffRefDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff note on receiving or disputing it."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "collections": {
+            "description": "The cash payments it covers, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashCollectionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "driver",
+          "businessDate",
+          "amountPaise",
+          "status",
+          "receivedAmountPaise",
+          "receivedAt",
+          "note",
+          "createdAt",
+          "collections"
+        ]
+      },
+      "DriverCashDto": {
+        "type": "object",
+        "properties": {
+          "cashWithYouPaise": {
+            "type": "number",
+            "description": "Cash collected and not yet handed over (since handovers started)."
+          },
+          "collections": {
+            "description": "The payments that make it up, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashCollectionDto"
+            }
+          },
+          "pending": {
+            "description": "Handovers waiting for the shop to count them, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashHandoverDto"
+            }
+          },
+          "lastDecided": {
+            "nullable": true,
+            "description": "The latest handover the shop received or disputed in the last 7 days, if any.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashHandoverDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cashWithYouPaise",
+          "collections",
+          "pending",
+          "lastDecided"
+        ]
+      },
+      "CreateCashHandoverDto": {
+        "type": "object",
+        "properties": {
+          "amountPaise": {
+            "type": "number",
+            "description": "The amount the partner saw and confirmed. If it no longer matches the cash with them: 409 CASH_CHANGED.",
+            "example": 16350
+          }
+        },
+        "required": [
+          "amountPaise"
+        ]
+      },
+      "CashHandoverPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashHandoverDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "pendingPaise": {
+            "type": "number",
+            "description": "All PENDING handovers' amounts added up, whatever the filters."
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "pendingPaise"
+        ]
+      },
+      "ReceiveCashHandoverDto": {
+        "type": "object",
+        "properties": {
+          "receivedAmountPaise": {
+            "type": "number",
+            "description": "What staff counted. The handover amount marks it RECEIVED; any other amount DISPUTED.",
+            "example": 16350
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "receivedAmountPaise"
+        ]
+      },
       "IssueCategory": {
         "type": "string",
         "enum": [
@@ -10065,6 +10621,112 @@
           "jobs"
         ]
       },
+      "RouteStopDto": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "number",
+            "nullable": true,
+            "description": "1, 2, 3 … in the order to visit; null for a stop already done."
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ID000123"
+          },
+          "kind": {
+            "enum": [
+              "PICKUP",
+              "DELIVERY"
+            ],
+            "type": "string"
+          },
+          "slot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeSlot"
+              }
+            ]
+          },
+          "slotLabel": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string",
+            "description": "Locality and city (\"Banjara Hills, Hyderabad\")."
+          },
+          "address": {
+            "type": "string",
+            "description": "The full address for a stop still to do; only the area once it is done."
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "description": "The map pin; null when the address has none (or the stop is done)."
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "done": {
+            "type": "boolean",
+            "description": "The partner finished this stop (picked up, or delivered)."
+          }
+        },
+        "required": [
+          "sequence",
+          "orderId",
+          "orderNumber",
+          "kind",
+          "slot",
+          "slotLabel",
+          "area",
+          "address",
+          "latitude",
+          "longitude",
+          "status",
+          "done"
+        ]
+      },
+      "DriverRouteDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-06"
+          },
+          "origin": {
+            "nullable": true,
+            "description": "Where the order starts from: the partner's last known location (sent in the last 12 hours), else the shop's hub\nfrom settings; null when neither is known (the first stop of each window is then the earliest booked).",
+            "enum": [
+              "PARTNER",
+              "HUB"
+            ],
+            "type": "string"
+          },
+          "stops": {
+            "description": "Stops to do first, by slot window and nearest next within a window; then stops without a map pin; then stops done.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStopDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "origin",
+          "stops"
+        ]
+      },
       "PickupPhotosDto": {
         "type": "object",
         "properties": {
@@ -10098,6 +10760,14 @@
           "collectedCash": {
             "type": "boolean",
             "description": "Set true when cash for the amount due was collected"
+          },
+          "photoKeys": {
+            "maxItems": 3,
+            "description": "Photos of the handover: 1 to 3 keys from POST /v1/driver/uploads/delivery-photos, uploaded by this partner in the last 12 hours and not on another order. Required: none gives 400 DELIVERY_PHOTO_REQUIRED, an unusable key 400 INVALID_PHOTO.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "note": {
             "type": "string"

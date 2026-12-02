@@ -3,6 +3,7 @@
 import {
   BadgePercent,
   BellOff,
+  Banknote,
   ChartNoAxesCombined,
   ChevronsUpDown,
   Gift,
@@ -71,6 +72,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
       { href: "/issues", label: "Customer reports", icon: ScrollText },
       { href: "/notification-deliveries", label: "Undelivered alerts", icon: BellOff },
       { href: "/drivers", label: "Delivery partners", icon: Truck },
+      { href: "/cash-handovers", label: "Cash handovers", icon: Banknote },
       { href: "/outside-area", label: "Outside the area", icon: MapPinOff },
     ],
   },

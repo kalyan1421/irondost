@@ -64,6 +64,10 @@ export const ORDER_INCLUDE = {
   rating: true,
   intakePhotos: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
   intakeBy: { select: { id: true, name: true } },
+  deliveryPhotos: {
+    select: { key: true, createdAt: true, uploadedBy: { select: { id: true, name: true } } },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  },
 } as const satisfies Prisma.OrderInclude;
 
 /** A person on a list row: what PersonRefDto shows (name and phone), not the whole user row. */

@@ -95,6 +95,13 @@ enum PaymentRecordStatus {
   REFUNDED
 }
 
+/// A partner's cash handed in at the shop: PENDING until staff count it; RECEIVED when the count matches, DISPUTED when not.
+enum CashHandoverStatus {
+  PENDING
+  RECEIVED
+  DISPUTED
+}
+
 /// RAZORPAY goes back through the gateway; CASH / BANK_TRANSFER record money staff returned outside the app.
 enum RefundMethod {
   RAZORPAY
@@ -210,36 +217,39 @@ model User {
 
   driver               DriverProfile?
   addresses            Address[]
-  orders               Order[]             @relation("CustomerOrders")
-  pickupLegs           Order[]             @relation("PickupDriver")
-  deliveryLegs         Order[]             @relation("DeliveryDriver")
-  ordersCreated        Order[]             @relation("OrderCreatedBy")
+  orders               Order[]              @relation("CustomerOrders")
+  pickupLegs           Order[]              @relation("PickupDriver")
+  deliveryLegs         Order[]              @relation("DeliveryDriver")
+  ordersCreated        Order[]              @relation("OrderCreatedBy")
   offers               DispatchOffer[]
   devices              Device[]
   campaigns            Campaign[]
   notifications        Notification[]
   orderEvents          OrderEvent[]
-  paymentsLogged       Payment[]           @relation("PaymentCollectedBy")
-  refundsCreated       Refund[]            @relation("RefundCreatedBy")
+  paymentsLogged       Payment[]            @relation("PaymentCollectedBy")
+  refundsCreated       Refund[]             @relation("RefundCreatedBy")
   auditLogs            AuditLog[]
   adjustmentsRequested OrderAdjustment[]
-  issuesCreated        OrderIssue[]        @relation("IssueCustomer")
-  issuesHandled        OrderIssue[]        @relation("IssueHandler")
+  issuesCreated        OrderIssue[]         @relation("IssueCustomer")
+  issuesHandled        OrderIssue[]         @relation("IssueHandler")
   issueMessages        OrderIssueMessage[]
   issuePhotos          IssuePhoto[]
   orderCarePhotos      OrderCarePhoto[]
-  pushDeliveries       PushDelivery[]      @relation("PushDeliveryUser")
-  pushFollowUps        PushDelivery[]      @relation("PushDeliveryHandler")
+  pushDeliveries       PushDelivery[]       @relation("PushDeliveryUser")
+  pushFollowUps        PushDelivery[]       @relation("PushDeliveryHandler")
   areaInterests        AreaInterest[]
-  referralsMade        Referral[]          @relation("ReferralReferrer")
-  referredBy           Referral?           @relation("ReferralReferred")
-  ownPromotions        Promotion[]         @relation("PromotionOwner")
-  ratingsGiven         OrderRating[]       @relation("RatingCustomer")
-  ratingsAsPickup      OrderRating[]       @relation("RatingPickupDriver")
-  ratingsAsDelivery    OrderRating[]       @relation("RatingDeliveryDriver")
-  intakesRecorded      Order[]             @relation("OrderIntakeBy")
+  referralsMade        Referral[]           @relation("ReferralReferrer")
+  referredBy           Referral?            @relation("ReferralReferred")
+  ownPromotions        Promotion[]          @relation("PromotionOwner")
+  ratingsGiven         OrderRating[]        @relation("RatingCustomer")
+  ratingsAsPickup      OrderRating[]        @relation("RatingPickupDriver")
+  ratingsAsDelivery    OrderRating[]        @relation("RatingDeliveryDriver")
+  intakesRecorded      Order[]              @relation("OrderIntakeBy")
   intakePhotos         OrderIntakePhoto[]
-  singlePartnerFor     BusinessSettings[]  @relation("SinglePartner")
+  deliveryPhotos       OrderDeliveryPhoto[]
+  cashHandovers        CashHandover[]       @relation("CashHandoverDriver")
+  cashHandoversChecked CashHandover[]       @relation("CashHandoverReceivedBy")
+  singlePartnerFor     BusinessSettings[]   @relation("SinglePartner")
 
   @@index([role, isActive])
   @@map("users")
@@ -516,9 +526,10 @@ model Order {
   issues         OrderIssue[]
   carePhotos     OrderCarePhoto[]
   intakePhotos   OrderIntakePhoto[]
+  deliveryPhotos OrderDeliveryPhoto[]
   rating         OrderRating?
-  referral       Referral?          @relation("ReferralFirstOrder")
-  revision       Int                @default(0)
+  referral       Referral?            @relation("ReferralFirstOrder")
+  revision       Int                  @default(0)
   pushDeliveries PushDelivery[]
 
   @@unique([customerId, idempotencyKey])
@@ -608,14 +619,20 @@ model Payment {
   raw               Json?
   /// When the money was confirmed. `updatedAt` moves on any later write, so receipts use this.
   capturedAt        DateTime?           @map("captured_at")
+  /// Cash a partner collected: the handover that took it to the shop. Null until handed over; a payment is handed over once.
+  cashHandoverId    String?             @map("cash_handover_id") @db.Uuid
   createdAt         DateTime            @default(now()) @map("created_at")
   updatedAt         DateTime            @updatedAt @map("updated_at")
 
-  order       Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  collectedBy User?    @relation("PaymentCollectedBy", fields: [collectedById], references: [id], onDelete: SetNull)
-  refunds     Refund[]
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  collectedBy  User?         @relation("PaymentCollectedBy", fields: [collectedById], references: [id], onDelete: SetNull)
+  cashHandover CashHandover? @relation(fields: [cashHandoverId], references: [id], onDelete: Restrict)
+  refunds      Refund[]
 
   @@index([orderId])
+  /// A partner's cash not yet handed over.
+  @@index([collectedById, cashHandoverId])
+  @@index([cashHandoverId])
   /// Money collected in a period (admin dashboard).
   @@index([status, capturedAt])
   @@map("payments")
@@ -758,6 +775,9 @@ model BusinessSettings {
   orderEmailRecipients        String[]     @default([]) @map("order_email_recipients")
   /// Subject of the new-order email, up to 120 characters. Placeholders: {orderNumber} {total} {customerName} {area} {pickupSlot}.
   orderEmailSubject           String       @default("New order {orderNumber} · {total}") @map("order_email_subject")
+  /// Cash handovers count partners' cash collected from this moment: set to the time the delivery-features migration ran,
+  /// so cash from before handovers existed is not asked for again. Null counts all of it.
+  cashHandoverFrom            DateTime?    @default(now()) @map("cash_handover_from")
   updatedAt                   DateTime     @updatedAt @map("updated_at")
 
   singlePartner User? @relation("SinglePartner", fields: [singlePartnerId], references: [id], onDelete: SetNull)
@@ -1062,4 +1082,49 @@ model OrderIntakePhoto {
 
   @@index([orderId])
   @@map("order_intake_photos")
+}
+
+/// The photo a delivery partner takes at the handover (required to mark delivered). Stored like intake photos (private
+/// when a private bucket is set); order_id is null between upload and delivery.
+model OrderDeliveryPhoto {
+  id           String   @id @default(uuid()) @db.Uuid
+  orderId      String?  @map("order_id") @db.Uuid
+  uploadedById String   @map("uploaded_by_id") @db.Uuid
+  key          String   @unique
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  order      Order? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  uploadedBy User   @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([uploadedById, createdAt])
+  @@map("order_delivery_photos")
+}
+
+/// A partner hands the cash they collected to the shop: every cash payment they recorded that was not handed over yet.
+/// Staff count it and mark it received (or disputed, with both figures kept).
+model CashHandover {
+  id                  String             @id @default(uuid()) @db.Uuid
+  driverId            String             @map("driver_id") @db.Uuid
+  /// IST calendar day the partner handed it over.
+  businessDate        DateTime           @map("business_date") @db.Date
+  /// Sum of the cash payments it covers.
+  amountPaise         Int                @map("amount_paise")
+  status              CashHandoverStatus @default(PENDING)
+  /// What staff counted. Null while PENDING.
+  receivedAmountPaise Int?               @map("received_amount_paise")
+  receivedById        String?            @map("received_by_id") @db.Uuid
+  receivedAt          DateTime?          @map("received_at")
+  /// Staff note when marking it received or disputed.
+  note                String?
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  driver     User      @relation("CashHandoverDriver", fields: [driverId], references: [id], onDelete: Restrict)
+  receivedBy User?     @relation("CashHandoverReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+  payments   Payment[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([driverId, businessDate])
+  @@map("cash_handovers")
 }

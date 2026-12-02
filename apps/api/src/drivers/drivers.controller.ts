@@ -15,9 +15,11 @@ import {
   CreateDriverDto,
   DeliverDto,
   DriverListItemDto,
+  DriverRouteDto,
   DriverSummaryDto,
   LocationDto,
   OfferDto,
+  RouteQuery,
   SetOnlineDto,
   SummaryQuery,
   TasksQuery,
@@ -77,6 +79,15 @@ export class DriverController {
   @Get('summary')
   summary(@CurrentUser() user: User, @Query() q: SummaryQuery): Promise<DriverSummaryDto> {
     return this.drivers.summary(user.id, q.date);
+  }
+
+  /**
+   * The partner's pickups and deliveries for a day (IST, default today) in the order to visit them: by slot window, then
+   * nearest next from their last known location or the hub. No routing service: straight-line distances only.
+   */
+  @Get('route')
+  route(@CurrentUser() user: User, @Query() q: RouteQuery): Promise<DriverRouteDto> {
+    return this.drivers.route(user.id, q.date);
   }
 
   @Get('orders/:id')
@@ -159,6 +170,8 @@ export class DriverController {
   /**
    * Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong
    * codes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).
+   * At least one handover photo is required (photoKeys; 400 DELIVERY_PHOTO_REQUIRED, or 400 INVALID_PHOTO for a key that is
+   * not this partner's fresh, unused upload).
    */
   @Post('orders/:id/delivered')
   @HttpCode(200)
@@ -167,7 +180,7 @@ export class DriverController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DeliverDto,
   ): Promise<OrderDto> {
-    const order = await this.drivers.markDelivered(user, id, dto.code, dto.collectedCash ?? false, dto.note);
+    const order = await this.drivers.markDelivered(user, id, dto.code, dto.collectedCash ?? false, dto.note, dto.photoKeys);
     return toOrderDto(order, 'DRIVER', new Date(), { driverId: user.id });
   }
 

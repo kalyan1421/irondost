@@ -139,6 +139,13 @@ describe('Laundry API (e2e)', () => {
     await prisma.orderIntakePhoto.create({ data: { orderId, uploadedById: order.pickupDriverId!, key: `intake/${randomUUID()}.webp` } });
   }
 
+  /** A handover photo the partner just took at the door (a fresh upload of theirs), as the partner app sends with Delivered. */
+  async function handoverPhoto(driverId: string): Promise<string> {
+    const key = `delivery/${randomUUID()}.webp`;
+    await prisma.orderDeliveryPhoto.create({ data: { uploadedById: driverId, key } });
+    return key;
+  }
+
   async function offerFor(phone: string, orderId: string): Promise<string> {
     const res = await http.get('/v1/driver/offers').set(bearer(phone)).expect(200);
     const offer = res.body.find((o: { orderId: string }) => o.orderId === orderId);
@@ -507,13 +514,21 @@ describe('Laundry API (e2e)', () => {
       expect(JSON.stringify(noCode.body.message)).toContain('code must be exactly 4 digits');
       const due = await http.post(`/v1/driver/orders/${order1Id}/delivered`).set(bearer(PHONES.driver2)).send({ code }).expect(400);
       expect(due.body).toMatchObject({ code: 'PAYMENT_DUE', details: { amountDuePaise: 10350 } });
+      // A photo of the handover is required too; nothing is recorded without it.
+      const noPhoto = await http.post(`/v1/driver/orders/${order1Id}/delivered`).set(bearer(PHONES.driver2)).send({ code, collectedCash: true }).expect(400);
+      expect(noPhoto.body).toMatchObject({ code: 'DELIVERY_PHOTO_REQUIRED', message: 'Take a photo of the handover. No photo step? Close and reopen the partner app to update it.' });
+      expect(await prisma.payment.count({ where: { orderId: order1Id, provider: 'CASH' } })).toBe(0);
 
+      const photo = await handoverPhoto(driver2Id);
       const done = await http
         .post(`/v1/driver/orders/${order1Id}/delivered`)
         .set(bearer(PHONES.driver2))
-        .send({ code, collectedCash: true })
+        .send({ code, collectedCash: true, photoKeys: [photo] })
         .expect(200);
       expect(done.body).toMatchObject({ status: 'DELIVERED', paymentStatus: 'PAID', paidPaise: 10350, amountDuePaise: 0 });
+      expect(done.body.delivery.photos).toEqual([{ url: expect.stringContaining(photo), takenAt: expect.any(String) }]);
+      const seen = await http.get(`/v1/orders/${order1Id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(seen.body.delivery.photos).toHaveLength(1);
     });
 
     it('shows the customer a full timeline and notifications', async () => {
@@ -2590,7 +2605,7 @@ describe('Laundry API (e2e)', () => {
           subtotalPaise: 3000, totalPaise: 3000, paymentMethod: 'COD',
         },
       });
-      const keys = [`care/${user.id}/${randomUUID()}.webp`, `issues/${user.id}/${randomUUID()}.webp`, `intake/${randomUUID()}.webp`];
+      const keys = [`care/${user.id}/${randomUUID()}.webp`, `issues/${user.id}/${randomUUID()}.webp`, `intake/${randomUUID()}.webp`, `delivery/${randomUUID()}.webp`];
       for (const key of keys) {
         mkdirSync(dirname(join(uploadDir, key)), { recursive: true });
         writeFileSync(join(uploadDir, key), 'img');
@@ -2598,6 +2613,7 @@ describe('Laundry API (e2e)', () => {
       await prisma.orderCarePhoto.create({ data: { userId: user.id, orderId: order.id, key: keys[0] } });
       await prisma.issuePhoto.create({ data: { userId: user.id, key: keys[1] } });
       await prisma.orderIntakePhoto.create({ data: { orderId: order.id, uploadedById: driver1Id, key: keys[2] } });
+      await prisma.orderDeliveryPhoto.create({ data: { orderId: order.id, uploadedById: driver1Id, key: keys[3] } });
       const issue = await prisma.orderIssue.create({
         data: { orderId: order.id, customerId: user.id, category: 'DAMAGED', description: 'Torn sleeve', photoUrls: [`http://localhost:4999/uploads/${keys[1]}`] },
       });
@@ -2624,6 +2640,7 @@ describe('Laundry API (e2e)', () => {
       expect(await prisma.orderCarePhoto.count({ where: { key: keys[0] } })).toBe(0);
       expect(await prisma.issuePhoto.count({ where: { key: keys[1] } })).toBe(0);
       expect(await prisma.orderIntakePhoto.count({ where: { key: keys[2] } })).toBe(0);
+      expect(await prisma.orderDeliveryPhoto.count({ where: { key: keys[3] } })).toBe(0);
       expect((await prisma.orderIssue.findUniqueOrThrow({ where: { id: issue.id } })).photoUrls).toEqual([]);
       for (const key of keys) expect(existsSync(join(uploadDir, key))).toBe(false);
       expect(existsSync(join(uploadDir, otherKey))).toBe(true);
@@ -4812,7 +4829,7 @@ describe('Laundry API (e2e)', () => {
         const due = await driver(P4).delivered(orderB.id, { code }).expect(400);
         expect(due.body).toMatchObject({ code: 'PAYMENT_DUE', details: { amountDuePaise: 6000 } });
 
-        const done = await driver(P4).delivered(orderB.id, { code, collectedCash: true }).expect(200);
+        const done = await driver(P4).delivered(orderB.id, { code, collectedCash: true, photoKeys: [await handoverPhoto(p4Id)] }).expect(200);
         expect(done.body).toMatchObject({ status: 'DELIVERED', amountDuePaise: 0, deliveryCode: null, deliveryCodeLocked: false });
         expect(done.body).not.toHaveProperty('deliveredWithoutCodeReason');
         expect((await staffView(orderB.id)).deliveredWithoutCodeReason).toBeNull();
@@ -4958,7 +4975,7 @@ describe('Laundry API (e2e)', () => {
       it('needs a photo before Picked up, records it as the intake, and closes photos once picked up', async () => {
         const order = await assignedToP3(2);
         expect((await pickUp(order.id).expect(409)).body.code).toBe('PICKUP_PHOTOS_REQUIRED');
-        expect((await pickUp(order.id).expect(409)).body.message).toBe('Add at least one photo of the clothes before marking picked up');
+        expect((await pickUp(order.id).expect(409)).body.message).toBe('Add at least one photo of the clothes before marking picked up. No photo step? Close and reopen the partner app to update it.');
 
         const first = (await upload(bearer(P3)).expect(201)).body;
         const second = (await upload(bearer(P3)).expect(201)).body;
@@ -5020,6 +5037,191 @@ describe('Laundry API (e2e)', () => {
         await pickUp(order.id).expect(200);
       });
     });
+    describe('handover photo, cash handover and day route', () => {
+      let image: Buffer;
+      const uploadDelivery = (as: Record<string, string>, file?: Buffer) =>
+        http.post('/v1/driver/uploads/delivery-photos').set(as).attach('file', file ?? image, 'door.jpg');
+      const cashOf = async (phone: string) => (await http.get('/v1/driver/cash').set(bearer(phone)).expect(200)).body;
+      const handOver = (phone: string, amountPaise: number) => http.post('/v1/driver/cash/handovers').set(bearer(phone)).send({ amountPaise });
+      const receive = (id: string, body: Record<string, unknown>, as = admin) => http.post(`/v1/admin/cash-handovers/${id}/receive`).set(as).send(body);
+      const handovers = (query: Record<string, string> = {}) => http.get('/v1/admin/cash-handovers').query(query).set(admin).expect(200);
+      /** An order P4 picked up and staff made ready, now out for delivery with the given partner. */
+      const outForDeliveryWith = async (phone: string, partnerId: string) => {
+        await settings({ dispatchMode: 'MANUAL' }).expect(200);
+        const order = await place();
+        await assign(order.id, 'PICKUP', p4Id);
+        await driver(P4).pickedUp(order.id);
+        await driver(P4).atWorkshop(order.id).expect(200);
+        await staffStatus(order.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
+        await assign(order.id, 'DELIVERY', partnerId);
+        await driver(phone).outForDelivery(order.id).expect(200);
+        return { ...order, code: (await staffView(order.id)).deliveryCode as string };
+      };
+      let p3Handover: { id: string; amountPaise: number };
+      let p4Handover: { id: string; amountPaise: number };
+
+      beforeAll(async () => {
+        image = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#33aa66' } }).jpeg().toBuffer();
+      });
+
+      it('takes handover photos from partners only', async () => {
+        const up = await uploadDelivery(bearer(P3)).expect(201);
+        expect(up.body.key).toMatch(/^delivery\/[0-9a-f-]{36}\.webp$/);
+        expect(await prisma.orderDeliveryPhoto.findUniqueOrThrow({ where: { key: up.body.key } })).toMatchObject({ uploadedById: p3Id, orderId: null });
+        await uploadDelivery(shopper.auth).expect(403);
+        await uploadDelivery(admin).expect(403);
+        expect((await uploadDelivery(bearer(P3), Buffer.from('nope')).expect(400)).body.code).toBe('INVALID_IMAGE');
+      });
+
+      it("needs the partner's own fresh photo to mark delivered, and shows it to the customer, staff and that partner", async () => {
+        const order = await outForDeliveryWith(P3, p3Id);
+        const deliver = (photoKeys?: string[]) => driver(P3).delivered(order.id, { code: order.code, collectedCash: true, ...(photoKeys ? { photoKeys } : {}) });
+        const mine = (await uploadDelivery(bearer(P3)).expect(201)).body.key as string;
+        const theirs = (await uploadDelivery(bearer(P4)).expect(201)).body.key as string;
+        const stale = await handoverPhoto(p3Id);
+        await prisma.orderDeliveryPhoto.update({ where: { key: stale }, data: { createdAt: new Date(Date.now() - 13 * 60 * 60 * 1000) } });
+
+        expect((await deliver().expect(400)).body.code).toBe('DELIVERY_PHOTO_REQUIRED');
+        expect((await deliver([]).expect(400)).body.code).toBe('DELIVERY_PHOTO_REQUIRED');
+        expect((await deliver([theirs]).expect(400)).body.code).toBe('INVALID_PHOTO');
+        expect((await deliver([stale]).expect(400)).body.code).toBe('INVALID_PHOTO');
+        expect((await deliver([mine, `delivery/${randomUUID()}.webp`]).expect(400)).body.code).toBe('INVALID_PHOTO');
+        await deliver([mine, mine, mine, mine].map((k, i) => `${k}${i}`)).expect(400);
+        expect(await statusOf(order.id)).toBe('OUT_FOR_DELIVERY');
+        expect(await prisma.payment.count({ where: { orderId: order.id } })).toBe(0);
+
+        const done = await deliver([mine]).expect(200);
+        expect(done.body).toMatchObject({ status: 'DELIVERED', delivery: { photos: [{ url: expect.stringContaining(mine), takenAt: expect.any(String) }] } });
+        expect(done.body.delivery.photos[0].takenBy).toBeUndefined();
+        const seen = (await http.get(`/v1/orders/${order.id}`).set(shopper.auth).expect(200)).body;
+        expect(seen.delivery.photos).toEqual([{ url: expect.stringContaining(mine), takenAt: expect.any(String) }]);
+        expect((await staffView(order.id)).delivery.photos[0]).toMatchObject({ takenBy: { id: p3Id, name: 'Kiran' } });
+        // The pickup partner (P4) does not see the customer's door at delivery.
+        expect((await driver(P4).order(order.id).expect(200)).body.delivery).toBeNull();
+        // Customer and staff lists stay light: no photos on list rows.
+        expect((await http.get('/v1/orders').set(shopper.auth).expect(200)).body.items[0]).not.toHaveProperty('delivery');
+
+        // A photo on one delivery cannot prove another.
+        const second = await outForDeliveryWith(P3, p3Id);
+        const reused = await driver(P3).delivered(second.id, { code: second.code, collectedCash: true, photoKeys: [mine] }).expect(400);
+        expect(reused.body.code).toBe('INVALID_PHOTO');
+        await driver(P3).delivered(second.id, { code: second.code, collectedCash: true, photoKeys: [(await uploadDelivery(bearer(P3)).expect(201)).body.key] }).expect(200);
+      });
+
+      it('hands over all the cash a partner holds, once, and only theirs', async () => {
+        const before = await cashOf(P3);
+        expect(before).toMatchObject({ cashWithYouPaise: 12000, pending: [], lastDecided: null });
+        expect(before.collections).toHaveLength(2);
+        expect(before.collections.every((c: { amountPaise: number }) => c.amountPaise === 6000)).toBe(true);
+        const p3Payments = before.collections.map((c: { paymentId: string }) => c.paymentId);
+        const p4Before = await cashOf(P4);
+        expect(p4Before.cashWithYouPaise).toBeGreaterThan(0);
+        for (const id of p3Payments) expect(p4Before.collections.map((c: { paymentId: string }) => c.paymentId)).not.toContain(id);
+
+        expect((await handOver(P3, 11000).expect(409)).body).toMatchObject({ code: 'CASH_CHANGED', details: { cashWithYouPaise: 12000 } });
+        const created = (await handOver(P3, 12000).expect(201)).body;
+        expect(created).toMatchObject({
+          status: 'PENDING', amountPaise: 12000, businessDate: istDate(new Date()), receivedAmountPaise: null, receivedAt: null, driver: { id: p3Id, name: 'Kiran' },
+        });
+        expect(created.collections.map((c: { paymentId: string }) => c.paymentId).sort()).toEqual([...p3Payments].sort());
+        expect(created.receivedBy).toBeUndefined();
+        p3Handover = created;
+        expect((await handOver(P3, 12000).expect(409)).body.code).toBe('NOTHING_TO_HAND_OVER');
+        expect(await cashOf(P3)).toMatchObject({ cashWithYouPaise: 0, collections: [], pending: [{ id: created.id, amountPaise: 12000 }] });
+        expect(await prisma.payment.count({ where: { cashHandoverId: created.id } })).toBe(2);
+
+        // Two taps at once (two phones): one handover gets the cash, the other is refused.
+        const both = await Promise.all([handOver(P4, p4Before.cashWithYouPaise), handOver(P4, p4Before.cashWithYouPaise)]);
+        expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
+        p4Handover = both.find((r) => r.status === 201)!.body;
+        expect(await prisma.cashHandover.count({ where: { driverId: p4Id } })).toBe(1);
+        expect(await prisma.payment.count({ where: { collectedById: p4Id, provider: 'CASH', cashHandoverId: null } })).toBe(0);
+
+        await http.get('/v1/driver/cash').set(admin).expect(403);
+        await http.get('/v1/driver/cash').set(shopper.auth).expect(403);
+        await waitFor(async () => (await prisma.auditLog.count({ where: { action: 'cash_handover.created', actorId: { in: [p3Id, p4Id] } } })) === 2);
+      });
+
+      it('lets staff mark it received, or disputed with both figures, and tells the partner', async () => {
+        const all = (await handovers()).body;
+        expect(all.items[0].status).toBe('PENDING');
+        expect(all.pendingPaise).toBeGreaterThanOrEqual(12000 + p4Handover.amountPaise);
+        const p3Only = (await handovers({ driverId: p3Id })).body;
+        expect(p3Only).toMatchObject({ total: 1, items: [{ id: p3Handover.id, collections: [{ orderNumber: expect.any(String) }, { orderNumber: expect.any(String) }] }] });
+        await http.get('/v1/admin/cash-handovers').set(bearer(P3)).expect(403);
+        await receive(p3Handover.id, { receivedAmountPaise: 12000 }, bearer(P3)).expect(403);
+        await receive(p3Handover.id, { receivedAmountPaise: -1 }).expect(400);
+        await receive(randomUUID(), { receivedAmountPaise: 1 }).expect(404);
+
+        const received = (await receive(p3Handover.id, { receivedAmountPaise: 12000, note: ' Counted at the counter ' }).expect(200)).body;
+        expect(received).toMatchObject({ status: 'RECEIVED', receivedAmountPaise: 12000, note: 'Counted at the counter', receivedBy: { name: expect.any(String) }, receivedAt: expect.any(String) });
+        expect((await receive(p3Handover.id, { receivedAmountPaise: 12000 }).expect(409)).body.code).toBe('ALREADY_DECIDED');
+        await waitFor(async () => Boolean(await prisma.notification.findFirst({ where: { userId: p3Id, type: 'cash_handover', title: 'Cash received' } })));
+        expect(await cashOf(P3)).toMatchObject({ pending: [], lastDecided: { id: p3Handover.id, status: 'RECEIVED' } });
+
+        const short = p4Handover.amountPaise - 500;
+        const disputed = (await receive(p4Handover.id, { receivedAmountPaise: short, note: '₹5 short' }).expect(200)).body;
+        expect(disputed).toMatchObject({ status: 'DISPUTED', amountPaise: p4Handover.amountPaise, receivedAmountPaise: short });
+        await waitFor(async () => Boolean(await prisma.notification.findFirst({ where: { userId: p4Id, type: 'cash_handover', title: 'Cash handover: please check' } })));
+        expect((await cashOf(P4)).lastDecided).toMatchObject({ status: 'DISPUTED', amountPaise: p4Handover.amountPaise, receivedAmountPaise: short });
+
+        const today = istDate(new Date());
+        const decided = (await handovers({ status: 'DECIDED', from: today, to: today })).body.items.map((h: { id: string }) => h.id);
+        expect(decided).toEqual(expect.arrayContaining([p3Handover.id, p4Handover.id]));
+        expect((await handovers({ status: 'PENDING' })).body.items.map((h: { id: string }) => h.id)).not.toContain(p3Handover.id);
+        expect((await handovers({ status: 'DISPUTED', driverId: p4Id })).body.total).toBe(1);
+        expect((await handovers({ from: addDays(today, 1) })).body.total).toBe(0);
+        expect((await http.get('/v1/admin/cash-handovers').query({ from: '2026-02-30' }).set(admin).expect(400)).body.code).toBe('INVALID_DATE');
+        await waitFor(async () => (await prisma.auditLog.count({ where: { entityId: { in: [p3Handover.id, p4Handover.id] }, action: { in: ['cash_handover.received', 'cash_handover.disputed'] } } })) === 2);
+      });
+
+      it('orders the day route by window and nearest stop, with stops without a pin and finished stops last', async () => {
+        await settings({ dispatchMode: 'MANUAL' }).expect(200);
+        const day = addDays(tomorrow, 12);
+        const km = (n: number) => 17.4 + n * 0.009;
+        const pickup = async (data: Record<string, unknown>) => {
+          const o = await place();
+          await assign(o.id, 'PICKUP', p3Id);
+          await prisma.order.update({ where: { id: o.id }, data: { pickupDate: toDbDate(day), pickupLongitude: 78.45, ...data } });
+          return o.id;
+        };
+        const farMorning = await pickup({ pickupSlot: 'MORNING', pickupLatitude: km(5) });
+        const nearMorning = await pickup({ pickupSlot: 'MORNING', pickupLatitude: km(1) });
+        const noPin = await pickup({ pickupSlot: 'MORNING', pickupLatitude: null, pickupLongitude: null });
+        const done = await pickup({ pickupSlot: 'EVENING', pickupLatitude: km(1), status: 'PICKED_UP' });
+        const noonDelivery = (await place()).id;
+        await prisma.order.update({
+          where: { id: noonDelivery },
+          data: { status: 'DELIVERY_ASSIGNED', deliveryDriverId: p3Id, deliveryDate: toDbDate(day), deliverySlot: 'NOON', deliveryLatitude: km(2), deliveryLongitude: 78.45 },
+        });
+        await http.put('/v1/driver/location').set(bearer(P3)).send({ latitude: 17.4, longitude: 78.45 }).expect(204);
+
+        const route = (await http.get('/v1/driver/route').query({ date: day }).set(bearer(P3)).expect(200)).body;
+        expect(route).toMatchObject({ date: day, origin: 'PARTNER' });
+        expect(route.stops.map((s: { orderId: string }) => s.orderId)).toEqual([nearMorning, farMorning, noonDelivery, noPin, done]);
+        expect(route.stops.map((s: { sequence: number | null }) => s.sequence)).toEqual([1, 2, 3, 4, null]);
+        expect(route.stops[2]).toMatchObject({ kind: 'DELIVERY', slot: 'NOON', status: 'DELIVERY_ASSIGNED', done: false, latitude: km(2) });
+        expect(route.stops[0]).toMatchObject({ kind: 'PICKUP', slot: 'MORNING', slotLabel: expect.any(String), area: 'Ameerpet, Hyderabad', done: false });
+        expect(route.stops[3]).toMatchObject({ latitude: null, longitude: null });
+        expect(route.stops[3].address).toContain('Lake Road');
+        // A finished stop keeps the area only.
+        expect(route.stops[4]).toMatchObject({ done: true, address: 'Ameerpet, Hyderabad', latitude: null, longitude: null });
+
+        // An old location is not used; with no hub set either, each window starts from the earliest booked.
+        await prisma.driverProfile.update({ where: { userId: p3Id }, data: { locationUpdatedAt: new Date(Date.now() - 13 * 60 * 60 * 1000) } });
+        const stale = (await http.get('/v1/driver/route').query({ date: day }).set(bearer(P3)).expect(200)).body;
+        expect(stale.origin).toBeNull();
+        expect(stale.stops.map((s: { orderId: string }) => s.orderId)).toEqual([farMorning, nearMorning, noonDelivery, noPin, done]);
+
+        const theirs = (await http.get('/v1/driver/route').query({ date: day }).set(bearer(P4)).expect(200)).body;
+        expect(theirs.stops).toEqual([]);
+        expect((await http.get('/v1/driver/route').set(bearer(P3)).expect(200)).body.date).toBe(istDate(new Date()));
+        expect((await http.get('/v1/driver/route').query({ date: '2026-02-30' }).set(bearer(P3)).expect(400)).body.code).toBe('INVALID_DATE');
+        await http.get('/v1/driver/route').query({ date: '30-11-2026' }).set(bearer(P3)).expect(400);
+        await http.get('/v1/driver/route').set(shopper.auth).expect(403);
+      });
+    });
+
   });
 
   describe('edge cases: offers, refunds, price requests and the last pickup place', () => {

@@ -14,7 +14,9 @@ import {
   type OrderRescheduledEvent,
   type IntakeRecordedEvent,
   type ReferralRewardedEvent,
+  type CashHandoverDecidedEvent,
 } from '../events.js';
+import { handoverDecidedCopy } from '../cash/cash-rules.js';
 import { rupees } from '../common/money.js';
 import { ClientApp, DispatchLeg, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -80,6 +82,14 @@ export class NotificationsListener {
       select: { id: true },
     });
     return admins.map((a) => a.id);
+  }
+
+  /** The shop counted the partner's cash: received, or disputed with both figures. */
+  @OnEvent(Events.CashHandoverDecided, { async: true, suppressErrors: true })
+  async cashHandoverDecided(e: CashHandoverDecidedEvent): Promise<void> {
+    const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${e.businessDate}T00:00:00Z`));
+    const copy = handoverDecidedCopy(e.status, rupees(e.amountPaise), rupees(e.receivedAmountPaise), day);
+    await this.inboxAndPush([e.driverId], 'cash_handover', copy.title, copy.body, { handoverId: e.handoverId, status: e.status }, ClientApp.PARTNER);
   }
 
   @OnEvent(Events.AdjustmentChanged, { async: true, suppressErrors: true })

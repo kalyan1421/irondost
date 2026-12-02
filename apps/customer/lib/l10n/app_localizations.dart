@@ -6875,6 +6875,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivery code {code} · share it at the door'**
   String deliveryCodeCompact(String code);
+
+  /// Heading of the card on a delivered order with the photo the delivery partner took at the handover. time: '7:42 PM' or 'Sat 3 Oct, 7:42 PM'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delivery photo} other{Delivery photos}} · {time}'**
+  String deliveryPhotoHeadline(int count, String time);
+
+  /// Under the delivery photo heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken by the partner when they handed over your clothes.'**
+  String get deliveryPhotoHint;
+
+  /// Screen-reader label of a photo the delivery partner took at the handover.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery photo {index} of {total}'**
+  String deliveryPhotoLabel(int index, int total);
 }
 
 class _AppLocalizationsDelegate

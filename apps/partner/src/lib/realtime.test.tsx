@@ -109,16 +109,16 @@ describe("RealtimeProvider", () => {
     expect(invalidated).toEqual(k(["offers"], ["tasks", "active"]));
   });
 
-  it("an order update refreshes the lists, the day's totals, the offers and that order", () => {
+  it("an order update refreshes the lists, the day's totals, the offers, the cash, the route and that order", () => {
     const { fire, invalidated } = setup();
     fire("order.updated", { orderId: "o7" });
-    expect(invalidated).toEqual(k(["tasks", "active"], ["tasks", "history"], ["summary"], ["offers"], ["order", "o7"]));
+    expect(invalidated).toEqual(k(["tasks", "active"], ["tasks", "history"], ["summary"], ["offers"], ["cash"], ["route"], ["order", "o7"]));
   });
 
   it("an order update without an order id still refreshes the lists", () => {
     const { fire, invalidated } = setup();
     fire("order.updated", {});
-    expect(invalidated).toEqual(k(["tasks", "active"], ["tasks", "history"], ["summary"], ["offers"]));
+    expect(invalidated).toEqual(k(["tasks", "active"], ["tasks", "history"], ["summary"], ["offers"], ["cash"], ["route"]));
   });
 
   it("refreshes everything after a reconnect, but not on the first connect", () => {
@@ -127,7 +127,7 @@ describe("RealtimeProvider", () => {
     expect(invalidated).toEqual([]);
     fire("disconnect");
     fire("connect");
-    expect(invalidated).toEqual(k(["offers"], ["tasks", "active"], ["order"], ["summary"]));
+    expect(invalidated).toEqual(k(["offers"], ["tasks", "active"], ["order"], ["summary"], ["cash"], ["route"]));
   });
 
   it("disconnects on sign-out (unmount)", () => {

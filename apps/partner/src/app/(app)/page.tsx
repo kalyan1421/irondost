@@ -1,6 +1,7 @@
 "use client";
 
 import { Inbox } from "lucide-react";
+import { CashCard } from "@/components/cash-card";
 import { JobCard } from "@/components/job-card";
 import { LocationBanner } from "@/components/location-explainer";
 import { OfferList } from "@/components/offers";
@@ -58,6 +59,7 @@ export default function TodayPage() {
       {!connected && tasks.isSuccess ? <Banner tone="info">{t.today.liveOff}</Banner> : null}
 
       <OfferList />
+      <CashCard />
 
       {tasks.isPending ? (
         <Spinner label={t.common.loading} />

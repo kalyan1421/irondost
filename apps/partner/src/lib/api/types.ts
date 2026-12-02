@@ -30,6 +30,11 @@ export type CatalogCategory = S["CatalogCategoryDto"];
 export type CatalogItem = S["CatalogItemDto"];
 export type DriverSummary = S["DriverSummaryDto"];
 export type DriverSummaryJob = S["DriverSummaryJobDto"];
+export type DriverCash = S["DriverCashDto"];
+export type CashHandover = S["CashHandoverDto"];
+export type CashCollection = S["CashCollectionDto"];
+export type DriverRoute = S["DriverRouteDto"];
+export type RouteStop = S["RouteStopDto"];
 
 /** `details` of a 422 DELIVERY_CODE_WRONG. */
 export interface DeliveryCodeWrongDetails {

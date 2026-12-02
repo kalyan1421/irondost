@@ -2,6 +2,7 @@
 
 import { Banknote, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
+import { CashCard } from "@/components/cash-card";
 import { Badge, Banner, Button, Card, SectionTitle, Spinner } from "@/components/ui";
 import { useI18n } from "@/i18n/i18n-provider";
 import { describeError } from "@/lib/errors";
@@ -48,9 +49,7 @@ function Summary({ date }: { date: string }) {
           <div className="flex flex-col">
             <span className="text-[13px] font-semibold">{t.done.cash}</span>
             <span className="font-heading text-2xl font-bold tabular">{rupees(s.cashCollectedPaise)}</span>
-            <span className="text-[15px]">
-              {s.cashCollectedPaise > 0 ? t.done.handOver(rupees(s.cashCollectedPaise)) : t.done.nothingToHandOver}
-            </span>
+            <span className="text-[15px]">{t.done.cashDay}</span>
           </div>
         </div>
       </Card>
@@ -131,6 +130,7 @@ export default function DonePage() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="font-heading text-2xl font-bold">{t.done.title}</h1>
+      <CashCard />
       <div className="flex flex-col gap-1.5">
         <label htmlFor="done-date" className="px-1 text-[13px] font-semibold text-muted">
           {t.done.pickDate}: {rel ? t.common[rel] : calendarDate(date, lang)}

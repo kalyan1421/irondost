@@ -23,7 +23,19 @@ import { PageQueryDto } from '../common/pagination.js';
 import { MaxCodePoints } from '../common/validators.js';
 import { customerPhone } from '../common/phone.js';
 import { fromDbDate } from '../common/time.js';
-import type { Order, OrderAdjustment, OrderCarePhoto, OrderEvent, OrderIntakePhoto, OrderItem, OrderRating, Payment, Refund, User } from '../generated/prisma/client.js';
+import type {
+  Order,
+  OrderAdjustment,
+  OrderCarePhoto,
+  OrderDeliveryPhoto,
+  OrderEvent,
+  OrderIntakePhoto,
+  OrderItem,
+  OrderRating,
+  Payment,
+  Refund,
+  User,
+} from '../generated/prisma/client.js';
 import {
   ItemUnit,
   AdjustmentStatus,
@@ -45,6 +57,7 @@ import { nextStatuses, type ActorKind } from './order-state.js';
 import { refundablePaise } from './refund-due.js';
 import { canReschedule, reschedulesRemaining } from './reschedule.js';
 import { canRate } from '../ratings/rating-rules.js';
+import { photoUrl } from '../uploads/photo-links.js';
 import { deliveryTooSoon } from '../scheduling/turnaround.js';
 import { adjustmentExpressFeePaise } from './express.js';
 import { DELIVERY_CODE_PATTERN, deliveryCodeLocked, visibleDeliveryCode } from './delivery-code.js';
@@ -564,6 +577,21 @@ export class OrderIntakeDto {
   @ApiPropertyOptional({ type: StaffRefDto, nullable: true }) recordedBy?: StaffRefDto | null;
 }
 
+/** A photo the delivery partner took at the handover. */
+export class DeliveryPhotoDto {
+  /** Full-size URL: a short-lived signed link when photos are private. */
+  @ApiProperty() url!: string;
+  @ApiProperty() takenAt!: Date;
+  /** The partner who took it. Admin view only. */
+  @ApiPropertyOptional({ type: StaffRefDto, nullable: true }) takenBy?: StaffRefDto | null;
+}
+
+/** Proof of the handover at the customer's door. */
+export class OrderDeliveryDto {
+  /** Oldest first; at least one on every order a partner marked delivered since photos were required. */
+  @ApiProperty({ type: [DeliveryPhotoDto] }) photos!: DeliveryPhotoDto[];
+}
+
 export class OrderDto {
   @ApiPropertyOptional() revision?: number;
   @ApiPropertyOptional({ type: () => [OrderAdjustmentDto] }) adjustments?: OrderAdjustmentDto[];
@@ -654,6 +682,11 @@ export class OrderDto {
   /** Pieces and photos recorded at pickup. Null until staff record them. */
   @ApiProperty({ type: OrderIntakeDto, nullable: true }) intake!: OrderIntakeDto | null;
   /**
+   * The handover photos the delivery partner took. On a single order (not list rows) for the customer who owns it, staff
+   * and the order's delivery partner; null when there are none (staff deliveries and orders delivered before photos).
+   */
+  @ApiPropertyOptional({ type: OrderDeliveryDto, nullable: true }) delivery?: OrderDeliveryDto | null;
+  /**
    * The customer's 4-digit delivery code, which the partner types in to mark the order delivered. Admin: always.
    * Customer: only while the order is READY_FOR_DELIVERY, DELIVERY_ASSIGNED or OUT_FOR_DELIVERY (null otherwise).
    * Partner: always null.
@@ -739,6 +772,7 @@ export type OrderWithRelations = Order & {
   rating?: OrderRating | null;
   intakePhotos?: Pick<OrderIntakePhoto, 'key'>[];
   intakeBy?: { id: string; name: string | null } | null;
+  deliveryPhotos?: (Pick<OrderDeliveryPhoto, 'key' | 'createdAt'> & { uploadedBy?: { id: string; name: string | null } })[];
   refunds?: (Refund & { createdBy?: { id: string; name: string | null } | null })[];
 };
 
@@ -770,6 +804,23 @@ function toIntakeDto(o: OrderWithRelations, viewer: ActorKind): OrderIntakeDto |
     ...(viewer === 'ADMIN' || viewer === 'DRIVER' ? { photoKeys: (o.intakePhotos ?? []).map((p) => p.key) } : {}),
     // Left out of list rows, which do not read who recorded it.
     ...(viewer === 'ADMIN' && o.intakeBy !== undefined ? { recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null } : {}),
+  };
+}
+
+/**
+ * The handover photos, for a viewer allowed to see them: the customer (only their own orders reach here), staff, and the
+ * order's delivery partner (not its pickup partner). Undefined when the photos were not read (list rows).
+ */
+function toDeliveryDto(o: OrderWithRelations, viewer: ActorKind, driverId?: string): OrderDeliveryDto | null | undefined {
+  if (!o.deliveryPhotos) return undefined;
+  if (viewer === 'DRIVER' && (driverId === undefined || o.deliveryDriverId !== driverId)) return null;
+  if (o.deliveryPhotos.length === 0) return null;
+  return {
+    photos: o.deliveryPhotos.map((p) => ({
+      url: photoUrl(p.key),
+      takenAt: p.createdAt,
+      ...(viewer === 'ADMIN' ? { takenBy: p.uploadedBy ? { id: p.uploadedBy.id, name: p.uploadedBy.name } : null } : {}),
+    })),
   };
 }
 
@@ -907,6 +958,7 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
         : null,
     canRate: viewer === 'CUSTOMER' && canRate(o.status, o.deliveredAt, now),
     intake: toIntakeDto(o, viewer),
+    ...(o.deliveryPhotos ? { delivery: toDeliveryDto(o, viewer, opts.driverId) } : {}),
     deliveryCode: visibleDeliveryCode(o, viewer),
     ...(viewer === 'ADMIN' || viewer === 'DRIVER' ? { deliveryCodeLocked: deliveryCodeLocked(o) } : {}),
     ...(viewer === 'ADMIN' ? { deliveredWithoutCodeReason: o.deliveredWithoutCodeReason } : {}),

@@ -35,6 +35,18 @@ export function useSummary(date: string) {
   return useQuery({ queryKey: keys.summary(date), queryFn: () => partnerApi.summary(date) });
 }
 
+/** The cash the partner holds and their handovers (GET /driver/cash). */
+export function useCash() {
+  const { pollInterval } = useRealtime();
+  // The shop confirms a handover from admin, which sends no live event to this app: check every minute anyway.
+  return useQuery({ queryKey: keys.cash, queryFn: partnerApi.cash, refetchInterval: pollInterval || 60_000 });
+}
+
+export function useRoute(date: string) {
+  const { pollInterval } = useRealtime();
+  return useQuery({ queryKey: keys.route(date), queryFn: () => partnerApi.route(date), refetchInterval: pollInterval });
+}
+
 export function useMe() {
   return useQuery({ queryKey: keys.me, queryFn: partnerApi.me, staleTime: 60_000 });
 }

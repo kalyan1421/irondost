@@ -4038,5 +4038,33 @@
         "example": "4821"
       }
     }
+  },
+  "deliveryPhotoHeadline": "{count, plural, =1{Delivery photo} other{Delivery photos}} · {time}",
+  "@deliveryPhotoHeadline": {
+    "description": "Heading of the card on a delivered order with the photo the delivery partner took at the handover. time: '7:42 PM' or 'Sat 3 Oct, 7:42 PM'.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryPhotoHint": "Taken by the partner when they handed over your clothes.",
+  "@deliveryPhotoHint": {
+    "description": "Under the delivery photo heading."
+  },
+  "deliveryPhotoLabel": "Delivery photo {index} of {total}",
+  "@deliveryPhotoLabel": {
+    "description": "Screen-reader label of a photo the delivery partner took at the handover.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'order_address_dto.dart';
 import 'order_adjustment_dto.dart';
+import 'order_delivery_dto.dart';
 import 'order_event_dto.dart';
 import 'order_intake_dto.dart';
 import 'order_item_dto.dart';
@@ -24,7 +25,7 @@ part 'order_dto.g.dart';
 @JsonSerializable()
 class OrderDto {
   const OrderDto({
-    required this.discountPaise,
+    required this.deliveryFeePaise,
     required this.deliveryCode,
     required this.id,
     required this.orderNumber,
@@ -43,8 +44,8 @@ class OrderDto {
     required this.carePhotoUrls,
     required this.items,
     required this.subtotalPaise,
+    required this.discountPaise,
     required this.intake,
-    required this.deliveryFeePaise,
     required this.isExpress,
     required this.expressFeePaise,
     required this.totalPaise,
@@ -63,15 +64,15 @@ class OrderDto {
     required this.dispatchFailedAt,
     required this.cancelReason,
     required this.pickedUpAt,
+    required this.deliveredAt,
     required this.rating,
-    required this.cancelledAt,
     required this.rescheduleCount,
     required this.reschedulesRemaining,
     required this.canReschedule,
     required this.createdAt,
     required this.updatedAt,
     required this.turnaroundHours,
-    required this.deliveredAt,
+    required this.cancelledAt,
     required this.referralCode,
     this.areaOverrideReason,
     this.capacityOverrideReason,
@@ -81,6 +82,7 @@ class OrderDto {
     this.deliveredWithoutCodeReason,
     this.refundablePaise,
     this.revision,
+    this.delivery,
     this.adjustments,
     this.deliveryCodeLocked,
     this.payments,
@@ -191,6 +193,10 @@ class OrderDto {
 
   /// Pieces and photos recorded at pickup. Null until staff record them.
   final OrderIntakeDto? intake;
+
+  /// The handover photos the delivery partner took. On a single order (not list rows) for the customer who owns it, staff.
+  /// and the order's delivery partner; null when there are none (staff deliveries and orders delivered before photos).
+  final OrderDeliveryDto? delivery;
 
   /// The customer's 4-digit delivery code, which the partner types in to mark the order delivered. Admin: always.
   /// Customer: only while the order is READY_FOR_DELIVERY, DELIVERY_ASSIGNED or OUT_FOR_DELIVERY (null otherwise).

@@ -3,14 +3,17 @@ import type { Env } from '../config/env.js';
 
 /**
  * Photos that show a customer's clothes, home or a problem with an order: care-note photos, problem-report photos and the
- * photos taken at pickup (by staff or the pickup partner). Catalogue, promotion and banner images are public and are not
- * listed here.
+ * photos taken at pickup (by staff or the pickup partner) and the handover photo the delivery partner takes. Catalogue,
+ * promotion and banner images are public and are not listed here.
  */
-export const PRIVATE_PHOTO_PREFIXES = ['care/', 'issues/', 'intake/'] as const;
+export const PRIVATE_PHOTO_PREFIXES = ['care/', 'issues/', 'intake/', 'delivery/'] as const;
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-/** care/<user>/<photo>.webp, issues/<user>/<photo>.webp or intake/<photo>.webp: nothing else is ever stored privately. */
-const PRIVATE_KEY = new RegExp(`^(?:(?:care|issues)/${UUID}/${UUID}|intake/${UUID})\\.webp$`);
+/**
+ * care/<user>/<photo>.webp, issues/<user>/<photo>.webp, intake/<photo>.webp or delivery/<photo>.webp: nothing else is ever
+ * stored privately.
+ */
+const PRIVATE_KEY = new RegExp(`^(?:(?:care|issues)/${UUID}/${UUID}|(?:intake|delivery)/${UUID})\\.webp$`);
 
 export function isPrivatePhotoKey(key: string): boolean {
   return PRIVATE_PHOTO_PREFIXES.some((p) => key.startsWith(p));

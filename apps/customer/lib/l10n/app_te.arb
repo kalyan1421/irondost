@@ -1130,5 +1130,17 @@
   "deliveryCodeTitle": "డెలివరీ కోడ్",
   "deliveryCodeHint": "తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.",
   "deliveryCodeSemantics": "డెలివరీ కోడ్ {digits}. తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.",
-  "deliveryCodeCompact": "డెలివరీ కోడ్ {code} · తలుపు దగ్గర చెప్పండి"
+  "deliveryCodeCompact": "డెలివరీ కోడ్ {code} · తలుపు దగ్గర చెప్పండి",
+  "deliveryPhotoHeadline": "{count, plural, =1{డెలివరీ ఫోటో} other{డెలివరీ ఫోటోలు}} · {time}",
+  "@deliveryPhotoHeadline": {
+    "description": "TODO te review"
+  },
+  "deliveryPhotoHint": "మీ బట్టలు అప్పగించినప్పుడు పార్ట్‌నర్ తీసిన ఫోటో.",
+  "@deliveryPhotoHint": {
+    "description": "TODO te review"
+  },
+  "deliveryPhotoLabel": "{total}లో {index}వ డెలివరీ ఫోటో",
+  "@deliveryPhotoLabel": {
+    "description": "TODO te review"
+  }
 }

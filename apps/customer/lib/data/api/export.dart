@@ -78,6 +78,8 @@ export 'models/payment_provider.dart';
 export 'models/order_payment_dto.dart';
 export 'models/order_rating_dto.dart';
 export 'models/order_intake_dto.dart';
+export 'models/delivery_photo_dto.dart';
+export 'models/order_delivery_dto.dart';
 export 'models/order_dto.dart';
 export 'models/order_page_dto.dart';
 export 'models/reschedule_order_dto.dart';
