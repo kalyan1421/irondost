@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/crash_log.dart';
 import '../../data/api_client.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
@@ -96,6 +97,10 @@ class PaymentController extends Notifier<PaymentState> {
     _starting = true;
     try {
       await _run(due: due);
+    } catch (e) {
+      // Whatever went wrong, the screen must not be left on a spinner with Back blocked.
+      CrashLog.log('payment start failed: ${e.runtimeType}');
+      if (state.busy) state = const PaymentState(phase: PaymentPhase.failed, failure: PaymentFailure.other);
     } finally {
       _starting = false;
     }
@@ -109,6 +114,9 @@ class PaymentController extends Notifier<PaymentState> {
     try {
       await _settle(attempts: 3);
       ref.read(pendingPaymentStoreProvider).clear();
+    } catch (e) {
+      CrashLog.log('payment resume failed: ${e.runtimeType}');
+      if (state.busy) state = const PaymentState(phase: PaymentPhase.unconfirmed);
     } finally {
       _starting = false;
     }
@@ -127,7 +135,8 @@ class PaymentController extends Notifier<PaymentState> {
     final CheckoutParamsDto params;
     try {
       params = await _payments.start(orderId);
-    } on ApiFailure catch (e) {
+    } catch (error) {
+      final e = ApiFailure.from(error);
       switch (e.code) {
         case 'NOTHING_DUE':
           // Paid already (an earlier attempt landed): show the order as it is.
@@ -148,7 +157,15 @@ class PaymentController extends Notifier<PaymentState> {
     if (customerId != null) {
       ref.read(pendingPaymentStoreProvider).save(orderId, customerId: customerId, due: due);
     }
-    final result = await ref.read(razorpayCheckoutProvider).open(params);
+    final CheckoutResult result;
+    try {
+      result = await ref.read(razorpayCheckoutProvider).open(params);
+    } catch (e) {
+      // The window could not open (a PlatformException, say): nothing was charged.
+      CrashLog.log('razorpay open failed: ${e.runtimeType}');
+      _fail(PaymentFailure.other);
+      return;
+    }
     switch (result) {
       case CheckoutPaid():
         await _verify(result);
@@ -166,8 +183,8 @@ class PaymentController extends Notifier<PaymentState> {
     state = const PaymentState(phase: PaymentPhase.confirming);
     try {
       await _payments.verify(razorpayOrderId: paid.orderId, razorpayPaymentId: paid.paymentId, razorpaySignature: paid.signature);
-    } on ApiFailure catch (e) {
-      if (e.code == 'INVALID_SIGNATURE') {
+    } catch (error) {
+      if (ApiFailure.from(error).code == 'INVALID_SIGNATURE') {
         _fail(PaymentFailure.other);
         return;
       }
@@ -191,7 +208,7 @@ class PaymentController extends Notifier<PaymentState> {
           _paid(order);
           return;
         }
-      } on ApiFailure {
+      } catch (_) {
         // Try again after the pause.
       }
     }
@@ -223,7 +240,8 @@ class PaymentController extends Notifier<PaymentState> {
       ref.invalidate(ordersListProvider(Scope.active));
       state = PaymentState(phase: PaymentPhase.cash, order: order);
       return true;
-    } on ApiFailure catch (e) {
+    } catch (error) {
+      final e = ApiFailure.from(error);
       // Paid in the meantime, or cancelled: show the truth rather than the old failure.
       if (e.code == 'ALREADY_PAID') {
         await _settle(attempts: 1);

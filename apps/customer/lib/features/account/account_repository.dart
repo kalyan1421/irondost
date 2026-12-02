@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
@@ -18,8 +17,9 @@ class ApiAccountRepository implements AccountRepository {
   Future<void> deleteAccount() async {
     try {
       await _api.me.usersControllerDeleteAccount();
-    } on DioException catch (e) {
-      throw ApiFailure.from(e);
+    } catch (e, st) {
+      // Anything, not only Dio: a body the generated client cannot parse must still reach the UI as an ApiFailure.
+      Error.throwWithStackTrace(ApiFailure.from(e), st);
     }
   }
 }

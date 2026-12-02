@@ -1,5 +1,4 @@
 import '../analytics/analytics.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/slots.dart';
@@ -46,8 +45,9 @@ class ApiScheduleRepository implements ScheduleRepository {
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call();
-    } on DioException catch (e) {
-      throw ApiFailure.from(e);
+    } catch (e, st) {
+      // Anything, not only Dio: a body the generated client cannot parse must still reach the UI as an ApiFailure.
+      Error.throwWithStackTrace(ApiFailure.from(e), st);
     }
   }
 }

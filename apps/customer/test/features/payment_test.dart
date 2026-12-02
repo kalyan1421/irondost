@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -220,6 +221,49 @@ void main() {
       await pay().start();
       expect(state().phase, PaymentPhase.failed);
       expect(state().failure, PaymentFailure.other);
+    });
+
+    test('an answer the app cannot read (not an ApiFailure) ends in a failure the customer can leave', () async {
+      await setUp();
+      payments.startFailures.add(const FormatException('Unexpected character'));
+      await pay().start();
+      expect(state().phase, PaymentPhase.failed);
+      expect(state().failure, PaymentFailure.other);
+      expect(state().busy, isFalse);
+      expect(razorpay.opened, isEmpty);
+    });
+
+    test('the Razorpay window failing to open (PlatformException) is a failure, and clears the marker', () async {
+      await setUp(results: [paid]);
+      razorpay.openError = PlatformException(code: 'error', message: 'Activity not found');
+      await pay().start();
+      expect(state().phase, PaymentPhase.failed);
+      expect(state().failure, PaymentFailure.other);
+      expect(store().read(customerId: customerId), isNull);
+    });
+
+    test('an unreadable verify answer still asks the server instead of hanging', () async {
+      await setUp(results: [paid]);
+      payments.verifyFailure = TypeError();
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+      expect(state().busy, isFalse);
+    });
+
+    test('an unreadable order while polling counts as a miss, not a hang', () async {
+      await setUp(results: [const CheckoutExternalWallet('paytm')]);
+      orders.getFailure = const FormatException('bad json');
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+    });
+
+    test('an unexpected error switching to cash keeps the failure screen', () async {
+      await setUp(results: [const CheckoutCancelled()]);
+      await pay().start();
+      orders.payOnDeliveryFailure = StateError('boom');
+      expect(await pay().payCash(), isFalse);
+      expect(state().phase, PaymentPhase.failed);
+      expect(state().failure, PaymentFailure.cancelled);
     });
   });
 

@@ -665,7 +665,7 @@ const _orderAddress = OrderAddressDto(
 /// Failures queued in [failures] are thrown one per call.
 class FakeOrderRepository implements OrderRepository {
   final placed = <(PlaceOrderDto, String)>[];
-  final failures = <ApiFailure>[];
+  final failures = <Object>[];
   final orders = <String, OrderDto>{};
   Completer<void>? hold;
 
@@ -704,7 +704,7 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   /// Thrown by [get] while set.
-  ApiFailure? getFailure;
+  Object? getFailure;
 
   /// The customer's orders, newest first, as [list] serves them.
   final listed = <OrderDto>[];
@@ -785,7 +785,7 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   final switchedToCash = <String>[];
-  ApiFailure? payOnDeliveryFailure;
+  Object? payOnDeliveryFailure;
 
   @override
   Future<OrderDto> payOnDelivery(String id) async {
@@ -806,8 +806,8 @@ class FakePaymentRepository implements PaymentRepository {
   final FakeOrderRepository orders;
   final started = <String>[];
   final verified = <({String orderId, String paymentId, String signature})>[];
-  final startFailures = <ApiFailure>[];
-  ApiFailure? verifyFailure;
+  final startFailures = <Object>[];
+  Object? verifyFailure;
 
   @override
   Future<CheckoutParamsDto> start(String orderId) async {
@@ -853,10 +853,14 @@ class FakeRazorpayCheckout implements RazorpayCheckout {
   final opened = <CheckoutParamsDto>[];
   Completer<void>? hold;
 
+  /// Thrown by [open] while set: the SDK failing to open its window (a PlatformException, say).
+  Object? openError;
+
   @override
   Future<CheckoutResult> open(CheckoutParamsDto params) async {
     opened.add(params);
     if (hold != null) await hold!.future;
+    if (openError != null) throw openError!;
     return results.isEmpty ? const CheckoutCancelled() : results.removeAt(0);
   }
 }

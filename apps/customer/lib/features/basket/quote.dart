@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
@@ -27,8 +26,9 @@ class ApiQuoteRepository implements QuoteRepository {
       return await _api.orders.ordersControllerQuote(
         body: QuoteRequestDto(items: items, promoCode: promoCode, referralCode: referralCode, express: express),
       );
-    } on DioException catch (e) {
-      throw ApiFailure.from(e);
+    } catch (e, st) {
+      // Anything, not only Dio: a body the generated client cannot parse must still reach the UI as an ApiFailure.
+      Error.throwWithStackTrace(ApiFailure.from(e), st);
     }
   }
 }
