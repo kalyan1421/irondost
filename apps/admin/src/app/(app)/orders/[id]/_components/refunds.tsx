@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { FormField } from "@/components/form-field";
+import { ErrorState } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -221,7 +222,9 @@ function RefundDialog({ order, onClose }: { order: Order; onClose: () => void })
             </FormField>
             <fieldset className="grid gap-2">
               <legend className="mb-1.5 text-sm font-medium">Refund by</legend>
-              {payments.data ? (
+              {payments.isError ? (
+                <ErrorState error={payments.error} onRetry={() => void payments.refetch()} />
+              ) : payments.data ? (
                 methods.map((m) => {
                   const id = `refund-method-${m.value}`;
                   return (
