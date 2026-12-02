@@ -65,8 +65,11 @@ Object sessionRouteKey(AsyncValue<Session> session) => (
     );
 
 String? _signedIn(AsyncValue<List<AddressDto>> addresses, String location) {
-  if (addresses.hasError && !addresses.isLoading) {
-    return location == Routes.unavailable ? null : Routes.unavailable;
+  if (addresses.hasError) {
+    // A retry from the error screen keeps it up (its button shows the spinner) until the list arrives or fails again.
+    if (!addresses.isLoading || location == Routes.unavailable) {
+      return location == Routes.unavailable ? null : Routes.unavailable;
+    }
   }
   // Right after sign-in the list is still the empty one from when nobody was signed in, while the real one loads.
   // Treat that as not loaded yet: otherwise a returning customer is sent to address setup (and asked for location) first.

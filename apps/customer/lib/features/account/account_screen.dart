@@ -50,7 +50,7 @@ class AccountScreen extends ConsumerWidget {
               header: true,
               child: Text(
                 context.l10n.accountTitle,
-                style: t.display.copyWith(fontSize: 32, height: 1.2),
+                style: t.pageTitle,
               ),
             ),
           ),
@@ -73,7 +73,7 @@ class AccountScreen extends ConsumerWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [c.royal, c.sky],
+                            colors: [c.royal, c.ocean],
                           ),
                           shape: BoxShape.circle,
                         ),
@@ -81,7 +81,7 @@ class AccountScreen extends ConsumerWidget {
                           child: Text(
                             profile.initials,
                             textScaler: TextScaler.noScaling,
-                            style: t.title.copyWith(color: Colors.white),
+                            style: t.title.copyWith(color: Colors.white), // token-ignore: initials on the royal-to-ocean avatar (5:1 or more)
                           ),
                         ),
                       ),
@@ -269,9 +269,9 @@ class _AddPhoneBanner extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: c.offerSoft,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(IdRadius.banner),
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(IdRadius.banner),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(IdSpace.s4),
@@ -282,7 +282,7 @@ class _AddPhoneBanner extends StatelessWidget {
                   height: 42,
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(IdRadius.tile),
                   ),
                   child: Icon(
                     LucideIcons.phone,

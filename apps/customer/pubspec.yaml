@@ -151,14 +151,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/Figtree-700.ttf
           weight: 700
-    - family: Outfit
-      fonts:
-        - asset: assets/fonts/Outfit-500.ttf
-          weight: 500
-        - asset: assets/fonts/Outfit-600.ttf
-          weight: 600
-        - asset: assets/fonts/Outfit-700.ttf
-          weight: 700
     - family: Geist Mono
       fonts:
         - asset: assets/fonts/GeistMono-500.ttf

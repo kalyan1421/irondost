@@ -10,6 +10,7 @@ import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
 import 'order_milestones.dart';
@@ -171,16 +172,14 @@ class _RatingCardState extends ConsumerState<RatingCard> {
           ),
           if (_stars > 0) ...[
             const SizedBox(height: IdSpace.s2),
-            TextField(
+            IdTextField(
+              label: _stars <= lowRating ? l10n.ratingCardCommentLow : l10n.ratingCardCommentHigh,
               controller: _comment,
               enabled: !_saving,
               maxLength: 500,
               minLines: 1,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: _stars <= lowRating ? l10n.ratingCardCommentLow : l10n.ratingCardCommentHigh,
-              ),
             ),
             const SizedBox(height: IdSpace.s2),
             IdButton(label: l10n.ratingCardSubmit, expand: true, loading: _saving, onPressed: _saving ? null : _save),

@@ -31,6 +31,16 @@
         "usage": "Brand primary: the word \"Dost\", the iron's body. UI actions use `primary`, which is royal in light mode."
       },
       {
+        "name": "royal-deep",
+        "value": "#1b49c2",
+        "usage": "Brand: the start of the deep royal promo-banner gradient. Same in both themes; use only under white text."
+      },
+      {
+        "name": "royal-deeper",
+        "value": "#15358f",
+        "usage": "Brand: the end of the deep royal promo-banner gradient and its glow. Same in both themes; use only under white text."
+      },
+      {
         "name": "sky",
         "value": "#3fb8ea",
         "usage": "Water and fills in illustrations; accent text on dark grounds only (2.3:1 on white, never text on light)."
@@ -62,6 +72,38 @@
           "dark": "#101820"
         },
         "usage": "App background behind cards, lists and sheets."
+      },
+      {
+        "name": "page",
+        "value": {
+          "light": "#f2f6fe",
+          "dark": "{surface}"
+        },
+        "usage": "Pushed screens' ground: a soft sky in light so white cards read as cards; the surface colour in dark (cards then take a border)."
+      },
+      {
+        "name": "backdrop-top",
+        "value": {
+          "light": "#f6f9ff",
+          "dark": "{bg}"
+        },
+        "usage": "Tab screens' backdrop gradient, top stop."
+      },
+      {
+        "name": "backdrop-mid",
+        "value": {
+          "light": "#eef4fd",
+          "dark": "{bg}"
+        },
+        "usage": "Tab screens' backdrop gradient, middle stop (40%)."
+      },
+      {
+        "name": "backdrop-bottom",
+        "value": {
+          "light": "#e6effc",
+          "dark": "{bg}"
+        },
+        "usage": "Tab screens' backdrop gradient, bottom stop; also the ground behind the floating tab bar."
       },
       {
         "name": "surface",
@@ -244,7 +286,7 @@
           "light": "#7d8ba3",
           "dark": "#6f82a6"
         },
-        "usage": "Input, checkbox and outline-button borders: \u22653:1 on `surface` and `bg` in both themes."
+        "usage": "Input, checkbox and outline-button borders: ≥3:1 on `surface` and `bg` in both themes."
       },
       {
         "name": "focus-ring",
@@ -252,7 +294,7 @@
           "light": "#1f4fd1",
           "dark": "#3fb8ea"
         },
-        "usage": "2px keyboard and switch-access focus ring, offset 2px; \u22656.5:1 on every surface."
+        "usage": "2px keyboard and switch-access focus ring, offset 2px; ≥6.5:1 on every surface."
       },
       {
         "name": "scrim",
@@ -318,7 +360,7 @@
             "lineHeight": "38px",
             "fontWeight": 700,
             "letterSpacing": "0em",
-            "sample": "\u20b91,240",
+            "sample": "₹1,240",
             "usage": "Important amounts and OTP digits, in the text face for a consistent rupee glyph.",
             "family": "body"
           },
@@ -487,6 +529,21 @@
         "usage": "Top corners of modal sheets; not a default hero shape."
       },
       {
+        "name": "radius-tile",
+        "value": "14px",
+        "usage": "Icon tiles and small square cards."
+      },
+      {
+        "name": "radius-banner",
+        "value": "22px",
+        "usage": "Home banners and promo cards."
+      },
+      {
+        "name": "radius-card",
+        "value": "24px",
+        "usage": "Content cards (IdCard) and the Home cards built like them."
+      },
+      {
         "name": "radius-full",
         "value": "999px",
         "usage": "Avatars and compact status chips only; do not use for every button or stepper."
@@ -503,6 +560,14 @@
           "dark": "none"
         },
         "usage": "Resting content is flat; separate with spacing or a decorative divider."
+      },
+      {
+        "name": "shadow-soft",
+        "value": {
+          "light": "0 6px 20px rgba(31, 79, 209, 0.07)",
+          "dark": "none"
+        },
+        "usage": "Content cards on the soft sky page (IdCard). Dark cards use a border instead."
       },
       {
         "name": "shadow-raised",

@@ -85,11 +85,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ref.read(notificationsProvider.notifier).markAllRead(),
               )
             else
-              TextButton(
-                onPressed: () =>
-                    ref.read(notificationsProvider.notifier).markAllRead(),
-                child: Text(context.l10n.notificationsMarkAllRead),
-              ),
+              IdButton.text(label: context.l10n.notificationsMarkAllRead, onPressed: () =>
+                    ref.read(notificationsProvider.notifier).markAllRead()),
           // Off the screen edge, like every other header action.
           const SizedBox(width: IdSpace.s4),
         ],

@@ -6,6 +6,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
 import '../../l10n/l10n.dart';
+import '../addresses/addresses_controller.dart';
 import 'session.dart';
 
 /// Shown once after the first sign-in, until the customer has a name.
@@ -57,6 +58,9 @@ class _NameScreenState extends ConsumerState<NameScreen> {
     if (_nameError != null || _emailError != null) return;
 
     setState(() => _saving = true);
+    // The saved addresses load while this screen is up. If that failed (offline for a moment, API waking up), load them
+    // again now: once the name is saved the next step needs them, and a failed list would only show the error screen.
+    if (ref.read(addressesProvider).hasError) ref.invalidate(addressesProvider);
     try {
       await ref
           .read(sessionProvider.notifier)
@@ -104,7 +108,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                     const SizedBox(width: IdSpace.s3),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(2), // token-ignore: the 4 dp progress bar's ends
                         child: LinearProgressIndicator(
                           value: 0.5,
                           minHeight: 4,

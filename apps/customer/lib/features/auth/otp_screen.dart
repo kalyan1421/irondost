@@ -137,10 +137,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         context.l10n.otpScreenSentTo(IndianPhone.format(state.phone, withCode: true)),
                         style: t.bodyLg.copyWith(color: c.textMuted),
                       ),
-                      TextButton(
-                        onPressed: _changeNumber,
-                        child: Text(context.l10n.otpScreenChange),
-                      ),
+                      IdButton.text(label: context.l10n.otpScreenChange, onPressed: _changeNumber),
                     ],
                   ),
                   const SizedBox(height: IdSpace.s5),

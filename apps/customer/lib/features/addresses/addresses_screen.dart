@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/state_view.dart';
 import '../../design/widgets/address_card.dart';
 import '../../design/widgets/id_button.dart';
 import '../../l10n/l10n.dart';
@@ -34,7 +35,7 @@ class AddressesScreen extends ConsumerWidget {
         title: Text(context.l10n.addressesTitle),
       ),
       body: addresses.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const IdLoading(),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(IdSpace.s8),

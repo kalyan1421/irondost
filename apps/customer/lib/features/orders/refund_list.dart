@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../design/widgets/id_pill.dart';
 import '../../core/money.dart';
 import '../../core/order_text.dart';
 import '../../core/slots.dart';
@@ -87,17 +88,6 @@ class _RefundChip extends StatelessWidget {
       RefundStatus.failed => (c.dangerSoft, c.danger, LucideIcons.circleAlert),
       RefundStatus.$unknown => (c.surfaceSoft, c.textMuted, null),
     };
-    return Container(
-      constraints: const BoxConstraints(minHeight: 28),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(IdRadius.full)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: IdSize.iconSm, color: fg), const SizedBox(width: IdSpace.s1)],
-          Flexible(child: Text(refundState(status), style: context.text.labelSm.copyWith(color: fg))),
-        ],
-      ),
-    );
+    return IdPill(label: refundState(status), background: bg, foreground: fg, icon: icon);
   }
 }

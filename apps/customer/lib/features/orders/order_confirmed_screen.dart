@@ -10,7 +10,9 @@ import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../design/widgets/id_pill.dart';
 import '../../design/widgets/numbered_steps.dart';
+import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
 import '../push/push_handler.dart';
@@ -30,7 +32,10 @@ class OrderConfirmedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = context.text;
-    final order = ref.watch(orderProvider(orderId)).value ?? initial;
+    final async = ref.watch(orderProvider(orderId));
+    final order = async.value ?? initial;
+    // Opened without the order (a resumed payment, a link) and the fetch failed: offer a retry, never spin forever.
+    final failed = order == null && async.hasError && !async.isLoading;
 
     return PopScope(
       canPop: false,
@@ -42,8 +47,23 @@ class OrderConfirmedScreen extends ConsumerWidget {
           child: Column(
             children: [
               Expanded(
-                child: order == null
-                    ? const Center(child: CircularProgressIndicator())
+                child: failed
+                    ? ListStateView(
+                        icon: LucideIcons.cloudOff,
+                        tone: StateTone.danger,
+                        announce: true,
+                        title: context.l10n.orderDetailLoadFailed,
+                        body: ApiFailure.from(async.error!).isConnectivity
+                            ? context.l10n.orderDetailOffline
+                            : context.l10n.orderDetailTryLater,
+                        action: IdButton.tonal(
+                          label: context.l10n.commonTryAgain,
+                          icon: LucideIcons.refreshCw,
+                          onPressed: () => ref.invalidate(orderProvider(orderId)),
+                        ),
+                      )
+                    : order == null
+                    ? const IdLoading()
                     : Center(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.all(IdSpace.s5),
@@ -292,28 +312,6 @@ class _PaymentChip extends StatelessWidget {
             context.l10n.orderConfirmedPayAtDelivery(rupees(order.totalPaise)),
           )
         : (c.warningSoft, c.warning, null, context.l10n.orderConfirmedPaymentPending);
-    return Container(
-      constraints: const BoxConstraints(minHeight: 28),
-      padding: const EdgeInsets.symmetric(
-        horizontal: IdSpace.s2,
-        vertical: IdSpace.s1,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(IdRadius.full),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: IdSize.iconSm, color: fg),
-            const SizedBox(width: IdSpace.s1),
-          ],
-          Flexible(
-            child: Text(text, style: context.text.labelSm.copyWith(color: fg)),
-          ),
-        ],
-      ),
-    );
+    return IdPill(label: text, background: bg, foreground: fg, icon: icon);
   }
 }

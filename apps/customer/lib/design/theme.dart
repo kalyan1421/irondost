@@ -89,10 +89,25 @@ class IdTextStyles extends ThemeExtension<IdTextStyles> {
   }
 }
 
+/// Text styles the screens share that the token file doesn't name.
+extension IdTextStylesExtra on IdTextStyles {
+  /// The big title at the top of the Basket, Orders and Profile tabs.
+  TextStyle get pageTitle => display.copyWith(fontSize: 32, height: 1.2);
+
+  /// An order number used as a heading (order detail, pay due).
+  TextStyle get orderIdLg => orderId.copyWith(fontSize: 18);
+}
+
 extension IdThemeContext on BuildContext {
   IdColors get colors => Theme.of(this).extension<IdColors>()!;
   IdShadows get shadows => Theme.of(this).extension<IdShadows>()!;
   IdTextStyles get text => Theme.of(this).extension<IdTextStyles>()!;
+
+  /// Dark theme on: for the few brand and illustration colours that stay the same in both themes.
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// The light cyan tile behind an icon. It stays bright in dark, so dark uses the soft surface instead.
+  Color get foamTile => isDark ? colors.surfaceSoft : colors.illoFoam;
 }
 
 const double _appBarScrolledElevation = 1;
@@ -109,9 +124,7 @@ WidgetStateColor appBarFill(Color page) => WidgetStateColor.resolveWith(
 /// [appBarFill] for an app bar over the tab screens' [ScreenBackdrop]: when scrolled it fills with the top of that
 /// ground (light: the gradient's first stop; dark: the plain app background).
 WidgetStateColor backdropAppBarFill(BuildContext context) => appBarFill(
-  Theme.of(context).brightness == Brightness.dark
-      ? context.colors.bg
-      : const Color(0xFFF6F9FF),
+  context.colors.backdropTop,
 );
 
 /// Material theme for IronDost, following the platform mapping in the design system's README.
@@ -182,7 +195,7 @@ ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
       );
 
   // Light screens sit on a soft sky ground so white cards read as cards; dark keeps the plain surface.
-  final page = dark ? c.surface : const Color(0xFFF2F6FE);
+  final page = c.page;
 
   return ThemeData(
     useMaterial3: true,

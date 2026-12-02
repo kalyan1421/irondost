@@ -65,7 +65,7 @@ class AppShell extends ConsumerWidget {
             const OfflineBanner(),
           ],
         ),
-        bottomNavigationBar: _PillNav(
+        bottomNavigationBar: PillNav(
           selectedIndex: shell.currentIndex,
           onSelect: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
@@ -77,8 +77,9 @@ class AppShell extends ConsumerWidget {
 }
 
 /// The floating rounded tab bar: the selected tab sits in a soft blue pill with its label.
-class _PillNav extends StatelessWidget {
-  const _PillNav({
+class PillNav extends StatelessWidget {
+  const PillNav({
+    super.key,
     required this.selectedIndex,
     required this.onSelect,
     required this.basketCount,
@@ -91,7 +92,6 @@ class _PillNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final items = [
       (LucideIcons.house, context.l10n.appShellHome, 0),
       (LucideIcons.package, context.l10n.appShellOrders, 0),
@@ -99,7 +99,7 @@ class _PillNav extends StatelessWidget {
       (LucideIcons.user, context.l10n.appShellProfile, 0),
     ];
     return ColoredBox(
-      color: dark ? c.bg : const Color(0xFFE6EFFC),
+      color: c.backdropBottom,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -114,7 +114,7 @@ class _PillNav extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: IdSpace.s2),
             decoration: BoxDecoration(
               color: c.surface,
-              borderRadius: BorderRadius.circular(35),
+              borderRadius: BorderRadius.circular(IdRadius.full),
               border: Border.all(color: c.border),
               boxShadow: [
                 BoxShadow(
@@ -174,14 +174,14 @@ class _PillTab extends StatelessWidget {
       label: semanticsLabel,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(27),
+        borderRadius: BorderRadius.circular(IdRadius.full),
         onTap: onTap,
         child: Container(
           height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? c.primarySoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(27),
+            borderRadius: BorderRadius.circular(IdRadius.full),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -197,7 +197,8 @@ class _PillTab extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textScaler: TextScaler.noScaling,
+                // Grows with the phone's text size up to 130%: four tabs share the bar, and the pill is 54 dp tall.
+                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
                 style: context.text.labelSm.copyWith(
                   color: fg,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,

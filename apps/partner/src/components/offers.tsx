@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { playNewJobAlert } from "@/lib/alert";
+import { ApiError } from "@/lib/api/client";
 import { keys, partnerApi } from "@/lib/api/partner-api";
 import type { Offer } from "@/lib/api/types";
 import { describeError } from "@/lib/errors";
@@ -28,7 +29,11 @@ function useLiveOffers(): { offers: Offer[]; now: number } {
   return { offers, now };
 }
 
-function useRespond(offer: Offer, onDone?: () => void) {
+/** The offer is no longer this partner's to answer: its card goes on the next refresh, so the reason must outlive it. */
+const GONE_CODES = new Set(["OFFER_TAKEN", "OFFER_EXPIRED", "OFFER_CLOSED", "NOT_FOUND"]);
+const isGone = (err: unknown) => err instanceof ApiError && GONE_CODES.has(err.code);
+
+function useRespond(offer: Offer, onDone?: () => void, onGone?: (err: unknown) => void) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const refresh = () =>
@@ -43,7 +48,10 @@ function useRespond(offer: Offer, onDone?: () => void) {
       onDone?.();
       router.push(`/order?id=${order.id}`);
     },
-    onError: () => void refresh(),
+    onError: (err) => {
+      if (isGone(err)) onGone?.(err);
+      void refresh();
+    },
   });
   const reject = useMutation({
     mutationFn: () => partnerApi.rejectOffer(offer.offerId),
@@ -51,7 +59,10 @@ function useRespond(offer: Offer, onDone?: () => void) {
       await refresh();
       onDone?.();
     },
-    onError: () => void refresh(),
+    onError: (err) => {
+      if (isGone(err)) onGone?.(err);
+      void refresh();
+    },
   });
   return { accept, reject, error: accept.error ?? reject.error, busy: accept.isPending || reject.isPending };
 }
@@ -95,12 +106,13 @@ function OfferDetails({ offer, now, large }: { offer: Offer; now: number; large?
   );
 }
 
-function OfferActions({ offer, onDone }: { offer: Offer; onDone?: () => void }) {
+function OfferActions({ offer, onDone, onGone }: { offer: Offer; onDone?: () => void; onGone: (err: unknown) => void }) {
   const { t } = useI18n();
-  const { accept, reject, error, busy } = useRespond(offer, onDone);
+  const { accept, reject, error, busy } = useRespond(offer, onDone, onGone);
   return (
     <div className="flex flex-col gap-3">
-      {error ? (
+      {/* A gone offer's reason is shown by the list or card around it, which stays after this offer leaves. */}
+      {error && !isGone(error) ? (
         <p role="alert" className="text-[15px] font-medium text-danger">
           {describeError(error, t).message}
         </p>
@@ -121,17 +133,32 @@ function OfferActions({ offer, onDone }: { offer: Offer; onDone?: () => void }) 
 export function OfferList() {
   const { t } = useI18n();
   const { offers, now } = useLiveOffers();
-  if (offers.length === 0) return null;
+  // Why the offer just answered is gone (taken, expired): kept until closed, after its card has left.
+  const [gone, setGone] = useState<unknown>(null);
+  if (offers.length === 0 && !gone) return null;
   return (
     <section aria-labelledby="new-jobs" className="flex flex-col gap-3">
       <h2 id="new-jobs" className="flex items-center gap-2 px-1 font-heading text-xl font-semibold">
         <BellRing aria-hidden className="size-5 text-warning" />
         {t.today.newJobs}
       </h2>
+      {gone ? (
+        <div role="alert" className="flex items-center gap-3 rounded-xl bg-danger-soft px-4 py-3 text-[15px] font-medium text-danger">
+          <span className="flex-1">{describeError(gone, t).message}</span>
+          <button
+            type="button"
+            onClick={() => setGone(null)}
+            aria-label={t.common.close}
+            className="-my-2 -mr-2 flex size-12 shrink-0 items-center justify-center rounded-full active:bg-black/10"
+          >
+            <X aria-hidden className="size-5" />
+          </button>
+        </div>
+      ) : null}
       {offers.map((o) => (
         <div key={o.offerId} className="flex flex-col gap-4 rounded-2xl border-2 border-offer bg-offer-soft p-4">
           <OfferDetails offer={o} now={now} />
-          <OfferActions offer={o} />
+          <OfferActions offer={o} onGone={setGone} />
         </div>
       ))}
     </section>
@@ -147,6 +174,8 @@ export function OfferOverlay() {
   const { offers, now } = useLiveOffers();
   const seen = useRef(new Set<string>());
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+  // Why the offer just answered is gone (taken, expired): the card stays to say so until the partner closes it.
+  const [gone, setGone] = useState<unknown>(null);
 
   useEffect(() => {
     const fresh = offers.filter((o) => !seen.current.has(o.offerId));
@@ -156,6 +185,28 @@ export function OfferOverlay() {
   }, [offers]);
 
   const current = offers.find((o) => !dismissed.has(o.offerId));
+
+  if (gone) {
+    return (
+      <div role="dialog" aria-modal="true" aria-labelledby="offer-title" className="pb-safe fixed inset-0 z-40 flex flex-col bg-surface">
+        <div className="flex items-center bg-offer px-4 py-3 text-on-offer">
+          <h2 id="offer-title" className="flex items-center gap-2 font-heading text-2xl font-bold">
+            <BellRing aria-hidden className="size-6" />
+            {t.offer.newJob}
+          </h2>
+        </div>
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-6 p-5">
+          <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-lg font-medium text-danger">
+            {describeError(gone, t).message}
+          </p>
+          <Button size="lg" onClick={() => setGone(null)}>
+            {t.common.close}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   if (!current) return null;
   const close = () => setDismissed((d) => new Set(d).add(current.offerId));
 
@@ -183,7 +234,7 @@ export function OfferOverlay() {
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-6 p-5">
         <OfferDetails offer={current} now={now} large />
         <div className="flex flex-col gap-3">
-          <OfferActions key={current.offerId} offer={current} onDone={close} />
+          <OfferActions key={current.offerId} offer={current} onDone={close} onGone={setGone} />
           <Button variant="ghost" onClick={close}>
             {t.offer.later}
           </Button>

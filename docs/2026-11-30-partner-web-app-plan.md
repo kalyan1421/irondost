@@ -1,6 +1,6 @@
 # IronDost Partner: a web app for delivery partners
 
-Status: **plan for approval (30 November 2026).** Nothing is built yet.
+Status: **live 30 November 2026** at https://irondost-partner.web.app (PR #8). partner.irondost.in waits for one DNS record: `partner` CNAME `irondost-partner.web.app`. Dispatch mode is *Offers* until changed in admin Settings → Dispatch.
 
 ## Decisions (answered 30 Nov)
 | Question | Answer |

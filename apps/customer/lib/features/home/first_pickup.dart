@@ -89,10 +89,9 @@ class FirstPickupCard extends ConsumerWidget {
     final t = context.text;
     final required = items.where((i) => !i.optional).toList();
     final left = required.where((i) => !i.done).length;
-    final basket = items
-        .firstWhere((i) => i.step == FirstPickupStep.basket)
-        .done;
-    final slot = items.firstWhere((i) => i.step == FirstPickupStep.slot).done;
+    bool done(FirstPickupStep step) => items.any((i) => i.step == step && i.done);
+    final basket = done(FirstPickupStep.basket);
+    final slot = done(FirstPickupStep.slot);
 
     String routeFor(FirstPickupStep step) => switch (step) {
       FirstPickupStep.address => Routes.addresses,
@@ -205,7 +204,7 @@ class _Compact extends StatelessWidget {
             ),
           ),
           if (next case final step?)
-            TextButton(
+            TextButton( // token-ignore: a compact inline action in the checklist row
               onPressed: onNext,
               child: Text(
                 _Row.action(context.l10n, step.step),

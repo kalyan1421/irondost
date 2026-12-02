@@ -13,6 +13,7 @@ import '../../core/text_wrap.dart';
 import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/id_pill.dart';
 import '../../design/widgets/surfaces.dart';
 import 'care_note_view.dart';
 import 'order_repository.dart';
@@ -46,7 +47,7 @@ class OrderBillScreen extends ConsumerWidget {
       body: order == null
           ? async.hasError ? StateView(icon: LucideIcons.circleAlert, title: context.l10n.orderBillLoadFailed,
               body: context.l10n.commonCheckConnection, primary: IdButton(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(orderId))))
-            : const Center(child: CircularProgressIndicator())
+            : const IdLoading()
           : ListView(
               padding: const EdgeInsets.fromLTRB(
                 IdSpace.s5,
@@ -57,7 +58,7 @@ class OrderBillScreen extends ConsumerWidget {
               children: [
                 if (async.hasError) ...[
                   Text(context.l10n.orderBillSavedCopy, style: t.body),
-                  TextButton(onPressed: () => ref.invalidate(orderProvider(orderId)), child: Text(context.l10n.commonTryAgain)),
+                  IdButton.text(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(orderId))),
                 ],
                 _Head(order),
                 const SizedBox(height: IdSpace.s4),
@@ -170,35 +171,17 @@ class _Head extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(order.orderNumber, style: t.orderId)),
-              Container(
-                constraints: const BoxConstraints(minHeight: 28),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: paid ? c.successSoft : c.warningSoft,
-                  borderRadius: BorderRadius.circular(IdRadius.full),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (paid) ...[
-                      Icon(
-                        LucideIcons.check,
-                        size: IdSize.iconSm,
-                        color: c.success,
-                      ),
-                      const SizedBox(width: IdSpace.s1),
-                    ],
-                    Text(
-                      paid
-                          ? l10n.orderBillPaid
-                          : order.paymentStatus == PaymentStatus.refunded ? l10n.orderBillRefundActivity : (order.amountDuePaise > 0
-                                ? l10n.orderBillAmountDue(rupees(order.amountDuePaise))
-                                : l10n.orderBillUnpaid),
-                      style: t.labelSm.copyWith(
-                        color: paid ? c.success : c.warning,
-                      ),
-                    ),
-                  ],
+              // Wraps rather than overflowing next to a long order number at large text.
+              Flexible(
+                child: IdPill(
+                  label: paid
+                      ? l10n.orderBillPaid
+                      : order.paymentStatus == PaymentStatus.refunded
+                      ? l10n.orderBillRefundActivity
+                      : (order.amountDuePaise > 0 ? l10n.orderBillAmountDue(rupees(order.amountDuePaise)) : l10n.orderBillUnpaid),
+                  background: paid ? c.successSoft : c.warningSoft,
+                  foreground: paid ? c.success : c.warning,
+                  icon: paid ? LucideIcons.check : null,
                 ),
               ),
             ],

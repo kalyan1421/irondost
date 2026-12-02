@@ -164,6 +164,30 @@ void main() {
     expect(go(Routes.home, session: signedIn, addresses: const AsyncError(ApiFailure(ApiFailureKind.offline), StackTrace.empty)), Routes.unavailable);
   });
 
+  test('a failed address list can be retried from the error screen, then onboarding goes on', () async {
+    const signedIn = AsyncData<Session>(SignedIn(complete));
+    // The list failed while the name screen was up; Retry reloads it.
+    var first = true;
+    final provider = FutureProvider<List<AddressDto>>(
+      (ref) => first ? Future.error(const ApiFailure(ApiFailureKind.offline)) : Completer<List<AddressDto>>().future,
+    );
+    final container = ProviderContainer(retry: (_, _) => null);
+    addTearDown(container.dispose);
+    container.listen(provider, (_, _) {});
+    await expectLater(container.read(provider.future), throwsA(isA<ApiFailure>()));
+    final failed = container.read(provider);
+    // Just saved the name: the failure shows the error screen.
+    expect(go(Routes.setupName, session: signedIn, addresses: failed), Routes.unavailable);
+    first = false;
+    container.invalidate(provider);
+    final retrying = container.read(provider);
+    expect(retrying.isLoading && retrying.hasError, isTrue);
+    // While it retries the error screen stays up, then the customer moves on.
+    expect(go(Routes.unavailable, session: signedIn, addresses: retrying), isNull);
+    expect(go(Routes.unavailable, session: signedIn, addresses: const AsyncData([])), Routes.setupPin);
+    expect(go(Routes.unavailable, session: signedIn), Routes.home);
+  });
+
   /// A provider state that is loading again while still holding [previous], as a rebuilt provider's is.
   Future<AsyncValue<List<AddressDto>>> reloadingFrom(List<AddressDto> previous) async {
     var first = true;

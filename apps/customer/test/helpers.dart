@@ -153,8 +153,14 @@ class FakeAddressRepository implements AddressRepository {
   bool areaFails = false;
   final checked = <Place>[];
 
+  /// Thrown by [list] while set.
+  ApiFailure? listFailure;
+
   @override
-  Future<List<AddressDto>> list() async => [...addresses];
+  Future<List<AddressDto>> list() async {
+    if (listFailure != null) throw listFailure!;
+    return [...addresses];
+  }
 
   @override
   Future<AddressDto> create(CreateAddressDto dto) async {
@@ -716,8 +722,12 @@ class FakeOrderRepository implements OrderRepository {
   final cancelled = <(String, String?)>[];
   ApiFailure? cancelFailure;
 
+  /// While set, [cancel] waits for it: a way to close the sheet while the request is still running.
+  Completer<void>? cancelHold;
+
   @override
   Future<OrderDto> cancel(String id, {String? reason}) async {
+    if (cancelHold != null) await cancelHold!.future;
     if (cancelFailure != null) throw cancelFailure!;
     cancelled.add((id, reason));
     final before = orders[id] ?? testOrder(id: id);

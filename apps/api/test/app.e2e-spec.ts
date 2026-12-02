@@ -575,6 +575,54 @@ describe('Laundry API (e2e)', () => {
       }
       expect(found).toBe(true);
     });
+
+    const webhook = (event: string, entity: Record<string, unknown>) => {
+      const body = JSON.stringify({ event, payload: { payment: { entity } } });
+      const signature = createHmac('sha256', razorpay.webhookSecret).update(body).digest('hex');
+      return { body, signature };
+    };
+
+    it('pays the order from the webhook alone when the app never comes back (killed during UPI)', async () => {
+      const order = await placeOnline();
+      const checkout = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(bearer(PHONES.customer)).expect(201);
+      const rpOrder = checkout.body.razorpayOrderId as string;
+      const amount = checkout.body.amountPaise as number;
+
+      // First attempt fails (UPI declined): the order stays unpaid.
+      const failed = webhook('payment.failed', { id: 'pay_fail_1', order_id: rpOrder, amount, status: 'failed' });
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', failed.signature).send(failed.body).expect(200);
+      const unpaid = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(unpaid.body).toMatchObject({ paidPaise: 0, paymentStatus: 'UNPAID' });
+
+      // Second attempt succeeds, but the phone killed the app: only Razorpay's webhook arrives.
+      const captured = webhook('payment.captured', { id: 'pay_ok_1', order_id: rpOrder, amount, status: 'captured' });
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', captured.signature).send(captured.body).expect(200);
+      const paid = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(paid.body).toMatchObject({ paidPaise: amount, paymentStatus: 'PAID' });
+
+      // A late failure event for the earlier attempt does not undo the payment.
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', failed.signature).send(failed.body).expect(200);
+      const still = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(still.body).toMatchObject({ paidPaise: amount, paymentStatus: 'PAID' });
+    });
+
+    it('refuses unsigned webhooks, ignores unknown Razorpay orders, and hides payments from other customers', async () => {
+      const unknown = webhook('payment.captured', { id: 'pay_x', order_id: 'order_unknown', amount: 100, status: 'captured' });
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').send(unknown.body).expect(401);
+      await http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', unknown.signature).send(unknown.body).expect(200);
+
+      const order = await placeOnline();
+      const checkout = await http.post(`/v1/orders/${order.id}/payments/razorpay`).set(bearer(PHONES.customer)).expect(201);
+      const rpOrder = checkout.body.razorpayOrderId as string;
+      const signature = createHmac('sha256', razorpay.keySecret).update(`${rpOrder}|pay_other`).digest('hex');
+      await http
+        .post('/v1/payments/razorpay/verify')
+        .set(bearer(PHONES.otherCustomer))
+        .send({ razorpayOrderId: rpOrder, razorpayPaymentId: 'pay_other', razorpaySignature: signature })
+        .expect(404);
+      const untouched = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+      expect(untouched.body.paidPaise).toBe(0);
+    });
   });
 
 
@@ -4437,6 +4485,372 @@ describe('Laundry API (e2e)', () => {
         expect(p4Active).not.toContain(id);
         expect(p4History).toContain(id);
       }
+    });
+  });
+
+  describe('edge cases: offers, refunds, price requests and the last pickup place', () => {
+    // Runs last, with its own customers and partners. Every other partner is taken offline so offers go to these two only.
+    const admin = bearer(PHONES.admin);
+    const P5 = '9888800005';
+    const P6 = '9888800006';
+    let p5Id: string;
+    let p6Id: string;
+    let buyer: { id: string; auth: Record<string, string>; addressId: string };
+    let rival: { id: string; auth: Record<string, string>; addressId: string };
+
+    async function shopperFor(digits: string, name: string) {
+      const user = await prisma.user.create({ data: { firebaseUid: `dev-91${digits}`, phone: `+91${digits}`, name, role: 'CUSTOMER' } });
+      const address = await prisma.address.create({
+        data: { userId: user.id, houseNo: '4-2', street: 'Hill Road', area: 'Banjara Hills', city: 'Hyderabad', state: 'Telangana', pincode: '500034', latitude: 17.4126, longitude: 78.4482, isPrimary: true },
+      });
+      return { id: user.id, auth: bearer(digits), addressId: address.id };
+    }
+    const placeBy = async (who: typeof buyer, extra: Record<string, unknown> = {}) =>
+      (
+        await http
+          .post('/v1/orders')
+          .set(who.auth)
+          .send({
+            items: [{ catalogItemId: shirtId, quantity: 2 }],
+            pickupDate: tomorrow,
+            pickupSlot: 'MORNING',
+            deliveryDate: addDays(tomorrow, 4),
+            deliverySlot: 'EVENING',
+            pickupAddressId: who.addressId,
+            paymentMethod: 'COD',
+            ...extra,
+          })
+          .expect(201)
+      ).body as { id: string; orderNumber: string; totalPaise: number; revision: number };
+    const setSettings = async (data: Record<string, unknown>) => {
+      await prisma.businessSettings.update({ where: { id: 1 }, data });
+      await app.get(SettingsService).getFresh();
+    };
+
+    beforeAll(async () => {
+      await setSettings({ dispatchMode: 'OFFERS', singlePartnerId: null, pickupCapacityPerSlot: null, servicePincodes: [], serviceCenterLatitude: null, serviceCenterLongitude: null, serviceRadiusKm: null });
+      await prisma.driverProfile.updateMany({ data: { isOnline: false } });
+      p5Id = (await http.post('/v1/admin/drivers').set(admin).send({ phone: P5, name: 'Anil' }).expect(201)).body.id;
+      p6Id = (await http.post('/v1/admin/drivers').set(admin).send({ phone: P6, name: 'Bhavani' }).expect(201)).body.id;
+      // Signed in as the partner app would (the session endpoint's rate limit is used up by now).
+      for (const [id, phone] of [[p5Id, P5], [p6Id, P6]]) {
+        await prisma.user.update({ where: { id }, data: { firebaseUid: `dev-91${phone}` } });
+        await http.put('/v1/driver/online').set(bearer(phone)).send({ isOnline: true }).expect(204);
+      }
+      await http.put('/v1/driver/location').set(bearer(P5)).send({ latitude: 17.413, longitude: 78.449 }).expect(204);
+      await http.put('/v1/driver/location').set(bearer(P6)).send({ latitude: 17.42, longitude: 78.45 }).expect(204);
+      buyer = await shopperFor('9888800001', 'Edge Buyer');
+      rival = await shopperFor('9888800002', 'Edge Rival');
+    });
+
+    describe('offers', () => {
+      /** Places an order for the buyer, runs its first round and returns each partner's offer. */
+      async function offered() {
+        const order = await placeBy(buyer);
+        await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id));
+        await jobs.run('dispatch-round', (d) => d.orderId === order.id);
+        const [o5, o6] = await Promise.all([offerFor(P5, order.id), offerFor(P6, order.id)]);
+        return { order, o5, o6 };
+      }
+      const accept = (phone: string, offerId: string) => http.post(`/v1/driver/offers/${offerId}/accept`).set(bearer(phone));
+      const decline = (phone: string, offerId: string) => http.post(`/v1/driver/offers/${offerId}/reject`).set(bearer(phone));
+      const offerRow = (id: string) => prisma.dispatchOffer.findUniqueOrThrow({ where: { id } });
+
+      it('refuses to accept or decline an offer whose time ran out, and leaves the order waiting', async () => {
+        const { order, o5 } = await offered();
+        await prisma.dispatchOffer.update({ where: { id: o5 }, data: { expiresAt: new Date(Date.now() - 1000) } });
+        expect((await accept(P5, o5).expect(409)).body.code).toBe('OFFER_EXPIRED');
+        expect((await decline(P5, o5).expect(409)).body.code).toBe('OFFER_EXPIRED');
+        // An expired offer is no longer listed for the partner.
+        const listed = (await http.get('/v1/driver/offers').set(bearer(P5)).expect(200)).body as { offerId: string }[];
+        expect(listed.map((o) => o.offerId)).not.toContain(o5);
+        expect((await offerRow(o5)).status).toBe('PENDING');
+        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PENDING', pickupDriverId: null });
+      });
+
+      it('closes the other offers once one partner accepts', async () => {
+        const { order, o5, o6 } = await offered();
+        expect((await accept(P5, o5).expect(200)).body).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriver: { id: p5Id } });
+        expect((await accept(P6, o6).expect(409)).body.code).toBe('OFFER_CLOSED');
+        expect((await decline(P6, o6).expect(409)).body.code).toBe('OFFER_CLOSED');
+        expect((await offerRow(o6)).status).toBe('CANCELLED');
+        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).pickupDriverId).toBe(p5Id);
+        // Accepting your own offer twice is refused too, and changes nothing.
+        expect((await accept(P5, o5).expect(409)).body.code).toBe('OFFER_CLOSED');
+      });
+
+      it('gives the order to exactly one of two partners who accept at the same moment', async () => {
+        for (let i = 0; i < 3; i++) {
+          const { order, o5, o6 } = await offered();
+          const results = await Promise.all([accept(P5, o5), accept(P6, o6)]);
+          expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+          const winner = results.find((r) => r.status === 200)!;
+          const loser = results.find((r) => r.status === 409)!;
+          expect(['OFFER_TAKEN', 'OFFER_CLOSED']).toContain(loser.body.code);
+          const row = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+          expect(row).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriverId: winner.body.pickupDriver.id });
+          const statuses = (await prisma.dispatchOffer.findMany({ where: { orderId: order.id } })).map((o) => o.status).sort();
+          expect(statuses).toEqual(['ACCEPTED', 'CANCELLED']);
+          expect(await prisma.orderEvent.count({ where: { orderId: order.id, toStatus: 'PICKUP_ASSIGNED' } })).toBe(1);
+          // Free both partners for the next go.
+          await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test race done' }).expect(200);
+        }
+      });
+
+      it('lets a partner decline once, keeps the order for the others, and skips them next round', async () => {
+        const { order, o5, o6 } = await offered();
+        await decline(P5, o5).expect(204);
+        expect((await offerRow(o5)).status).toBe('REJECTED');
+        expect((await decline(P5, o5).expect(409)).body.code).toBe('OFFER_CLOSED');
+        expect((await accept(P5, o5).expect(409)).body.code).toBe('OFFER_CLOSED');
+        // Somebody else's offer is not theirs to answer.
+        await decline(P5, o6).expect(404);
+        await accept(P5, o6).expect(404);
+        // P6 still holds an open offer, so no new round started.
+        expect(await prisma.dispatchOffer.count({ where: { orderId: order.id } })).toBe(2);
+        expect((await offerRow(o6)).status).toBe('PENDING');
+        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('PENDING');
+
+        // P6 lets it time out: the next round skips P5, who said no, and nobody is left.
+        await prisma.dispatchOffer.update({ where: { id: o6 }, data: { expiresAt: new Date(Date.now() - 1000) } });
+        await jobs.run('dispatch-expire', (d) => d.orderId === order.id);
+        expect((await offerRow(o6)).status).toBe('EXPIRED');
+        const offers = await prisma.dispatchOffer.findMany({ where: { orderId: order.id } });
+        expect(offers).toHaveLength(2);
+        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).dispatchFailedAt).not.toBeNull();
+        await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
+      });
+
+      it('refuses an accept from a partner already at the most pickups and deliveries at once', async () => {
+        await setSettings({ driverMaxActiveLegs: 1 });
+        try {
+          // P5 holds no job when the offer is made (earlier tests left one), then staff give them one by hand.
+          for (const held of await prisma.order.findMany({ where: { pickupDriverId: p5Id, status: 'PICKUP_ASSIGNED' } })) {
+            await http.post(`/v1/admin/orders/${held.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Free P5' }).expect(200);
+          }
+          const { order, o5 } = await offered();
+          const other = await placeBy(rival);
+          await http.post(`/v1/admin/orders/${other.id}/assign`).set(admin).send({ leg: 'PICKUP', driverId: p5Id }).expect(200);
+
+          const refused = await accept(P5, o5).expect(409);
+          expect(refused.body.code).toBe('TOO_MANY_ACTIVE');
+          expect((await offerRow(o5)).status).toBe('PENDING');
+          expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PENDING', pickupDriverId: null });
+          // Declining is still allowed.
+          await decline(P5, o5).expect(204);
+          await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
+          await http.post(`/v1/admin/orders/${other.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
+        } finally {
+          await setSettings({ driverMaxActiveLegs: 3 });
+        }
+      });
+
+      it('refuses a staff assignment to anyone but an active partner', async () => {
+        const order = await placeBy(buyer);
+        const assign = (driverId: string) => http.post(`/v1/admin/orders/${order.id}/assign`).set(admin).send({ leg: 'PICKUP', driverId });
+        const admins = await prisma.user.findFirstOrThrow({ where: { role: 'ADMIN' } });
+        for (const id of [randomUUID(), buyer.id, admins.id]) {
+          const res = await assign(id).expect(400);
+          expect(res.body.code).toBe('INVALID_DRIVER');
+        }
+        await prisma.user.update({ where: { id: p6Id }, data: { isActive: false } });
+        try {
+          expect((await assign(p6Id).expect(400)).body.code).toBe('INVALID_DRIVER');
+        } finally {
+          await prisma.user.update({ where: { id: p6Id }, data: { isActive: true } });
+        }
+        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PENDING', pickupDriverId: null });
+        // A driver id that is not a UUID is refused before the service runs.
+        await assign('not-a-uuid').expect(400);
+        await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
+      });
+    });
+
+    describe('refunds', () => {
+      const refundsOf = (orderId: string) => `/v1/admin/orders/${orderId}/refunds`;
+      async function payOnline(orderId: string, razorpayPaymentId: string) {
+        const checkout = await http.post(`/v1/orders/${orderId}/payments/razorpay`).set(buyer.auth).expect(201);
+        const razorpayOrderId = checkout.body.razorpayOrderId as string;
+        const razorpaySignature = createHmac('sha256', razorpay.keySecret).update(`${razorpayOrderId}|${razorpayPaymentId}`).digest('hex');
+        await http.post('/v1/payments/razorpay/verify').set(buyer.auth).send({ razorpayOrderId, razorpayPaymentId, razorpaySignature }).expect(200);
+      }
+      function refundWebhook(event: 'refund.processed' | 'refund.failed', id: string) {
+        const body = JSON.stringify({
+          event,
+          payload: { refund: { entity: { id, entity: 'refund', payment_id: 'pay_unknown', amount: 500, status: event.slice(7) } } },
+        });
+        const signature = createHmac('sha256', razorpay.webhookSecret).update(body).digest('hex');
+        return http.post('/v1/webhooks/razorpay').set('content-type', 'application/json').set('x-razorpay-signature', signature).send(body);
+      }
+
+      let mixedId: string;
+
+      it('refuses to send more through Razorpay than was paid online, even when cash makes up the rest', async () => {
+        const order = await placeBy(buyer, { paymentMethod: 'ONLINE', items: [{ catalogItemId: shirtId, quantity: 4 }] });
+        mixedId = order.id;
+        // Part paid in cash at the door, the rest online.
+        await http.post(`/v1/admin/orders/${order.id}/payments/cash`).set(admin).send({ amountPaise: 2000 }).expect(204);
+        await payOnline(order.id, 'pay_edge_mixed');
+        const paid = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+        expect(paid.paidPaise).toBe(order.totalPaise);
+        const online = order.totalPaise - 2000;
+
+        const sentBefore = razorpay.refunds.length;
+        const res = await http.post(refundsOf(order.id)).set(admin).send({ amountPaise: online + 1, method: 'RAZORPAY', note: 'All of it' }).expect(409);
+        expect(res.body).toMatchObject({ code: 'REFUND_EXCEEDS_ONLINE_PAID', details: { refundablePaise: online } });
+        expect(razorpay.refunds.length).toBe(sentBefore);
+        expect(await prisma.refund.count({ where: { orderId: order.id } })).toBe(0);
+
+        // Once the online part is refunded, nothing more can go back through Razorpay, but cash still can.
+        await http.post(refundsOf(order.id)).set(admin).send({ amountPaise: online, method: 'RAZORPAY', note: 'Online part' }).expect(201);
+        const none = await http.post(refundsOf(order.id)).set(admin).send({ amountPaise: 1, method: 'RAZORPAY', note: 'One more' }).expect(409);
+        expect(none.body).toMatchObject({ code: 'REFUND_EXCEEDS_ONLINE_PAID', details: { refundablePaise: 0 } });
+        expect(none.body.message).toContain('already been refunded');
+        const cash = await http.post(refundsOf(order.id)).set(admin).send({ amountPaise: 2000, method: 'CASH', note: 'Cash part' }).expect(201);
+        expect(cash.body).toMatchObject({ refundedPaise: order.totalPaise, paymentStatus: 'REFUNDED' });
+      });
+
+      it("saves nothing when Razorpay answers 'failed', and keeps what went through when a later part fails", async () => {
+        const order = await placeBy(buyer, { paymentMethod: 'ONLINE' });
+        await payOnline(order.id, 'pay_edge_declined');
+        const sentBefore = razorpay.refunds.length;
+        razorpay.queueRefunds('failed');
+        const declined = await http.post(refundsOf(order.id)).set(admin).send({ amountPaise: 1000, method: 'RAZORPAY', note: 'Try' }).expect(502);
+        expect(declined.body).toMatchObject({ code: 'REFUND_GATEWAY_ERROR', message: 'Razorpay declined the refund' });
+        expect(await prisma.refund.count({ where: { orderId: order.id } })).toBe(0);
+        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ refundedPaise: 0, paymentStatus: 'PAID' });
+        // The fake records the call even when it says 'failed'; the money is not counted.
+        expect(razorpay.refunds.length).toBe(sentBefore + 1);
+        expect(await prisma.auditLog.count({ where: { action: 'order.refunded', entityId: order.id } })).toBe(0);
+      });
+
+      it('ignores a refund webhook for a refund it does not know, and changes nothing', async () => {
+        const before = await prisma.refund.findMany({ where: { orderId: mixedId }, orderBy: { createdAt: 'asc' } });
+        const order = await prisma.order.findUniqueOrThrow({ where: { id: mixedId } });
+        await refundWebhook('refund.processed', 'rfnd_never_sent').expect(200);
+        await refundWebhook('refund.failed', 'rfnd_never_sent').expect(200);
+        expect(await prisma.refund.findMany({ where: { orderId: mixedId }, orderBy: { createdAt: 'asc' } })).toEqual(before);
+        expect(await prisma.order.findUniqueOrThrow({ where: { id: mixedId } })).toMatchObject({ refundedPaise: order.refundedPaise, paymentStatus: order.paymentStatus });
+        expect(await prisma.refund.count({ where: { razorpayRefundId: 'rfnd_never_sent' } })).toBe(0);
+      });
+    });
+
+    describe('price requests', () => {
+      const raise = (orderId: string, revision: number, quantity = 3) =>
+        http.put(`/v1/admin/orders/${orderId}/items`).set(admin).send({ items: [{ catalogItemId: shirtId, quantity }], expectedRevision: revision, note: 'One more shirt' }).expect(200);
+      const decide = (orderId: string, requestId: string, decision: 'approve' | 'decline', who = buyer) =>
+        http.post(`/v1/orders/${orderId}/adjustments/${requestId}/${decision}`).set(who.auth);
+      async function pending() {
+        const order = await placeBy(buyer);
+        const proposed = await raise(order.id, order.revision);
+        const request = proposed.body.adjustments.find((a: { status: string }) => a.status === 'PENDING_CUSTOMER');
+        expect(request).toBeDefined();
+        return { order, requestId: request.id as string, newTotalPaise: request.newTotalPaise as number };
+      }
+
+      it('is a 404 for a request that does not exist or belongs to another order', async () => {
+        const a = await pending();
+        const b = await placeBy(buyer);
+        expect((await decide(a.order.id, randomUUID(), 'approve').expect(404)).body.code).toBe('NOT_FOUND');
+        await decide(b.id, a.requestId, 'approve').expect(404);
+        await decide(b.id, a.requestId, 'decline').expect(404);
+        await decide(a.order.id, a.requestId, 'approve', rival).expect(404);
+        expect((await prisma.orderAdjustment.findUniqueOrThrow({ where: { id: a.requestId } })).status).toBe('PENDING_CUSTOMER');
+      });
+
+      it('tells the customer a request expired, and keeps the original total', async () => {
+        const { order, requestId } = await pending();
+        await prisma.orderAdjustment.update({ where: { id: requestId }, data: { expiresAt: new Date(Date.now() - 1000) } });
+        for (const decision of ['approve', 'decline'] as const) {
+          const res = await decide(order.id, requestId, decision).expect(409);
+          expect(res.body.code).toBe('ADJUSTMENT_EXPIRED');
+        }
+        expect((await prisma.orderAdjustment.findUniqueOrThrow({ where: { id: requestId } })).status).toBe('EXPIRED');
+        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).totalPaise).toBe(order.totalPaise);
+      });
+
+      it('refuses a decision once the bill or the order moved under the request', async () => {
+        // ORDER_CHANGED guards against changes the API itself blocks while a request is open, so they are written directly.
+        const changes: Record<string, (o: { id: string; totalPaise: number }) => object> = {
+          revision: () => ({ revision: { increment: 1 } }),
+          total: (o) => ({ totalPaise: o.totalPaise + 100 }),
+          status: () => ({ status: 'READY_FOR_DELIVERY' }),
+        };
+        for (const [what, change] of Object.entries(changes)) {
+          const { order, requestId } = await pending();
+          await prisma.order.update({ where: { id: order.id }, data: change(order) });
+          for (const decision of ['approve', 'decline'] as const) {
+            const res = await decide(order.id, requestId, decision).expect(409);
+            expect(res.body.code, what).toBe('ORDER_CHANGED');
+          }
+          expect((await prisma.orderAdjustment.findUniqueOrThrow({ where: { id: requestId } })).status).toBe('PENDING_CUSTOMER');
+        }
+      });
+
+      it('calls a request closed by cancelling the order decided, not expired', async () => {
+        const { order, requestId } = await pending();
+        await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Customer away' }).expect(200);
+        const res = await decide(order.id, requestId, 'approve').expect(409);
+        expect(res.body.code).toBe('ADJUSTMENT_DECIDED');
+        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).totalPaise).toBe(order.totalPaise);
+      });
+
+      it('lets only one of an approve and a decline sent at the same moment win', async () => {
+        for (let i = 0; i < 3; i++) {
+          const { order, requestId, newTotalPaise } = await pending();
+          const results = await Promise.all([decide(order.id, requestId, 'approve'), decide(order.id, requestId, 'decline')]);
+          expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+          const loser = results.find((r) => r.status === 409)!;
+          expect(loser.body.code).toBe('ADJUSTMENT_DECIDED');
+          const approved = results[0].status === 200;
+          const row = await prisma.orderAdjustment.findUniqueOrThrow({ where: { id: requestId } });
+          expect(row.status).toBe(approved ? 'APPROVED' : 'DECLINED');
+          const after = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+          expect(after.totalPaise).toBe(approved ? newTotalPaise : order.totalPaise);
+        }
+      });
+
+      it('applies the new total once when the customer approves twice at the same moment', async () => {
+        const { order, requestId, newTotalPaise } = await pending();
+        const results = await Promise.all([decide(order.id, requestId, 'approve'), decide(order.id, requestId, 'approve')]);
+        expect(results.map((r) => r.status)).toEqual([200, 200]);
+        const after = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
+        expect(after.totalPaise).toBe(newTotalPaise);
+        expect(after.items.map((i) => i.quantity)).toEqual([3]);
+        // Placed (0), request (+1), approval (+1).
+        expect(after.revision).toBe(order.revision + 2);
+        expect(await prisma.orderEvent.count({ where: { orderId: order.id, note: { startsWith: 'Customer approved the new total' } } })).toBe(1);
+      });
+    });
+
+    describe('the last pickup place', () => {
+      it('goes to exactly one of many bookings from different customers and staff made at the same moment', async () => {
+        const w = { pickupDate: addDays(tomorrow, 11), pickupSlot: 'NOON' };
+        const waiting = () =>
+          prisma.order.count({ where: { pickupDate: new Date(`${w.pickupDate}T00:00:00.000Z`), pickupSlot: 'NOON', status: { in: ['PENDING', 'PICKUP_ASSIGNED'] } } });
+        const already = await waiting();
+        await setSettings({ pickupCapacityPerSlot: already + 1 });
+        try {
+          const body = (who: typeof buyer) => ({
+            items: [{ catalogItemId: shirtId, quantity: 2 }],
+            ...w,
+            deliveryDate: addDays(tomorrow, 14),
+            deliverySlot: 'EVENING',
+            pickupAddressId: who.addressId,
+            paymentMethod: 'COD',
+          });
+          const attempts = await Promise.all([
+            ...Array.from({ length: 4 }, () => http.post('/v1/orders').set(buyer.auth).send(body(buyer))),
+            ...Array.from({ length: 4 }, () => http.post('/v1/orders').set(rival.auth).send(body(rival))),
+            ...Array.from({ length: 2 }, () => http.post('/v1/admin/orders').set(admin).send({ customerId: rival.id, ...body(rival) })),
+          ]);
+          expect(attempts.map((r) => r.status).sort()).toEqual([201, ...Array(9).fill(409)]);
+          for (const r of attempts.filter((x) => x.status === 409)) expect(r.body.code).toBe('SLOT_FULL');
+          expect(await waiting()).toBe(already + 1);
+        } finally {
+          await setSettings({ pickupCapacityPerSlot: null });
+        }
+      });
     });
   });
 });
