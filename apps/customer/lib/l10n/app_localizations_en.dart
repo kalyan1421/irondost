@@ -4194,4 +4194,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String deliveryCodeCompact(String code) {
     return 'Delivery code $code · share it at the door';
   }
+
+  @override
+  String deliveryPhotoHeadline(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delivery photos',
+      one: 'Delivery photo',
+    );
+    return '$_temp0 · $time';
+  }
+
+  @override
+  String get deliveryPhotoHint =>
+      'Taken by the partner when they handed over your clothes.';
+
+  @override
+  String deliveryPhotoLabel(int index, int total) {
+    return 'Delivery photo $index of $total';
+  }
 }

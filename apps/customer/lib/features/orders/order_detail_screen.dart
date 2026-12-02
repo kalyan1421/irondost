@@ -29,6 +29,7 @@ import '../support/support.dart';
 import 'cancel_order.dart';
 import 'care_note_view.dart';
 import 'delivery_code_card.dart';
+import 'delivery_proof.dart';
 import 'intake_receipt.dart';
 import 'order_repository.dart';
 import 'order_stage.dart';
@@ -358,6 +359,7 @@ class OrderDetailScreen extends ConsumerWidget {
           ],
         ),
       ),
+      if (order.delivery case final delivery? when delivery.photos.isNotEmpty) DeliveryProof(delivery: delivery),
       if (order.intake case final intake?) IntakeReceipt(intake: intake),
       IdListGroup(
         children: [

@@ -4216,4 +4216,24 @@ class AppLocalizationsTe extends AppLocalizations {
   String deliveryCodeCompact(String code) {
     return 'డెలివరీ కోడ్ $code · తలుపు దగ్గర చెప్పండి';
   }
+
+  @override
+  String deliveryPhotoHeadline(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'డెలివరీ ఫోటోలు',
+      one: 'డెలివరీ ఫోటో',
+    );
+    return '$_temp0 · $time';
+  }
+
+  @override
+  String get deliveryPhotoHint =>
+      'మీ బట్టలు అప్పగించినప్పుడు పార్ట్‌నర్ తీసిన ఫోటో.';
+
+  @override
+  String deliveryPhotoLabel(int index, int total) {
+    return '$totalలో $indexవ డెలివరీ ఫోటో';
+  }
 }
