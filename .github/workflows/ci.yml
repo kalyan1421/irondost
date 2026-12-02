@@ -86,6 +86,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @laundry/api exec prisma generate
+      - name: Migrations match schema.prisma (no drift)
+        # Replays every migration into an empty scratch database and compares the result with schema.prisma.
+        # Exit code 2 means schema.prisma changed without a migration (or a migration was edited): run
+        # `pnpm --filter @laundry/api db:migrate` locally and commit the new migration.
+        env:
+          SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/drift_shadow
+        run: |
+          psql postgresql://postgres:postgres@localhost:5432/postgres -c 'CREATE DATABASE drift_shadow'
+          pnpm --filter @laundry/api db:drift
       - run: pnpm --filter @laundry/api typecheck
       - run: pnpm --filter @laundry/api lint
       - run: pnpm --filter @laundry/api test
