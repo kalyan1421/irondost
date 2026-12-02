@@ -204,7 +204,7 @@ class _Compact extends StatelessWidget {
             ),
           ),
           if (next case final step?)
-            TextButton(
+            TextButton( // token-ignore: a compact inline action in the checklist row
               onPressed: onNext,
               child: Text(
                 _Row.action(context.l10n, step.step),

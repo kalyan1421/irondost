@@ -77,7 +77,7 @@ class _OfflineBannerState extends ConsumerState<OfflineBanner> {
                       Icon(LucideIcons.wifiOff, size: IdSize.iconMd, color: c.textInverse),
                       const SizedBox(width: 10),
                       Expanded(child: Text(context.l10n.offlineBannerMessage, style: t.body.copyWith(color: c.textInverse))),
-                      TextButton(
+                      TextButton( // token-ignore: on the dark offline banner, with its own spinner
                         onPressed: _retrying ? null : _retry,
                         style: TextButton.styleFrom(foregroundColor: c.inverseAccent, disabledForegroundColor: c.inverseAccent),
                         child: _retrying ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.offlineBannerRetry),

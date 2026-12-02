@@ -6,6 +6,11 @@ import 'package:irondost_customer/design/widgets/id_notice.dart';
 import 'package:irondost_customer/design/widgets/surfaces.dart';
 import 'package:irondost_customer/l10n/l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:irondost_customer/features/addresses/address_repository.dart';
+import 'package:irondost_customer/features/addresses/addresses_screen.dart';
+import 'package:irondost_customer/features/auth/session.dart';
+import 'package:irondost_customer/features/orders/order_detail_screen.dart';
+import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 
@@ -32,6 +37,9 @@ void main() {
 
   final screens = <String, Widget Function()>{
     'Schedule: nothing open': () => const Scaffold(body: ScheduleNothingOpen()),
+    'Schedule: load failed': () => Scaffold(body: ScheduleLoadFailure(offline: true, onRetry: () {})),
+    'Order detail: load failed': () => const OrderDetailScreen(orderId: 'o-1'),
+    'Addresses: load failed': () => const AddressesScreen(),
     'Notice with a retry action': () => Scaffold(
           body: Builder(
             builder: (context) => Padding(
@@ -57,7 +65,14 @@ void main() {
           ..physicalSize = const Size(320 * 2, 568 * 2)
           ..devicePixelRatio = 2;
         addTearDown(tester.view.reset);
-        await tester.pumpWidget(themed(build(), overrides: [startup], textScale: 2, locale: locale));
+        final orders = FakeOrderRepository()..getFailure = const ApiFailure(ApiFailureKind.offline);
+        final addresses = FakeAddressRepository()..listFailure = const ApiFailure(ApiFailureKind.offline);
+        await tester.pumpWidget(themed(build(), overrides: [
+          startup,
+          orderRepositoryProvider.overrideWithValue(orders),
+          addressRepositoryProvider.overrideWithValue(addresses),
+          signedInUserIdProvider.overrideWithValue('u1'),
+        ], textScale: 2, locale: locale));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });

@@ -37,7 +37,7 @@ class DeliveryCodeCard extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: context.foamTile, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: context.foamTile, borderRadius: BorderRadius.circular(IdRadius.tile)),
               child: Icon(LucideIcons.keyRound, size: IdSize.iconMd, color: c.accent),
             ),
             const SizedBox(width: IdSpace.s3),

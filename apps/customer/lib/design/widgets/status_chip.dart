@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'id_pill.dart';
 import '../../core/order_missed.dart';
 import '../../core/order_status.dart';
 import '../../data/api/export.dart';
@@ -30,17 +31,6 @@ class StatusChip extends StatelessWidget {
       StatusTone.warning => (c.warningSoft, c.warning, LucideIcons.circleAlert),
       StatusTone.neutral => (c.surfaceSoft, c.textMuted, null),
     };
-    return Container(
-      constraints: const BoxConstraints(minHeight: 28),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(IdRadius.full)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: IdSize.iconSm, color: fg), const SizedBox(width: IdSpace.s1)],
-          Flexible(child: Text(label, style: context.text.labelSm.copyWith(color: fg))),
-        ],
-      ),
-    );
+    return IdPill(label: label, background: bg, foreground: fg, icon: icon);
   }
 }

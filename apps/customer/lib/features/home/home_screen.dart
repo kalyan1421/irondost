@@ -15,6 +15,7 @@ import '../../core/order_text.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/screen_backdrop.dart';
@@ -311,7 +312,7 @@ class _ActiveOrder extends ConsumerWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: pickupLate ? c.surface : context.foamTile,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(IdRadius.tile),
                   ),
                   child: Icon(
                     pickupLate ? LucideIcons.calendarClock : LucideIcons.truck,
@@ -361,15 +362,10 @@ class _ActiveOrder extends ConsumerWidget {
                         ),
                   excludeSemantics: true,
                   button: true,
-                  child: TextButton(
-                    onPressed: () =>
-                        context.push(Routes.order(order.id), extra: order),
-                    child: Text(
-                      pickupLate
+                  child: IdButton.text(label: pickupLate
                           ? context.l10n.homeScreenPickNewTime
-                          : context.l10n.homeScreenTrack,
-                    ),
-                  ),
+                          : context.l10n.homeScreenTrack, onPressed: () =>
+                        context.push(Routes.order(order.id), extra: order)),
                 ),
               ],
             ),
@@ -442,19 +438,8 @@ class _SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color ?? c.surface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: c.royal.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: idCardDecoration(context, color: color),
       child: Padding(padding: padding, child: child),
     );
   }
@@ -589,7 +574,7 @@ class _PromoBanner extends ConsumerWidget {
         : l.homeScreenPerShirt;
     final c = context.colors;
     final t = context.text;
-    const white = Colors.white;
+    const white = Colors.white; // token-ignore: text on the deep royal banner, the same in both themes
     final banner = Semantics(
       container: true,
       label: shirt == null
@@ -607,15 +592,15 @@ class _PromoBanner extends ConsumerWidget {
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
+          borderRadius: BorderRadius.circular(IdRadius.banner),
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF1B49C2), Color(0xFF15358F)],
+            colors: [c.royalDeep, c.royalDeeper],
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF15358F).withValues(alpha: 0.28),
+              color: c.royalDeeper.withValues(alpha: 0.28),
               blurRadius: 26,
               offset: const Offset(0, 12),
             ),
@@ -625,7 +610,7 @@ class _PromoBanner extends ConsumerWidget {
           padding: const EdgeInsets.all(6),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(IdRadius.full),
               border: Border.all(
                 color: white.withValues(alpha: 0.85),
                 width: 1.5,
@@ -663,7 +648,7 @@ class _PromoBanner extends ConsumerWidget {
                                         '${rupees(shirt.effectivePricePaise)}*',
                                         style: t.display.copyWith(
                                           color: c.sun,
-                                          fontSize: 50,
+                                          fontSize: 50, // token-ignore: the promo's big offer figure
                                           height: 1.05,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -679,7 +664,7 @@ class _PromoBanner extends ConsumerWidget {
                                           style: t.titleLg.copyWith(
                                             color: c.sun,
                                             fontStyle: FontStyle.italic,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
                                       ),
@@ -725,12 +710,12 @@ class _PromoBanner extends ConsumerWidget {
                                   style: t.title.copyWith(
                                     color: white,
                                     fontStyle: FontStyle.italic,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(height: IdSpace.s2),
                                 InkWell(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(IdRadius.sm),
                                   onTap: () =>
                                       copyPromoCode(context, promo.code),
                                   child: ConstrainedBox(
@@ -746,7 +731,7 @@ class _PromoBanner extends ConsumerWidget {
                                           style: t.labelSm.copyWith(
                                             color: white,
                                             fontStyle: FontStyle.italic,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                             height: 1,
                                           ),
                                         ),
@@ -760,10 +745,10 @@ class _PromoBanner extends ConsumerWidget {
                                             decoration: BoxDecoration(
                                               color: c.sun,
                                               borderRadius:
-                                                  BorderRadius.circular(8),
+                                                  BorderRadius.circular(IdRadius.sm),
                                               boxShadow: const [
                                                 BoxShadow(
-                                                  color: Color(0x40000000),
+                                                  color: Color(0x40000000), // token-ignore: code chip shadow on the deep royal banner
                                                   blurRadius: 8,
                                                   offset: Offset(0, 3),
                                                 ),
@@ -774,7 +759,7 @@ class _PromoBanner extends ConsumerWidget {
                                               style: t.title.copyWith(
                                                 color: c.ink,
                                                 fontStyle: FontStyle.italic,
-                                                fontWeight: FontWeight.w800,
+                                                fontWeight: FontWeight.w700,
                                               ),
                                             ),
                                           ),
@@ -1007,7 +992,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(IdRadius.card);
     final text = Padding(
       padding: const EdgeInsets.all(IdSpace.s4),
       child: Column(
@@ -1043,13 +1028,7 @@ class _Tile extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: radius,
-              boxShadow: [
-                BoxShadow(
-                  color: c.royal.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              boxShadow: context.shadows.soft,
             ),
             child: Material(
               color: c.surface,
@@ -1142,7 +1121,7 @@ class _PopularPrices extends ConsumerWidget {
       trailing: Semantics(
         button: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(IdRadius.sm),
           onTap: () => startBooking(context, ref),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: IdSize.touchTarget),
@@ -1245,13 +1224,13 @@ class _DoorstepBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = context.text;
-    final shape = BorderRadius.circular(22);
+    final shape = BorderRadius.circular(IdRadius.banner);
     return Semantics(
       button: true,
       label: context.l10n.homeScreenDoorstepSemantics,
       excludeSemantics: true,
       child: Material(
-        color: const Color(0xFF15358F),
+        color: c.royalDeeper,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: shape,
@@ -1274,14 +1253,14 @@ class _DoorstepBanner extends ConsumerWidget {
                           context.l10n.homeScreenDoorstepLaundry,
                           style: t.titleLg.copyWith(
                             color: c.sun,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: IdSpace.s1),
                         Text(
                           context.l10n.homeScreenPriceShownFirst,
                           style: t.title.copyWith(
-                            color: Colors.white,
+                            color: Colors.white, // token-ignore: on royal-deeper, the same in both themes
                             fontStyle: FontStyle.italic,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1331,7 +1310,7 @@ class _HowItWorksCard extends ConsumerWidget {
       hint: context.l10n.homeScreenOpensExplanation,
       child: Material(
         color: c.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(IdRadius.card),
         clipBehavior: Clip.antiAlias,
         elevation: 0,
         child: InkWell(
@@ -1395,7 +1374,7 @@ class _TagLine extends StatelessWidget {
     final t = context.text;
     final art = _footerArt.replaceAll(
       '#C9D8F2',
-      '#${(Theme.of(context).brightness == Brightness.dark ? c.border : const Color(0xFFC9D8F2)).toARGB32().toRadixString(16).substring(2)}',
+      '#${(context.isDark ? c.border : const Color(0xFFC9D8F2)).toARGB32().toRadixString(16).substring(2)}', // token-ignore: the footer art's own line colour
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 190),
@@ -1418,11 +1397,11 @@ class _TagLine extends StatelessWidget {
                     child: Text(
                       '#FreshAtYourDoor', // l10n-ignore: brand hashtag, hidden from screen readers
                       style: t.headline.copyWith(
-                        fontSize: 34,
+                        fontSize: 34, // token-ignore: the footer's watermark line
                         height: 1.05,
                         color: c.royal.withValues(alpha: 0.35),
                         fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

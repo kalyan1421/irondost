@@ -153,8 +153,14 @@ class FakeAddressRepository implements AddressRepository {
   bool areaFails = false;
   final checked = <Place>[];
 
+  /// Thrown by [list] while set.
+  ApiFailure? listFailure;
+
   @override
-  Future<List<AddressDto>> list() async => [...addresses];
+  Future<List<AddressDto>> list() async {
+    if (listFailure != null) throw listFailure!;
+    return [...addresses];
+  }
 
   @override
   Future<AddressDto> create(CreateAddressDto dto) async {

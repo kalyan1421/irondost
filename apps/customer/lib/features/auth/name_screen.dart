@@ -108,7 +108,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                     const SizedBox(width: IdSpace.s3),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(2), // token-ignore: the 4 dp progress bar's ends
                         child: LinearProgressIndicator(
                           value: 0.5,
                           minHeight: 4,

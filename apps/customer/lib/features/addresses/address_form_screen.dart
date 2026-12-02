@@ -522,7 +522,7 @@ class _Summary extends StatelessWidget {
             Text(draft.subtitle, style: t.body.copyWith(color: c.textMuted)),
         ],
       ),
-      action: TextButton(onPressed: onChange, child: Text(context.l10n.addressFormChange)),
+      action: IdButton.text(label: context.l10n.addressFormChange, onPressed: onChange),
     );
   }
 }

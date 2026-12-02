@@ -10,6 +10,7 @@ import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../design/widgets/id_pill.dart';
 import '../../design/widgets/numbered_steps.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
@@ -311,28 +312,6 @@ class _PaymentChip extends StatelessWidget {
             context.l10n.orderConfirmedPayAtDelivery(rupees(order.totalPaise)),
           )
         : (c.warningSoft, c.warning, null, context.l10n.orderConfirmedPaymentPending);
-    return Container(
-      constraints: const BoxConstraints(minHeight: 28),
-      padding: const EdgeInsets.symmetric(
-        horizontal: IdSpace.s2,
-        vertical: IdSpace.s1,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(IdRadius.full),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: IdSize.iconSm, color: fg),
-            const SizedBox(width: IdSpace.s1),
-          ],
-          Flexible(
-            child: Text(text, style: context.text.labelSm.copyWith(color: fg)),
-          ),
-        ],
-      ),
-    );
+    return IdPill(label: text, background: bg, foreground: fg, icon: icon);
   }
 }
