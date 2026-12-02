@@ -1129,10 +1129,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkoutScreenQuoteFailed =>
-      'Couldn\'t work out the total. Check your connection.';
-
-  @override
   String get checkoutScreenPayOnline => 'Pay online';
 
   @override
@@ -3231,6 +3227,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelOrderKeep => 'Keep order';
+
+  @override
+  String get cancelOrderRescheduleInstead => 'Change the time instead';
 
   @override
   String payDueCashOk(String amount) {

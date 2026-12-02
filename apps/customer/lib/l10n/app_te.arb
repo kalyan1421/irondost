@@ -322,7 +322,6 @@
   "checkoutScreenNoteHelp": "మీ ఆర్డర్‌తో పాటు IronDost దీన్ని చూస్తుంది.",
   "checkoutScreenAddToNote": "నోట్‌లో \"{phrase}\" జోడించండి",
   "checkoutScreenNotServed": "మేము ఇంకా {area}లో సర్వీస్ ఇవ్వడం లేదు. బుక్ చేయడానికి వేరే అడ్రస్ ఎంచుకోండి.",
-  "checkoutScreenQuoteFailed": "మొత్తం లెక్కించలేకపోయాం. ఇంటర్నెట్ చెక్ చేయండి.",
   "checkoutScreenPayOnline": "ఆన్‌లైన్‌లో చెల్లించండి",
   "checkoutScreenCashOnDelivery": "డెలివరీ అప్పుడు క్యాష్",
   "checkoutScreenPay": "చెల్లించండి",
@@ -866,6 +865,10 @@
   "cancelOrderNothingCharged": "మీ దగ్గర ఏమీ వసూలు చేయలేదు, కాబట్టి రీఫండ్ అవసరం లేదు.",
   "cancelOrderConfirm": "ఆర్డర్ రద్దు చేయండి",
   "cancelOrderKeep": "ఆర్డర్ ఉంచండి",
+  "cancelOrderRescheduleInstead": "బదులుగా సమయం మార్చండి",
+  "@cancelOrderRescheduleInstead": {
+    "description": "TODO te review"
+  },
   "payDueCashOk": "సరే. మీ బట్టలు డెలివరీ అయినప్పుడు {amount} క్యాష్‌లో చెల్లించండి.",
   "payDueErrorOffline": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "payDueErrorCash": "క్యాష్ ఆన్ డెలివరీకి మార్చలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి.",

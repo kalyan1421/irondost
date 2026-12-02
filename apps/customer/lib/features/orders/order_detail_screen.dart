@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +24,7 @@ import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
+import '../schedule/schedule.dart';
 import '../support/support.dart';
 import 'cancel_order.dart';
 import 'care_note_view.dart';
@@ -461,8 +464,13 @@ String dueCaption(OrderDto o) {
 Future<void> cancelOrder(BuildContext context, OrderDto order) async {
   final messenger = ScaffoldMessenger.of(context);
   final cancelled = context.l10n.orderDetailCancelledSnack(order.orderNumber);
-  final done = await showCancelSheet(context, order);
-  if (done) {
+  final router = GoRouter.of(context);
+  final result = await showCancelSheet(context, order);
+  if (result == CancelSheetResult.reschedule) {
+    unawaited(router.push(Routes.reschedule(order.id), extra: order));
+    return;
+  }
+  if (result == CancelSheetResult.cancelled) {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -472,11 +480,15 @@ Future<void> cancelOrder(BuildContext context, OrderDto order) async {
 }
 
 /// Puts the order's items in the basket and opens it. Asks first if the basket already holds something.
+///
+/// With [toCheckout] (Repeat last order on Home) the earliest open pickup is chosen too and the customer lands on checkout,
+/// ready to place it (nothing is placed for them). If no window can be found the basket opens as usual.
 Future<void> bookAgain(
   BuildContext context,
   WidgetRef ref,
-  OrderDto order,
-) async {
+  OrderDto order, {
+  bool toCheckout = false,
+}) async {
   final lines = <String, int>{
     for (final i in order.items)
       if (i.catalogItemId != null) i.catalogItemId!: i.quantity.toInt(),
@@ -499,7 +511,25 @@ Future<void> bookAgain(
     if (replace != true || !context.mounted) return;
   }
   ref.read(basketProvider.notifier).replaceWith(lines);
-  if (context.mounted) context.go(Routes.basket);
+  final pickup = toCheckout ? await _earliestPickup(ref) : null;
+  if (!context.mounted) return;
+  final router = GoRouter.of(context);
+  router.go(Routes.basket);
+  if (pickup == null) return;
+  ref.read(scheduleChoiceProvider.notifier).preselect(pickup);
+  // The time picker sits under checkout, so Back (or "pick another time") lands on it with the window chosen.
+  unawaited(router.push(Routes.schedule));
+  unawaited(router.push(Routes.checkout));
+}
+
+/// The first pickup window still open, or null when there is none or the windows could not be loaded.
+Future<SlotOptionDto?> _earliestPickup(WidgetRef ref) async {
+  try {
+    final slots = await ref.read(scheduleRepositoryProvider).pickupSlots();
+    return slots.where((s) => s.available).firstOrNull;
+  } catch (_) {
+    return null;
+  }
 }
 
 /// "Need help with this order?": call or email support, with the order number to quote.

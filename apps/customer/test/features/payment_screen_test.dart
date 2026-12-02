@@ -196,6 +196,62 @@ void main() {
     expect(find.text('CONFIRMED PAGE'), findsOneWidget);
   });
 
+  Future<(GoRouter, FakeOrderRepository)> pumpUnconfirmed(WidgetTester tester, OrderDto order) async {
+    tester.view
+      ..physicalSize = const Size(390 * 3, 844 * 3)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final orders = FakeOrderRepository()..orders[order.id] = order;
+    final payments = FakePaymentRepository(orders)..verifyFailure = const ApiFailure(ApiFailureKind.offline);
+    final router = testRouter(
+      {
+        Routes.orderPay: () => const _Pay(),
+        Routes.orderConfirmed: () => const Text('CONFIRMED PAGE'),
+        Routes.orders: () => const Text('ORDERS PAGE'),
+        Routes.home: () => const Text('HOME PAGE'),
+      },
+      initial: Routes.pay(order.id),
+      initialExtra: order,
+    );
+    await tester.pumpWidget(
+      themedRouter(router, overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        sessionProvider.overrideWith(SignedInSession.new),
+        orderRepositoryProvider.overrideWithValue(orders),
+        paymentRepositoryProvider.overrideWithValue(payments),
+        razorpayCheckoutProvider.overrideWithValue(FakeRazorpayCheckout([paid])),
+        paymentPollingProvider.overrideWithValue(instantPolling),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    return (router, orders);
+  }
+
+  testWidgets('unconfirmed with nothing paid offers cash instead, and it confirms the order', (tester) async {
+    final (_, orders) = await pumpUnconfirmed(tester, testOrder(method: PaymentMethod.online));
+    expect(find.text("We're still confirming"), findsOneWidget);
+
+    await tester.tap(find.text('Pay cash at delivery instead'));
+    await tester.pumpAndSettle();
+    expect(orders.switchedToCash, ['o-1']);
+    expect(find.text('CONFIRMED PAGE'), findsOneWidget);
+  });
+
+  testWidgets('unconfirmed with money already on the order does not offer cash', (tester) async {
+    await pumpUnconfirmed(tester, testOrder(method: PaymentMethod.online, paidPaise: 10000));
+    expect(find.text("We're still confirming"), findsOneWidget);
+    expect(find.text('Pay cash at delivery instead'), findsNothing);
+    expect(find.text('Go to my orders'), findsOneWidget);
+  });
+
+  testWidgets('Back is allowed once it is unconfirmed', (tester) async {
+    final (router, _) = await pumpUnconfirmed(tester, testOrder(method: PaymentMethod.online));
+    final handled = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(handled, isTrue);
+    expect(router.state.matchedLocation, Routes.home);
+  });
+
   testWidgets('a cancelled order has nothing to pay', (tester) async {
     tester.view
       ..physicalSize = const Size(390 * 3, 844 * 3)

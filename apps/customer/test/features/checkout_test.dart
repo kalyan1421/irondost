@@ -100,6 +100,15 @@ void main() {
     expect(orders.placed[0].$2, orders.placed[1].$2);
   });
 
+  test('an error that is not an ApiFailure ends placing with a problem instead of spinning for good', () async {
+    await setUp();
+    orders.failures.add(const FormatException('Unexpected end of input'));
+
+    expect(await checkout().place(schedule: schedule, address: address), isNull);
+    expect(container.read(checkoutProvider).placing, isFalse);
+    expect(container.read(checkoutProvider).problem, CheckoutProblem.failed);
+  });
+
   test('changing anything about the request gets a new key', () async {
     await setUp();
     orders.failures.add(const ApiFailure(ApiFailureKind.server));

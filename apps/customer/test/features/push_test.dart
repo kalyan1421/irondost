@@ -68,20 +68,23 @@ class _FakeRegistrar implements DeviceRegistrar {
 }
 
 void main() {
-  const onTheWay = PushMessage(title: 'Partner on the way', body: 'Ravi is coming.', data: {'type': 'order_status', 'orderId': 'o-1', 'status': 'PICKUP_ASSIGNED'});
+  const onTheWay = PushMessage(title: 'Partner on the way', body: 'Ravi is coming.', data: {'type': 'order_status', 'orderId': '6f1c2a40-0000-4000-8000-000000000001', 'status': 'PICKUP_ASSIGNED'});
 
   test('a notification opens its order, the offers, or else the inbox', () {
-    expect(routeForPush(onTheWay), Routes.order('o-1'));
+    expect(routeForPush(onTheWay), Routes.order('6f1c2a40-0000-4000-8000-000000000001'));
     expect(routeForPush(const PushMessage(data: {'type': 'promo'})), Routes.offers);
     expect(routeForPush(const PushMessage(data: {'type': 'order_offer_x'})), Routes.offers);
     expect(routeForPush(const PushMessage()), Routes.notifications);
     expect(routeForPush(const PushMessage(data: {'orderId': ''})), Routes.notifications);
+    // Ids that do not look like the API's are ignored rather than put into a path.
+    expect(routeForPush(const PushMessage(data: {'orderId': '../account'})), Routes.notifications);
+    expect(routeForPush(const PushMessage(data: {'issueId': 'x?y=1', 'orderId': 'ID001046'})), Routes.order('ID001046'));
   });
 
   test('a campaign opens its link: a screen in the app, or a web page', () {
     PushMessage campaign(String link) => PushMessage(data: {'type': 'campaign', 'campaignId': 'c1', 'link': link, 'imageUrl': 'https://cdn.example/diwali.webp'});
     expect(routeForPush(campaign('/offers')), Routes.offers);
-    expect(routeForPush(campaign('/orders/o-9')), Routes.order('o-9'));
+    expect(routeForPush(campaign('/orders/6f1c2a40-0000-4000-8000-000000000009')), Routes.order('6f1c2a40-0000-4000-8000-000000000009'));
     expect(routeForPush(campaign('/catalogue')), Routes.book);
     expect(routeForPush(campaign('https://irondost.in/offers')), Routes.offers);
     expect(routeForPush(campaign('https://instagram.com/irondost')), 'https://instagram.com/irondost');
@@ -112,7 +115,7 @@ void main() {
       c
         ..listen(pushHandlerProvider, (_, _) {})
         ..listen(notificationsProvider, (_, _) {})
-        ..listen(orderProvider('o-1'), (_, _) {});
+        ..listen(orderProvider('6f1c2a40-0000-4000-8000-000000000001'), (_, _) {});
       await c.read(notificationsProvider.future);
       await Future<void>.delayed(Duration.zero);
       return c;
@@ -135,7 +138,7 @@ void main() {
       final c = await open();
       push.tap(onTheWay);
       await Future<void>.delayed(Duration.zero);
-      expect(c.read(pushTapProvider), Routes.order('o-1'));
+      expect(c.read(pushTapProvider), Routes.order('6f1c2a40-0000-4000-8000-000000000001'));
       c.read(pushTapProvider.notifier).done();
       expect(c.read(pushTapProvider), isNull);
     });
@@ -162,7 +165,7 @@ void main() {
       c.listen(pushHandlerProvider, (_, _) {});
       expect(await c.read(launchPushProvider.future), onTheWay);
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(c.read(pushTapProvider), Routes.order('o-1'));
+      expect(c.read(pushTapProvider), Routes.order('6f1c2a40-0000-4000-8000-000000000001'));
       expect(push.launchedByCalls, 1);
     });
   });

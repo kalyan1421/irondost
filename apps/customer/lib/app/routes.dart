@@ -1,7 +1,17 @@
 abstract final class Routes {
+  /// One path segment: an id from a push or a link can never add segments or a query.
+  static String _seg(String id) => Uri.encodeComponent(id);
+
+  static final _uuid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+  static final _orderNumber = RegExp(r'^[A-Za-z]{1,8}[0-9]{3,12}$');
+
+  /// Whether an id that came from outside the app (a push, a link) looks like one the API hands out: a UUID or an
+  /// order number such as `ID001046`. Anything else is ignored rather than put into a path.
+  static bool isEntityId(String? id) => id != null && (_uuid.hasMatch(id) || _orderNumber.hasMatch(id));
+
   static const issues = '/reports';
   static const issueDetail = '/reports/:issueId';
-  static String issue(String id) => '/reports/$id';
+  static String issue(String id) => '/reports/${_seg(id)}';
   static const reportProblem = '/order/:id/report';
 
   /// Reporting a problem with an order. [category] (an `IssueCategory` JSON value such as `QUALITY`) and [text] fill
@@ -11,7 +21,7 @@ abstract final class Routes {
       if (category != null && category.isNotEmpty) 'category': category,
       if (text != null && text.isNotEmpty) 'text': text,
     };
-    return Uri(path: '/order/$id/report', queryParameters: query.isEmpty ? null : query).toString();
+    return Uri(path: '/order/${_seg(id)}/report', queryParameters: query.isEmpty ? null : query).toString();
   }
   static const launch = '/launch';
   static const unavailable = '/unavailable';
@@ -44,7 +54,7 @@ abstract final class Routes {
 
   /// An order just placed (and paid, if online): the confirmation.
   static const orderConfirmed = '/order/:id/confirmed';
-  static String confirmed(String orderId) => '/order/$orderId/confirmed';
+  static String confirmed(String orderId) => '/order/${_seg(orderId)}/confirmed';
 
   /// Paying an order online (just placed, or one with an amount still due).
   static const orderPay = '/order/:id/pay';
@@ -53,24 +63,24 @@ abstract final class Routes {
       if (due) 'due=1',
       if (resume) 'resume=1',
     ];
-    return '/order/$orderId/pay${query.isEmpty ? '' : '?${query.join('&')}'}';
+    return '/order/${_seg(orderId)}/pay${query.isEmpty ? '' : '?${query.join('&')}'}';
   }
 
   /// The receipt after paying what was due on an existing order.
   static const orderPaid = '/order/:id/paid';
-  static String paid(String orderId) => '/order/$orderId/paid';
+  static String paid(String orderId) => '/order/${_seg(orderId)}/paid';
 
   /// One order: status, timeline, bill. `extra` may carry the order as the list had it.
   static const orderDetail = '/order/:id';
-  static String order(String orderId) => '/order/$orderId';
+  static String order(String orderId) => '/order/${_seg(orderId)}';
 
   /// Changing an order's pickup (and delivery) time before pickup. `extra` may carry the order.
   static const orderReschedule = '/order/:id/reschedule';
-  static String reschedule(String orderId) => '/order/$orderId/reschedule';
+  static String reschedule(String orderId) => '/order/${_seg(orderId)}/reschedule';
 
   /// An order's items and bill.
   static const orderBill = '/order/:id/bill';
-  static String bill(String orderId) => '/order/$orderId/bill';
+  static String bill(String orderId) => '/order/${_seg(orderId)}/bill';
 
   /// The reason to allow notifications, offered once after the first booking.
   static const notificationPermission = '/notifications/allow';

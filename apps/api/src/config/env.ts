@@ -28,8 +28,18 @@ export const envSchema = z
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-    /** Connections each pool may open (Prisma and pg-boss have one each). Keep 2 x this under the pooler's limit, e.g. Supabase free tier allows 15. */
-    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
+    /**
+     * Connections Prisma (requests) may open. Prisma plus JOBS_POOL_MAX must stay under the pooler's limit: Supabase's free
+     * session pooler allows 15 per project. The 2 Dec 2026 load test ran out of connections at 10 + 10.
+     */
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(8),
+    /** Connections pg-boss (background jobs) may open. Jobs poll once a minute, so a small pool is plenty. */
+    JOBS_POOL_MAX: z.coerce.number().int().min(1).max(10).default(2),
+    /**
+     * How long a transaction waits for a free connection before failing. Prisma's default of 2 s turned bursts into
+     * "Unable to start a transaction in the given time" errors in the load test; queueing a little longer is better.
+     */
+    DATABASE_TX_MAX_WAIT_MS: z.coerce.number().int().min(500).max(30_000).default(10_000),
 
     APP_NAME: z.string().min(1).default('Laundry'),
     ORDER_NUMBER_PREFIX: z
