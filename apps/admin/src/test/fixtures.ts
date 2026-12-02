@@ -137,6 +137,10 @@ export function makeSettings(overrides: Partial<BusinessSettings> = {}): Busines
     expressMinFeePaise: 3000,
     dispatchMode: "OFFERS",
     singlePartnerId: null,
+    orderEmailEnabled: false,
+    orderEmailRecipients: [],
+    orderEmailSubject: "New order {orderNumber} · {total}",
+    orderEmailConfigured: true,
     updatedAt: "2026-11-30T10:00:00.000Z",
     ...overrides,
   };
