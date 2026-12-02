@@ -28,8 +28,18 @@ export const envSchema = z
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-    /** Connections each pool may open (Prisma and pg-boss have one each). Keep 2 x this under the pooler's limit, e.g. Supabase free tier allows 15. */
-    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
+    /**
+     * Connections Prisma (requests) may open. Prisma plus JOBS_POOL_MAX must stay under the pooler's limit: Supabase's free
+     * session pooler allows 15 per project. The 2 Dec 2026 load test ran out of connections at 10 + 10.
+     */
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(8),
+    /** Connections pg-boss (background jobs) may open. Jobs poll once a minute, so a small pool is plenty. */
+    JOBS_POOL_MAX: z.coerce.number().int().min(1).max(10).default(2),
+    /**
+     * How long a transaction waits for a free connection before failing. Prisma's default of 2 s turned bursts into
+     * "Unable to start a transaction in the given time" errors in the load test; queueing a little longer is better.
+     */
+    DATABASE_TX_MAX_WAIT_MS: z.coerce.number().int().min(500).max(30_000).default(10_000),
 
     APP_NAME: z.string().min(1).default('Laundry'),
     ORDER_NUMBER_PREFIX: z
@@ -55,6 +65,16 @@ export const envSchema = z
     SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
     /** A public bucket that holds the uploaded images. */
     SUPABASE_STORAGE_BUCKET: z.string().default(''),
+    /**
+     * A private bucket for photos of customers' clothes and problems (care-note, problem-report and pickup photos). When
+     * set, those photos are stored there and the apps get short-lived signed links (GET /v1/photos/...) instead of public
+     * URLs. Unset: they go to the public bucket, as before. See docs/privacy-photos.md.
+     */
+    SUPABASE_PRIVATE_BUCKET: z.string().default(''),
+    /**
+     * This API's public address (no /v1), used in signed photo links. Defaults to RENDER_EXTERNAL_URL, which Render sets.
+     */
+    API_PUBLIC_URL: z.string().default(''),
 
     /**
      * Minutes between keep-alive beats: one write to the database plus one request to this service's own public
@@ -66,6 +86,19 @@ export const envSchema = z
     KEEP_ALIVE_URLS: csv,
     /** Set by Render itself: this service's public address. */
     RENDER_EXTERNAL_URL: z.string().default(''),
+
+    /**
+     * Resend (https://resend.com) API key for the new-order email to the team. Empty: no order emails are sent. The
+     * sender's domain must be verified in Resend first.
+     */
+    RESEND_API_KEY: z.string().trim().default(''),
+    /** Sender of the new-order email, e.g. `IronDost Orders <orders@your-domain>`, on a domain verified in Resend. Empty: no order emails. */
+    ORDER_EMAIL_FROM: z.string().trim().default(''),
+    /** The admin console's address, e.g. https://admin.example.com. When set, the order email links to the order there. */
+    ADMIN_APP_URL: z
+      .union([z.literal(''), z.url({ protocol: /^https?$/ })])
+      .default('')
+      .transform((u) => u.replace(/\/+$/, '')),
 
     /** Turn off the pg-boss worker (e.g. for one-off scripts). */
     JOBS_ENABLED: z
@@ -135,5 +168,20 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
     const issues = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
+  const bypass = devBypassProblem(source, result.data);
+  if (bypass) throw new Error(`Invalid environment configuration:\n  - AUTH_DEV_BYPASS: ${bypass}`);
   return result.data;
+}
+
+/**
+ * AUTH_DEV_BYPASS lets anyone sign in as any phone number. It is only allowed where NODE_ENV is explicitly development or
+ * test: not when NODE_ENV is missing (it would default to development), and never on Render (which sets RENDER=true).
+ */
+function devBypassProblem(source: NodeJS.ProcessEnv, env: Env): string | null {
+  if (!env.AUTH_DEV_BYPASS) return null;
+  if (source.NODE_ENV !== 'development' && source.NODE_ENV !== 'test') {
+    return 'only allowed when NODE_ENV is set to development or test';
+  }
+  if (source.RENDER === 'true') return 'never allowed on a hosted service';
+  return null;
 }

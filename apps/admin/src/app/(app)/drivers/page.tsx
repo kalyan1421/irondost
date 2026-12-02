@@ -16,6 +16,7 @@ import { dateTime, istToday, phone, relativeTime, telHref } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { PartnerAppLink, TodayCell } from "./_components/partner-app-link";
+import { PartnerCards } from "./_components/partner-cards";
 import { PartnerDialog } from "./_components/partner-dialog";
 
 type Filter = "all" | "online" | "inactive";
@@ -126,97 +127,107 @@ function DriversList() {
             }
           />
         ) : (
-          <div className="rounded-lg border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Partner</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Active tasks</TableHead>
-                  <TableHead>Today</TableHead>
-                  <TableHead>Location updated</TableHead>
-                  <TableHead>Vehicle</TableHead>
-                  <TableHead>Account</TableHead>
-                  <TableHead>Last login</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((d) => {
-                  const problem = locationProblem(d, maxAge, now);
-                  const atLimit = maxLegs !== null && d.isActive && d.activeLegs >= maxLegs;
-                  return (
-                    <TableRow key={d.id} className={cn(!d.isActive && "text-muted-foreground")}>
-                      <TableCell>
-                        <div className="font-medium">{d.name ?? "Unnamed partner"}</div>
-                        <a
-                          href={telHref(d.phone)}
-                          className="tabular text-xs text-muted-foreground hover:text-foreground hover:underline"
-                        >
-                          {phone(d.phone)}
-                        </a>
-                      </TableCell>
-                      <TableCell>
-                        <ActiveDot active={d.isActive && d.isOnline} on="Online" off="Offline" />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className={cn("tabular", d.activeLegs === 0 && "text-muted-foreground")}>{d.activeLegs}</div>
-                        {atLimit ? <div className="text-xs text-muted-foreground">At limit, no new offers</div> : null}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <TodayCell driverId={d.id} date={today} />
-                        <Link href={`/orders?tab=all&driver=${d.id}`} className="text-xs text-primary hover:underline">
-                          Orders
-                        </Link>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {d.locationUpdatedAt ? (
-                          <span title={dateTime(d.locationUpdatedAt)}>{relativeTime(d.locationUpdatedAt)}</span>
-                        ) : (
-                          <span className="text-muted-foreground">Never</span>
-                        )}
-                        {problem ? (
-                          <div className="mt-0.5 flex items-center gap-1 text-xs">
-                            <AlertTriangle className="size-3 shrink-0 text-warning" aria-hidden />
-                            <span>{problem}, not offered orders</span>
-                          </div>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="font-mono text-sm">
-                        {d.vehicleNumber || <span className="font-sans text-muted-foreground">—</span>}
-                      </TableCell>
-                      <TableCell>
-                        {d.isActive ? (
-                          <span className="text-sm text-muted-foreground">Active</span>
-                        ) : (
-                          <Badge variant="outline">Inactive</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {d.lastLoginAt ? (
-                          <span title={dateTime(d.lastLoginAt)}>{relativeTime(d.lastLoginAt)}</span>
-                        ) : (
-                          <span className="text-muted-foreground">Never</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          aria-label={`Edit ${d.name ?? "partner"}`}
-                          onClick={() => setDialog(d)}
-                        >
-                          <Pencil /> Edit
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+          <>
+            {/* Phones get stacked cards; the wide table needs a tablet or larger. */}
+            <PartnerCards
+              drivers={rows}
+              problemOf={(d) => locationProblem(d, maxAge, now)}
+              maxLegs={maxLegs}
+              onOpen={setDialog}
+              className="md:hidden"
+            />
+            <div className="hidden rounded-lg border bg-card md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Partner</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Active tasks</TableHead>
+                    <TableHead>Today</TableHead>
+                    <TableHead>Location updated</TableHead>
+                    <TableHead>Vehicle</TableHead>
+                    <TableHead>Account</TableHead>
+                    <TableHead>Last login</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((d) => {
+                    const problem = locationProblem(d, maxAge, now);
+                    const atLimit = maxLegs !== null && d.isActive && d.activeLegs >= maxLegs;
+                    return (
+                      <TableRow key={d.id} className={cn(!d.isActive && "text-muted-foreground")}>
+                        <TableCell>
+                          <div className="font-medium">{d.name ?? "Unnamed partner"}</div>
+                          <a
+                            href={telHref(d.phone)}
+                            className="tabular text-xs text-muted-foreground hover:text-foreground hover:underline"
+                          >
+                            {phone(d.phone)}
+                          </a>
+                        </TableCell>
+                        <TableCell>
+                          <ActiveDot active={d.isActive && d.isOnline} on="Online" off="Offline" />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className={cn("tabular", d.activeLegs === 0 && "text-muted-foreground")}>{d.activeLegs}</div>
+                          {atLimit ? <div className="text-xs text-muted-foreground">At limit, no new offers</div> : null}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <TodayCell driverId={d.id} date={today} />
+                          <Link href={`/orders?tab=all&driver=${d.id}`} className="text-xs text-primary hover:underline">
+                            Orders
+                          </Link>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {d.locationUpdatedAt ? (
+                            <span title={dateTime(d.locationUpdatedAt)}>{relativeTime(d.locationUpdatedAt)}</span>
+                          ) : (
+                            <span className="text-muted-foreground">Never</span>
+                          )}
+                          {problem ? (
+                            <div className="mt-0.5 flex items-center gap-1 text-xs">
+                              <AlertTriangle className="size-3 shrink-0 text-warning" aria-hidden />
+                              <span>{problem}, not offered orders</span>
+                            </div>
+                          ) : null}
+                        </TableCell>
+                        <TableCell className="font-mono text-sm">
+                          {d.vehicleNumber || <span className="font-sans text-muted-foreground">—</span>}
+                        </TableCell>
+                        <TableCell>
+                          {d.isActive ? (
+                            <span className="text-sm text-muted-foreground">Active</span>
+                          ) : (
+                            <Badge variant="outline">Inactive</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {d.lastLoginAt ? (
+                            <span title={dateTime(d.lastLoginAt)}>{relativeTime(d.lastLoginAt)}</span>
+                          ) : (
+                            <span className="text-muted-foreground">Never</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Edit ${d.name ?? "partner"}`}
+                            onClick={() => setDialog(d)}
+                          >
+                            <Pencil /> Edit
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </PageBody>
       {dialog !== undefined ? (

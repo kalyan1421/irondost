@@ -13,13 +13,18 @@ const APP_ROLES: Record<ClientApp, readonly Role[]> = {
   [ClientApp.ADMIN]: [Role.ADMIN, Role.SUPER_ADMIN],
 };
 
-/** After this many wrong passwords for one account, further attempts are refused for the window below. */
+/** After this many wrong passwords for one email, further attempts are refused for the window below. */
 const MAX_FAILED_LOGINS = 8;
 const LOCK_WINDOW_MS = 15 * 60_000;
+/** Emails tracked at once. Past this, expired entries are dropped first, then the oldest. */
+const MAX_TRACKED_EMAILS = 10_000;
 
 @Injectable()
 export class AuthService {
-  /** Wrong-password counts per admin email. Only real accounts get an entry, so strangers cannot grow it. */
+  /**
+   * Wrong-password counts per email, whether or not an account has it: locking only real accounts would tell a stranger
+   * which emails are admins. The map is capped (MAX_TRACKED_EMAILS) so a flood of made-up emails cannot grow it.
+   */
   private readonly failedLogins = new Map<string, { count: number; since: number }>();
   /** Checked when the email is unknown, so a miss takes as long as a wrong password. */
   private decoyHash: Promise<string> | undefined;
@@ -114,13 +119,13 @@ export class AuthService {
       },
     });
 
-    if (user && this.isLocked(email)) {
+    if (this.isLocked(email)) {
       throw new AppError(HttpStatus.TOO_MANY_REQUESTS, 'TOO_MANY_ATTEMPTS', 'Too many wrong passwords. Try again in a few minutes.');
     }
 
     const valid = await verifyPassword(password, user?.passwordHash ?? (await this.decoy()));
     if (!user || !valid) {
-      if (user) this.recordFailure(email);
+      this.recordFailure(email);
       throw new AppError(HttpStatus.UNAUTHORIZED, 'INVALID_CREDENTIALS', 'The email or password is not right.');
     }
     if (!user.isActive) throw AppError.forbidden('ACCOUNT_DISABLED', 'This admin account has been disabled.');
@@ -154,9 +159,21 @@ export class AuthService {
   private recordFailure(email: string): void {
     const entry = this.failedLogins.get(email);
     if (!entry || Date.now() - entry.since > LOCK_WINDOW_MS) {
+      this.failedLogins.delete(email);
+      if (this.failedLogins.size >= MAX_TRACKED_EMAILS) this.prune();
       this.failedLogins.set(email, { count: 1, since: Date.now() });
     } else {
       entry.count += 1;
+    }
+  }
+
+  private prune(): void {
+    const now = Date.now();
+    for (const [email, entry] of this.failedLogins) if (now - entry.since > LOCK_WINDOW_MS) this.failedLogins.delete(email);
+    // Oldest first (Maps keep insertion order).
+    for (const email of this.failedLogins.keys()) {
+      if (this.failedLogins.size < MAX_TRACKED_EMAILS) break;
+      this.failedLogins.delete(email);
     }
   }
 }

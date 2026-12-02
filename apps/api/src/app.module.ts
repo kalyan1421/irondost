@@ -23,6 +23,7 @@ import { JobsModule } from './jobs/jobs.module.js';
 import { LedgerModule } from './ledger/ledger.module.js';
 import { KeepAliveModule } from './keep-alive/keep-alive.service.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { OrderEmailsModule } from './order-emails/order-emails.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -74,6 +75,7 @@ import { UsersModule } from './users/users.module.js';
     LedgerModule,
     DriversModule,
     NotificationsModule,
+    OrderEmailsModule,
     CampaignsModule,
     ReferralsModule,
     RatingsModule,

@@ -1,9 +1,11 @@
 import '../../core/quantities.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/money.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
 import '../referral/referral.dart';
@@ -167,4 +169,21 @@ String? referralNote(QuoteDto q, String? referralCode, {QuoteDtoReferralError? r
   if (q.referralApplied) return null;
   if (referralErrorText(q.referralError) case final error?) return error;
   return appStrings.quoteBillReferralNote;
+}
+
+/// The total could not be worked out (no connection, say), with Try again. Shown on the basket and at checkout.
+class QuoteFailureCard extends StatelessWidget {
+  const QuoteFailureCard({super.key, required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => IdCard(
+        child: IdNotice(
+          icon: LucideIcons.circleAlert,
+          iconColor: context.colors.danger,
+          text: context.l10n.basketScreenQuoteFailed,
+          actionLabel: context.l10n.commonTryAgain,
+          onAction: onRetry,
+        ),
+      );
 }

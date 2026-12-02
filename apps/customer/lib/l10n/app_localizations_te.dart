@@ -1137,10 +1137,6 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get checkoutScreenQuoteFailed =>
-      'మొత్తం లెక్కించలేకపోయాం. ఇంటర్నెట్ చెక్ చేయండి.';
-
-  @override
   String get checkoutScreenPayOnline => 'ఆన్‌లైన్‌లో చెల్లించండి';
 
   @override
@@ -3244,6 +3240,9 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get cancelOrderKeep => 'ఆర్డర్ ఉంచండి';
+
+  @override
+  String get cancelOrderRescheduleInstead => 'బదులుగా సమయం మార్చండి';
 
   @override
   String payDueCashOk(String amount) {

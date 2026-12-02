@@ -88,10 +88,19 @@ export class DriversService {
     return order;
   }
 
+  /**
+   * The partner has the clothes. Needs at least one photo of them taken at the door (staff marking it in admin do not);
+   * the check runs inside the status change, after the transition, partner and price-request checks.
+   */
   markPickedUp(driver: User, orderId: string, note?: string): Promise<OrderWithRelations> {
     return this.orders.transition(orderId, OrderStatus.PICKED_UP, actorFor(driver, 'DRIVER'), {
       expectDriverId: driver.id,
       note,
+      inTx: async (tx) => {
+        if ((await tx.orderIntakePhoto.count({ where: { orderId } })) === 0) {
+          throw AppError.conflict('PICKUP_PHOTOS_REQUIRED', 'Add at least one photo of the clothes before marking picked up');
+        }
+      },
     });
   }
 

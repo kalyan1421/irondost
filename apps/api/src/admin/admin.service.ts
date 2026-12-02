@@ -153,23 +153,34 @@ export class AdminService implements OnModuleInit {
     });
   }
 
-  async updateCustomer(id: string, dto: UpdateCustomerDto): Promise<User> {
+  /**
+   * Edits a customer. Changing their number changes how they sign in (and who can), so only a super admin may do it;
+   * `phoneChanged` tells the caller to record it in the audit log.
+   */
+  async updateCustomer(
+    actor: Pick<User, 'role'>,
+    id: string,
+    dto: UpdateCustomerDto,
+  ): Promise<{ user: User; phoneChanged: { from: string | null; to: string } | null }> {
     const current = await this.customer(id);
     const phone = dto.phone ? this.phoneOrThrow(dto.phone) : undefined;
-    return this.prisma.user.update({
+    const newPhone = phone && phone !== customerPhone(current) ? phone : null;
+    if (newPhone && actor.role !== Role.SUPER_ADMIN) {
+      throw AppError.forbidden('SUPER_ADMIN_ONLY', "Only a super admin can change a customer's sign-in number");
+    }
+    const user = await this.prisma.user.update({
       where: { id },
       data: {
         // Changing the number unlinks the old Firebase login. A Google customer with no number yet keeps theirs:
         // their login is the Google account, not a phone.
-        ...(phone && phone !== customerPhone(current)
-          ? { phone, ...(current.phone ? { firebaseUid: null } : {}) }
-          : {}),
+        ...(newPhone ? { phone: newPhone, ...(current.phone ? { firebaseUid: null } : {}) } : {}),
         name: dto.name?.trim(),
         email: dto.email === null ? null : dto.email?.trim().toLowerCase(),
         isActive: dto.isActive,
         isTest: dto.isTest,
       },
     });
+    return { user, phoneChanged: newPhone ? { from: customerPhone(current), to: newPhone } : null };
   }
 
   // ───────────── Staff ─────────────

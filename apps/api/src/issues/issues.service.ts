@@ -10,7 +10,7 @@ import { Prisma, type User } from '../generated/prisma/client.js';
 import { JobScheduler } from '../jobs/job-scheduler.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { FileStorage } from '../uploads/file-storage.js';
+import { photoKeyFromUrl, photoUrl, publicFileUrl } from '../uploads/photo-links.js';
 import type { CreateIssueDto, IssueDto, IssuesQuery, UpdateIssueDto } from './issue.dto.js';
 
 const INCLUDE = {
@@ -31,7 +31,6 @@ export class IssuesService implements OnModuleInit {
     private readonly jobs: JobScheduler,
     private readonly events: EventEmitter2,
     private readonly audit: AuditService,
-    private readonly storage: FileStorage,
   ) {}
 
   onModuleInit(): void {
@@ -60,7 +59,11 @@ export class IssuesService implements OnModuleInit {
       category: issue.category,
       status: issue.status,
       description: issue.description,
-      photoUrls: issue.photoUrls,
+      // Stored as plain storage URLs; each viewer gets fresh links (signed when report photos are private).
+      photoUrls: issue.photoUrls.map((url) => {
+        const key = photoKeyFromUrl(url);
+        return key ? photoUrl(key) : url;
+      }),
       firstResponseDueAt: issue.firstResponseDueAt,
       acknowledgedAt: issue.acknowledgedAt,
       resolvedAt: issue.resolvedAt,
@@ -73,18 +76,23 @@ export class IssuesService implements OnModuleInit {
     };
   }
 
-  private async ownPhotos(user: User, urls: string[]): Promise<void> {
-    if (new Set(urls).size !== urls.length) throw AppError.badRequest('INVALID_PHOTO', 'Use each photo once.');
-    const prefix = this.storage.publicUrl(`issues/${user.id}/`);
+  /**
+   * Checks every URL is a report photo this customer uploaded (as the public URL or a signed link) and returns them as
+   * the plain storage URLs that are kept on the report.
+   */
+  private async ownPhotos(user: User, urls: string[]): Promise<string[]> {
+    const prefix = `issues/${user.id}/`;
+    const keys: string[] = [];
     for (const url of urls) {
-      const name = url.startsWith(prefix) ? url.slice(prefix.length) : '';
-      if (
-        !/^[0-9a-f-]{36}\.webp$/.test(name) ||
-        !(await this.prisma.issuePhoto.findFirst({ where: { userId: user.id, key: `issues/${user.id}/${name}` } }))
-      ) {
+      const key = photoKeyFromUrl(url) ?? '';
+      const name = key.startsWith(prefix) ? key.slice(prefix.length) : '';
+      if (!/^[0-9a-f-]{36}\.webp$/.test(name) || !(await this.prisma.issuePhoto.findFirst({ where: { userId: user.id, key } }))) {
         throw AppError.badRequest('INVALID_PHOTO', 'Use only photos uploaded from your own account.');
       }
+      keys.push(key);
     }
+    if (new Set(keys).size !== keys.length) throw AppError.badRequest('INVALID_PHOTO', 'Use each photo once.');
+    return keys.map(publicFileUrl);
   }
 
   private changed(issue: Case, kind: 'created' | 'message' | 'updated' | 'overdue', fromStaff = false): void {
@@ -134,8 +142,7 @@ export class IssuesService implements OnModuleInit {
     }
     const order = await this.prisma.order.findFirst({ where: { id: orderId, customerId: user.id } });
     if (!order) throw AppError.notFound('Order');
-    const urls = body.photoUrls ?? [];
-    await this.ownPhotos(user, urls);
+    const urls = await this.ownPhotos(user, body.photoUrls ?? []);
     const settings = await this.settings.get();
     const due =
       settings.issueFirstResponseHours == null

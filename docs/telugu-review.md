@@ -26,8 +26,8 @@ lists the strings the drafters were least sure of, grouped by area. Everything e
 
 ## Things to look at in the running app
 
-- Telugu glyphs use the phone's system font (the app's Figtree/Outfit fonts have no Telugu). Check headings look
-  right in weight and size next to English numbers.
+- From 2.4, the app bundles Noto Sans Telugu (Regular, Medium, SemiBold) for Telugu glyphs, and bold Telugu shows as
+  SemiBold. Check headings look right in weight and size next to English numbers.
 - Tight spots flagged by the drafters: the Home blue offer panel ("USE CODE", "*T&C apply"), Home tile eyebrows
   (one line), the DOORSTEP LAUNDRY banner, the Orders tabs, the order-card chips, the checkout payment-method cards,
   slot tags (Full / Closed / Too soon), "Mark all read" in Notifications, the bottom tab labels and long footer

@@ -1,3 +1,11 @@
+export const LIVE_SITE_URL = "https://irondost.in";
+
+/** The site's origin without a trailing slash: the configured one, else localhost in `next dev`, else the live domain. */
+export function siteUrl(configured: string | undefined, nodeEnv: string | undefined): string {
+  const url = configured?.trim() || (nodeEnv === "development" ? "http://localhost:3002" : LIVE_SITE_URL);
+  return url.replace(/\/+$/, "");
+}
+
 /** Facts about the business that appear on more than one page. Change them here. */
 export const site = {
   name: "IronDost",
@@ -12,8 +20,23 @@ export const site = {
   /** Social profiles. Used in the homepage JSON-LD sameAs and the footer. */
   instagramUrl: "https://www.instagram.com/iron_dost/",
   youtubeUrl: "https://www.youtube.com/@irondost-m3z",
-  /** Where the site is served. Set NEXT_PUBLIC_SITE_URL in production; it is used for sharing previews and the sitemap. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3002",
+  /** The shop's public address. Used in the homepage JSON-LD. */
+  address: {
+    streetAddress: "1-201, Kala Nagar, New Vivek Nagar Colony, Jillalguda",
+    addressLocality: "Hyderabad",
+    addressRegion: "Telangana",
+    postalCode: "500097",
+    addressCountry: "IN",
+  },
+  /** Approximate map position of the shop in Jillalguda. Replace with the Google Business Profile pin when known. */
+  // Map pin for structured data: add the shop's real coordinates here (from its Google Maps pin). Left out until then,
+  // because a guessed pin is worse than none; the street address is enough for Google.
+  geo: null as { latitude: number; longitude: number } | null,
+  /**
+   * Where the site is served, used for sharing previews, robots.txt and the sitemap. Unset, a build uses the live
+   * domain, so a plain `next build` can never publish localhost links; only `next dev` falls back to localhost.
+   */
+  url: siteUrl(process.env.NEXT_PUBLIC_SITE_URL, process.env.NODE_ENV),
   /** Live IronDost listings (Play: com.irondost.customer; App Store id 6819166862, India). */
   playStoreUrl:
     process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? "https://play.google.com/store/apps/details?id=com.irondost.customer",

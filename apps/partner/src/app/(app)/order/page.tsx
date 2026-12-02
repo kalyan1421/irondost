@@ -4,8 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Navigation, Phone, Zap } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { DeliverSheet } from "@/components/deliver-sheet";
+import { PickupStep } from "@/components/pickup-step";
 import { itemsLabel, windowLabel } from "@/components/job-card";
 import { Badge, Banner, Button, Card, LinkButton, Sheet, Spinner } from "@/components/ui";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -14,7 +15,7 @@ import type { DeliverRequest, DriverOrder } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { describeError, type ErrorView } from "@/lib/errors";
 import { phone, rupees, telHref } from "@/lib/format";
-import { directionsUrl, legAddress, legOf, legWindow, nextStep, type NextStep } from "@/lib/jobs";
+import { directionsUrl, legAddress, legOf, legWindow, nextStep, pickupBlock, type NextStep, type PickupBlock } from "@/lib/jobs";
 import { useOrder, useSupportPhone } from "@/lib/queries";
 
 const STEP_CALL: Record<Exclude<NextStep, "delivered">, (id: string) => Promise<DriverOrder>> = {
@@ -43,6 +44,8 @@ function OrderView({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   const [stepError, setStepError] = useState<ErrorView | null>(null);
   const [doneMessage, setDoneMessage] = useState<string | null>(null);
+  const [itemsDirty, setItemsDirty] = useState(false);
+  const onItemsDirtyChange = useCallback((dirty: boolean) => setItemsDirty(dirty), []);
 
   if (query.isPending) return <Spinner label={t.common.loading} />;
   if (query.isError) {
@@ -68,6 +71,14 @@ function OrderView({ id }: { id: string }) {
   const contactName = address.contactName || order.customer?.name || t.order.customer;
   const contactPhone = address.contactPhone || order.customer?.phone || null;
   const locked = step === "delivered" && order.deliveryCodeLocked === true;
+  // At the door: photos and items above the button, which waits for a photo and the customer's OK on a higher total.
+  const atDoor = step === "picked-up";
+  const block = atDoor ? pickupBlock(order, itemsDirty) : null;
+  const blockReason: Record<PickupBlock, string> = {
+    photo: t.pickup.blockedPhoto,
+    approval: t.pickup.blockedApproval,
+    draft: t.pickup.blockedDraft,
+  };
 
   async function afterStep(updated: DriverOrder, done: NextStep) {
     queryClient.setQueryData(keys.order(id), updated);
@@ -106,7 +117,7 @@ function OrderView({ id }: { id: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-24">
+    <div className={block ? "flex flex-col gap-4 pb-36" : "flex flex-col gap-4 pb-24"}>
       <header className="flex items-center gap-2">
         <Link
           href="/"
@@ -166,16 +177,20 @@ function OrderView({ id }: { id: string }) {
         </Row>
       ) : null}
 
-      <Row label={`${t.order.items} · ${itemsLabel(order.items, t)}`}>
-        <ul className="flex flex-col divide-y divide-border">
-          {order.items.map((item) => (
-            <li key={item.id} className="flex items-baseline justify-between gap-3 py-2 text-[15px]">
-              <span>{item.name}</span>
-              <span className="shrink-0 font-semibold tabular">{t.units[item.unit](item.quantity)}</span>
-            </li>
-          ))}
-        </ul>
-      </Row>
+      {atDoor ? (
+        <PickupStep order={order} onItemsDirtyChange={onItemsDirtyChange} />
+      ) : (
+        <Row label={`${t.order.items} · ${itemsLabel(order.items, t)}`}>
+          <ul className="flex flex-col divide-y divide-border">
+            {order.items.map((item) => (
+              <li key={item.id} className="flex items-baseline justify-between gap-3 py-2 text-[15px]">
+                <span>{item.name}</span>
+                <span className="shrink-0 font-semibold tabular">{t.units[item.unit](item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+        </Row>
+      )}
 
       <Row label={t.order.payment}>
         <p className="text-[15px]">
@@ -220,10 +235,19 @@ function OrderView({ id }: { id: string }) {
           // Sits on top of the bottom nav (4rem plus the phone's safe area).
           style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}
         >
-          <div className="mx-auto max-w-md">
+          <div className="mx-auto flex max-w-md flex-col gap-2">
+            {block ? (
+              <p id="step-blocked" className="text-center text-[15px] font-medium text-warning">
+                {blockReason[block]}
+              </p>
+            ) : null}
             <Button
               size="lg"
               busy={sending}
+              // Looks disabled with the reason above, but still answers a press: the API then says why it refused.
+              aria-disabled={block ? true : undefined}
+              aria-describedby={block ? "step-blocked" : undefined}
+              className={block ? "opacity-60" : undefined}
               onClick={() => (step === "delivered" ? setDelivering(true) : setConfirming(true))}
             >
               {t.steps[step]}

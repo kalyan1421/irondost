@@ -13,11 +13,9 @@ import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/alert_sheet.dart';
 import '../../design/widgets/choice_card.dart';
-import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/state_view.dart';
-import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/review_row.dart';
 import '../../l10n/l10n.dart';
 import '../schedule/schedule_screen.dart';
@@ -234,7 +232,7 @@ class CheckoutScreen extends ConsumerWidget {
             child: Text(context.l10n.checkoutScreenEstimate, style: context.text.titleLg),
           ),
           if (quote.hasError && !quoting)
-            _QuoteFailure(onRetry: () => ref.invalidate(quoteProvider))
+            QuoteFailureCard(onRetry: () => ref.invalidate(quoteProvider))
           else
             QuoteBill(quote: q, loading: quoting, pieces: basket.count, referralCode: ref.watch(referralCodeProvider), referralRejection: ref.watch(referralRejectionProvider)),
           Text(
@@ -557,21 +555,6 @@ class _NotServed extends StatelessWidget {
   }
 }
 
-class _QuoteFailure extends StatelessWidget {
-  const _QuoteFailure({required this.onRetry});
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => IdCard(
-        child: IdNotice(
-          icon: LucideIcons.circleAlert,
-          iconColor: context.colors.danger,
-          text: context.l10n.checkoutScreenQuoteFailed,
-          actionLabel: context.l10n.commonTryAgain,
-          onAction: onRetry,
-        ),
-      );
-}
 
 class _Footer extends StatelessWidget {
   const _Footer({

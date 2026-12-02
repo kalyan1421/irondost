@@ -1,5 +1,4 @@
 import '../analytics/analytics.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/slots.dart';
@@ -46,8 +45,9 @@ class ApiScheduleRepository implements ScheduleRepository {
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call();
-    } on DioException catch (e) {
-      throw ApiFailure.from(e);
+    } catch (e, st) {
+      // Anything, not only Dio: a body the generated client cannot parse must still reach the UI as an ApiFailure.
+      Error.throwWithStackTrace(ApiFailure.from(e), st);
     }
   }
 }
@@ -151,6 +151,9 @@ class ScheduleChoiceController extends _PicksController {
 
   /// After an order is placed.
   void clear() => state = const ScheduleChoice();
+
+  /// Starts a booking on [option] (Repeat last order) without counting it as a tap.
+  void preselect(SlotOptionDto option) => state = ScheduleChoice(pickupDate: option.date, pickup: slotKey(option));
 
   /// Express was turned on or off: the delivery goes back to the earliest the new turnaround allows.
   void resetDelivery() => state = ScheduleChoice(pickupDate: state.pickupDate, pickup: state.pickup);

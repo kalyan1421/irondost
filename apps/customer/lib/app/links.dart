@@ -66,7 +66,8 @@ LinkTarget? resolveLink(String? raw) {
   final uri = Uri.tryParse(text);
   if (uri == null) return null;
   if (uri.scheme == 'https' || uri.scheme == 'http') {
-    if (linkHosts.contains(uri.host.toLowerCase())) return appLinkFor(uri) ?? WebLink(uri);
+    // An own-site page the app has no screen for opens in the browser, always over https.
+    if (linkHosts.contains(uri.host.toLowerCase())) return appLinkFor(uri) ?? WebLink(uri.replace(scheme: 'https'));
     return uri.scheme == 'https' ? WebLink(uri) : null;
   }
   if (uri.hasScheme || !text.startsWith('/')) return null;
@@ -89,9 +90,9 @@ AppLink? appLinkFor(Uri uri) {
       return code == null ? const AppLink(Routes.home) : AppLink(Routes.home, referralCode: code);
     case 'o' || 'order' || 'orders':
       final orderId = id(1);
-      if (orderId == null) return const AppLink(Routes.orders);
+      if (!Routes.isEntityId(orderId)) return const AppLink(Routes.orders);
       // Keep `?rate=1` (the "delivered, tap to rate" push) so order detail scrolls to the rating card.
-      return AppLink(q['rate'] == '1' ? '${Routes.order(orderId)}?rate=1' : Routes.order(orderId));
+      return AppLink(q['rate'] == '1' ? '${Routes.order(orderId!)}?rate=1' : Routes.order(orderId!));
     case 'offers':
       return const AppLink(Routes.offers);
     case 'catalogue' || 'book' || 'prices':
@@ -115,7 +116,7 @@ AppLink? appLinkFor(Uri uri) {
       return const AppLink(Routes.help);
     case 'reports':
       final issueId = id(1);
-      return AppLink(issueId == null ? Routes.issues : Routes.issue(issueId));
+      return AppLink(Routes.isEntityId(issueId) ? Routes.issue(issueId!) : Routes.issues);
   }
   return null;
 }

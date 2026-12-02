@@ -92,7 +92,7 @@ async function main(): Promise<void> {
   if (!settings.supportPhone && !settings.supportEmail) {
     await prisma.businessSettings.update({
       where: { id: 1 },
-      data: { supportPhone: '+919063290012', supportEmail: 'kalyan91333@gmail.com' },
+      data: { supportPhone: '+917993434932', supportEmail: 'irondost5@gmail.com' },
     });
     console.log('Set the support contact');
   }

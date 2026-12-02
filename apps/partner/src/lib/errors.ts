@@ -14,6 +14,7 @@ export interface ErrorView {
 
 const SIMPLE_CODES = [
   "NETWORK",
+  "TIMEOUT",
   "NOT_REGISTERED",
   "WRONG_APP",
   "ACCOUNT_DISABLED",
@@ -27,6 +28,9 @@ const SIMPLE_CODES = [
   "NOT_YOUR_ORDER",
   "NOT_FOUND",
   "APPROVAL_PENDING",
+  "PICKUP_PHOTOS_REQUIRED",
+  "PHOTOS_LOCKED",
+  "ITEMS_LOCKED",
 ] as const;
 
 type SimpleCode = (typeof SIMPLE_CODES)[number];
@@ -61,7 +65,6 @@ export function describeError(err: unknown, t: Dictionary): ErrorView {
     return { code, message: t.errors.PAYMENT_DUE(Number.isFinite(due) ? rupees(due) : "") };
   }
   if (code === "ACCOUNT_DISABLED") return { code, message: t.errors.ACCOUNT_DISABLED, callShop: true };
-  if (code === "APPROVAL_PENDING") return { code, message: t.errors.APPROVAL_PENDING, callShop: true };
   if (isSimple(code)) return { code, message: t.errors[code] };
   if (status === 401) return { code: "UNAUTHORIZED", message: t.errors.UNAUTHORIZED };
   if (status === 429) return { code: "RATE_LIMITED", message: t.errors.RATE_LIMITED };

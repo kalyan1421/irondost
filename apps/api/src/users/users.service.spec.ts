@@ -4,6 +4,7 @@ import { AppError } from '../common/errors.js';
 import type { User } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { FileStorage } from '../uploads/file-storage.js';
 import { UsersService } from './users.service.js';
 
 const user = (overrides: Partial<User> = {}): User => ({
@@ -28,7 +29,7 @@ const user = (overrides: Partial<User> = {}): User => ({
 
 function setup() {
   const update = vi.fn().mockImplementation(({ data }: { data: Partial<User> }) => Promise.resolve(user(data)));
-  const service = new UsersService({ user: { update } } as unknown as PrismaService, {} as FirebaseService);
+  const service = new UsersService({ user: { update } } as unknown as PrismaService, {} as FirebaseService, {} as FileStorage);
   return { service, update };
 }
 

@@ -36,7 +36,7 @@ import { SettingsService } from '../settings/settings.service.js';
 import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RecordIntakeDto, RescheduleOrderDto } from './order.dto.js';
 import { INTAKE_STATUSES } from './intake.js';
 import { newDeliveryCode } from './delivery-code.js';
-import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER, setCarePhotoBaseUrl } from './care-note.js';
+import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER } from './care-note.js';
 import { canTransition, FINAL_STATUSES, ITEMS_EDITABLE, type ActorKind } from './order-state.js';
 import { keptTravelPaise, refundDueOrderIds } from './refund-due.js';
 import { computeQuote, orderTravelRule, paymentStatusFor, type PricingLine, type PricingPromotion, type Quote } from './pricing.js';
@@ -180,7 +180,6 @@ export class OrdersService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    setCarePhotoBaseUrl(this.env.STORAGE_PUBLIC_BASE_URL);
     if (!this.jobs) return;
     this.jobs.register<{ adjustmentId: string }>('adjustments-expire', (data) => this.expireAdjustment(data.adjustmentId));
     this.jobs.whenReady('adjustments-expire recovery', () => this.requeueAdjustmentExpiry());
@@ -968,7 +967,7 @@ export class OrdersService implements OnModuleInit {
       const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } } });
       return { order, first: before.intakeAt === null };
     });
-    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, first } satisfies IntakeRecordedEvent);
+    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, byPartner: actor.role === Role.DRIVER, first } satisfies IntakeRecordedEvent);
     this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
     return order;
   }

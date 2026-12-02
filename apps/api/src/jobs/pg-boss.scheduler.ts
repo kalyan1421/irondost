@@ -26,7 +26,7 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
       await this.markReady();
       return;
     }
-    const boss = new PgBoss({ connectionString: this.env.DATABASE_URL, schema: 'pgboss', max: this.env.DATABASE_POOL_MAX });
+    const boss = new PgBoss({ connectionString: this.env.DATABASE_URL, schema: 'pgboss', max: this.env.JOBS_POOL_MAX });
     boss.on('error', (err: unknown) => this.logger.error(`pg-boss: ${String(err)}`));
     await boss.start();
     for (const [queue, { handler, options }] of this.handlers) {
@@ -35,6 +35,7 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
       await boss.work<object>(queue, { pollingIntervalSeconds }, async (jobs) => {
         for (const job of jobs) await handler(job.data);
       });
+      if (options.cron) await boss.schedule(queue, options.cron, {}, { tz: 'UTC' });
     }
     this.boss = boss;
     this.logger.log(`Job workers started: ${[...this.handlers.keys()].join(', ')}`);
@@ -46,6 +47,13 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
     await this.boss?.stop({ graceful: true, timeout: 10_000 });
   }
 
+  async hasLiveJob(queue: string, data: object): Promise<boolean> {
+    // Without workers nothing can be queued anyway; say yes so callers do not try.
+    if (!this.boss) return true;
+    const jobs = await this.boss.findJobs(queue, { data });
+    return jobs.some((j) => j.state === 'created' || j.state === 'retry' || j.state === 'active');
+  }
+
   async schedule<T extends object>(queue: string, data: T, options: ScheduleOptions = {}): Promise<void> {
     if (!this.boss) {
       this.logger.warn(`Job ${queue} dropped: job workers are not running`);
@@ -54,7 +62,7 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
     await this.boss.send(queue, data, {
       startAfter: options.startAfter,
       id: options.jobId,
-      retryLimit: 3,
+      retryLimit: options.retryLimit ?? 3,
       retryDelay: 5,
     });
   }

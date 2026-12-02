@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { apiError, held, onApi, sent } from "@/test/api";
 import { makeOrder, makePayment } from "@/test/fixtures";
 import { renderWithApi } from "@/test/render";
@@ -29,7 +29,8 @@ describe("payments card", () => {
 
   it("records the cash received, defaulting to the amount due", async () => {
     onApi("POST /v1/admin/orders/:id/payments/cash", { body: { ...due, amountDuePaise: 0 } });
-    const { user, dialog } = await openRecordCash();
+    const { user, dialog, queryClient } = await openRecordCash();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const amount = within(dialog).getByLabelText("Amount received (₹)");
     expect(amount).toHaveValue("60");
 
@@ -40,6 +41,8 @@ describe("payments card", () => {
     await waitFor(() => expect(sent("POST", CASH)).toHaveLength(1));
     expect(sent("POST", CASH)[0].body).toEqual({ amountPaise: 4550 });
     expect(await screen.findByText("Cash payment recorded")).toBeInTheDocument();
+    // The payments ledger lists cash entries too.
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["ledger"] });
   });
 
   it("does not record more than is due", async () => {

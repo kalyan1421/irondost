@@ -19,6 +19,7 @@ import { calendarDate, phone, relativeTime, rupees } from "@/lib/format";
 import { ORDER_STATUSES, ORDER_TABS, STATUS } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import { useDebounced } from "@/hooks/use-debounced";
+import { OrderCards } from "./_components/order-cards";
 
 const PAGE_SIZE = 25;
 
@@ -210,69 +211,73 @@ function OrdersBoard() {
             description={filtered ? "Try a different search or clear the filters." : "Orders placed in the app or by phone appear here."}
           />
         ) : (
-          <div className={cn("rounded-lg border bg-card transition-opacity", orders.isPlaceholderData && "opacity-60")}>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Pickup</TableHead>
-                  <TableHead>Delivery</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Partner</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {orders.data.items.map((o) => {
-                  const partner = o.deliveryDriver ?? o.pickupDriver;
-                  return (
-                    <TableRow
-                      key={o.id}
-                      className="cursor-pointer"
-                      onClick={() => router.push(`/orders/${o.id}`)}
-                    >
-                      <TableCell>
-                        <Link href={`/orders/${o.id}`} className="font-mono font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
-                          {o.orderNumber}
-                        </Link>
-                        <div className="text-xs text-muted-foreground">{relativeTime(o.createdAt)}{o.source === "ADMIN" ? " · by phone" : ""}</div>
-                        {o.isExpress ? <ExpressBadge className="mt-1" /> : null}
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-medium">{o.customer?.name ?? "—"}</div>
-                        <div className="text-xs text-muted-foreground">{o.customer ? phone(o.customer.phone) : ""}</div>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <div>{calendarDate(o.pickupDate)}</div>
-                        <div className="text-xs text-muted-foreground">{o.pickupSlotLabel}</div>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <div>{calendarDate(o.deliveryDate)}</div>
-                        <div className="text-xs text-muted-foreground">{o.deliverySlotLabel}</div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="tabular font-medium">{rupees(o.totalPaise)}</div>
-                        <div className="flex justify-end gap-1 text-xs text-muted-foreground">
-                          {o.paymentMethod === "COD" ? "Cash" : "Online"} · <PaymentBadge status={o.paymentStatus} />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col items-start gap-1">
-                          <StatusBadge status={o.status} />
-                          {o.dispatchFailedAt ? (
-                            <span className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300">
-                              <AlertTriangle className="size-3" /> No partner found
-                            </span>
-                          ) : null}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm">{partner?.name ?? <span className="text-muted-foreground">—</span>}</TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+          <div className={cn("transition-opacity", orders.isPlaceholderData && "opacity-60")}>
+            {/* Phones get stacked cards; the wide table needs a tablet or larger. */}
+            <OrderCards orders={orders.data.items} className="md:hidden" />
+            <div className="hidden rounded-lg border bg-card md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Order</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Pickup</TableHead>
+                    <TableHead>Delivery</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Partner</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {orders.data.items.map((o) => {
+                    const partner = o.deliveryDriver ?? o.pickupDriver;
+                    return (
+                      <TableRow
+                        key={o.id}
+                        className="cursor-pointer"
+                        onClick={() => router.push(`/orders/${o.id}`)}
+                      >
+                        <TableCell>
+                          <Link href={`/orders/${o.id}`} className="font-mono font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
+                            {o.orderNumber}
+                          </Link>
+                          <div className="text-xs text-muted-foreground">{relativeTime(o.createdAt)}{o.source === "ADMIN" ? " · by phone" : ""}</div>
+                          {o.isExpress ? <ExpressBadge className="mt-1" /> : null}
+                        </TableCell>
+                        <TableCell>
+                          <div className="font-medium">{o.customer?.name ?? "—"}</div>
+                          <div className="text-xs text-muted-foreground">{o.customer ? phone(o.customer.phone) : ""}</div>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <div>{calendarDate(o.pickupDate)}</div>
+                          <div className="text-xs text-muted-foreground">{o.pickupSlotLabel}</div>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <div>{calendarDate(o.deliveryDate)}</div>
+                          <div className="text-xs text-muted-foreground">{o.deliverySlotLabel}</div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="tabular font-medium">{rupees(o.totalPaise)}</div>
+                          <div className="flex justify-end gap-1 text-xs text-muted-foreground">
+                            {o.paymentMethod === "COD" ? "Cash" : "Online"} · <PaymentBadge status={o.paymentStatus} />
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-col items-start gap-1">
+                            <StatusBadge status={o.status} />
+                            {o.dispatchFailedAt ? (
+                              <span className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300">
+                                <AlertTriangle className="size-3" /> No partner found
+                              </span>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm">{partner?.name ?? <span className="text-muted-foreground">—</span>}</TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
           </div>
         )}
         {orders.data ? (

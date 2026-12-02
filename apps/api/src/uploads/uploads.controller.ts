@@ -1,9 +1,10 @@
 import { ImageUploadDto, IntakePhotoUploadDto } from './image-upload.dto.js';
 import { CustomerUploadsController } from './customer-uploads.controller.js';
+import { PhotosController } from './photos.controller.js';
 import { randomUUID } from 'node:crypto';
-import { Body, Controller, HttpCode, HttpStatus, Module, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Injectable, Module, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, type ApiBodyOptions, ApiConsumes, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsIn } from 'class-validator';
 import { AuditService } from '../audit/audit.service.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
@@ -16,6 +17,7 @@ import { INTAKE_PHOTO_PREFIX, INTAKE_PHOTOS_PER_DAY } from '../orders/intake.js'
 import { PrismaService } from '../prisma/prisma.service.js';
 import { createFileStorage, FileStorage } from './file-storage.js';
 import { IMAGE_PURPOSES, ImageRejectedError, processImage, type ImagePurpose } from './image-processing.js';
+import { photoUrl } from './photo-links.js';
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
@@ -72,31 +74,15 @@ export class UploadsController {
   }
 }
 
-@ApiTags('admin · uploads')
-@ApiBearerAuth()
-@Roles(Role.ADMIN, Role.SUPER_ADMIN)
-@Controller('admin/uploads')
-export class IntakeUploadsController {
+/** Stores a photo of the clothes at pickup. Staff (admin) and the pickup partner (partner app) upload the same way. */
+@Injectable()
+export class IntakePhotoUploads {
   constructor(
     private readonly storage: FileStorage,
     private readonly prisma: PrismaService,
   ) {}
 
-  /**
-   * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
-   * order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
-   */
-  @Post('intake-photos')
-  @HttpCode(201)
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } },
-  })
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 0 } }))
-  async uploadIntakePhoto(
-    @CurrentUser() actor: User,
-    @UploadedFile() file: Express.Multer.File | undefined,
-  ): Promise<IntakePhotoUploadDto> {
+  async upload(actor: User, file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
     if (!file?.buffer?.length) throw AppError.badRequest('FILE_REQUIRED', 'Choose a photo to upload');
     let image;
     try {
@@ -121,13 +107,58 @@ export class IntakeUploadsController {
       await this.prisma.orderIntakePhoto.delete({ where: { id } });
       throw err;
     }
-    return { key, url: this.storage.publicUrl(key) };
+    return { key, url: photoUrl(key) };
+  }
+}
+
+const PHOTO_BODY: ApiBodyOptions = { schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } } };
+const PHOTO_FILE = FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 0 } });
+
+@ApiTags('admin · uploads')
+@ApiBearerAuth()
+@Roles(Role.ADMIN, Role.SUPER_ADMIN)
+@Controller('admin/uploads')
+export class IntakeUploadsController {
+  constructor(private readonly photos: IntakePhotoUploads) {}
+
+  /**
+   * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
+   * order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
+   */
+  @Post('intake-photos')
+  @HttpCode(201)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody(PHOTO_BODY)
+  @UseInterceptors(PHOTO_FILE)
+  uploadIntakePhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
+    return this.photos.upload(actor, file);
+  }
+}
+
+@ApiTags('driver')
+@ApiBearerAuth()
+@Roles(Role.DRIVER)
+@Controller('driver/uploads')
+export class DriverUploadsController {
+  constructor(private readonly photos: IntakePhotoUploads) {}
+
+  /**
+   * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
+   * photos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.
+   */
+  @Post('pickup-photos')
+  @HttpCode(201)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody(PHOTO_BODY)
+  @UseInterceptors(PHOTO_FILE)
+  uploadPickupPhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
+    return this.photos.upload(actor, file);
   }
 }
 
 @Module({
-  controllers: [UploadsController, IntakeUploadsController, CustomerUploadsController],
+  controllers: [UploadsController, IntakeUploadsController, DriverUploadsController, CustomerUploadsController, PhotosController],
   exports: [FileStorage],
-  providers: [{ provide: FileStorage, inject: [APP_ENV], useFactory: (env: Env) => createFileStorage(env) }],
+  providers: [IntakePhotoUploads, { provide: FileStorage, inject: [APP_ENV], useFactory: (env: Env) => createFileStorage(env) }],
 })
 export class UploadsModule {}

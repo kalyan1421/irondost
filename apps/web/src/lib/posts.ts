@@ -6,15 +6,12 @@
  * and change; a wrong price on a page is worse than none. Update `updated` whenever a post changes.
  */
 
-import { priceList } from "@/lib/prices";
+import { currentPrice, priceItem, priceNow as priceOf } from "@/lib/prices";
 
-const shirtItem = priceList.find((c) => c.slug === "ironing")?.items.find((i) => i.name.toLowerCase().startsWith("shirt"));
-const shirtNow = shirtItem ? (shirtItem.offer ?? shirtItem.price) : 0;
-const shirtLine = shirtItem?.offer ? `₹${shirtItem.offer} on the current offer (₹${shirtItem.price} regular)` : `₹${shirtNow}`;
-const priceOf = (category: string, name: string) => {
-  const i = priceList.find((c) => c.slug === category)?.items.find((x) => x.name.toLowerCase().startsWith(name.toLowerCase()));
-  return i ? (i.offer ?? i.price) : 0;
-};
+// priceItem / priceOf throw at build time when the rate card lacks the item, rather than quoting ₹0.
+const shirtItem = priceItem("ironing", "shirt");
+const shirtNow = currentPrice(shirtItem);
+const shirtLine = shirtItem.offer ? `₹${shirtItem.offer} on the current offer (₹${shirtItem.price} regular)` : `₹${shirtNow}`;
 const washShirtNow = priceOf("wash-and-iron", "shirt");
 const suitNow = priceOf("dry-cleaning", "suit");
 

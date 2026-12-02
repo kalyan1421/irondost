@@ -1,4 +1,4 @@
-import { storageUrl } from '../uploads/file-storage.js';
+import { photoKeyFromUrl, photoUrl } from '../uploads/photo-links.js';
 
 /** The longest care note, in characters (a CHECK in the database says the same). */
 export const CARE_NOTE_MAX = 500;
@@ -10,19 +10,9 @@ export const CARE_PHOTOS_PER_DAY = 20;
 /** Where a customer's care photos are stored. Nothing else is stored under this prefix. */
 export const carePhotoPrefix = (userId: string): string => `care/${userId}/`;
 
-let publicBase = '';
-
-/**
- * Sets the public base URL of the file storage. Order responses are built by plain functions with no access to the storage
- * service, so the orders service tells this module once at start-up how to turn a stored key into a public URL.
- */
-export function setCarePhotoBaseUrl(url: string): void {
-  publicBase = url;
-}
-
-/** The public URL of a stored care photo. */
+/** The URL the apps get for a stored care photo: a short-lived signed link when private photos have their own bucket. */
 export function carePhotoUrl(key: string): string {
-  return storageUrl(publicBase, key);
+  return photoUrl(key);
 }
 
 /** The care note as stored: trimmed, and null when there is nothing to say. */
@@ -31,11 +21,12 @@ export function careNoteOf(dto: { careNote?: string | null }): string | null {
 }
 
 /**
- * The storage key behind a care photo URL, or null when the URL is not one of this customer's care photo URLs
- * (another account's, another kind of file, or a made-up address).
+ * The storage key behind a care photo URL (the public URL or a signed photo link), or null when the URL is not one of this
+ * customer's care photo URLs (another account's, another kind of file, or a made-up address).
  */
 export function carePhotoKey(userId: string, url: string): string | null {
-  const prefix = storageUrl(publicBase, carePhotoPrefix(userId));
-  const name = url.startsWith(prefix) ? url.slice(prefix.length) : '';
-  return /^[0-9a-f-]{36}\.webp$/.test(name) ? `${carePhotoPrefix(userId)}${name}` : null;
+  const key = photoKeyFromUrl(url) ?? '';
+  const prefix = carePhotoPrefix(userId);
+  const name = key.startsWith(prefix) ? key.slice(prefix.length) : '';
+  return /^[0-9a-f-]{36}\.webp$/.test(name) ? `${prefix}${name}` : null;
 }

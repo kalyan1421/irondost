@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/crash_log.dart';
 import '../../data/api_client.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
@@ -67,9 +68,13 @@ class PaymentState {
 
 /// How long to wait for the server to confirm a payment Razorpay says was made.
 class PaymentPolling {
-  const PaymentPolling({this.attempts = 8, this.every = const Duration(seconds: 3)});
+  const PaymentPolling({this.attempts = 8, this.every = const Duration(seconds: 3), this.limit = const Duration(seconds: 45)});
   final int attempts;
   final Duration every;
+
+  /// The most the customer waits on the confirming spinner (Back is blocked there), verify and every try together.
+  /// After it the screen says "still confirming" with Check again, and the customer can leave.
+  final Duration limit;
 }
 
 final paymentPollingProvider = Provider<PaymentPolling>((ref) => const PaymentPolling());
@@ -96,6 +101,10 @@ class PaymentController extends Notifier<PaymentState> {
     _starting = true;
     try {
       await _run(due: due);
+    } catch (e) {
+      // Whatever went wrong, the screen must not be left on a spinner with Back blocked.
+      CrashLog.log('payment start failed: ${e.runtimeType}');
+      if (state.busy) state = const PaymentState(phase: PaymentPhase.failed, failure: PaymentFailure.other);
     } finally {
       _starting = false;
     }
@@ -109,6 +118,9 @@ class PaymentController extends Notifier<PaymentState> {
     try {
       await _settle(attempts: 3);
       ref.read(pendingPaymentStoreProvider).clear();
+    } catch (e) {
+      CrashLog.log('payment resume failed: ${e.runtimeType}');
+      if (state.busy) state = const PaymentState(phase: PaymentPhase.unconfirmed);
     } finally {
       _starting = false;
     }
@@ -127,7 +139,8 @@ class PaymentController extends Notifier<PaymentState> {
     final CheckoutParamsDto params;
     try {
       params = await _payments.start(orderId);
-    } on ApiFailure catch (e) {
+    } catch (error) {
+      final e = ApiFailure.from(error);
       switch (e.code) {
         case 'NOTHING_DUE':
           // Paid already (an earlier attempt landed): show the order as it is.
@@ -148,7 +161,15 @@ class PaymentController extends Notifier<PaymentState> {
     if (customerId != null) {
       ref.read(pendingPaymentStoreProvider).save(orderId, customerId: customerId, due: due);
     }
-    final result = await ref.read(razorpayCheckoutProvider).open(params);
+    final CheckoutResult result;
+    try {
+      result = await ref.read(razorpayCheckoutProvider).open(params);
+    } catch (e) {
+      // The window could not open (a PlatformException, say): nothing was charged.
+      CrashLog.log('razorpay open failed: ${e.runtimeType}');
+      _fail(PaymentFailure.other);
+      return;
+    }
     switch (result) {
       case CheckoutPaid():
         await _verify(result);
@@ -164,38 +185,50 @@ class PaymentController extends Notifier<PaymentState> {
 
   Future<void> _verify(CheckoutPaid paid) async {
     state = const PaymentState(phase: PaymentPhase.confirming);
+    final clock = Stopwatch()..start();
     try {
-      await _payments.verify(razorpayOrderId: paid.orderId, razorpayPaymentId: paid.paymentId, razorpaySignature: paid.signature);
-    } on ApiFailure catch (e) {
-      if (e.code == 'INVALID_SIGNATURE') {
+      await _payments
+          .verify(razorpayOrderId: paid.orderId, razorpayPaymentId: paid.paymentId, razorpaySignature: paid.signature)
+          .timeout(ref.read(paymentPollingProvider).limit);
+    } catch (error) {
+      if (ApiFailure.from(error).code == 'INVALID_SIGNATURE') {
         _fail(PaymentFailure.other);
         return;
       }
       // No answer (offline, timeout, 5xx): the money may have moved, so ask again instead of failing.
-      await _settle();
+      await _settle(clock: clock);
       return;
     }
-    await _settle(attempts: 1);
+    await _settle(attempts: 1, clock: clock);
   }
 
-  /// Asks the server until it reports the order paid, for [attempts] tries.
-  Future<void> _settle({int? attempts}) async {
+  /// Asks the server until it reports the order paid, for [attempts] tries and at most [PaymentPolling.limit]
+  /// since [clock] started (now, when not given).
+  Future<void> _settle({int? attempts, Stopwatch? clock}) async {
     state = const PaymentState(phase: PaymentPhase.confirming);
     final polling = ref.read(paymentPollingProvider);
+    final watch = clock ?? (Stopwatch()..start());
+    Duration left() => polling.limit - watch.elapsed;
     final tries = attempts ?? polling.attempts;
-    for (var i = 0; i < tries; i++) {
-      if (i > 0) await Future<void>.delayed(polling.every);
+    OrderDto? seen;
+    for (var i = 0; i < tries && left() > Duration.zero; i++) {
+      if (i > 0) {
+        final pause = left() < polling.every ? left() : polling.every;
+        await Future<void>.delayed(pause);
+        if (left() <= Duration.zero) break;
+      }
       try {
-        final order = await _orders.get(orderId);
+        final order = await _orders.get(orderId).timeout(left());
+        seen = order;
         if (order.paymentStatus == PaymentStatus.paid || order.amountDuePaise <= 0) {
           _paid(order);
           return;
         }
-      } on ApiFailure {
+      } catch (_) {
         // Try again after the pause.
       }
     }
-    state = const PaymentState(phase: PaymentPhase.unconfirmed);
+    state = PaymentState(phase: PaymentPhase.unconfirmed, order: seen);
   }
 
   void _paid(OrderDto order) {
@@ -223,7 +256,8 @@ class PaymentController extends Notifier<PaymentState> {
       ref.invalidate(ordersListProvider(Scope.active));
       state = PaymentState(phase: PaymentPhase.cash, order: order);
       return true;
-    } on ApiFailure catch (e) {
+    } catch (error) {
+      final e = ApiFailure.from(error);
       // Paid in the meantime, or cancelled: show the truth rather than the old failure.
       if (e.code == 'ALREADY_PAID') {
         await _settle(attempts: 1);

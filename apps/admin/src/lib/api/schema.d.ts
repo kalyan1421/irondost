@@ -204,6 +204,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/uploads/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl. */
+        post: operations["UploadsController_uploadImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/uploads/intake-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
+         *     order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
+         */
+        post: operations["IntakeUploadsController_uploadIntakePhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/driver/uploads/pickup-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
+         *     photos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.
+         */
+        post: operations["DriverUploadsController_uploadPickupPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/uploads/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomerUploadsController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/uploads/care-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes for a care note, added before the order exists. Same image limits as report photos. It stays free
+         *     until an order is placed with its URL; one photo goes to one order, up to 3 on each order.
+         */
+        post: operations["CustomerUploadsController_uploadCarePhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/addresses": {
         parameters: {
             query?: never;
@@ -1033,79 +1126,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/uploads/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl. */
-        post: operations["UploadsController_uploadImage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/uploads/intake-photos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
-         *     order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
-         */
-        post: operations["IntakeUploadsController_uploadIntakePhoto"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/uploads/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CustomerUploadsController_upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/uploads/care-photos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * A photo of the clothes for a care note, added before the order exists. Same image limits as report photos. It stays free
-         *     until an order is placed with its URL; one photo goes to one order, up to 3 on each order.
-         */
-        post: operations["CustomerUploadsController_uploadCarePhoto"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/ledger": {
         parameters: {
             query?: never;
@@ -1276,6 +1296,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/orders/{id}/items/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The total the changed items would make, without saving (the same rules as saving). For the live total while the
+         *     partner edits at the door; requiresApproval says the customer must OK it.
+         */
+        post: operations["DriverController_quoteItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/driver/orders/{id}/items": {
         parameters: {
             query?: never;
@@ -1284,8 +1324,32 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Correct the item count at the doorstep before confirming pickup. */
+        /**
+         * Correct the items at the doorstep before confirming pickup. A lower or equal total applies at once; a higher one waits
+         *     for the customer's OK in the customer app (the order's PENDING_CUSTOMER adjustment) before Picked up is allowed.
+         */
         put: operations["DriverController_updateItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/driver/orders/{id}/pickup-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos) and an optional note.
+         *     Only the order's pickup partner, only while it is PICKUP_ASSIGNED (else 409 PHOTOS_LOCKED). They are saved as the
+         *     order's intake (count = the booked pieces), so the customer and staff see them. Saving again replaces them.
+         */
+        put: operations["DriverController_pickupPhotos"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1302,6 +1366,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Needs at least one pickup photo (409 PICKUP_PHOTOS_REQUIRED) and no price request waiting (409 APPROVAL_PENDING). */
         post: operations["DriverController_pickedUp"];
         delete?: never;
         options?: never;
@@ -2005,7 +2070,7 @@ export interface components {
              * @description Customers only, and only while they have no sign-in number. Any common Indian format; stored as +91XXXXXXXXXX without an SMS code.
              * @example 9876543210
              */
-            phone?: string;
+            phone?: string | null;
         };
         NotificationSettingsDto: {
             /** @description Offers and news (campaign pushes). */
@@ -2026,6 +2091,20 @@ export interface components {
         };
         RemoveDeviceDto: {
             fcmToken: string;
+        };
+        ImageUploadDto: {
+            /** @description URL of the stored image: public for admin uploads (save it in imageUrl fields); for customer photos, a link to send back with the report or order (short-lived and signed when photos are private) */
+            url: string;
+            width: number;
+            height: number;
+            /** @description Stored size in bytes */
+            bytes: number;
+        };
+        IntakePhotoUploadDto: {
+            /** @description Storage key to send in photoKeys */
+            key: string;
+            /** @description URL for a thumbnail: a short-lived signed link when photos are private */
+            url: string;
         };
         AddressDto: {
             id: string;
@@ -2648,7 +2727,7 @@ export interface components {
             note: string | null;
             /** @description Full-size photo URLs, oldest first. */
             photoUrls: string[];
-            /** @description Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again. */
+            /** @description Admin and partner views only: the storage keys of the photos, in the same order, to send back when saving again. */
             photoKeys?: string[];
             /** Format: date-time */
             recordedAt: string;
@@ -3064,20 +3143,6 @@ export interface components {
             /** @description A refund made on this order that pays the remedy. null unlinks it. */
             refundId?: string | null;
         };
-        ImageUploadDto: {
-            /** @description Public URL to save in imageUrl fields */
-            url: string;
-            width: number;
-            height: number;
-            /** @description Stored size in bytes */
-            bytes: number;
-        };
-        IntakePhotoUploadDto: {
-            /** @description Storage key to send in photoKeys */
-            key: string;
-            /** @description Public URL, for a thumbnail */
-            url: string;
-        };
         /** @enum {string} */
         LedgerKind: "PAYMENT" | "REFUND";
         /** @enum {string} */
@@ -3187,6 +3252,12 @@ export interface components {
             cashCollectedPaise: number;
             /** @description Oldest first. */
             jobs: components["schemas"]["DriverSummaryJobDto"][];
+        };
+        PickupPhotosDto: {
+            /** @description Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos. */
+            photoKeys: string[];
+            /** @example 1 shirt has a torn pocket */
+            note?: string;
         };
         DeliverDto: {
             /**
@@ -3695,6 +3766,11 @@ export interface components {
             dispatchMode: components["schemas"]["DispatchMode"];
             /** Format: uuid */
             singlePartnerId: string | null;
+            orderEmailEnabled: boolean;
+            orderEmailRecipients: string[];
+            orderEmailSubject: string;
+            /** @description The server has the Resend key and sender. Order emails are not sent without them, whatever the settings say. */
+            orderEmailConfigured: boolean;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -3754,6 +3830,20 @@ export interface components {
              * @description The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it.
              */
             singlePartnerId?: string | null;
+            /** @description Email the team for every new order (needs the Resend key and sender on the server). */
+            orderEmailEnabled?: boolean;
+            /**
+             * @description Who gets the new-order email: up to 10 addresses. Saved trimmed, lower-cased and without duplicates.
+             * @example [
+             *       "orders@example.com"
+             *     ]
+             */
+            orderEmailRecipients?: string[];
+            /**
+             * @description Subject of the new-order email. Placeholders: {orderNumber} {total} {customerName} {area} {pickupSlot}.
+             * @example New order {orderNumber} · {total}
+             */
+            orderEmailSubject?: string;
         };
         CreateStaffDto: {
             /** @example 9876543210 */
@@ -4093,6 +4183,138 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    UploadsController_uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @enum {string} */
+                    purpose: "catalog" | "promotion" | "banner";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadDto"];
+                };
+            };
+        };
+    };
+    IntakeUploadsController_uploadIntakePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
+                };
+            };
+        };
+    };
+    DriverUploadsController_uploadPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
+                };
+            };
+        };
+    };
+    CustomerUploadsController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadDto"];
+                };
+            };
+        };
+    };
+    CustomerUploadsController_uploadCarePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadDto"];
+                };
             };
         };
     };
@@ -5514,112 +5736,6 @@ export interface operations {
             };
         };
     };
-    UploadsController_uploadImage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                    /** @enum {string} */
-                    purpose: "catalog" | "promotion" | "banner";
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImageUploadDto"];
-                };
-            };
-        };
-    };
-    IntakeUploadsController_uploadIntakePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
-                };
-            };
-        };
-    };
-    CustomerUploadsController_upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImageUploadDto"];
-                };
-            };
-        };
-    };
-    CustomerUploadsController_uploadCarePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImageUploadDto"];
-                };
-            };
-        };
-    };
     LedgerController_list: {
         parameters: {
             query?: {
@@ -5850,6 +5966,31 @@ export interface operations {
             };
         };
     };
+    DriverController_quoteItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemEditPreviewDto"];
+                };
+            };
+        };
+    };
     DriverController_updateItems: {
         parameters: {
             query?: never;
@@ -5862,6 +6003,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateItemsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    DriverController_pickupPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickupPhotosDto"];
             };
         };
         responses: {

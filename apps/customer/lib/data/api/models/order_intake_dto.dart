@@ -27,7 +27,7 @@ class OrderIntakeDto {
   /// Full-size photo URLs, oldest first.
   final List<String> photoUrls;
 
-  /// Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again.
+  /// Admin and partner views only: the storage keys of the photos, in the same order, to send back when saving again.
   final List<String>? photoKeys;
   final DateTime recordedAt;
 

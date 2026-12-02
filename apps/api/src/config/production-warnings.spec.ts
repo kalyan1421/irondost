@@ -7,9 +7,16 @@ const ok = {
   RAZORPAY_WEBHOOK_SECRET: 'whsec',
   FIREBASE_SERVICE_ACCOUNT_BASE64: 'e30=',
   TRUST_PROXY_HOPS: 1,
+  SUPABASE_PRIVATE_BUCKET: 'private-photos',
 };
 
 describe('productionWarnings', () => {
+  it('flags private photos stored in the public bucket', () => {
+    const w = productionWarnings({ ...ok, SUPABASE_PRIVATE_BUCKET: '' });
+    expect(w).toHaveLength(1);
+    expect(w[0]).toContain('SUPABASE_PRIVATE_BUCKET');
+  });
+
   it('is quiet when everything is set for production', () => {
     expect(productionWarnings(ok)).toEqual([]);
   });

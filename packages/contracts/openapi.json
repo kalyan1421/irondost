@@ -505,6 +505,244 @@
         ]
       }
     },
+    "/v1/admin/uploads/images": {
+      "post": {
+        "operationId": "UploadsController_uploadImage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "purpose"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "catalog",
+                      "promotion",
+                      "banner"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl.",
+        "tags": [
+          "admin · uploads"
+        ]
+      }
+    },
+    "/v1/admin/uploads/intake-photos": {
+      "post": {
+        "operationId": "IntakeUploadsController_uploadIntakePhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an\norder with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.",
+        "tags": [
+          "admin · uploads"
+        ]
+      }
+    },
+    "/v1/driver/uploads/pickup-photos": {
+      "post": {
+        "operationId": "DriverUploadsController_uploadPickupPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake\nphotos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
+    "/v1/me/uploads/images": {
+      "post": {
+        "operationId": "CustomerUploadsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
+    "/v1/me/uploads/care-photos": {
+      "post": {
+        "operationId": "CustomerUploadsController_uploadCarePhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of the clothes for a care note, added before the order exists. Same image limits as report photos. It stays free\nuntil an order is placed with its URL; one photo goes to one order, up to 3 on each order.",
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
     "/v1/me/addresses": {
       "get": {
         "operationId": "AddressesController_list",
@@ -3179,198 +3417,6 @@
         ]
       }
     },
-    "/v1/admin/uploads/images": {
-      "post": {
-        "operationId": "UploadsController_uploadImage",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file",
-                  "purpose"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "purpose": {
-                    "type": "string",
-                    "enum": [
-                      "catalog",
-                      "promotion",
-                      "banner"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImageUploadDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl.",
-        "tags": [
-          "admin · uploads"
-        ]
-      }
-    },
-    "/v1/admin/uploads/intake-photos": {
-      "post": {
-        "operationId": "IntakeUploadsController_uploadIntakePhoto",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an\norder with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.",
-        "tags": [
-          "admin · uploads"
-        ]
-      }
-    },
-    "/v1/me/uploads/images": {
-      "post": {
-        "operationId": "CustomerUploadsController_upload",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImageUploadDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "uploads"
-        ]
-      }
-    },
-    "/v1/me/uploads/care-photos": {
-      "post": {
-        "operationId": "CustomerUploadsController_uploadCarePhoto",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImageUploadDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A photo of the clothes for a care note, added before the order exists. Same image limits as report photos. It stays free\nuntil an order is placed with its URL; one photo goes to one order, up to 3 on each order.",
-        "tags": [
-          "uploads"
-        ]
-      }
-    },
     "/v1/admin/ledger": {
       "get": {
         "description": "Each entry is one payment or one refund, with its order and customer. `status=problem` finds what needs attention: PENDING and FAILED entries. Dates are IST. Never includes gateway payloads.",
@@ -3828,6 +3874,52 @@
         ]
       }
     },
+    "/v1/driver/orders/{id}/items/quote": {
+      "post": {
+        "operationId": "DriverController_quoteItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEditPreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The total the changed items would make, without saving (the same rules as saving). For the live total while the\npartner edits at the door; requiresApproval says the customer must OK it.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
     "/v1/driver/orders/{id}/items": {
       "put": {
         "operationId": "DriverController_updateItems",
@@ -3868,7 +3960,53 @@
             "bearer": []
           }
         ],
-        "summary": "Correct the item count at the doorstep before confirming pickup.",
+        "summary": "Correct the items at the doorstep before confirming pickup. A lower or equal total applies at once; a higher one waits\nfor the customer's OK in the customer app (the order's PENDING_CUSTOMER adjustment) before Picked up is allowed.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
+    "/v1/driver/orders/{id}/pickup-photos": {
+      "put": {
+        "operationId": "DriverController_pickupPhotos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickupPhotosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos) and an optional note.\nOnly the order's pickup partner, only while it is PICKUP_ASSIGNED (else 409 PHOTOS_LOCKED). They are saved as the\norder's intake (count = the booked pieces), so the customer and staff see them. Saving again replaces them.",
         "tags": [
           "driver"
         ]
@@ -3904,6 +4042,7 @@
             "bearer": []
           }
         ],
+        "summary": "Needs at least one pickup photo (409 PICKUP_PHOTOS_REQUIRED) and no price request waiting (409 APPROVAL_PENDING).",
         "tags": [
           "driver"
         ]
@@ -6128,6 +6267,7 @@
           },
           "phone": {
             "type": "string",
+            "nullable": true,
             "example": "9876543210",
             "description": "Customers only, and only while they have no sign-in number. Any common Indian format; stored as +91XXXXXXXXXX without an SMS code."
           }
@@ -6206,6 +6346,48 @@
         },
         "required": [
           "fcmToken"
+        ]
+      },
+      "ImageUploadDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the stored image: public for admin uploads (save it in imageUrl fields); for customer photos, a link to send back with the report or order (short-lived and signed when photos are private)"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "bytes": {
+            "type": "number",
+            "description": "Stored size in bytes"
+          }
+        },
+        "required": [
+          "url",
+          "width",
+          "height",
+          "bytes"
+        ]
+      },
+      "IntakePhotoUploadDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Storage key to send in photoKeys"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL for a thumbnail: a short-lived signed link when photos are private"
+          }
+        },
+        "required": [
+          "key",
+          "url"
         ]
       },
       "AddressDto": {
@@ -8147,7 +8329,7 @@
             }
           },
           "photoKeys": {
-            "description": "Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again.",
+            "description": "Admin and partner views only: the storage keys of the photos, in the same order, to send back when saving again.",
             "type": "array",
             "items": {
               "type": "string"
@@ -9486,48 +9668,6 @@
           }
         }
       },
-      "ImageUploadDto": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "description": "Public URL to save in imageUrl fields"
-          },
-          "width": {
-            "type": "number"
-          },
-          "height": {
-            "type": "number"
-          },
-          "bytes": {
-            "type": "number",
-            "description": "Stored size in bytes"
-          }
-        },
-        "required": [
-          "url",
-          "width",
-          "height",
-          "bytes"
-        ]
-      },
-      "IntakePhotoUploadDto": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "description": "Storage key to send in photoKeys"
-          },
-          "url": {
-            "type": "string",
-            "description": "Public URL, for a thumbnail"
-          }
-        },
-        "required": [
-          "key",
-          "url"
-        ]
-      },
       "LedgerKind": {
         "type": "string",
         "enum": [
@@ -9923,6 +10063,28 @@
           "deliveriesDone",
           "cashCollectedPaise",
           "jobs"
+        ]
+      },
+      "PickupPhotosDto": {
+        "type": "object",
+        "properties": {
+          "photoKeys": {
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "1 shirt has a torn pocket"
+          }
+        },
+        "required": [
+          "photoKeys"
         ]
       },
       "DeliverDto": {
@@ -11692,6 +11854,22 @@
             "nullable": true,
             "format": "uuid"
           },
+          "orderEmailEnabled": {
+            "type": "boolean"
+          },
+          "orderEmailRecipients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "orderEmailSubject": {
+            "type": "string"
+          },
+          "orderEmailConfigured": {
+            "type": "boolean",
+            "description": "The server has the Resend key and sender. Order emails are not sent without them, whatever the settings say."
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -11725,6 +11903,10 @@
           "expressMinFeePaise",
           "dispatchMode",
           "singlePartnerId",
+          "orderEmailEnabled",
+          "orderEmailRecipients",
+          "orderEmailSubject",
+          "orderEmailConfigured",
           "updatedAt"
         ]
       },
@@ -11854,6 +12036,27 @@
             "nullable": true,
             "format": "uuid",
             "description": "The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it."
+          },
+          "orderEmailEnabled": {
+            "type": "boolean",
+            "description": "Email the team for every new order (needs the Resend key and sender on the server)."
+          },
+          "orderEmailRecipients": {
+            "maxItems": 10,
+            "description": "Who gets the new-order email: up to 10 addresses. Saved trimmed, lower-cased and without duplicates.",
+            "example": [
+              "orders@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "orderEmailSubject": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Subject of the new-order email. Placeholders: {orderNumber} {total} {customerName} {area} {pickupSlot}.",
+            "example": "New order {orderNumber} · {total}"
           }
         }
       },

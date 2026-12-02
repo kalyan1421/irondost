@@ -134,6 +134,8 @@ export interface RefundFailedEvent extends RefundEventBase {
 export interface IntakeRecordedEvent extends OrderRef {
   count: number;
   photoCount: number;
+  /** Saved by the pickup partner at the door (photos only, nobody counted), not by staff counting at the workshop. */
+  byPartner: boolean;
   /** The first save for this order; the customer is told only then. */
   first: boolean;
 }
