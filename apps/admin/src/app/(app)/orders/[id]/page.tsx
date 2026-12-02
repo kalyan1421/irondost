@@ -14,6 +14,7 @@ import type { Order, OrderAddress } from "@/lib/api/types";
 import { calendarDate, dateTime, phone, telHref } from "@/lib/format";
 import { CareNoteCard } from "./_components/care-note-card";
 import { DeliveryCodeCard } from "./_components/delivery-code-card";
+import { DeliveryPhotosCard } from "./_components/delivery-photos-card";
 import { IntakeCard } from "./_components/intake-card";
 import { ItemsCard } from "./_components/items-card";
 import { OrderActions } from "./_components/order-actions";
@@ -90,6 +91,7 @@ export default function OrderDetailPage() {
             <CustomerCard order={o} />
             <PartnersCard order={o} />
             <DeliveryCodeCard order={o} />
+            <DeliveryPhotosCard order={o} />
             <PaymentsCard order={o} />
           </div>
         </div>

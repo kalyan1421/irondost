@@ -58,3 +58,7 @@ export type ReferralStatus = S["ReferralStatus"];
 export type Insights = S["InsightsDto"];
 export type OnTimeRate = S["OnTimeRateDto"];
 export type LapsedCustomer = S["LapsedCustomerDto"];
+export type OrderDelivery = S["OrderDeliveryDto"];
+export type CashHandover = S["CashHandoverDto"];
+export type CashHandoverPage = S["CashHandoverPageDto"];
+export type CashHandoverStatus = S["CashHandoverStatus"];
