@@ -724,22 +724,25 @@ export class OrderPageDto {
   @ApiProperty() total!: number;
 }
 
+/** A person on an order: list rows read only these columns. */
+export type PersonRow = Pick<User, 'id' | 'name' | 'phone' | 'contactPhone'>;
+
 export type OrderWithRelations = Order & {
   items: OrderItem[];
-  customer?: User | null;
-  pickupDriver?: User | null;
-  deliveryDriver?: User | null;
+  customer?: PersonRow | null;
+  pickupDriver?: PersonRow | null;
+  deliveryDriver?: PersonRow | null;
   events?: OrderEvent[];
   payments?: Payment[];
   adjustments?: OrderAdjustment[];
-  carePhotos?: OrderCarePhoto[];
+  carePhotos?: Pick<OrderCarePhoto, 'key'>[];
   rating?: OrderRating | null;
-  intakePhotos?: OrderIntakePhoto[];
+  intakePhotos?: Pick<OrderIntakePhoto, 'key'>[];
   intakeBy?: { id: string; name: string | null } | null;
   refunds?: (Refund & { createdBy?: { id: string; name: string | null } | null })[];
 };
 
-const person = (u: User | null | undefined): PersonRefDto | null =>
+const person = (u: PersonRow | null | undefined): PersonRefDto | null =>
   u ? { id: u.id, name: u.name, phone: customerPhone(u) } : null;
 
 function toRefundDto(r: NonNullable<OrderWithRelations['refunds']>[number], viewer: ActorKind): RefundDto {
@@ -765,7 +768,8 @@ function toIntakeDto(o: OrderWithRelations, viewer: ActorKind): OrderIntakeDto |
     recordedAt: o.intakeAt,
     // The pickup partner sends the keys back when they add or remove a photo at the door.
     ...(viewer === 'ADMIN' || viewer === 'DRIVER' ? { photoKeys: (o.intakePhotos ?? []).map((p) => p.key) } : {}),
-    ...(viewer === 'ADMIN' ? { recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null } : {}),
+    // Left out of list rows, which do not read who recorded it.
+    ...(viewer === 'ADMIN' && o.intakeBy !== undefined ? { recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null } : {}),
   };
 }
 

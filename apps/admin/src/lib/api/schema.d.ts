@@ -391,7 +391,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Active categories and items with prices, for the customer app and website. */
+        /** Active categories and items with prices, for the customer app and website. Browsers and CDNs may keep it a minute. */
         get: operations["CatalogController_list"];
         put?: never;
         post?: never;

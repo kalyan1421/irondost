@@ -7,6 +7,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { inject } from 'vitest';
+import { AdminService } from '../src/admin/admin.service.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
@@ -92,6 +93,12 @@ describe('Laundry API (e2e)', () => {
     await app?.close();
     rmSync(uploadDir, { recursive: true, force: true });
   });
+
+  /** The admin dashboard, read fresh: the suite writes rows directly, which the 30 s dashboard cache would not see. */
+  const dashboard = () => {
+    app.get(AdminService).clearDashboardCache();
+    return http.get('/v1/admin/dashboard');
+  };
 
   const session = (phone: string, appName: 'CUSTOMER' | 'PARTNER' | 'ADMIN') =>
     http.post('/v1/auth/session').set(bearer(phone)).send({ app: appName });
@@ -195,6 +202,24 @@ describe('Laundry API (e2e)', () => {
 
       const pub = await http.get('/v1/catalog').expect(200);
       expect(pub.body[0].items.map((i: { name: string }) => i.name)).toEqual(['Saree', 'Shirt']);
+      expect(pub.headers['cache-control']).toBe('public, max-age=60');
+    });
+
+    it('serves the public catalogue from memory, and shows an admin price change at once', async () => {
+      const shirt = () => http.get('/v1/catalog').expect(200).then((r) => r.body[0].items.find((i: { id: string }) => i.id === shirtId));
+      const before = await shirt();
+      // Written behind the API's back: the cached catalogue does not see it.
+      await prisma.catalogItem.update({ where: { id: shirtId }, data: { name: 'Shirt (renamed directly)' } });
+      expect((await shirt()).name).toBe('Shirt');
+      // Through the admin API: the cache is dropped, so the new price (and the direct rename) show straight away.
+      await http.patch(`/v1/admin/catalog/items/${shirtId}`).set(bearer(PHONES.superAdmin)).send({ name: 'Shirt', pricePaise: before.pricePaise + 100 }).expect(200);
+      expect(await shirt()).toMatchObject({ name: 'Shirt', pricePaise: before.pricePaise + 100 });
+      // Quotes read prices from the database, never from the cache.
+      await prisma.catalogItem.update({ where: { id: shirtId }, data: { pricePaise: before.pricePaise + 200 } });
+      const quote = await http.post('/v1/orders/quote').set(bearer(PHONES.customer)).send({ items: [{ catalogItemId: shirtId, quantity: 1 }] });
+      expect(quote.body.lines[0].unitPricePaise).toBe((before.offerPricePaise ?? before.pricePaise + 200));
+      await http.patch(`/v1/admin/catalog/items/${shirtId}`).set(bearer(PHONES.superAdmin)).send({ pricePaise: before.pricePaise }).expect(200);
+      expect((await shirt()).pricePaise).toBe(before.pricePaise);
     });
 
     it('adds staff and delivery partners who can then sign in', async () => {
@@ -430,7 +455,7 @@ describe('Laundry API (e2e)', () => {
         .expect(200);
       expect(assigned.body).toMatchObject({ status: 'PICKUP_ASSIGNED', dispatchFailedAt: null, pickupDriver: { id: driver2Id } });
 
-      const dash = await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200);
+      const dash = await dashboard().set(bearer(PHONES.admin)).expect(200);
       expect(dash.body.needsAttention).toBe(0);
       expect(dash.body.driversOnline).toBe(2);
     });
@@ -1131,7 +1156,7 @@ describe('Laundry API (e2e)', () => {
         // The refund due is Rs 40, on the list and on the dashboard, and the staff alert says Rs 40.
         const due = await http.get('/v1/admin/orders').set(bearer(PHONES.admin)).query({ refundDue: 'true', pageSize: 100 }).expect(200);
         expect(due.body.items.map((o: { id: string }) => o.id)).toContain(placed.id);
-        expect((await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200)).body.refundsDue).toBe(due.body.total);
+        expect((await dashboard().set(bearer(PHONES.admin)).expect(200)).body.refundsDue).toBe(due.body.total);
         await waitFor(async () => (await prisma.notification.count({ where: { type: 'refund_needed', data: { path: ['orderId'], equals: placed.id } } })) > 0);
         const alert = await prisma.notification.findFirstOrThrow({ where: { type: 'refund_needed', data: { path: ['orderId'], equals: placed.id } } });
         expect(alert.body).toContain('₹40');
@@ -1489,6 +1514,24 @@ describe('Laundry API (e2e)', () => {
       expect(res.body.refunds.every((r: object) => !('createdBy' in r))).toBe(true);
       const list = await http.get('/v1/orders').query({ scope: 'past' }).set(bearer(PHONES.customer)).expect(200);
       expect(list.body.items.find((o: { id: string }) => o.id === onlineOrderId).refunds).toHaveLength(4);
+    });
+
+    it('keeps list rows light: no money records or intake recorder on admin and partner lists, and at most 50 a page', async () => {
+      const detail = (await http.get(`/v1/admin/orders/${onlineOrderId}`).set(bearer(PHONES.admin)).expect(200)).body;
+      const page = await http.get('/v1/admin/orders').query({ pageSize: 100 }).set(bearer(PHONES.admin)).expect(200);
+      expect(page.body.pageSize).toBe(50);
+      expect(page.body.items.length).toBeLessThanOrEqual(50);
+      const row = (await http.get('/v1/admin/orders').query({ search: detail.orderNumber }).set(bearer(PHONES.admin)).expect(200)).body.items[0];
+      expect(row).not.toHaveProperty('refunds');
+      expect(row).not.toHaveProperty('payments');
+      expect(row).not.toHaveProperty('events');
+      // Everything a list row shows matches the order's own page.
+      for (const key of ['orderNumber', 'status', 'totalPaise', 'paidPaise', 'refundedPaise', 'customer', 'pickupDriver', 'deliveryDriver', 'items', 'carePhotoUrls', 'rating', 'deliveryCode']) {
+        expect([key, row[key]]).toEqual([key, detail[key]]);
+      }
+      expect(row.customer.phone).toEqual(expect.any(String));
+      const mine = await http.get('/v1/orders').query({ pageSize: 100 }).set(bearer(PHONES.customer)).expect(200);
+      expect(mine.body.pageSize).toBe(50);
     });
   });
 
@@ -2290,6 +2333,25 @@ describe('Laundry API (e2e)', () => {
         await setArea({ pickupCapacityPerSlot: 2 });
       });
 
+      it('never goes over the cap when customer and phone bookings race, and each booking returns the full order', async () => {
+        await setArea({ pickupCapacityPerSlot: 2 });
+        const w = win(13, 'EVENING');
+        const racers = await Promise.all([
+          ...Array.from({ length: 5 }, () => book(w)),
+          ...Array.from({ length: 3 }, () => phoneOrder(w)),
+        ]);
+        const won = racers.filter((r) => r.status === 201);
+        expect(won).toHaveLength(2);
+        for (const r of racers.filter((x) => x.status !== 201)) expect(r.body.code).toBe('SLOT_FULL');
+        expect(await used(w)).toBe(2);
+        // The order is read after the transaction commits, with everything the apps show on the confirmation screen.
+        for (const r of won) {
+          expect(r.body.items.length).toBeGreaterThan(0);
+          expect(r.body).toMatchObject({ status: 'PENDING', pickupDate: w.pickupDate, pickupSlot: 'EVENING' });
+          expect(r.body.orderNumber).toEqual(expect.any(String));
+        }
+      });
+
       it('treats a retry of the booking that took the last place as that booking, not as a second one', async () => {
         await setArea({ pickupCapacityPerSlot: 1 });
         const w = win(19);
@@ -2632,7 +2694,7 @@ describe('Laundry API (e2e)', () => {
     const retry = (id: string, phone = PHONES.admin) => http.post(`${base}/${id}/retry`).set(bearer(phone));
     const followedUp = (id: string, phone = PHONES.admin) => http.post(`${base}/${id}/handled`).set(bearer(phone));
     const userIdOf = async (phone: string) => (await prisma.user.findFirstOrThrow({ where: { phone: `+91${phone}` } })).id;
-    const dashboardCount = async () => (await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200)).body.undeliveredAlerts as number;
+    const dashboardCount = async () => (await dashboard().set(bearer(PHONES.admin)).expect(200)).body.undeliveredAlerts as number;
     const ids = (res: { body: { items: { id: string }[] } }) => res.body.items.map((i) => i.id);
     const fresh = async (userId: string, extra: Record<string, unknown> = {}) =>
       prisma.pushDelivery.create({
@@ -3093,7 +3155,7 @@ describe('Laundry API (e2e)', () => {
       const ids = due.body.items.map((o: { id: string }) => o.id);
       expect(ids).toContain(paid.id);
       expect(ids).not.toContain(unpaid.id);
-      const dash = await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200);
+      const dash = await dashboard().set(bearer(PHONES.admin)).expect(200);
       expect(dash.body.refundsDue).toBe(due.body.total);
       await waitFor(async () => (await prisma.notification.count({ where: { type: 'refund_needed', data: { path: ['orderId'], equals: paid.id } } })) > 0);
     });
@@ -5323,6 +5385,67 @@ describe('Laundry API (e2e)', () => {
           await setSettings({ pickupCapacityPerSlot: null });
         }
       });
+    });
+  });
+
+  describe('admin dashboard cache', () => {
+    it('serves the dashboard from memory, and reads it again once an order changes', async () => {
+      const customerId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id;
+      const read = async () => (await http.get('/v1/admin/dashboard').set(bearer(PHONES.admin)).expect(200)).body;
+      const before = (await dashboard().set(bearer(PHONES.admin)).expect(200)).body;
+      // A row written behind the API's back is not seen while the cached dashboard is fresh.
+      await prisma.pushDelivery.create({ data: { userId: customerId, app: 'CUSTOMER', type: 't', title: 't', status: 'FAILED', deviceCount: 1, failedCount: 1 } });
+      expect((await read()).undeliveredAlerts).toBe(before.undeliveredAlerts);
+      // A booking through the API drops the cache.
+      const placed = await http
+        .post('/v1/orders')
+        .set(bearer(PHONES.customer))
+        .send({
+          items: [{ catalogItemId: shirtId, quantity: 1 }],
+          pickupDate: addDays(tomorrow, 9),
+          pickupSlot: 'EVENING',
+          deliveryDate: addDays(tomorrow, 12),
+          deliverySlot: 'EVENING',
+          pickupAddressId: addressId,
+          paymentMethod: 'COD',
+        })
+        .expect(201);
+      const after = await read();
+      expect(after.ordersToday).toBe(before.ordersToday + 1);
+      expect(after.undeliveredAlerts).toBe(before.undeliveredAlerts + 1);
+      await http.post(`/v1/orders/${placed.body.id}/cancel`).set(bearer(PHONES.customer)).send({ reason: 'Test booking' }).expect(200);
+      expect((await read()).byStatus.CANCELLED).toBe((after.byStatus.CANCELLED ?? 0) + 1);
+    });
+
+    it('counts money collected by when it was captured, not when the payment row last changed', async () => {
+      const order = await prisma.order.findFirstOrThrow({ where: { customer: { phone: `+91${PHONES.customer}` } } });
+      const before = (await dashboard().set(bearer(PHONES.admin)).expect(200)).body;
+      const DAY = 24 * 60 * 60 * 1000;
+      // Captured 40 days ago but touched today (as a later refund or note would): outside every window.
+      await prisma.payment.create({ data: { orderId: order.id, provider: 'CASH', status: 'CAPTURED', amountPaise: 777, capturedAt: new Date(Date.now() - 40 * DAY) } });
+      // Captured 3 days ago: in the last 7 and 30 days, not today.
+      await prisma.payment.create({ data: { orderId: order.id, provider: 'CASH', status: 'CAPTURED', amountPaise: 300, capturedAt: new Date(Date.now() - 3 * DAY) } });
+      const after = (await dashboard().set(bearer(PHONES.admin)).expect(200)).body;
+      expect(after.collectedTodayPaise).toBe(before.collectedTodayPaise);
+      expect(after.collectedLast7DaysPaise).toBe(before.collectedLast7DaysPaise + 300);
+      expect(after.collectedLast30DaysPaise).toBe(before.collectedLast30DaysPaise + 300);
+    });
+  });
+
+  describe('boot recovery', () => {
+    it('runs once the job scheduler is ready, so the jobs it re-queues are kept', async () => {
+      // Nest bootstrapped the app (and the in-memory scheduler) before the suite started.
+      expect(jobs.bootstrapped).toBe(true);
+      const customerId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id;
+      const campaign = await prisma.campaign.create({
+        data: { title: 'Boot recovery', body: 'Queued again after a restart', audience: 'ALL', status: 'SCHEDULED', scheduledAt: new Date(Date.now() + 3_600_000), createdById: customerId },
+      });
+      jobs.clear();
+      // A task added after the scheduler is ready runs straight away, as each service's recovery would after a restart.
+      app.get(JobScheduler).whenReady('test recovery', () => app.get(CampaignsService).requeueScheduled());
+      await waitFor(async () => jobs.has('campaigns-send', (d) => d.campaignId === campaign.id));
+      await prisma.campaign.delete({ where: { id: campaign.id } });
+      jobs.clear();
     });
   });
 });

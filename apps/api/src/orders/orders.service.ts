@@ -66,14 +66,38 @@ export const ORDER_INCLUDE = {
   intakeBy: { select: { id: true, name: true } },
 } as const satisfies Prisma.OrderInclude;
 
+/** A person on a list row: what PersonRefDto shows (name and phone), not the whole user row. */
+const PERSON_SELECT = { select: { id: true, name: true, phone: true, contactPhone: true } } as const;
+
 /**
- * For lists: only the newest price request. A pending one is always the newest (a new request waits for the decision), and
- * a list row needs no more than that, so the item snapshots of older requests are not read for every order on the page.
+ * For lists (customer, admin and partner): the fields a list row shows, read cheaply. Only the newest price request (a
+ * pending one is always the newest, as a new request waits for the decision), people as name and phone, and photos as their
+ * keys. No refunds, payments or who recorded the intake: those optional fields are left out of admin and partner list rows,
+ * which never read them (partners are never shown money records). Open the order for everything.
  */
 export const ORDER_LIST_INCLUDE = {
-  ...ORDER_INCLUDE,
+  items: true,
+  customer: PERSON_SELECT,
+  pickupDriver: PERSON_SELECT,
+  deliveryDriver: PERSON_SELECT,
   adjustments: { orderBy: { createdAt: 'desc' }, take: 1 },
+  carePhotos: { select: { key: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  rating: true,
+  intakePhotos: { select: { key: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
 } as const satisfies Prisma.OrderInclude;
+
+/**
+ * The customer's own list: their order cards say how an order was paid and whether a refund went through, so captured
+ * payments and refunds (without the staff who made them) come too.
+ */
+export const CUSTOMER_ORDER_LIST_INCLUDE = {
+  ...ORDER_LIST_INCLUDE,
+  payments: ORDER_INCLUDE.payments,
+  refunds: { orderBy: { createdAt: 'asc' } },
+} as const satisfies Prisma.OrderInclude;
+
+/** The most orders one list page returns, whatever page size is asked for. */
+export const ORDER_PAGE_MAX = 50;
 
 export interface TransitionActor {
   id: string | null;
@@ -155,9 +179,15 @@ export class OrdersService implements OnModuleInit {
     @Optional() private readonly referrals?: ReferralsService,
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  onModuleInit(): void {
     if (!this.jobs) return;
     this.jobs.register<{ adjustmentId: string }>('adjustments-expire', (data) => this.expireAdjustment(data.adjustmentId));
+    this.jobs.whenReady('adjustments-expire recovery', () => this.requeueAdjustmentExpiry());
+  }
+
+  /** Boot recovery: every price request still waiting for the customer gets its expiry job (same id, so never twice). */
+  async requeueAdjustmentExpiry(): Promise<void> {
+    if (!this.jobs) return;
     const pending = await this.prisma.orderAdjustment.findMany({ where: { status: 'PENDING_CUSTOMER' }, select: { id: true, expiresAt: true } });
     for (const request of pending) await this.jobs.schedule('adjustments-expire', { adjustmentId: request.id }, { startAfter: request.expiresAt, jobId: request.id });
   }
@@ -345,7 +375,9 @@ export class OrdersService implements OnModuleInit {
       });
     }
 
-    const create = () => this.prisma.$transaction(async (tx) => {
+    // The transaction holds the pickup window's lock, so it does only what must be atomic with taking the place: the count,
+    // the referral re-check, the order row and its photos. The full order (with its relations) is read after the commit.
+    const create = () => this.prisma.$transaction(async (tx): Promise<string> => {
       // The place in the pickup window is taken first, under the window's lock, so two bookings cannot share the last one
       // (and a refused booking does not use up an order number).
       const place = await reservePickupWindow(tx, dto.pickupDate, dto.pickupSlot, settings.pickupCapacityPerSlot, {
@@ -425,7 +457,7 @@ export class OrdersService implements OnModuleInit {
             },
           },
         },
-        include: ORDER_INCLUDE,
+        select: { id: true },
       });
       if (referral.match && this.referrals) {
         const recorded = stillReferred !== null && (await this.referrals.recordInTx(tx, customerId, created.id, stillReferred));
@@ -433,22 +465,21 @@ export class OrdersService implements OnModuleInit {
         if (!recorded) {
           // Only the attribution is lost (a typed promo code paid for this order); the order stands without it.
           await tx.order.update({ where: { id: created.id }, data: { referralCode: null } });
-          created.referralCode = null;
         }
       }
-      if (!carePhotoIds.length) return created;
+      if (!carePhotoIds.length) return created.id;
       // Each photo goes to one order: the guard fails when another order of this customer took it after it was checked above.
       const { count } = await tx.orderCarePhoto.updateMany({
         where: { id: { in: carePhotoIds }, userId: customerId, orderId: null },
         data: { orderId: created.id },
       });
       if (count !== carePhotoIds.length) throw AppError.badRequest('INVALID_PHOTO', CARE_PHOTO_REFUSED);
-      return { ...created, carePhotos: await tx.orderCarePhoto.findMany({ where: { orderId: created.id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }) };
+      return created.id;
     });
 
-    let order: OrderWithRelations;
+    let orderId: string;
     try {
-      order = await create();
+      orderId = await create();
     } catch (err) {
       // Two attempts with the same key raced; the other one created the order. (When it took the last place in the window,
       // this one finds the window full, but it is a retry, not a second booking.)
@@ -461,6 +492,7 @@ export class OrdersService implements OnModuleInit {
       throw err;
     }
 
+    const order = await this.prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
     this.events.emit(Events.OrderCreated, { ...orderRef(order), status: order.status } satisfies OrderCreatedEvent);
     return { order, replayed: false };
   }
@@ -501,7 +533,8 @@ export class OrdersService implements OnModuleInit {
 
   // ───────────── Reading ─────────────
 
-  async listForCustomer(customerId: string, page: number, pageSize: number, scope?: OrderScope): Promise<Page<OrderWithRelations>> {
+  async listForCustomer(customerId: string, page: number, requestedPageSize: number, scope?: OrderScope): Promise<Page<OrderWithRelations>> {
+    const pageSize = Math.min(requestedPageSize, ORDER_PAGE_MAX);
     const where: Prisma.OrderWhereInput = {
       customerId,
       ...(scope === 'active' && { status: { notIn: [...FINAL_STATUSES] } }),
@@ -510,7 +543,7 @@ export class OrdersService implements OnModuleInit {
     const [items, total] = await Promise.all([
       this.prisma.order.findMany({
         where,
-        include: ORDER_LIST_INCLUDE,
+        include: CUSTOMER_ORDER_LIST_INCLUDE,
         orderBy: { createdAt: 'desc' },
         ...pageArgs({ page, pageSize }),
       }),
@@ -696,6 +729,7 @@ export class OrdersService implements OnModuleInit {
   }
 
   async adminList(q: AdminOrdersQuery): Promise<Page<OrderWithRelations>> {
+    const pageSize = Math.min(q.pageSize, ORDER_PAGE_MAX);
     const search = q.search?.trim();
     const refundDueIds = q.refundDue ? await refundDueOrderIds(this.prisma) : null;
     const where: Prisma.OrderWhereInput = {
@@ -747,10 +781,10 @@ export class OrdersService implements OnModuleInit {
       where.AND = [...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []), condition];
     }
     const [items, total] = await Promise.all([
-      this.prisma.order.findMany({ where, include: ORDER_LIST_INCLUDE, orderBy: { createdAt: 'desc' }, ...pageArgs(q) }),
+      this.prisma.order.findMany({ where, include: ORDER_LIST_INCLUDE, orderBy: { createdAt: 'desc' }, ...pageArgs({ page: q.page, pageSize }) }),
       this.prisma.order.count({ where }),
     ]);
-    return { items, page: q.page, pageSize: q.pageSize, total };
+    return { items, page: q.page, pageSize, total };
   }
 
   // ───────────── Status changes ─────────────

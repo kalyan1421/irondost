@@ -33,8 +33,13 @@ export class IssuesService implements OnModuleInit {
     private readonly audit: AuditService,
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  onModuleInit(): void {
     this.jobs.register<{ issueId: string }>('issues-first-response', (data) => this.checkOverdue(data.issueId));
+    this.jobs.whenReady('issues-first-response recovery', () => this.requeueFirstResponseChecks());
+  }
+
+  /** Boot recovery: every open report not yet flagged overdue gets its first-response check (same id, so never twice). */
+  async requeueFirstResponseChecks(): Promise<void> {
     const open = await this.prisma.orderIssue.findMany({
       where: { status: 'OPEN', firstResponseDueAt: { not: null }, overdueNotifiedAt: null },
     });

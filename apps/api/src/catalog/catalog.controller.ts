@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuditService } from '../audit/audit.service.js';
 import { CurrentUser, Public, Roles } from '../auth/decorators.js';
@@ -26,9 +26,10 @@ export class CatalogController {
     private readonly settings: SettingsService,
   ) {}
 
-  /** Active categories and items with prices, for the customer app and website. */
+  /** Active categories and items with prices, for the customer app and website. Browsers and CDNs may keep it a minute. */
   @Public()
   @Get()
+  @Header('Cache-Control', 'public, max-age=60')
   async list(): Promise<CatalogCategoryDto[]> {
     const [rows, s] = await Promise.all([this.catalog.list(true), this.settings.get()]);
     return rows.map((c) => toCategoryDto(c, s.minTurnaroundHours));

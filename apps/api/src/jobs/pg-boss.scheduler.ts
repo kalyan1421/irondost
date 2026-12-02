@@ -22,6 +22,8 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
   async onApplicationBootstrap(): Promise<void> {
     if (!this.env.JOBS_ENABLED) {
       this.logger.warn('Background jobs disabled (JOBS_ENABLED=false)');
+      // The startup tasks still run (they also tidy rows); what they queue is dropped, as with any job now.
+      await this.markReady();
       return;
     }
     const boss = new PgBoss({ connectionString: this.env.DATABASE_URL, schema: 'pgboss', max: this.env.JOBS_POOL_MAX });
@@ -37,6 +39,8 @@ export class PgBossScheduler extends JobScheduler implements OnApplicationBootst
     }
     this.boss = boss;
     this.logger.log(`Job workers started: ${[...this.handlers.keys()].join(', ')}`);
+    // Only now can boot-time recovery queue jobs.
+    await this.markReady();
   }
 
   async onApplicationShutdown(): Promise<void> {

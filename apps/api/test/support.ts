@@ -12,6 +12,14 @@ interface QueuedJob {
 export class MemoryScheduler extends JobScheduler {
   private readonly handlers = new Map<string, JobHandler<object>>();
   readonly queued: QueuedJob[] = [];
+  /** Set once Nest has bootstrapped the app and the startup (recovery) tasks have run. */
+  bootstrapped = false;
+
+  /** Like PgBossScheduler: ready to take jobs once the app has bootstrapped. */
+  async onApplicationBootstrap(): Promise<void> {
+    await this.markReady();
+    this.bootstrapped = true;
+  }
 
   /** Queues registered with a cron schedule, and the schedule. Tests run a tick with tick(). */
   readonly crons = new Map<string, string>();
