@@ -19,6 +19,7 @@ import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/screen_backdrop.dart';
+import '../../design/widgets/item_photo.dart';
 import '../../design/widgets/service_art.dart';
 import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
@@ -1064,26 +1065,31 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// Up to four items to show prices for: a shirt, trousers, a saree and a suit when the price list has them.
-List<CatalogItemDto> _popularItems(List<CatalogCategoryDto> categories) {
-  // Laundry leads: its items are picked first, then the rest of the price list.
-  final ordered = [
-    ...categories.where(isLaundry),
-    ...categories.where((c) => !isLaundry(c)),
-  ];
-  final all = [for (final c in ordered) ...c.items];
-  final picked = <CatalogItemDto>[];
-  for (final key in const ['shirt', 'trouser', 'bedsheet', 'saree']) {
-    final match = all
-        .where((i) => i.name.toLowerCase().contains(key) && !picked.contains(i))
-        .firstOrNull;
-    if (match != null) picked.add(match);
-  }
-  for (final i in all) {
+/// Which item each service shows in Popular prices, by service slug: the first item whose name contains the first
+/// matching word, else the service's first item. One item per service shows the range across services (a dry-cleaned
+/// silk saree next to a washed shirt) instead of four shirts, which the service tiles above already price.
+const _popularWords = <String, List<String>>{
+  'wash-and-fold': ['shirt'],
+  'dry-cleaning': ['silk', 'saree', 'suit'],
+  'wash-and-iron': ['bedsheet', 'shirt'],
+  'home-and-bulky': ['blanket', 'quilt'],
+  'ironing': ['saree', 'shirt'],
+};
+
+/// Up to four items to show prices for, one from each service in the admin's order, each with its service.
+List<(CatalogItemDto, CatalogCategoryDto)> _popularItems(List<CatalogCategoryDto> categories) {
+  final picked = <(CatalogItemDto, CatalogCategoryDto)>[];
+  for (final category in categories) {
     if (picked.length >= 4) break;
-    if (!picked.contains(i)) picked.add(i);
+    if (category.items.isEmpty) continue;
+    CatalogItemDto? match;
+    for (final word in _popularWords[category.slug] ?? const <String>[]) {
+      match = category.items.where((i) => i.name.toLowerCase().contains(word)).firstOrNull;
+      if (match != null) break;
+    }
+    picked.add((match ?? category.items.first, category));
   }
-  return picked.take(4).toList();
+  return picked;
 }
 
 /// The shirt in [category], or null.
@@ -1108,11 +1114,6 @@ class _PopularPrices extends ConsumerWidget {
     final categories =
         ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[];
     final items = _popularItems(categories);
-    final serviceOf = {
-      for (final c in categories)
-        for (final i in c.items)
-          i.id: isLaundry(c) ? context.l10n.homeScreenLaundry : c.name,
-    };
     if (items.isEmpty) return const SizedBox.shrink();
     final c = context.colors;
     final t = context.text;
@@ -1150,21 +1151,26 @@ class _PopularPrices extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (n, item) in items.indexed) ...[
+          for (final (n, (item, service)) in items.indexed) ...[
             if (n > 0) const SizedBox(width: IdSpace.s2),
             Expanded(
               child: Semantics(
                 container: true,
+                button: true,
                 label:
-                    '${item.name}, ${rupees(item.effectivePricePaise)}, ${serviceOf[item.id] ?? ''}', // l10n-ignore: comma list of server item name, price and service
+                    '${item.name}, ${rupees(item.effectivePricePaise)}, ${service.name}', // l10n-ignore: comma list of server item name, price and service
                 excludeSemantics: true,
-                child: Column(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(IdRadius.sm),
+                  onTap: () => startBooking(context, ref, service: service.slug),
+                  child: Column(
                   children: [
                     _SoftCard(
                       padding: const EdgeInsets.symmetric(vertical: IdSpace.s3),
                       child: Center(
-                        child: ServiceArtImage(
-                          ServiceArt.match(item.name),
+                        child: ItemPhoto(
+                          name: item.name,
+                          url: item.imageUrl,
                           size: 52,
                         ),
                       ),
@@ -1194,18 +1200,18 @@ class _PopularPrices extends ConsumerWidget {
                       style: t.caption.copyWith(color: c.textMuted),
                       textAlign: TextAlign.center,
                     ),
-                    if (serviceOf[item.id] case final service?)
-                      Text(
-                        service,
-                        style: t.caption.copyWith(
-                          color: c.textMuted,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    Text(
+                      service.name,
+                      style: t.caption.copyWith(
+                        color: c.textMuted,
+                        fontWeight: FontWeight.w600,
                       ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
+                ),
                 ),
               ),
             ),
