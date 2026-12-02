@@ -1432,6 +1432,8 @@ describe('Laundry API (e2e)', () => {
       const told = await prisma.notification.findFirstOrThrow({ where: { userId: driver1Id, type: 'task_removed', data: { path: ['orderId'], equals: placed.id } } });
       expect(told).toMatchObject({ title: 'Pickup time changed' });
       expect(told.body).toContain(placed.orderNumber);
+      // The staff alert is written by its own async listener, so wait for it too rather than racing it.
+      await waitFor(async () => (await prisma.notification.count({ where: { type: 'order_rescheduled', data: { path: ['orderId'], equals: placed.id } } })) > 0);
       const alert = await prisma.notification.findFirstOrThrow({ where: { type: 'order_rescheduled', data: { path: ['orderId'], equals: placed.id } } });
       expect(alert.body).toContain('The assigned partner was released');
 
