@@ -109,6 +109,7 @@ class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
   void _scheduleCheck() {
     if (_checked) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_check()));
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _check() async {
@@ -117,13 +118,14 @@ class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
     if (customerId == null) return;
     _checked = true;
 
-    final pending = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
-    if (pending == null) return;
-
     // A website link or notification tap wins on a cold start; leave the marker so it expires on its own.
     if (_suppressedByTarget || ref.read(pendingLinkProvider) != null) return;
 
-    if (await _launchedByPush() || !mounted) return;
+    final pending = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
+    if (pending == null) return;
+
+    final launchedByPush = await _launchedByPush();
+    if (!mounted || launchedByPush) return;
     if (_suppressedByTarget || ref.read(pushTapProvider) != null || ref.read(pendingLinkProvider) != null) return;
     if (_customerId(ref) != customerId) return;
 
@@ -155,6 +157,9 @@ class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.read(pendingLinkProvider) != null || ref.read(pushTapProvider) != null) {
+      _suppressedByTarget = true;
+    }
     ref
       ..listen(pendingLinkProvider, (_, next) {
         if (next != null) _suppressedByTarget = true;
