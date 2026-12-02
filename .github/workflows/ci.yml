@@ -259,6 +259,18 @@ jobs:
           projectId: irondost-app
           entryPoint: apps/web
           channelId: live
+      - name: Smoke test the live website
+        # Firebase switches the live channel over atomically when the deploy above finishes; retry briefly for the CDN.
+        run: |
+          for url in https://irondost-app.web.app/ https://irondost.in/; do
+            ok=
+            for attempt in 1 2 3 4 5 6; do
+              body=$(curl --silent --show-error --fail --location --max-time 30 "$url") && echo "$body" | grep -q "IronDost" && { ok=1; break; }
+              echo "Attempt $attempt: $url not ready yet"; sleep 10
+            done
+            [ -n "$ok" ] || { echo "::error::$url did not return 200 with the text IronDost"; exit 1; }
+            echo "$url OK"
+          done
 
   deploy-partner:
     name: Deploy partner app to Firebase Hosting
@@ -291,6 +303,14 @@ jobs:
           projectId: irondost-app
           entryPoint: apps/partner
           channelId: live
+      - name: Smoke test the live partner app
+        run: |
+          url=https://irondost-partner.web.app/
+          for attempt in 1 2 3 4 5 6; do
+            body=$(curl --silent --show-error --fail --location --max-time 30 "$url") && echo "$body" | grep -q "IronDost Partner" && { echo "$url OK"; exit 0; }
+            echo "Attempt $attempt: $url not ready yet"; sleep 10
+          done
+          echo "::error::$url did not return 200 with the text IronDost Partner"; exit 1
 
   deploy-api:
     name: Deploy API to Render
@@ -302,4 +322,58 @@ jobs:
       # The API runs `prisma migrate deploy` when its container starts, so a merge to main with a new migration changes
       # the production database. Review migrations before merging (docs/ui-ux-audit/review-2026-11-14/RELEASE-CHECKLIST.md).
       - name: Trigger the Render deploy hook
-        run: curl --fail --silent --show-error -X POST "${{ secrets.RENDER_DEPLOY_HOOK_API }}"
+        id: hook
+        env:
+          RENDER_DEPLOY_HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+        run: |
+          response=$(curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_API")
+          # Render answers {"deploy":{"id":"dep-..."}}. Keep the id if it is there; the next step can follow it.
+          deploy_id=$(echo "$response" | jq -r '.deploy.id // empty' 2>/dev/null || true)
+          echo "Render deploy: ${deploy_id:-(no id in the response)}"
+          echo "deploy_id=$deploy_id" >> "$GITHUB_OUTPUT"
+      - name: Wait for the deploy to go live (up to 10 minutes)
+        env:
+          DEPLOY_ID: ${{ steps.hook.outputs.deploy_id }}
+          # Optional. With both set, this step follows the exact deploy through Render's API. Without them it can only
+          # wait and then check that the API is healthy, which does not prove the new version is the one serving.
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID_API }}
+          API: https://irondost-api-8nwz.onrender.com
+        run: |
+          deadline=$(( $(date +%s) + 600 ))
+          if [ -n "$DEPLOY_ID" ] && [ -n "$RENDER_API_KEY" ] && [ -n "$RENDER_SERVICE_ID" ]; then
+            while [ "$(date +%s)" -lt "$deadline" ]; do
+              status=$(curl --silent --show-error --fail --max-time 30 \
+                -H "Authorization: Bearer $RENDER_API_KEY" -H "Accept: application/json" \
+                "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys/$DEPLOY_ID" | jq -r '.status // empty') || status=
+              echo "Render deploy $DEPLOY_ID: ${status:-unknown}"
+              case "$status" in
+                live) break ;;
+                build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                  echo "::error::Render deploy $DEPLOY_ID ended as $status"; exit 1 ;;
+              esac
+              sleep 20
+            done
+            [ "$status" = live ] || { echo "::error::Render deploy $DEPLOY_ID was not live after 10 minutes"; exit 1; }
+          else
+            echo "::warning::RENDER_API_KEY / RENDER_SERVICE_ID_API not set (or no deploy id): cannot follow the deploy, so waiting 5 minutes and then only checking health. See docs/ci-cd.md."
+            sleep 300
+          fi
+          # /v1/health reports {"status":"ok","database":"ok"}; it has no version field yet.
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            if curl --silent --fail --max-time 30 "$API/v1/health" | jq -e '.status == "ok" and .database == "ok"' > /dev/null; then
+              echo "API healthy"; exit 0
+            fi
+            echo "API not healthy yet"; sleep 15
+          done
+          echo "::error::$API/v1/health did not report ok within 10 minutes"; exit 1
+      - name: Smoke test the API
+        env:
+          API: https://irondost-api-8nwz.onrender.com
+        run: |
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 60 "$API/v1/config")
+          [ "$code" = 200 ] || { echo "::error::GET /v1/config returned $code"; exit 1; }
+          echo "GET /v1/config 200"
+          categories=$(curl --silent --show-error --fail --max-time 60 "$API/v1/catalog" | jq 'length')
+          [ "${categories:-0}" -ge 1 ] || { echo "::error::GET /v1/catalog returned no categories"; exit 1; }
+          echo "GET /v1/catalog: $categories categories"
