@@ -2035,12 +2035,6 @@ abstract class AppLocalizations {
   /// **'We\'re not in {area} yet. Choose another address to book.'**
   String checkoutScreenNotServed(String area);
 
-  /// No description provided for @checkoutScreenQuoteFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t work out the total. Check your connection.'**
-  String get checkoutScreenQuoteFailed;
-
   /// Payment method card (half width).
   ///
   /// In en, this message translates to:

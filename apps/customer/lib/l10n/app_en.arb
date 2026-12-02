@@ -792,7 +792,6 @@
       }
     }
   },
-  "checkoutScreenQuoteFailed": "Couldn't work out the total. Check your connection.",
   "checkoutScreenPayOnline": "Pay online",
   "@checkoutScreenPayOnline": {
     "description": "Payment method card (half width)."

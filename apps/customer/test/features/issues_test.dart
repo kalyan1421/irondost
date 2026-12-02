@@ -7,6 +7,9 @@ import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/issues/issues.dart';
 import 'package:irondost_customer/features/issues/issue_screens.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
+import 'package:irondost_customer/features/realtime/realtime.dart';
+import 'package:irondost_customer/app/provider_retry.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../helpers.dart';
 
 IssueDto report({IssueStatus status = IssueStatus.open}) => IssueDto(id: 'issue-1', orderId: 'o-1', orderNumber: 'ID001046',
@@ -34,7 +37,60 @@ class Reports implements IssueRepository {
   Future<String> upload(Uint8List bytes, String name, {CancelToken? cancelToken, void Function(int, int)? onProgress}) async => 'https://example.com/photo.webp';
 }
 
+class _Foreground extends AppForeground {
+  @override
+  bool build() => true;
+
+  void set(bool value) => state = value;
+}
+
+class _Counting extends Reports {
+  int gets = 0;
+
+  @override
+  Future<IssueDto> get(String id) {
+    gets++;
+    return super.get(id);
+  }
+}
+
 void main() {
+  testWidgets('an open report is fetched every 20 s only while the app is on screen', (tester) async {
+    final repo = _Counting();
+    final container = ProviderContainer(
+      retry: noAutomaticRetry,
+      overrides: [
+        issueRepositoryProvider.overrideWithValue(repo),
+        appForegroundProvider.overrideWith(_Foreground.new),
+      ],
+    );
+    final sub = container.listen(issueProvider('issue-1'), (_, _) {});
+    await tester.pump();
+    expect(repo.gets, 1);
+
+    await tester.pump(issuePollEvery);
+    await tester.pump();
+    expect(repo.gets, 2);
+
+    (container.read(appForegroundProvider.notifier) as _Foreground).set(false);
+    await tester.pump(Duration.zero);
+    final inBackground = repo.gets;
+    await tester.pump(issuePollEvery * 5);
+    await tester.pump();
+    expect(repo.gets, inBackground, reason: 'no polling in the background');
+
+    (container.read(appForegroundProvider.notifier) as _Foreground).set(true);
+    await tester.pump(Duration.zero);
+    expect(repo.gets, inBackground + 1, reason: 'coming back catches up at once');
+
+    await tester.pump(issuePollEvery);
+    await tester.pump();
+    expect(repo.gets, inBackground + 2, reason: 'and polls again');
+
+    sub.close();
+    container.dispose(); // stops the timer before the test ends
+  });
+
   testWidgets('report restores its draft and preserves category and text after a failed send', (tester) async {
     final repo = Reports();
     final overrides = await basketOverrides(saved: {'issue.draft.o-1': jsonEncode({'category': 'QUALITY', 'description': 'My shirt still has creases.', 'photos': [], 'pending': []})});

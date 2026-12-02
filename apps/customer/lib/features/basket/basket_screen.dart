@@ -10,7 +10,6 @@ import '../../core/text_wrap.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/footer_inset.dart';
-import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/item_photo.dart';
 import '../../design/widgets/item_stepper.dart';
@@ -68,7 +67,7 @@ class BasketScreen extends ConsumerWidget {
                 ],
                 const SizedBox(height: IdSpace.s4),
                 if (failed)
-                  _QuoteFailure(onRetry: () => ref.invalidate(quoteProvider))
+                  QuoteFailureCard(onRetry: () => ref.invalidate(quoteProvider))
                 else ...[
                   QuoteBill(quote: q, loading: loading, pieces: basket.count, referralCode: ref.watch(referralCodeProvider), referralRejection: ref.watch(referralRejectionProvider)),
                   if (q?.freeTravelShortfallPaise case final more?) ...[
@@ -529,21 +528,6 @@ class _MinOrderNotice extends StatelessWidget {
   }
 }
 
-class _QuoteFailure extends ConsumerWidget {
-  const _QuoteFailure({required this.onRetry});
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => IdCard(
-        child: IdNotice(
-          icon: LucideIcons.circleAlert,
-          iconColor: context.colors.danger,
-          text: context.l10n.basketScreenQuoteFailed,
-          actionLabel: context.l10n.commonTryAgain,
-          onAction: onRetry,
-        ),
-      );
-}
 
 class _Footer extends StatelessWidget {
   const _Footer({required this.quote, required this.loading});

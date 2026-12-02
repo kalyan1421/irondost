@@ -177,13 +177,13 @@ void main() {
       final (router, repo) = await pump(
         tester,
         (r) => r.inbox.add(testNotification('c1', type: 'campaign', title: 'Diwali: 20% off ironing', body: 'This week only',
-            data: const {'campaignId': 'cmp1', 'link': '/orders/o-9', 'imageUrl': 'https://cdn.example/diwali.webp'}, createdAt: now)),
+            data: const {'campaignId': 'cmp1', 'link': '/orders/6f1c2a40-0000-4000-8000-000000000009', 'imageUrl': 'https://cdn.example/diwali.webp'}, createdAt: now)),
       );
       expect(find.byKey(const ValueKey('notification-image')), findsOneWidget);
       await tester.tap(find.text('Diwali: 20% off ironing'));
       await tester.pumpAndSettle();
       expect(repo.markedRead, ['c1']);
-      expect(router.state.matchedLocation, Routes.order('o-9'));
+      expect(router.state.matchedLocation, Routes.order('6f1c2a40-0000-4000-8000-000000000009'));
     });
 
     testWidgets('a campaign linking to a web page opens the browser', (tester) async {

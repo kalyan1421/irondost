@@ -322,7 +322,6 @@
   "checkoutScreenNoteHelp": "మీ ఆర్డర్‌తో పాటు IronDost దీన్ని చూస్తుంది.",
   "checkoutScreenAddToNote": "నోట్‌లో \"{phrase}\" జోడించండి",
   "checkoutScreenNotServed": "మేము ఇంకా {area}లో సర్వీస్ ఇవ్వడం లేదు. బుక్ చేయడానికి వేరే అడ్రస్ ఎంచుకోండి.",
-  "checkoutScreenQuoteFailed": "మొత్తం లెక్కించలేకపోయాం. ఇంటర్నెట్ చెక్ చేయండి.",
   "checkoutScreenPayOnline": "ఆన్‌లైన్‌లో చెల్లించండి",
   "checkoutScreenCashOnDelivery": "డెలివరీ అప్పుడు క్యాష్",
   "checkoutScreenPay": "చెల్లించండి",

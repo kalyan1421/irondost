@@ -12,16 +12,14 @@ import '../auth/session.dart';
 import '../basket/basket.dart';
 import '../push/push_handler.dart';
 
-/// The signed-in customer's id, or null when nobody is signed in.
-String? signedInCustomerId(Ref ref) => switch (ref.read(sessionProvider).value) {
+/// The signed-in customer's id in [session], or null when nobody is signed in.
+String? customerIdOf(Session? session) => switch (session) {
   SignedIn(:final profile) => profile.id,
   _ => null,
 };
 
-String? _customerId(WidgetRef ref) => switch (ref.read(sessionProvider).value) {
-  SignedIn(:final profile) => profile.id,
-  _ => null,
-};
+/// The signed-in customer's id, or null when nobody is signed in.
+String? signedInCustomerId(Ref ref) => customerIdOf(ref.read(sessionProvider).value);
 
 /// Remembers an in-flight Razorpay checkout so if Android kills IronDost while the customer is in a UPI app,
 /// the next launch checks the order instead of dropping them silently on Home.
@@ -114,7 +112,7 @@ class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
 
   Future<void> _check() async {
     if (_checked || !mounted) return;
-    final customerId = _customerId(ref);
+    final customerId = customerIdOf(ref.read(sessionProvider).value);
     if (customerId == null) return;
     _checked = true;
 
@@ -127,7 +125,7 @@ class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
     final launchedByPush = await _launchedByPush();
     if (!mounted || launchedByPush) return;
     if (_suppressedByTarget || ref.read(pushTapProvider) != null || ref.read(pendingLinkProvider) != null) return;
-    if (_customerId(ref) != customerId) return;
+    if (customerIdOf(ref.read(sessionProvider).value) != customerId) return;
 
     final current = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
     if (current != null) {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../data/api_client.dart';
 import '../basket/basket.dart';
+import '../realtime/realtime.dart';
 import '../../l10n/l10n.dart';
 
 abstract class IssueRepository {
@@ -39,9 +40,24 @@ class ApiIssueRepository implements IssueRepository {
 }
 final issueRepositoryProvider = Provider<IssueRepository>((ref) => ApiIssueRepository(ref.watch(apiProvider), ref.watch(dioProvider)));
 final issuesProvider = FutureProvider.autoDispose.family<IssuePageDto, ({String? orderId, int page})>((ref, q) => ref.watch(issueRepositoryProvider).list(orderId: q.orderId, page: q.page));
+/// How often an open report is fetched again while the app is on screen.
+const issuePollEvery = Duration(seconds: 20);
+
+/// One report, kept fresh every [issuePollEvery] while the app is on screen. In the background it stops asking;
+/// coming back fetches it at once.
 final issueProvider = FutureProvider.autoDispose.family<IssueDto, String>((ref, id) {
-  final timer = Timer.periodic(const Duration(seconds: 20), (_) => ref.invalidateSelf());
-  ref.onDispose(timer.cancel);
+  Timer? timer;
+  ref.listen<bool>(appForegroundProvider, (was, now) {
+    if (!now) {
+      timer?.cancel();
+      timer = null;
+    } else if (was == false) {
+      ref.invalidateSelf(); // catch up at once; the rebuild starts polling again
+    } else {
+      timer ??= Timer.periodic(issuePollEvery, (_) => ref.invalidateSelf());
+    }
+  }, fireImmediately: true);
+  ref.onDispose(() => timer?.cancel());
   return ref.watch(issueRepositoryProvider).get(id);
 });
 
