@@ -1070,6 +1070,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/uploads/pickup-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
+         *     photos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.
+         */
+        post: operations["DriverUploadsController_uploadPickupPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/uploads/images": {
         parameters: {
             query?: never;
@@ -1276,6 +1296,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/driver/orders/{id}/items/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The total the changed items would make, without saving (the same rules as saving). For the live total while the
+         *     partner edits at the door; requiresApproval says the customer must OK it.
+         */
+        post: operations["DriverController_quoteItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/driver/orders/{id}/items": {
         parameters: {
             query?: never;
@@ -1284,8 +1324,32 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Correct the item count at the doorstep before confirming pickup. */
+        /**
+         * Correct the items at the doorstep before confirming pickup. A lower or equal total applies at once; a higher one waits
+         *     for the customer's OK in the customer app (the order's PENDING_CUSTOMER adjustment) before Picked up is allowed.
+         */
         put: operations["DriverController_updateItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/driver/orders/{id}/pickup-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos) and an optional note.
+         *     Only the order's pickup partner, only while it is PICKUP_ASSIGNED (else 409 PHOTOS_LOCKED). They are saved as the
+         *     order's intake (count = the booked pieces), so the customer and staff see them. Saving again replaces them.
+         */
+        put: operations["DriverController_pickupPhotos"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1302,6 +1366,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Needs at least one pickup photo (409 PICKUP_PHOTOS_REQUIRED) and no price request waiting (409 APPROVAL_PENDING). */
         post: operations["DriverController_pickedUp"];
         delete?: never;
         options?: never;
@@ -2005,7 +2070,7 @@ export interface components {
              * @description Customers only, and only while they have no sign-in number. Any common Indian format; stored as +91XXXXXXXXXX without an SMS code.
              * @example 9876543210
              */
-            phone?: string;
+            phone?: string | null;
         };
         NotificationSettingsDto: {
             /** @description Offers and news (campaign pushes). */
@@ -2648,7 +2713,7 @@ export interface components {
             note: string | null;
             /** @description Full-size photo URLs, oldest first. */
             photoUrls: string[];
-            /** @description Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again. */
+            /** @description Admin and partner views only: the storage keys of the photos, in the same order, to send back when saving again. */
             photoKeys?: string[];
             /** Format: date-time */
             recordedAt: string;
@@ -3187,6 +3252,12 @@ export interface components {
             cashCollectedPaise: number;
             /** @description Oldest first. */
             jobs: components["schemas"]["DriverSummaryJobDto"][];
+        };
+        PickupPhotosDto: {
+            /** @description Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos. */
+            photoKeys: string[];
+            /** @example 1 shirt has a torn pocket */
+            note?: string;
         };
         DeliverDto: {
             /**
@@ -5587,6 +5658,32 @@ export interface operations {
             };
         };
     };
+    DriverUploadsController_uploadPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
+                };
+            };
+        };
+    };
     CustomerUploadsController_upload: {
         parameters: {
             query?: never;
@@ -5869,6 +5966,31 @@ export interface operations {
             };
         };
     };
+    DriverController_quoteItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemEditPreviewDto"];
+                };
+            };
+        };
+    };
     DriverController_updateItems: {
         parameters: {
             query?: never;
@@ -5881,6 +6003,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateItemsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    DriverController_pickupPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickupPhotosDto"];
             };
         };
         responses: {

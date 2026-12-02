@@ -792,7 +792,6 @@
       }
     }
   },
-  "checkoutScreenQuoteFailed": "Couldn't work out the total. Check your connection.",
   "checkoutScreenPayOnline": "Pay online",
   "@checkoutScreenPayOnline": {
     "description": "Payment method card (half width)."
@@ -2891,6 +2890,10 @@
   "cancelOrderNothingCharged": "Nothing has been charged, so there's nothing to refund.",
   "cancelOrderConfirm": "Cancel order",
   "cancelOrderKeep": "Keep order",
+  "cancelOrderRescheduleInstead": "Change the time instead",
+  "@cancelOrderRescheduleInstead": {
+    "description": "Cancel sheet: offered when the reason is not being home or the time not suiting; opens the change-time screen instead of cancelling."
+  },
   "payDueCashOk": "OK. Pay {amount} in cash when your clothes are delivered.",
   "@payDueCashOk": {
     "placeholders": {

@@ -160,10 +160,19 @@ and current release dependencies are documented in [`store-submission-assets.md`
 
 ## 8. Test tracks
 
-1. **Play internal testing:** run `tool/check_release.sh`, then `flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` (needs `android/key.properties`), upload Dart symbols one file at a time (the CLI fails on the whole folder) with `firebase crashlytics:symbols:upload --app=1:264618787416:android:ad3c715399093417c7c02d build/symbols/app.android-<arch>.symbols` for `arm`, `arm64` and `x64`, upload the `.aab` in Play Console → Internal testing, and add testers by email.
-2. **TestFlight:** run `tool/check_release.sh`, then `flutter build ipa --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json`, upload the archive's dSYMs (the CLI cannot read `app.ios-arm64.symbols`) with `<DerivedData>/Runner-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols -gsp ios/Runner/GoogleService-Info.plist -p ios build/ios/archive/Runner.xcarchive/dSYMs`, then upload with Xcode Organizer or Transporter. If `flutter build ipa` says "No signing certificate", open `build/ios/archive/Runner.xcarchive` in Xcode and use Distribute App; never upload an older `.ipa` left in `build/ios/ipa/`.
+1. **Play internal testing:** run `tool/check_release.sh`, then `shorebird release android --flutter-version=3.47.2 --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json` (needs `android/key.properties`; see **Shorebird** below), upload Dart symbols one file at a time (the CLI fails on the whole folder) with `firebase crashlytics:symbols:upload --app=1:264618787416:android:ad3c715399093417c7c02d build/symbols/app.android-<arch>.symbols` for `arm`, `arm64` and `x64`, upload the `.aab` in Play Console → Internal testing, and add testers by email.
+2. **TestFlight:** run `tool/check_release.sh`, then `shorebird release ios --flutter-version=3.47.2 --no-codesign --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json`, upload the archive's dSYMs (the CLI cannot read `app.ios-arm64.symbols`) with `<DerivedData>/Runner-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols -gsp ios/Runner/GoogleService-Info.plist -p ios build/ios/archive/Runner.xcarchive/dSYMs`, then upload with Xcode Organizer or Transporter. If `flutter build ipa` says "No signing certificate", open `build/ios/archive/Runner.xcarchive` in Xcode and use Distribute App; never upload an older `.ipa` left in `build/ios/ipa/`.
    Add internal testers; external testers need a short Beta App Review.
 3. Keep the `build/symbols` folder for each release (Crashlytics needs it to read stack traces).
+
+### Shorebird (code push, from 2.3.1)
+
+Store builds are made with `shorebird release`, not `flutter build`, so they can take Dart-only patches later without a store update. The Shorebird account is irondost5@gmail.com, app "IronDost" (`apps/customer/shorebird.yaml`).
+
+- **Pin the Flutter version** with `--flutter-version=3.47.2`, the version CI uses (`.github/workflows/ci.yml`). Without it Shorebird uses its newest Flutter, which on 2 Dec 2026 (3.50.1) refused to build because the project's Android Gradle Plugin is 9.1.0 and it wants 9.1.1. Change the pin only together with CI.
+- **iOS:** `--no-codesign` builds `build/ios/archive/Runner.xcarchive`; sign and upload it with Xcode → Distribute App. **Untick "Manage Version and Build Number"** in that dialog: if Xcode rewrites the build number, the shipped app no longer matches the Shorebird release and patches never apply.
+- **A Dart-only fix after release:** `shorebird patch android --release-version=<version+build>` and `shorebird patch ios --release-version=<version+build>`, with the same flags. Patches cannot change native code, plugins or assets that need a store update.
+- Each release version can be released to Shorebird once per platform; bump the build number for a new store build.
 4. Both need the production API and the steps in sections 3 and 4.
 
 ## 9. Before submitting

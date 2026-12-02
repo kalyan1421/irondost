@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
@@ -19,8 +18,9 @@ class ApiAreaInterestRepository implements AreaInterestRepository {
   Future<AreaInterestDto> register(String addressId) async {
     try {
       return await _api.areaInterest.areaInterestControllerRegister(body: RegisterAreaInterestDto(addressId: addressId));
-    } on DioException catch (e) {
-      throw ApiFailure.from(e);
+    } catch (e, st) {
+      // Anything, not only Dio: a body the generated client cannot parse must still reach the UI as an ApiFailure.
+      Error.throwWithStackTrace(ApiFailure.from(e), st);
     }
   }
 }

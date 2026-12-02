@@ -10,6 +10,7 @@ import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/home/banners.dart';
 import 'package:irondost_customer/features/home/home_screen.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
+import 'package:irondost_customer/features/schedule/schedule.dart';
 import 'package:irondost_customer/features/auth/welcome_screen.dart';
 import 'package:irondost_customer/design/widgets/service_visual.dart';
 
@@ -162,11 +163,77 @@ void main() {
     expect(find.text('Carpets'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'Popular prices shows one item per service, labelled with its service, and opens that service',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(390 * 2, 2600 * 2)
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final catalog = [
+        testCategory('wash-and-fold', 'Wash & Fold', [
+          testItem('wf-shirt', 'Shirt / T-shirt / Kurta', 2500, categoryId: 'wash-and-fold'),
+          testItem('wf-bedsheet', 'Bedsheet (single)', 4000, categoryId: 'wash-and-fold', sortOrder: 1),
+        ]),
+        testCategory('dry-cleaning', 'Dry Cleaning', [
+          testItem('dc-shirt', 'Shirt / T-shirt', 9000, categoryId: 'dry-cleaning'),
+          testItem('dc-silk', 'Saree, silk / pattu', 25000, categoryId: 'dry-cleaning', sortOrder: 1),
+        ], sortOrder: 1),
+        testCategory('wash-and-iron', 'Wash & Iron', [
+          testItem('wi-shirt', 'Shirt / T-shirt', 3500, categoryId: 'wash-and-iron'),
+          testItem('wi-bedsheet', 'Bedsheet (single)', 5500, categoryId: 'wash-and-iron', sortOrder: 1),
+        ], sortOrder: 2),
+        testCategory('home-and-bulky', 'Home & Bulky', [
+          testItem('blanket', 'Blanket (single)', 28000, categoryId: 'home-and-bulky'),
+        ], sortOrder: 3),
+        testCategory('ironing', 'Ironing', [
+          testItem('shirt', 'Shirt / T-shirt', 1500),
+        ], sortOrder: 4),
+      ];
+      final router = testRouter({
+        Routes.home: () => const HomeScreen(),
+        Routes.book: () => const Text('BOOK PAGE'),
+      }, initial: Routes.home);
+      await tester.pumpWidget(
+        themedRouter(
+          router,
+          overrides: [
+            ...await basketOverrides(catalog: catalog),
+            addressRepositoryProvider.overrideWithValue(
+              FakeAddressRepository([testAddress()]),
+            ),
+            orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final cards = find.bySemanticsLabel(RegExp(r'^.+, ₹[0-9,]+, .+$'));
+      final labels = [
+        for (final e in cards.evaluate())
+          tester.getSemantics(find.byWidget(e.widget)).label,
+      ];
+      expect(labels, [
+        'Shirt / T-shirt / Kurta, ₹25, Wash & Fold',
+        'Saree, silk / pattu, ₹250, Dry Cleaning',
+        'Bedsheet (single), ₹55, Wash & Iron',
+        'Blanket (single), ₹280, Home & Bulky',
+      ]);
+      expect(find.text('Laundry'), findsNothing);
+
+      await tester.ensureVisible(find.bySemanticsLabel('Saree, silk / pattu, ₹250, Dry Cleaning'));
+      await tester.tap(find.bySemanticsLabel('Saree, silk / pattu, ₹250, Dry Cleaning'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), '${Routes.book}?service=dry-cleaning');
+      expect(tester.takeException(), isNull);
+    },
+  );
   group('Repeat last order', () {
     Future<(FakeOrderRepository, ProviderContainer)> open(
       WidgetTester tester,
-      List<OrderDto> orders,
-    ) async {
+      List<OrderDto> orders, {
+      FakeScheduleRepository? schedule,
+    }) async {
       tester.view
         ..physicalSize = const Size(390 * 2, 1800 * 2)
         ..devicePixelRatio = 2;
@@ -175,6 +242,8 @@ void main() {
       final router = testRouter({
         Routes.home: () => const HomeScreen(),
         Routes.basket: () => const Text('BASKET PAGE'),
+        Routes.schedule: () => const Text('SCHEDULE PAGE'),
+        Routes.checkout: () => const Text('CHECKOUT PAGE'),
       }, initial: Routes.home);
       await tester.pumpWidget(
         themedRouter(
@@ -185,6 +254,7 @@ void main() {
               FakeAddressRepository([testAddress()]),
             ),
             orderRepositoryProvider.overrideWithValue(repo),
+            scheduleRepositoryProvider.overrideWithValue(schedule ?? FakeScheduleRepository()),
           ],
         ),
       );
@@ -214,10 +284,33 @@ void main() {
         await tester.tap(find.text('Repeat last order · 12 items'));
         await tester.pumpAndSettle();
 
-        expect(find.text('BASKET PAGE'), findsOneWidget);
+        expect(find.text('CHECKOUT PAGE'), findsOneWidget, reason: 'lands on checkout, ready to place');
         expect(container.read(basketProvider).quantityOf('shirt'), 12);
+        expect(
+          container.read(scheduleChoiceProvider).pickup,
+          (date: testToday, slot: TimeSlot.evening),
+          reason: 'the earliest open pickup (morning and noon today are over)',
+        );
+        expect(repo.placed, isEmpty, reason: 'nothing is placed for the customer');
+
+        // Back goes to the time picker, with the window chosen.
+        GoRouter.of(tester.element(find.text('CHECKOUT PAGE'))).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('SCHEDULE PAGE'), findsOneWidget);
       },
     );
+
+    testWidgets('with no pickup window to be had it opens the basket as before', (tester) async {
+      final (_, container) = await open(
+        tester,
+        [testOrder(id: 'd1', status: OrderStatus.delivered, pieces: 12)],
+        schedule: FakeScheduleRepository()..pickupFailure = const ApiFailure(ApiFailureKind.offline),
+      );
+      await tester.tap(find.text('Repeat last order · 12 items'));
+      await tester.pumpAndSettle();
+      expect(find.text('BASKET PAGE'), findsOneWidget);
+      expect(container.read(scheduleChoiceProvider).pickup, isNull);
+    });
 
     testWidgets(
       'is not offered while an order is in progress, and past orders are not even loaded',
@@ -279,6 +372,26 @@ void main() {
       expect(find.text('TRACKING'), findsOneWidget);
     },
   );
+  testWidgets('an order under way is the first card, above search and the service tiles', (tester) async {
+    final repo = FakeOrderRepository()
+      ..listed.add(testOrder(id: 'first', status: OrderStatus.processing, deliveryDate: '2099-10-06'));
+    final router = testRouter({Routes.home: () => const HomeScreen()}, initial: Routes.home);
+    await tester.pumpWidget(
+      themedRouter(
+        router,
+        overrides: [
+          ...await basketOverrides(),
+          addressRepositoryProvider.overrideWithValue(FakeAddressRepository([testAddress()])),
+          orderRepositoryProvider.overrideWithValue(repo),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = tester.getTopLeft(find.text('Being cleaned')).dy;
+    expect(card, lessThan(tester.getTopLeft(find.text('What needs freshening today?')).dy));
+    expect(card, lessThan(tester.getTopLeft(find.text('Everything for your clothes')).dy));
+    expect(find.text('Being cleaned'), findsOneWidget, reason: 'shown once, not again lower down');
+  });
   group('spacing and header', () {
     Future<GoRouter> openHome(WidgetTester tester, {List<OrderDto> orders = const []}) async {
       tester.view

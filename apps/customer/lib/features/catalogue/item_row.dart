@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/money.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
+import '../../design/widgets/item_photo.dart';
 import '../../design/widgets/item_stepper.dart';
 import '../../l10n/l10n.dart';
 import '../basket/basket.dart';
@@ -103,51 +103,14 @@ class ItemRow extends ConsumerWidget {
           }
           return Row(
             children: [
-              if (item.imageUrl != null) ...[
-                _Thumb(item.imageUrl),
-                const SizedBox(width: IdSpace.s3),
-              ],
+              ItemPhoto(name: item.name, url: item.imageUrl),
+              const SizedBox(width: IdSpace.s3),
               Expanded(child: details),
               const SizedBox(width: IdSpace.s3),
               stepper,
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _Thumb extends StatelessWidget {
-  const _Thumb(this.url);
-  final String? url;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final icon = Icon(LucideIcons.shirt, size: IdSize.iconLg, color: c.primary);
-    return ExcludeSemantics(
-      child: Container(
-        width: IdSize.thumb,
-        height: IdSize.thumb,
-        clipBehavior: Clip.antiAlias,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: c.surfaceSoft,
-          borderRadius: BorderRadius.circular(IdRadius.sm),
-        ),
-        child: url == null
-            ? icon
-            : Image.network(
-                url!,
-                width: IdSize.thumb,
-                height: IdSize.thumb,
-                fit: BoxFit.cover,
-                cacheWidth: 168,
-                errorBuilder: (_, _, _) => icon,
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : icon,
-              ),
       ),
     );
   }

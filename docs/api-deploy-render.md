@@ -96,9 +96,12 @@ password, because this sign-in is reachable from the internet.
 
 ## Database connections
 
-The session pooler on Supabase's free tier allows about 15 connections. Prisma and pg-boss each keep a pool, so `render.yaml` sets
-`DATABASE_POOL_MAX=5` (2 × 5 = 10) and leaves room for the migration step that runs when the container starts. Raise it only if you
-also raise the pooler size (Supabase → Database → Connection pooling).
+The session pooler on Supabase's free tier allows about 15 connections. Prisma (customer and admin requests) and pg-boss (background
+jobs) each keep a pool, so `render.yaml` sets `DATABASE_POOL_MAX=8` and `JOBS_POOL_MAX=2` (10 in all), leaving room for the migration
+step that runs when the container starts. Requests get most of the connections because jobs only poll once a minute. A transaction
+waits up to `DATABASE_TX_MAX_WAIT_MS` (default 10 s) for a free connection instead of failing after Prisma's 2 s; a 2 Dec 2026 load test
+on Render's free limits produced "Unable to start a transaction in the given time" errors with the shorter wait. Raise the pools only if
+you also raise the pooler size (Supabase → Database → Connection pooling).
 
 Tables Prisma creates in the `public` schema are reachable through Supabase's own REST API with the project's public key unless that
 API is switched off or row level security is on. The apps never use it, so turn the Data API off (Supabase → Project Settings →
@@ -134,3 +137,38 @@ service's Environment tab as the secret.
    `--dart-define-from-file=env/prod.json` (see [`customer-app-release.md`](customer-app-release.md), section 4).
 
 `autoDeploy` is off, so a push does not redeploy. Use the dashboard's Manual Deploy or `render deploys create <service-id>`.
+
+## Planned: custom domain `api.irondost.in`
+
+Not done yet; the apps still call `https://irondost-api-8nwz.onrender.com`. Moving to our own domain means a future
+change of host (or plan) does not need a new app release. Order matters, because installed apps keep the old URL:
+
+1. Render → irondost-api → Settings → Custom Domains → add `api.irondost.in`. At the DNS provider for irondost.in add the
+   `CNAME api → irondost-api-8nwz.onrender.com` record Render shows. Wait for Render to issue the certificate.
+2. Check `https://api.irondost.in/v1/health` returns `{"status":"ok",...}`. The `onrender.com` address keeps working.
+3. Point new builds at it: `apps/customer/env/prod.json` (`API_BASE_URL`), the admin's `NEXT_PUBLIC_API_URL` in Vercel,
+   the partner app's `PARTNER_API_URL` repository variable, and `API` in the `deploy-api` smoke test in
+   `.github/workflows/ci.yml`. CORS needs no change (it lists browser origins, not the API's own host).
+4. Razorpay webhook (if one is set): change it to `https://api.irondost.in/v1/webhooks/razorpay`.
+5. Keep the `onrender.com` address working until the last app version that uses it is below the forced-update floor.
+
+## Key restriction checklist (Firebase and Google Maps)
+
+Browser and mobile API keys are public by design (they ship inside the app or the web bundle, and this repository is
+public), so their protection is the restrictions set on them. Check each in Google Cloud console → project
+`irondost-app` → APIs & Services → Credentials, after any new key, new app or new domain:
+
+- [ ] **Firebase web key** (admin, partner, website): Application restrictions → Websites, listing only
+      `irondost.in/*`, `*.irondost.in/*`, `irondost-app.web.app/*`, `irondost-app.firebaseapp.com/*`,
+      `irondost-partner.web.app/*`, `irondost-admin-peach.vercel.app/*`, `irondost-admin-sayn.onrender.com/*`
+      (drop the last two once retired), and `localhost` only if needed for development.
+      API restrictions → only the Firebase APIs it uses (Identity Toolkit, Token Service, Installations, FCM).
+- [ ] **Android keys** (Firebase and Maps): Application restrictions → Android apps, package `com.irondost.customer`
+      with the SHA-1 of both the upload key and the **Play App Signing** key (Play Console → Setup → App signing).
+- [ ] **iOS keys**: Application restrictions → iOS apps, bundle ID `com.irondost.customer`.
+- [ ] **Maps key(s)**: API restrictions → only Maps SDK for Android / Maps SDK for iOS (plus Places or Geocoding only if
+      the app calls them). Never an unrestricted Maps key: it can be billed by anyone.
+- [ ] Billing → Budgets & alerts: a monthly budget with an email alert on the Maps project.
+- [ ] Firebase → Authentication → Settings → Authorized domains: only our domains (same list as the web key).
+- [ ] Firebase → App Check (optional, later): enforce for Auth once the apps send App Check tokens.
+- [ ] `MAPS_API_KEY` stays in `apps/customer/android/secrets.properties` (git-ignored), never in a committed file.

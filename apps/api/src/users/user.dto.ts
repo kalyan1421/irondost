@@ -88,7 +88,7 @@ export class UpdateMeDto {
   @IsOptional()
   @IsString()
   @MaxLength(20)
-  phone?: string;
+  phone?: string | null;
 }
 
 export class RegisterDeviceDto {

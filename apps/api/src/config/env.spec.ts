@@ -3,13 +3,29 @@ import { parseEnv } from './env.js';
 describe('DATABASE_POOL_MAX', () => {
   const base = { DATABASE_URL: 'postgresql://x' };
 
-  it('defaults to 10 and reads a number from the environment', () => {
-    expect(parseEnv(base).DATABASE_POOL_MAX).toBe(10);
+  it('defaults to 8 and reads a number from the environment', () => {
+    expect(parseEnv(base).DATABASE_POOL_MAX).toBe(8);
     expect(parseEnv({ ...base, DATABASE_POOL_MAX: '5' }).DATABASE_POOL_MAX).toBe(5);
   });
 
   it('rejects a pool that cannot hold a connection', () => {
     expect(() => parseEnv({ ...base, DATABASE_POOL_MAX: '0' })).toThrow(/DATABASE_POOL_MAX/);
+  });
+});
+
+describe('JOBS_POOL_MAX and DATABASE_TX_MAX_WAIT_MS', () => {
+  const base = { DATABASE_URL: 'postgresql://x' };
+
+  it('keeps both pools under the free session pooler limit of 15 by default', () => {
+    const env = parseEnv(base);
+    expect(env.JOBS_POOL_MAX).toBe(2);
+    expect(env.DATABASE_POOL_MAX + env.JOBS_POOL_MAX).toBeLessThan(15);
+  });
+
+  it('waits 10 s for a transaction connection by default and reads a number', () => {
+    expect(parseEnv(base).DATABASE_TX_MAX_WAIT_MS).toBe(10_000);
+    expect(parseEnv({ ...base, DATABASE_TX_MAX_WAIT_MS: '4000' }).DATABASE_TX_MAX_WAIT_MS).toBe(4000);
+    expect(() => parseEnv({ ...base, DATABASE_TX_MAX_WAIT_MS: '100' })).toThrow(/DATABASE_TX_MAX_WAIT_MS/);
   });
 });
 

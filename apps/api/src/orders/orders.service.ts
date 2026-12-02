@@ -934,7 +934,7 @@ export class OrdersService implements OnModuleInit {
       const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } } });
       return { order, first: before.intakeAt === null };
     });
-    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, first } satisfies IntakeRecordedEvent);
+    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, byPartner: actor.role === Role.DRIVER, first } satisfies IntakeRecordedEvent);
     this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
     return order;
   }

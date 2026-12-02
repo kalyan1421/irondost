@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -99,6 +100,7 @@ void main() {
     List<CheckoutResult> results = const [],
     Map<String, Object> saved = const {},
     SessionController Function()? session,
+    PaymentPolling polling = instantPolling,
   }) async {
     SharedPreferences.setMockInitialValues(saved);
     prefs = await SharedPreferences.getInstance();
@@ -112,7 +114,7 @@ void main() {
         orderRepositoryProvider.overrideWithValue(orders),
         paymentRepositoryProvider.overrideWithValue(payments),
         razorpayCheckoutProvider.overrideWithValue(razorpay),
-        paymentPollingProvider.overrideWithValue(instantPolling),
+        paymentPollingProvider.overrideWithValue(polling),
       ],
     );
     addTearDown(container.dispose);
@@ -221,6 +223,49 @@ void main() {
       expect(state().phase, PaymentPhase.failed);
       expect(state().failure, PaymentFailure.other);
     });
+
+    test('an answer the app cannot read (not an ApiFailure) ends in a failure the customer can leave', () async {
+      await setUp();
+      payments.startFailures.add(const FormatException('Unexpected character'));
+      await pay().start();
+      expect(state().phase, PaymentPhase.failed);
+      expect(state().failure, PaymentFailure.other);
+      expect(state().busy, isFalse);
+      expect(razorpay.opened, isEmpty);
+    });
+
+    test('the Razorpay window failing to open (PlatformException) is a failure, and clears the marker', () async {
+      await setUp(results: [paid]);
+      razorpay.openError = PlatformException(code: 'error', message: 'Activity not found');
+      await pay().start();
+      expect(state().phase, PaymentPhase.failed);
+      expect(state().failure, PaymentFailure.other);
+      expect(store().read(customerId: customerId), isNull);
+    });
+
+    test('an unreadable verify answer still asks the server instead of hanging', () async {
+      await setUp(results: [paid]);
+      payments.verifyFailure = TypeError();
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+      expect(state().busy, isFalse);
+    });
+
+    test('an unreadable order while polling counts as a miss, not a hang', () async {
+      await setUp(results: [const CheckoutExternalWallet('paytm')]);
+      orders.getFailure = const FormatException('bad json');
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+    });
+
+    test('an unexpected error switching to cash keeps the failure screen', () async {
+      await setUp(results: [const CheckoutCancelled()]);
+      await pay().start();
+      orders.payOnDeliveryFailure = StateError('boom');
+      expect(await pay().payCash(), isFalse);
+      expect(state().phase, PaymentPhase.failed);
+      expect(state().failure, PaymentFailure.cancelled);
+    });
   });
 
   group('money may have moved but the server has not said so', () {
@@ -254,6 +299,36 @@ void main() {
       await pay().start();
       expect(state().phase, PaymentPhase.paid);
       expect(payments.verified, isEmpty, reason: 'there is nothing to verify on the device');
+    });
+  });
+
+  group('the confirming wait is capped, so Back is never blocked for long', () {
+    const capped = PaymentPolling(attempts: 8, every: Duration(milliseconds: 5), limit: Duration(milliseconds: 150));
+
+    test('a verify that never answers ends unconfirmed within the limit', () async {
+      await setUp(results: [paid], polling: capped);
+      payments.verifyHold = Completer<void>();
+      final clock = Stopwatch()..start();
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+      expect(state().busy, isFalse);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+    });
+
+    test('orders that never answer while polling end unconfirmed within the limit', () async {
+      await setUp(results: [const CheckoutExternalWallet('gpay')], polling: capped);
+      orders.getHold = Completer<void>();
+      final clock = Stopwatch()..start();
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+      expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+    });
+
+    test('unconfirmed carries the order as the server last reported it', () async {
+      await setUp(results: [const CheckoutExternalWallet('gpay')]);
+      await pay().start();
+      expect(state().phase, PaymentPhase.unconfirmed);
+      expect(state().order?.id, orderId);
     });
   });
 

@@ -1,0 +1,50 @@
+name: CodeQL
+
+# Static security analysis of the TypeScript/JavaScript code (API, admin, partner, website, packages), the same
+# queries GitHub's "default setup" runs. Results appear under Security → Code scanning.
+# If default setup is also switched on in Settings → Code security, turn one of them off: GitHub refuses
+# advanced-setup uploads while default setup is enabled.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 21 * * 0" # Mondays 02:47 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (javascript-typescript)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Upload results to code scanning.
+      security-events: write
+      # Read workflow run metadata (needed by the CodeQL action in private forks; harmless here).
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          # Generated code and vendored output are not ours to fix.
+          config: |
+            paths-ignore:
+              - "**/node_modules/**"
+              - "**/dist/**"
+              - "**/.next/**"
+              - "apps/api/src/generated/**"
+              - "apps/customer/**"
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:javascript-typescript

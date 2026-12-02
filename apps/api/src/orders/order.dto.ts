@@ -196,6 +196,33 @@ export class RecordIntakeDto {
   photoKeys!: string[];
 }
 
+/**
+ * The pickup partner's photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos).
+ * Saving again replaces the photos and note. They are recorded as the order's intake, with the booked pieces as the count.
+ */
+export class PickupPhotosDto {
+  @ApiProperty({
+    type: [String],
+    minItems: 1,
+    maxItems: INTAKE_PHOTOS_PER_ORDER,
+    description: 'Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos.',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(INTAKE_PHOTOS_PER_ORDER)
+  @ArrayUnique()
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  photoKeys!: string[];
+
+  @ApiPropertyOptional({ maxLength: INTAKE_NOTE_MAX, example: '1 shirt has a torn pocket' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxCodePoints(INTAKE_NOTE_MAX)
+  note?: string;
+}
+
 export class OrderDeliverySlotsQuery {
   @ApiProperty({ example: '2026-10-05', description: 'The (new) pickup date the delivery must follow' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
@@ -530,7 +557,7 @@ export class OrderIntakeDto {
   @ApiProperty({ nullable: true, type: String }) note!: string | null;
   /** Full-size photo URLs, oldest first. */
   @ApiProperty({ type: [String] }) photoUrls!: string[];
-  /** Admin view only: the storage keys of the photos, in the same order, to send back when saving the count again. */
+  /** Admin and partner views only: the storage keys of the photos, in the same order, to send back when saving again. */
   @ApiPropertyOptional({ type: [String] }) photoKeys?: string[];
   @ApiProperty() recordedAt!: Date;
   /** Staff member who recorded it. Admin view only. */
@@ -736,12 +763,9 @@ function toIntakeDto(o: OrderWithRelations, viewer: ActorKind): OrderIntakeDto |
     note: o.intakeNote,
     photoUrls: (o.intakePhotos ?? []).map((p) => intakePhotoUrl(p.key)),
     recordedAt: o.intakeAt,
-    ...(viewer === 'ADMIN'
-      ? {
-          photoKeys: (o.intakePhotos ?? []).map((p) => p.key),
-          recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null,
-        }
-      : {}),
+    // The pickup partner sends the keys back when they add or remove a photo at the door.
+    ...(viewer === 'ADMIN' || viewer === 'DRIVER' ? { photoKeys: (o.intakePhotos ?? []).map((p) => p.key) } : {}),
+    ...(viewer === 'ADMIN' ? { recordedBy: o.intakeBy ? { id: o.intakeBy.id, name: o.intakeBy.name } : null } : {}),
   };
 }
 

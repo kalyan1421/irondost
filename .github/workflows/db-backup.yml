@@ -1,0 +1,80 @@
+name: Database backup
+
+# Daily encrypted pg_dump of the production database, kept as a workflow artifact for 30 days.
+# The repository is PUBLIC and any signed-in GitHub user can download a public repository's artifacts, so the dump is
+# encrypted (gpg, AES-256, passphrase from a secret) before it touches disk. Never upload an unencrypted dump.
+# Secrets, download, decrypt and restore: docs/db-backup-restore.md.
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 02:30 IST (21:00 UTC the day before)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: pg_dump, encrypt, upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_BACKUP_URL: ${{ secrets.DATABASE_BACKUP_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      # Postgres 17 client tools, from the official image (pg_dump must be at least the server's major version).
+      PG_IMAGE: postgres:17-alpine
+    steps:
+      - name: Check the secrets are set
+        id: secrets
+        run: |
+          if [ -z "$DATABASE_BACKUP_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::DATABASE_BACKUP_URL or BACKUP_PASSPHRASE is not set: skipping the backup. See docs/db-backup-restore.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dump and encrypt (the plain dump never touches disk)
+        if: steps.secrets.outputs.ready == 'true'
+        id: dump
+        run: |
+          set -euo pipefail
+          name="irondost-db-$(date -u +%Y-%m-%dT%H%MZ).dump.gpg"
+          docker pull --quiet "$PG_IMAGE" > /dev/null
+          # Custom format (-Fc): compressed, and pg_restore can restore all of it or single tables.
+          # --no-owner/--no-privileges: restorable into any database without Supabase's roles.
+          docker run --rm -e DATABASE_BACKUP_URL "$PG_IMAGE" \
+              sh -c 'pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_BACKUP_URL"' \
+            | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+                --passphrase-file <(printf '%s' "$BACKUP_PASSPHRASE") --output "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Encrypted dump: $name ($(du -h "$name" | cut -f1))"
+
+      - name: Verify the backup decrypts and is a readable archive
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          NAME: ${{ steps.dump.outputs.name }}
+        run: |
+          set -euo pipefail
+          tables=$(gpg --batch --quiet --pinentry-mode loopback --decrypt \
+                --passphrase-file <(printf '%s' "$BACKUP_PASSPHRASE") "$NAME" \
+            | docker run --rm -i "$PG_IMAGE" pg_restore --list \
+            | grep -c ' TABLE DATA ' || true)
+          echo "Archive lists $tables tables with data"
+          [ "$tables" -ge 1 ] || { echo "::error::The backup has no table data"; exit 1; }
+          echo "Backup \`$NAME\`: $tables tables with data. Restore steps: docs/db-backup-restore.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the encrypted backup
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.dump.outputs.name }}
+          path: ${{ steps.dump.outputs.name }}
+          retention-days: 30
+          if-no-files-found: error
+          # Already compressed and encrypted.
+          compression-level: 0

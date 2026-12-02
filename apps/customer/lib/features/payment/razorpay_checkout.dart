@@ -90,7 +90,12 @@ class SdkRazorpayCheckout implements RazorpayCheckout {
       'theme': {'color': _hex(brandColor)},
       'timeout': 600,
     };
-    razorpay.open(options.cast<String, dynamic>());
+    try {
+      razorpay.open(options.cast<String, dynamic>());
+    } catch (_) {
+      // The SDK could not open its window (a PlatformException, say): nothing was charged, and the caller must hear back.
+      finish(const CheckoutFailed(code: Razorpay.UNKNOWN_ERROR));
+    }
     return done.future.whenComplete(razorpay.clear);
   }
 

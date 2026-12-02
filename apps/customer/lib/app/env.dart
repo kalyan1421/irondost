@@ -20,7 +20,8 @@ abstract final class AppEnv {
   static String? get releaseProblem => problemFor(apiBaseUrl: apiBaseUrl, authMode: authMode, flavor: flavor);
 
   static String? problemFor({required String apiBaseUrl, required String authMode, required String flavor}) {
-    if (flavor == 'dev') return 'FLAVOR is "dev"';
+    // Only prod may ship: a typo or a staging flavor would otherwise pass as long as it was not literally "dev".
+    if (flavor != 'prod') return 'FLAVOR is "$flavor", not "prod"';
     if (authMode == 'dev') return 'AUTH_MODE is "dev"';
     if (!apiBaseUrl.startsWith('https://')) return 'API_BASE_URL is not an https address';
     return null;

@@ -131,18 +131,22 @@ class CheckoutController extends Notifier<CheckoutState> {
     }
 
     state = state.copyWith(placing: true, clearProblem: true);
+    final int? earlier;
+    final OrderDto order;
     try {
-      final earlier = _ordersBefore();
-      final order = await ref.read(orderRepositoryProvider).place(dto, idempotencyKey: _key!);
-      _logPlaced(order, earlier);
-      _placed();
-      return order;
-    } on ApiFailure catch (e) {
+      earlier = _ordersBefore();
+      order = await ref.read(orderRepositoryProvider).place(dto, idempotencyKey: _key!);
+    } catch (error) {
+      // Anything, not only an ApiFailure: an unexpected error must not leave the button spinning for good.
+      final e = ApiFailure.from(error);
       final problem = _problemFor(e);
       if (e.code == 'IDEMPOTENCY_KEY_REUSED') _signature = null;
       state = state.copyWith(placing: false, problem: problem);
       return null;
     }
+    _logPlaced(order, earlier);
+    _placed();
+    return order;
   }
 
   /// Orders the customer had before this one, as far as the loaded lists know. Null when they have not loaded.

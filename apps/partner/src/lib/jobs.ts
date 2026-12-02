@@ -1,4 +1,4 @@
-import type { DispatchLeg, DriverOrder, ItemUnit, OrderAddress, OrderStatus, TimeSlot } from "./api/types";
+import type { DispatchLeg, DriverOrder, ItemUnit, OrderAdjustment, OrderAddress, OrderStatus, TimeSlot } from "./api/types";
 
 /** The one thing the partner does next on an order, as the big button on the order screen. */
 export type NextStep = "picked-up" | "at-workshop" | "out-for-delivery" | "delivered";
@@ -17,7 +17,8 @@ type StepOrder = Pick<DriverOrder, "status" | "pickupDriver" | "deliveryDriver">
 
 /**
  * The next step for this partner, or null when there is nothing for them to do (the order moved on, or the leg
- * belongs to someone else). Partners never count items: picking up is one tap.
+ * belongs to someone else). At the door the pickup partner photographs the clothes (at least one photo) and can change
+ * the items; a higher total waits for the customer's OK in the customer app before "Picked up" (owner, 2 Dec 2026).
  */
 export function nextStep(order: StepOrder, partnerId: string | null | undefined): NextStep | null {
   const mine = (p: { id: string } | null) => !partnerId || p?.id === partnerId;
@@ -33,6 +34,21 @@ export function nextStep(order: StepOrder, partnerId: string | null | undefined)
     default:
       return null;
   }
+}
+
+/** The price request the customer still has to decide, if any. */
+export function pendingRequest(order: Pick<DriverOrder, "adjustments">): OrderAdjustment | null {
+  return order.adjustments?.find((a) => a.status === "PENDING_CUSTOMER") ?? null;
+}
+
+/** Why "Picked up" is not ready yet: no photo saved, the customer's OK on a higher total, or unsaved item changes. */
+export type PickupBlock = "photo" | "approval" | "draft";
+
+export function pickupBlock(order: Pick<DriverOrder, "intake" | "adjustments">, itemsDirty: boolean): PickupBlock | null {
+  if (!order.intake?.photoUrls.length) return "photo";
+  if (pendingRequest(order)) return "approval";
+  if (itemsDirty) return "draft";
+  return null;
 }
 
 const SLOT_RANK: Record<TimeSlot, number> = { MORNING: 0, NOON: 1, EVENING: 2 };

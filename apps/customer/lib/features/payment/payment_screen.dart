@@ -106,8 +106,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               onCash: () => _cash(controller),
             ),
             PaymentPhase.unconfirmed => _Unconfirmed(
-              order: order,
+              order: payment.order ?? order,
               onCheck: controller.checkAgain,
+              onCash: () => _cash(controller),
             ),
             _ => _Working(phase: payment.phase, order: order),
           },
@@ -462,10 +463,21 @@ class _StillBooked extends StatelessWidget {
 
 /// Razorpay reported a payment but the server has not recorded it yet.
 class _Unconfirmed extends StatelessWidget {
-  const _Unconfirmed({required this.order, required this.onCheck});
+  const _Unconfirmed({required this.order, required this.onCheck, required this.onCash});
 
   final OrderDto? order;
   final VoidCallback onCheck;
+  final VoidCallback onCash;
+
+  /// Cash is still an option only while the server has nothing paid on an open online order (what the API allows).
+  bool get _cashAllowed {
+    final o = order;
+    return o != null &&
+        o.paymentMethod == PaymentMethod.online &&
+        o.paidPaise <= 0 &&
+        o.status != OrderStatus.cancelled &&
+        o.status != OrderStatus.delivered;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -478,7 +490,12 @@ class _Unconfirmed extends StatelessWidget {
       details: _OrderCard(order),
       actions: [
         IdButton(label: context.l10n.paymentScreenCheckAgain, onPressed: onCheck),
-        IdButton.outline(
+        if (_cashAllowed)
+          IdButton.outline(
+            label: context.l10n.paymentScreenPayCash,
+            onPressed: onCash,
+          ),
+        (_cashAllowed ? IdButton.text : IdButton.outline)(
           label: context.l10n.paymentScreenGoToOrders,
           onPressed: () => context.go(Routes.orders),
         ),
