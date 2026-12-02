@@ -72,6 +72,10 @@ services:
         value: https://gsqcgqgsatppgccuiqbb.supabase.co
       - key: SUPABASE_STORAGE_BUCKET
         value: irondost-uploads
+      # A private bucket for photos of customers' clothes and problem reports (served only through short-lived signed
+      # links). Create it first (docs/privacy-photos.md), then set irondost-private here. Unset keeps them public.
+      - key: SUPABASE_PRIVATE_BUCKET
+        sync: false
       # Supabase dashboard → Project Settings → API Keys → the secret key (service_role). Server-side only.
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false

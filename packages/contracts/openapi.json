@@ -9630,7 +9630,7 @@
         "properties": {
           "url": {
             "type": "string",
-            "description": "Public URL to save in imageUrl fields"
+            "description": "URL of the stored image: public for admin uploads (save it in imageUrl fields); for customer photos, a link to send back with the report or order (short-lived and signed when photos are private)"
           },
           "width": {
             "type": "number"
@@ -9659,7 +9659,7 @@
           },
           "url": {
             "type": "string",
-            "description": "Public URL, for a thumbnail"
+            "description": "URL for a thumbnail: a short-lived signed link when photos are private"
           }
         },
         "required": [

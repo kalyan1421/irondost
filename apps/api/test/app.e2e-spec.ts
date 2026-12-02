@@ -12,6 +12,7 @@ import { configureApp } from '../src/app.setup.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
 import { addDays, istDate, slotEnd, slotStart, toDbDate } from '../src/common/time.js';
 import { TimeSlot } from '../src/generated/prisma/enums.js';
+import { configurePhotoLinks, photoUrl } from '../src/uploads/photo-links.js';
 import { JobScheduler } from '../src/jobs/job-scheduler.js';
 import { RazorpayGateway } from '../src/payments/razorpay.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -3345,6 +3346,108 @@ describe('Laundry API (e2e)', () => {
       expect((await http.post('/v1/admin/orders').set(staff).set('Idempotency-Key', key).send(phone).expect(201)).body.id).toBe(first.body.id);
       const changed = await http.post('/v1/admin/orders').set(staff).set('Idempotency-Key', key).send({ ...phone, careNote: 'Something else' }).expect(409);
       expect(changed.body.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    });
+  });
+
+  describe('private photos: signed links', () => {
+    const STORAGE = 'http://localhost:4999/uploads';
+    const customer = bearer(PHONES.customer);
+    let api: string;
+    let customerId: string;
+    let orderId: string;
+    let careKey: string;
+
+    const link = (url: string) => {
+      const u = new URL(url);
+      return { path: `${u.pathname}${u.search}`, key: u.pathname.replace('/v1/photos/', ''), exp: u.searchParams.get('exp')!, sig: u.searchParams.get('sig')! };
+    };
+
+    beforeAll(async () => {
+      api = `http://127.0.0.1:${(app.getHttpServer().address() as { port: number }).port}`;
+      configurePhotoLinks({ STORAGE_PUBLIC_BASE_URL: STORAGE }, { apiBaseUrl: api, secret: Buffer.from('e2e-photo-secret'), ttlSeconds: 600 });
+      customerId = (await http.get('/v1/me').set(customer).expect(200)).body.id;
+      careKey = `care/${customerId}/${randomUUID()}.webp`;
+      await prisma.orderCarePhoto.create({ data: { userId: customerId, key: careKey } });
+    });
+
+    afterAll(() => configurePhotoLinks({ STORAGE_PUBLIC_BASE_URL: STORAGE }, null));
+
+    it('gives the customer a signed link to their own care photo, accepts it back on the order, and opens it', async () => {
+      const sent = photoUrl(careKey);
+      expect(sent.startsWith(`${api}/v1/photos/${careKey}?exp=`)).toBe(true);
+      const res = await http
+        .post('/v1/orders')
+        .set(customer)
+        .send({
+          items: [{ catalogItemId: shirtId, quantity: 1 }],
+          pickupDate: addDays(tomorrow, 2), pickupSlot: 'NOON', deliveryDate: addDays(tomorrow, 4), deliverySlot: 'EVENING',
+          pickupAddressId: addressId, paymentMethod: 'COD', careNote: 'Stain', carePhotoUrls: [sent],
+        })
+        .expect(201);
+      orderId = res.body.id;
+      const shown = link(res.body.carePhotoUrls[0]);
+      expect(shown.key).toBe(careKey);
+      const opened = await http.get(shown.path).expect(302);
+      expect(opened.headers.location).toBe(`${STORAGE}/${careKey}`);
+      expect(opened.headers['cache-control']).toBe('private, no-store');
+      // Anyone holding a valid link can open it until it expires, so links only go to people allowed to see the order.
+      const mine = await http.get(`/v1/orders/${orderId}`).set(customer).expect(200);
+      expect(link(mine.body.carePhotoUrls[0]).key).toBe(careKey);
+      expect((await http.get(`/v1/admin/orders/${orderId}`).set(bearer(PHONES.admin)).expect(200)).body.carePhotoUrls[0]).toContain('/v1/photos/');
+    });
+
+    it('gives no link to another customer or a partner who does not hold the order, and refuses forged or old links', async () => {
+      await http.get(`/v1/orders/${orderId}`).set(bearer(PHONES.otherCustomer)).expect(404);
+      await http.get(`/v1/driver/orders/${orderId}`).set(bearer(PHONES.driver2)).expect(404);
+
+      const { exp, sig } = link(photoUrl(careKey));
+      // The bare path, a signature for another photo, a changed expiry and a made-up signature.
+      expect((await http.get(`/v1/photos/${careKey}`).expect(403)).body.code).toBe('INVALID_PHOTO_LINK');
+      const otherKey = `care/${customerId}/${randomUUID()}.webp`;
+      await http.get(`/v1/photos/${otherKey}?exp=${exp}&sig=${sig}`).expect(403);
+      await http.get(`/v1/photos/${careKey}?exp=${Number(exp) + 86_400}&sig=${sig}`).expect(403);
+      await http.get(`/v1/photos/${careKey}?exp=${exp}&sig=${'A'.repeat(43)}`).expect(403);
+      const old = link(photoUrl(careKey, Date.now() - 3_600_000));
+      expect((await http.get(old.path).expect(410)).body.code).toBe('PHOTO_LINK_EXPIRED');
+      // Only customer photos are served here; nothing else in storage, and no path tricks.
+      await http.get(`/v1/photos/banner/2026/10/${randomUUID()}.webp?exp=${exp}&sig=${sig}`).expect(404);
+      await http.get(`/v1/photos/care/${customerId}/..%2F..%2Fbanner.webp?exp=${exp}&sig=${sig}`).expect(404);
+    });
+
+    it('signs pickup photos for the assigned partner, staff and the customer', async () => {
+      await http.post(`/v1/admin/orders/${orderId}/assign`).set(bearer(PHONES.admin)).send({ leg: 'PICKUP', driverId: driver1Id }).expect(200);
+      const image = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#335577' } }).jpeg().toBuffer();
+      const up = await http.post('/v1/driver/uploads/pickup-photos').set(bearer(PHONES.driver1)).attach('file', image, 'door.jpg').expect(201);
+      expect(link(up.body.url).key).toBe(up.body.key);
+      const saved = await http.put(`/v1/driver/orders/${orderId}/pickup-photos`).set(bearer(PHONES.driver1)).send({ photoKeys: [up.body.key] }).expect(200);
+      expect(link(saved.body.intake.photoUrls[0]).key).toBe(up.body.key);
+      await http.get(link(saved.body.intake.photoUrls[0]).path).expect(302);
+      const seen = await http.get(`/v1/orders/${orderId}`).set(customer).expect(200);
+      expect(link(seen.body.intake.photoUrls[0]).key).toBe(up.body.key);
+      await http.get(`/v1/driver/orders/${orderId}`).set(bearer(PHONES.driver2)).expect(404);
+      await http.post(`/v1/admin/orders/${orderId}/status`).set(bearer(PHONES.admin)).send({ status: 'CANCELLED', note: 'Test finished' }).expect(200);
+    });
+
+    it('keeps report photos as plain storage URLs and signs them for the customer and staff only', async () => {
+      const key = `issues/${customerId}/${randomUUID()}.webp`;
+      await prisma.issuePhoto.create({ data: { userId: customerId, key } });
+      const created = await http
+        .post(`/v1/orders/${orderId}/issues`)
+        .set(customer)
+        .send({ category: 'DAMAGED', description: 'Torn sleeve', photoUrls: [photoUrl(key)] })
+        .expect(201);
+      expect(link(created.body.photoUrls[0]).key).toBe(key);
+      const stored = await prisma.orderIssue.findUniqueOrThrow({ where: { id: created.body.id } });
+      expect(stored.photoUrls).toEqual([`${STORAGE}/${key}`]);
+      expect(link((await http.get(`/v1/admin/issues/${created.body.id}`).set(bearer(PHONES.admin)).expect(200)).body.photoUrls[0]).key).toBe(key);
+      await http.get(`/v1/me/issues/${created.body.id}`).set(bearer(PHONES.otherCustomer)).expect(404);
+      // The same photo twice, once as a link and once as the plain URL, is still one photo.
+      const twice = await http
+        .post(`/v1/orders/${orderId}/issues`)
+        .set(customer)
+        .send({ category: 'DAMAGED', description: 'Again', photoUrls: [photoUrl(key), `${STORAGE}/${key}`] })
+        .expect(400);
+      expect(twice.body.code).toBe('INVALID_PHOTO');
     });
   });
 

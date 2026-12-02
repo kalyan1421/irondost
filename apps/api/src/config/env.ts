@@ -55,6 +55,16 @@ export const envSchema = z
     SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
     /** A public bucket that holds the uploaded images. */
     SUPABASE_STORAGE_BUCKET: z.string().default(''),
+    /**
+     * A private bucket for photos of customers' clothes and problems (care-note, problem-report and pickup photos). When
+     * set, those photos are stored there and the apps get short-lived signed links (GET /v1/photos/...) instead of public
+     * URLs. Unset: they go to the public bucket, as before. See docs/privacy-photos.md.
+     */
+    SUPABASE_PRIVATE_BUCKET: z.string().default(''),
+    /**
+     * This API's public address (no /v1), used in signed photo links. Defaults to RENDER_EXTERNAL_URL, which Render sets.
+     */
+    API_PUBLIC_URL: z.string().default(''),
 
     /**
      * Minutes between keep-alive beats: one write to the database plus one request to this service's own public

@@ -7,7 +7,9 @@ describe('Supabase Storage driver', () => {
   let server: Server;
   let baseUrl: string;
   let status = 200;
+  let reply: string | undefined;
   let request: { req: IncomingMessage; body: Buffer } | undefined;
+  const requests: { method: string; url: string; body: string }[] = [];
 
   beforeAll(async () => {
     server = createServer((req, res) => {
@@ -15,7 +17,10 @@ describe('Supabase Storage driver', () => {
       req.on('data', (c: Buffer) => chunks.push(c));
       req.on('end', () => {
         request = { req, body: Buffer.concat(chunks) };
-        res.writeHead(status, { 'Content-Type': 'application/json' }).end(status === 200 ? '{"Key":"ok"}' : '{"error":"Unauthorized"}');
+        requests.push({ method: req.method!, url: req.url!, body: Buffer.concat(chunks).toString() });
+        res
+          .writeHead(status, { 'Content-Type': 'application/json' })
+          .end(reply ?? (status === 200 ? '{"Key":"ok"}' : '{"error":"Unauthorized"}'));
       });
     });
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
@@ -24,7 +29,7 @@ describe('Supabase Storage driver', () => {
 
   afterAll(() => server.close());
 
-  const storage = () =>
+  const storage = (privateBucket = '') =>
     createFileStorage(
       parseEnv({
         DATABASE_URL: 'postgresql://x',
@@ -32,8 +37,16 @@ describe('Supabase Storage driver', () => {
         SUPABASE_URL: `${baseUrl}/`,
         SUPABASE_SERVICE_ROLE_KEY: 'secret-key',
         SUPABASE_STORAGE_BUCKET: 'irondost-uploads',
+        SUPABASE_PRIVATE_BUCKET: privateBucket,
       }),
     );
+  const CARE = 'care/11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222.webp';
+
+  beforeEach(() => {
+    status = 200;
+    reply = undefined;
+    requests.length = 0;
+  });
 
   it('posts the file to the bucket with the secret key and a year of caching', async () => {
     status = 200;
@@ -54,6 +67,45 @@ describe('Supabase Storage driver', () => {
     expect(storage().publicUrl('banner/2026/10/a.webp')).toBe(
       `${baseUrl}/storage/v1/object/public/irondost-uploads/banner/2026/10/a.webp`,
     );
+  });
+
+  it('keeps customer photos in the public bucket when no private bucket is set, as before', async () => {
+    await storage().put(CARE, Buffer.from('img'), 'image/webp');
+    expect(request?.req.url).toBe(`/storage/v1/object/irondost-uploads/${CARE}`);
+    expect(await storage().directUrl(CARE, 60)).toBe(`${baseUrl}/storage/v1/object/public/irondost-uploads/${CARE}`);
+    expect(requests).toHaveLength(1);
+  });
+
+  it('puts customer photos in the private bucket, with short private caching, and banners still in the public one', async () => {
+    await storage('irondost-private').put(CARE, Buffer.from('img'), 'image/webp');
+    expect(request?.req.url).toBe(`/storage/v1/object/irondost-private/${CARE}`);
+    expect(request?.req.headers['cache-control']).toBe('private, max-age=600');
+    await storage('irondost-private').put('banner/2026/10/a.webp', Buffer.from('img'), 'image/webp');
+    expect(request?.req.url).toBe('/storage/v1/object/irondost-uploads/banner/2026/10/a.webp');
+  });
+
+  it('signs private photos with Supabase, and falls back to the public URL for a photo not moved yet', async () => {
+    reply = JSON.stringify({ signedURL: `/object/sign/irondost-private/${CARE}?token=abc` });
+    expect(await storage('irondost-private').directUrl(CARE, 60)).toBe(
+      `${baseUrl}/storage/v1/object/sign/irondost-private/${CARE}?token=abc`,
+    );
+    expect(requests[0]).toMatchObject({ method: 'POST', url: `/storage/v1/object/sign/irondost-private/${CARE}`, body: '{"expiresIn":60}' });
+
+    status = 400;
+    reply = '{"statusCode":"404","error":"not_found","message":"Object not found"}';
+    expect(await storage('irondost-private').directUrl(CARE, 60)).toBe(`${baseUrl}/storage/v1/object/public/irondost-uploads/${CARE}`);
+
+    status = 500;
+    reply = '{"error":"boom"}';
+    await expect(storage('irondost-private').directUrl(CARE, 60)).rejects.toThrow(/500/);
+  });
+
+  it('deletes photos from both buckets', async () => {
+    await storage('irondost-private').remove([CARE]);
+    expect(requests).toEqual([
+      { method: 'DELETE', url: '/storage/v1/object/irondost-uploads', body: JSON.stringify({ prefixes: [CARE] }) },
+      { method: 'DELETE', url: '/storage/v1/object/irondost-private', body: JSON.stringify({ prefixes: [CARE] }) },
+    ]);
   });
 
   it('fails the upload when Supabase rejects it', async () => {

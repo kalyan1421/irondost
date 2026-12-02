@@ -843,6 +843,7 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     deliveryAddress: address(o.deliveryAddress),
     instructions: o.instructions,
     careNote: o.careNote,
+    // Signed links when photos are private: only build this for a viewer allowed to see the order.
     carePhotoUrls: (o.carePhotos ?? []).map((p) => carePhotoUrl(p.key)),
     items: o.items.map((i) => ({
       id: i.id,

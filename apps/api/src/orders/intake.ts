@@ -15,7 +15,7 @@ export const INTAKE_PHOTOS_PER_DAY = 200;
 /** Where intake photos are stored. Nothing else is stored under this prefix. */
 export const INTAKE_PHOTO_PREFIX = 'intake/';
 
-/** The public URL of a stored intake photo (same bucket and base URL as care photos). */
+/** The URL the apps get for a stored intake photo (stored like care photos: private when a private bucket is set). */
 export function intakePhotoUrl(key: string): string {
   return carePhotoUrl(key);
 }

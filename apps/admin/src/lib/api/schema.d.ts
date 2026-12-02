@@ -3130,7 +3130,7 @@ export interface components {
             refundId?: string | null;
         };
         ImageUploadDto: {
-            /** @description Public URL to save in imageUrl fields */
+            /** @description URL of the stored image: public for admin uploads (save it in imageUrl fields); for customer photos, a link to send back with the report or order (short-lived and signed when photos are private) */
             url: string;
             width: number;
             height: number;
@@ -3140,7 +3140,7 @@ export interface components {
         IntakePhotoUploadDto: {
             /** @description Storage key to send in photoKeys */
             key: string;
-            /** @description Public URL, for a thumbnail */
+            /** @description URL for a thumbnail: a short-lived signed link when photos are private */
             url: string;
         };
         /** @enum {string} */
