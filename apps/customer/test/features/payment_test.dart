@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:irondost_customer/app/links.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/auth/session.dart';
@@ -12,6 +14,7 @@ import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
 import 'package:irondost_customer/features/payment/pending_payment.dart';
 import 'package:irondost_customer/features/payment/razorpay_checkout.dart';
+import 'package:irondost_customer/features/push/push_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
@@ -22,6 +25,62 @@ class _SignedOutSession extends SessionController {
 
   void signInAs(String id) {
     state = AsyncData(SignedIn(Profile(id: id, phone: '+919876543210', phoneVerified: true, name: 'Priya Sharma', isComplete: true)));
+  }
+}
+
+class _FakeLaunchPush implements PushSource {
+  _FakeLaunchPush({this.launch, this.launchFuture});
+
+  final PushMessage? launch;
+  final Future<PushMessage?>? launchFuture;
+  int launchedByCalls = 0;
+
+  @override
+  Stream<PushMessage> get foreground => const Stream.empty();
+
+  @override
+  Stream<PushMessage> get opened => const Stream.empty();
+
+  @override
+  Future<PushMessage?> launchedBy() {
+    launchedByCalls++;
+    return launchFuture ?? Future<PushMessage?>.value(launch);
+  }
+
+  @override
+  Future<PushPermission> permission() async => PushPermission.notDetermined;
+
+  @override
+  Future<PushPermission> request() async => PushPermission.denied;
+}
+
+class _InitialPendingLink extends PendingLink {
+  _InitialPendingLink(this._initial);
+
+  final String _initial;
+
+  @override
+  String? build() => _initial;
+}
+
+/// Mirrors how `AppShell.build` consumes `pendingLinkProvider` in an earlier post-frame callback before
+/// `ResumePendingPayment`'s post-frame callback runs.
+class _LinkShell extends ConsumerWidget {
+  const _LinkShell({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final link = ref.watch(pendingLinkProvider);
+    if (link != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || ref.read(pendingLinkProvider) != link) return;
+        ref.read(pendingLinkProvider.notifier).done();
+        unawaited(context.push(link));
+      });
+    }
+    return ResumePendingPayment(child: child);
   }
 }
 
@@ -440,6 +499,145 @@ void main() {
       expect(mockPrefs.getString('pending_payment_v1'), isNotNull);
 
       session.signInAs(customerId);
+      await tester.pumpAndSettle();
+      expect(find.text('RESUMED PAY'), findsOneWidget);
+      expect(router.state.uri.toString(), '/order/o-1/pay?resume=1');
+    });
+
+    testWidgets('ResumePendingPayment skips resume and leaves the marker when launched by a notification tap', (tester) async {
+      ResumePendingPayment.debugReset();
+      addTearDown(ResumePendingPayment.debugReset);
+      SharedPreferences.setMockInitialValues({});
+      final mockPrefs = await SharedPreferences.getInstance();
+      PendingPaymentStore(mockPrefs).save(orderId, customerId: customerId);
+      final push = _FakeLaunchPush(
+        launch: const PushMessage(title: 'Partner on the way', data: {'type': 'order_status', 'orderId': 'o-2'}),
+      );
+
+      final router = testRouter(
+        {
+          Routes.home: () => const ResumePendingPayment(child: Text('HOME')),
+          Routes.orderPay: () => const Text('RESUMED PAY'),
+        },
+        initial: Routes.home,
+      );
+      await tester.pumpWidget(
+        themedRouter(
+          router,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(mockPrefs),
+            sessionProvider.overrideWith(SignedInSession.new),
+            pushSourceProvider.overrideWithValue(push),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(push.launchedByCalls, 1);
+      expect(find.text('HOME'), findsOneWidget);
+      expect(find.text('RESUMED PAY'), findsNothing);
+      expect(router.state.uri.toString(), Routes.home);
+      expect(PendingPaymentStore(mockPrefs).read(customerId: customerId), (orderId: orderId, due: false));
+    });
+
+    testWidgets('ResumePendingPayment skips resume and leaves the marker when a pending website link exists', (tester) async {
+      ResumePendingPayment.debugReset();
+      addTearDown(ResumePendingPayment.debugReset);
+      SharedPreferences.setMockInitialValues({});
+      final mockPrefs = await SharedPreferences.getInstance();
+      PendingPaymentStore(mockPrefs).save(orderId, customerId: customerId);
+      final push = _FakeLaunchPush();
+
+      final router = testRouter(
+        {
+          Routes.home: () => const ResumePendingPayment(child: Text('HOME')),
+          Routes.orderPay: () => const Text('RESUMED PAY'),
+        },
+        initial: Routes.home,
+      );
+      await tester.pumpWidget(
+        themedRouter(
+          router,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(mockPrefs),
+            sessionProvider.overrideWith(SignedInSession.new),
+            pushSourceProvider.overrideWithValue(push),
+            pendingLinkProvider.overrideWith(() => _InitialPendingLink(Routes.offers)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(push.launchedByCalls, 0);
+      expect(find.text('HOME'), findsOneWidget);
+      expect(find.text('RESUMED PAY'), findsNothing);
+      expect(PendingPaymentStore(mockPrefs).read(customerId: customerId), (orderId: orderId, due: false));
+    });
+
+    testWidgets('ResumePendingPayment still skips resume when the shell consumes pendingLinkProvider first', (tester) async {
+      ResumePendingPayment.debugReset();
+      addTearDown(ResumePendingPayment.debugReset);
+      SharedPreferences.setMockInitialValues({});
+      final mockPrefs = await SharedPreferences.getInstance();
+      PendingPaymentStore(mockPrefs).save(orderId, customerId: customerId);
+      final push = _FakeLaunchPush();
+
+      final shellRouter = testRouter(
+        {
+          Routes.home: () => const _LinkShell(child: Text('HOME')),
+          Routes.offers: () => const Text('OFFERS'),
+          Routes.orderPay: () => const Text('RESUMED PAY'),
+        },
+        initial: Routes.home,
+      );
+      await tester.pumpWidget(
+        themedRouter(
+          shellRouter,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(mockPrefs),
+            sessionProvider.overrideWith(SignedInSession.new),
+            pushSourceProvider.overrideWithValue(push),
+            pendingLinkProvider.overrideWith(() => _InitialPendingLink(Routes.offers)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('OFFERS'), findsOneWidget);
+      expect(find.text('RESUMED PAY'), findsNothing);
+      expect(shellRouter.state.uri.toString(), Routes.offers);
+      expect(PendingPaymentStore(mockPrefs).read(customerId: customerId), (orderId: orderId, due: false));
+    });
+
+    testWidgets('ResumePendingPayment still resumes after 2 seconds when launchedBy never answers', (tester) async {
+      ResumePendingPayment.debugReset();
+      addTearDown(ResumePendingPayment.debugReset);
+      SharedPreferences.setMockInitialValues({});
+      final mockPrefs = await SharedPreferences.getInstance();
+      PendingPaymentStore(mockPrefs).save(orderId, customerId: customerId);
+      final hang = Completer<PushMessage?>();
+      final push = _FakeLaunchPush(launchFuture: hang.future);
+
+      final router = testRouter(
+        {
+          Routes.home: () => const ResumePendingPayment(child: Text('HOME')),
+          Routes.orderPay: () => const Text('RESUMED PAY'),
+        },
+        initial: Routes.home,
+      );
+      await tester.pumpWidget(
+        themedRouter(
+          router,
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(mockPrefs),
+            sessionProvider.overrideWith(SignedInSession.new),
+            pushSourceProvider.overrideWithValue(push),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('HOME'), findsOneWidget);
+      expect(find.text('RESUMED PAY'), findsNothing);
+
+      // The check starts a frame after sign-in is known, so the 2-second wait ends a little after 2 s.
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(find.text('RESUMED PAY'), findsOneWidget);
       expect(router.state.uri.toString(), '/order/o-1/pay?resume=1');

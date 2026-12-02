@@ -128,3 +128,27 @@
 - `apps/customer/test/features/payment_screen_test.dart`
 - `docs/customer-app-release.md`
 - `docs/gemini-tasks/G1-stability-pack-notes.md`
+
+---
+
+## Review fixes 3b
+
+1. **Share the cold-start launch notification check (`lib/features/push/push_handler.dart`):**
+   - Added `launchPushProvider = FutureProvider<PushMessage?>((ref) => ref.watch(pushSourceProvider).launchedBy())` so the platform's initial notification message (`FirebaseMessaging.getInitialMessage`) is queried at most once per `PushSource`.
+   - Updated `pushHandlerProvider` to read `ref.read(launchPushProvider.future).then(...)` (with `onError: (_) {}` and `ref.mounted` guard) instead of calling `source.launchedBy()` directly.
+2. **Notification tap or website link wins over payment resume on cold start (`lib/features/payment/pending_payment.dart`):**
+   - Imported `pendingLinkProvider` from `lib/app/links.dart` and `launchPushProvider` / `pushTapProvider` from `lib/features/push/push_handler.dart` (no `export` or eager-init cycles).
+   - In `ResumePendingPayment`, once a customer is signed in after the first frame (and a pending payment marker exists for that customer):
+     - Tracks whether `pendingLinkProvider` or `pushTapProvider` was already non-null at `initState` or became non-null via `ref.listen` (so `AppShell`'s own post-frame callback or listener clearing `pendingLinkProvider` / `pushTapProvider` via `.done()` before `_check()` runs still suppresses the resume).
+     - Skips the resume (leaving `_checked = true` and leaving the stored marker untouched to expire on its own) when `pendingLinkProvider != null`, when `launchPushProvider.future` (with a 2-second timeout and errors caught as `null`) resolves to a `PushMessage`, or when ` !mounted || pushTapProvider != null || pendingLinkProvider != null` afterwards.
+     - Otherwise pushes `Routes.pay(current.orderId, due: current.due, resume: true)`.
+3. **Tests (`test/features/push_test.dart`, `test/features/payment_test.dart`):**
+   - Extended `push_test.dart` to verify `launchPushProvider.future` and `pushHandlerProvider` share a single `launchedBy()` call (`launchedByCalls == 1`).
+   - Added widget tests in `payment_test.dart` verifying that `ResumePendingPayment` does not push the pay screen (and leaves the marker intact) when `launchedBy()` returns a `PushMessage`, when `pendingLinkProvider` is set (both standalone and when a shell parent clears `pendingLinkProvider` in an earlier post-frame callback), and that it still resumes after the 2-second timeout when `launchedBy()` never completes.
+
+### Files changed in Review fixes 3b
+- `apps/customer/lib/features/push/push_handler.dart`
+- `apps/customer/lib/features/payment/pending_payment.dart`
+- `apps/customer/test/features/push_test.dart`
+- `apps/customer/test/features/payment_test.dart`
+- `docs/gemini-tasks/G1-stability-pack-notes.md`

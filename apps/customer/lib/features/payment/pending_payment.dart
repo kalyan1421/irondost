@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/links.dart';
 import '../../app/routes.dart';
 import '../auth/session.dart';
 import '../basket/basket.dart';
+import '../push/push_handler.dart';
 
 /// The signed-in customer's id, or null when nobody is signed in.
 String? signedInCustomerId(Ref ref) => switch (ref.read(sessionProvider).value) {
@@ -100,31 +102,69 @@ class ResumePendingPayment extends ConsumerStatefulWidget {
 class _ResumePendingPaymentState extends ConsumerState<ResumePendingPayment> {
   static bool _checked = false;
 
+  /// True once a website link or tapped notification has asked to navigate, even if the shell clears
+  /// [pendingLinkProvider] or [pushTapProvider] before [_check] runs.
+  bool _suppressedByTarget = false;
+
   void _scheduleCheck() {
     if (_checked) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_checked || !mounted) return;
-      final customerId = _customerId(ref);
-      if (customerId == null) return;
-      _checked = true;
-      final pending = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
-      if (pending != null) {
-        unawaited(context.push(Routes.pay(pending.orderId, due: pending.due, resume: true)));
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_check()));
+  }
+
+  Future<void> _check() async {
+    if (_checked || !mounted) return;
+    final customerId = _customerId(ref);
+    if (customerId == null) return;
+    _checked = true;
+
+    final pending = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
+    if (pending == null) return;
+
+    // A website link or notification tap wins on a cold start; leave the marker so it expires on its own.
+    if (_suppressedByTarget || ref.read(pendingLinkProvider) != null) return;
+
+    if (await _launchedByPush() || !mounted) return;
+    if (_suppressedByTarget || ref.read(pushTapProvider) != null || ref.read(pendingLinkProvider) != null) return;
+    if (_customerId(ref) != customerId) return;
+
+    final current = ref.read(pendingPaymentStoreProvider).read(customerId: customerId);
+    if (current != null) {
+      unawaited(context.push(Routes.pay(current.orderId, due: current.due, resume: true)));
+    }
+  }
+
+  Future<bool> _launchedByPush() async {
+    try {
+      final message = await ref
+          .read(launchPushProvider.future)
+          .timeout(const Duration(seconds: 2), onTimeout: () => null);
+      return message != null;
+    } on Object {
+      return false;
+    }
   }
 
   @override
   void initState() {
     super.initState();
+    if (ref.read(pendingLinkProvider) != null || ref.read(pushTapProvider) != null) {
+      _suppressedByTarget = true;
+    }
     _scheduleCheck();
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(sessionProvider, (_, next) {
-      if (!_checked && next.value is SignedIn) _scheduleCheck();
-    });
+    ref
+      ..listen(pendingLinkProvider, (_, next) {
+        if (next != null) _suppressedByTarget = true;
+      })
+      ..listen(pushTapProvider, (_, next) {
+        if (next != null) _suppressedByTarget = true;
+      })
+      ..listen(sessionProvider, (_, next) {
+        if (!_checked && next.value is SignedIn) _scheduleCheck();
+      });
     return widget.child;
   }
 }

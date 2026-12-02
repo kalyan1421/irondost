@@ -24,6 +24,7 @@ class _FakePush implements PushSource {
   PushPermission current = PushPermission.notDetermined;
   PushPermission answer = PushPermission.granted;
   int asked = 0;
+  int launchedByCalls = 0;
 
   @override
   Stream<PushMessage> get foreground => _foreground.stream;
@@ -32,7 +33,10 @@ class _FakePush implements PushSource {
   Stream<PushMessage> get opened => _opened.stream;
 
   @override
-  Future<PushMessage?> launchedBy() async => launch;
+  Future<PushMessage?> launchedBy() async {
+    launchedByCalls++;
+    return launch;
+  }
 
   @override
   Future<PushPermission> permission() async => current;
@@ -156,8 +160,10 @@ void main() {
       final c = ProviderContainer(overrides: [...await basketOverrides(), pushSourceProvider.overrideWithValue(push)]);
       addTearDown(c.dispose);
       c.listen(pushHandlerProvider, (_, _) {});
+      expect(await c.read(launchPushProvider.future), onTheWay);
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(c.read(pushTapProvider), Routes.order('o-1'));
+      expect(push.launchedByCalls, 1);
     });
   });
 
