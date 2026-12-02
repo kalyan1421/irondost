@@ -193,6 +193,24 @@ describe('Laundry API (e2e)', () => {
 
       const pub = await http.get('/v1/catalog').expect(200);
       expect(pub.body[0].items.map((i: { name: string }) => i.name)).toEqual(['Saree', 'Shirt']);
+      expect(pub.headers['cache-control']).toBe('public, max-age=60');
+    });
+
+    it('serves the public catalogue from memory, and shows an admin price change at once', async () => {
+      const shirt = () => http.get('/v1/catalog').expect(200).then((r) => r.body[0].items.find((i: { id: string }) => i.id === shirtId));
+      const before = await shirt();
+      // Written behind the API's back: the cached catalogue does not see it.
+      await prisma.catalogItem.update({ where: { id: shirtId }, data: { name: 'Shirt (renamed directly)' } });
+      expect((await shirt()).name).toBe('Shirt');
+      // Through the admin API: the cache is dropped, so the new price (and the direct rename) show straight away.
+      await http.patch(`/v1/admin/catalog/items/${shirtId}`).set(bearer(PHONES.superAdmin)).send({ name: 'Shirt', pricePaise: before.pricePaise + 100 }).expect(200);
+      expect(await shirt()).toMatchObject({ name: 'Shirt', pricePaise: before.pricePaise + 100 });
+      // Quotes read prices from the database, never from the cache.
+      await prisma.catalogItem.update({ where: { id: shirtId }, data: { pricePaise: before.pricePaise + 200 } });
+      const quote = await http.post('/v1/orders/quote').set(bearer(PHONES.customer)).send({ items: [{ catalogItemId: shirtId, quantity: 1 }] });
+      expect(quote.body.lines[0].unitPricePaise).toBe((before.offerPricePaise ?? before.pricePaise + 200));
+      await http.patch(`/v1/admin/catalog/items/${shirtId}`).set(bearer(PHONES.superAdmin)).send({ pricePaise: before.pricePaise }).expect(200);
+      expect((await shirt()).pricePaise).toBe(before.pricePaise);
     });
 
     it('adds staff and delivery partners who can then sign in', async () => {
