@@ -162,6 +162,71 @@ void main() {
     expect(find.text('Carpets'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'Popular prices shows one item per service, labelled with its service, and opens that service',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(390 * 2, 2600 * 2)
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final catalog = [
+        testCategory('wash-and-fold', 'Wash & Fold', [
+          testItem('wf-shirt', 'Shirt / T-shirt / Kurta', 2500, categoryId: 'wash-and-fold'),
+          testItem('wf-bedsheet', 'Bedsheet (single)', 4000, categoryId: 'wash-and-fold', sortOrder: 1),
+        ]),
+        testCategory('dry-cleaning', 'Dry Cleaning', [
+          testItem('dc-shirt', 'Shirt / T-shirt', 9000, categoryId: 'dry-cleaning'),
+          testItem('dc-silk', 'Saree, silk / pattu', 25000, categoryId: 'dry-cleaning', sortOrder: 1),
+        ], sortOrder: 1),
+        testCategory('wash-and-iron', 'Wash & Iron', [
+          testItem('wi-shirt', 'Shirt / T-shirt', 3500, categoryId: 'wash-and-iron'),
+          testItem('wi-bedsheet', 'Bedsheet (single)', 5500, categoryId: 'wash-and-iron', sortOrder: 1),
+        ], sortOrder: 2),
+        testCategory('home-and-bulky', 'Home & Bulky', [
+          testItem('blanket', 'Blanket (single)', 28000, categoryId: 'home-and-bulky'),
+        ], sortOrder: 3),
+        testCategory('ironing', 'Ironing', [
+          testItem('shirt', 'Shirt / T-shirt', 1500),
+        ], sortOrder: 4),
+      ];
+      final router = testRouter({
+        Routes.home: () => const HomeScreen(),
+        Routes.book: () => const Text('BOOK PAGE'),
+      }, initial: Routes.home);
+      await tester.pumpWidget(
+        themedRouter(
+          router,
+          overrides: [
+            ...await basketOverrides(catalog: catalog),
+            addressRepositoryProvider.overrideWithValue(
+              FakeAddressRepository([testAddress()]),
+            ),
+            orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final cards = find.bySemanticsLabel(RegExp(r'^.+, ₹[0-9,]+, .+$'));
+      final labels = [
+        for (final e in cards.evaluate())
+          tester.getSemantics(find.byWidget(e.widget)).label,
+      ];
+      expect(labels, [
+        'Shirt / T-shirt / Kurta, ₹25, Wash & Fold',
+        'Saree, silk / pattu, ₹250, Dry Cleaning',
+        'Bedsheet (single), ₹55, Wash & Iron',
+        'Blanket (single), ₹280, Home & Bulky',
+      ]);
+      expect(find.text('Laundry'), findsNothing);
+
+      await tester.ensureVisible(find.bySemanticsLabel('Saree, silk / pattu, ₹250, Dry Cleaning'));
+      await tester.tap(find.bySemanticsLabel('Saree, silk / pattu, ₹250, Dry Cleaning'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), '${Routes.book}?service=dry-cleaning');
+      expect(tester.takeException(), isNull);
+    },
+  );
   group('Repeat last order', () {
     Future<(FakeOrderRepository, ProviderContainer)> open(
       WidgetTester tester,
