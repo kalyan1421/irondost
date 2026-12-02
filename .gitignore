@@ -23,3 +23,10 @@ apps/api/src/generated/
 
 # Image uploads (local development)
 apps/api/uploads/
+
+# Flutter build output and Crashlytics symbol caches (customer app)
+apps/customer/android/build/
+apps/customer/.crashlytics/
+
+# Claude Code worktrees
+.claude/worktrees/
