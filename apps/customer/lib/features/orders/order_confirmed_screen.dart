@@ -11,6 +11,7 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/numbered_steps.dart';
+import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
 import '../push/push_handler.dart';
@@ -30,7 +31,10 @@ class OrderConfirmedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = context.text;
-    final order = ref.watch(orderProvider(orderId)).value ?? initial;
+    final async = ref.watch(orderProvider(orderId));
+    final order = async.value ?? initial;
+    // Opened without the order (a resumed payment, a link) and the fetch failed: offer a retry, never spin forever.
+    final failed = order == null && async.hasError && !async.isLoading;
 
     return PopScope(
       canPop: false,
@@ -42,8 +46,23 @@ class OrderConfirmedScreen extends ConsumerWidget {
           child: Column(
             children: [
               Expanded(
-                child: order == null
-                    ? const Center(child: CircularProgressIndicator())
+                child: failed
+                    ? ListStateView(
+                        icon: LucideIcons.cloudOff,
+                        tone: StateTone.danger,
+                        announce: true,
+                        title: context.l10n.orderDetailLoadFailed,
+                        body: ApiFailure.from(async.error!).isConnectivity
+                            ? context.l10n.orderDetailOffline
+                            : context.l10n.orderDetailTryLater,
+                        action: IdButton.tonal(
+                          label: context.l10n.commonTryAgain,
+                          icon: LucideIcons.refreshCw,
+                          onPressed: () => ref.invalidate(orderProvider(orderId)),
+                        ),
+                      )
+                    : order == null
+                    ? const IdLoading()
                     : Center(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.all(IdSpace.s5),

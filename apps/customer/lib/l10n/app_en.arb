@@ -1151,6 +1151,10 @@
   "@commonTryAgain": {
     "description": "Button that retries a failed load or action."
   },
+  "commonLoading": "Loading",
+  "@commonLoading": {
+    "description": "Screen-reader label for a full-screen spinner that has no more specific label."
+  },
   "commonCancel": "Cancel",
   "commonSave": "Save",
   "commonDone": "Done",

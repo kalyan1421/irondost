@@ -2647,6 +2647,12 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get commonTryAgain;
 
+  /// Screen-reader label for a full-screen spinner that has no more specific label.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get commonLoading;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:

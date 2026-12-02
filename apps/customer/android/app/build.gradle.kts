@@ -79,6 +79,14 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
+// razorpay_flutter asks for checkout 1.6.+, which asks for standard-core LATEST: a new Razorpay release would change
+// the shipped app with no change here. Pin the versions this build was tested with; bump them on purpose.
+configurations.all {
+    resolutionStrategy {
+        force("com.razorpay:checkout:1.6.41", "com.razorpay:standard-core:1.7.23")
+    }
+}
+
 flutter {
     source = "../.."
 }

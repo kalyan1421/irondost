@@ -65,6 +65,11 @@ class OrdersListController extends AsyncNotifier<OrderList> {
 }
 
 /// Reloads both tabs: something changed an order (placed, paid, cancelled, moved on).
+/// Same as [refreshOrders], for code that may run after its widget is gone (read the container before the await).
+void refreshOrdersIn(ProviderContainer container) => container
+  ..invalidate(ordersListProvider(Scope.active))
+  ..invalidate(ordersListProvider(Scope.past));
+
 void refreshOrders(WidgetRef ref) => ref
   ..invalidate(ordersListProvider(Scope.active))
   ..invalidate(ordersListProvider(Scope.past));

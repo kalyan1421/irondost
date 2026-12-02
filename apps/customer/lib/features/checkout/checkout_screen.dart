@@ -13,6 +13,7 @@ import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/alert_sheet.dart';
 import '../../design/widgets/choice_card.dart';
+import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/state_view.dart';
@@ -561,24 +562,15 @@ class _QuoteFailure extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return IdCard(
-      child: Row(
-        children: [
-          Icon(LucideIcons.circleAlert, color: c.danger),
-          const SizedBox(width: IdSpace.s3),
-          Expanded(
-            child: Text(
-              context.l10n.checkoutScreenQuoteFailed,
-              style: context.text.body,
-            ),
-          ),
-          TextButton(onPressed: onRetry, child: Text(context.l10n.commonTryAgain)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IdCard(
+        child: IdNotice(
+          icon: LucideIcons.circleAlert,
+          iconColor: context.colors.danger,
+          text: context.l10n.checkoutScreenQuoteFailed,
+          actionLabel: context.l10n.commonTryAgain,
+          onAction: onRetry,
+        ),
+      );
 }
 
 class _Footer extends StatelessWidget {

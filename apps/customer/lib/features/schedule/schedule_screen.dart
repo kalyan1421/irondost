@@ -10,6 +10,7 @@ import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
+import '../../design/widgets/state_view.dart';
 import '../../design/widgets/slot_picker.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/review_row.dart';
@@ -689,36 +690,16 @@ class ScheduleNothingOpen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final t = context.text;
     final phone = Support.of(ref).phone;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(IdSpace.s6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(LucideIcons.clock, size: 32, color: c.textMuted),
-            const SizedBox(height: IdSpace.s4),
-            Text(
-              context.l10n.scheduleScreenNothingOpenTitle,
-              style: t.titleLg,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: IdSpace.s2),
-            Text(
-              context.l10n.scheduleScreenNothingOpenBody,
-              style: t.body.copyWith(color: c.textMuted),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: IdSpace.s4),
-            IdButton.outline(
-              label: context.l10n.scheduleScreenCall(IndianPhone.display(phone)),
-              icon: LucideIcons.phone,
-              onPressed: () => Support.dial(phone, context: context),
-            ),
-          ],
-        ),
+    // Scrolls when it doesn't fit (small phones, large text), like every other empty state.
+    return ListStateView(
+      icon: LucideIcons.clock,
+      title: context.l10n.scheduleScreenNothingOpenTitle,
+      body: context.l10n.scheduleScreenNothingOpenBody,
+      action: IdButton.outline(
+        label: context.l10n.scheduleScreenCall(IndianPhone.display(phone)),
+        icon: LucideIcons.phone,
+        onPressed: () => Support.dial(phone, context: context),
       ),
     );
   }

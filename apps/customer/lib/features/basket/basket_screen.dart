@@ -10,6 +10,7 @@ import '../../core/text_wrap.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/footer_inset.dart';
+import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/item_stepper.dart';
 import '../../design/widgets/screen_backdrop.dart';
@@ -528,28 +529,15 @@ class _QuoteFailure extends ConsumerWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final t = context.text;
-    return IdCard(
-      child: Semantics(
-        liveRegion: true,
-        child: Row(
-          children: [
-            Icon(LucideIcons.circleAlert, color: c.danger),
-            const SizedBox(width: IdSpace.s3),
-            Expanded(
-              child: Text(
-                context.l10n.basketScreenQuoteFailed,
-                style: t.body,
-              ),
-            ),
-            TextButton(onPressed: onRetry, child: Text(context.l10n.commonTryAgain)),
-          ],
+  Widget build(BuildContext context, WidgetRef ref) => IdCard(
+        child: IdNotice(
+          icon: LucideIcons.circleAlert,
+          iconColor: context.colors.danger,
+          text: context.l10n.basketScreenQuoteFailed,
+          actionLabel: context.l10n.commonTryAgain,
+          onAction: onRetry,
         ),
-      ),
-    );
-  }
+      );
 }
 
 class _Footer extends StatelessWidget {

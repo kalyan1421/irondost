@@ -11,6 +11,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
+import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
 import '../startup/startup.dart';
 import '../support/support.dart';
@@ -79,15 +80,20 @@ class UnavailableScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final startup = ref.watch(startupProvider);
     final session = ref.watch(sessionProvider);
-    final error = startup.error ?? session.error;
+    // The saved addresses can fail on their own (right after sign-in, the first load after the name screen).
+    final addresses = ref.watch(addressesProvider);
+    final error = startup.error ?? session.error ?? addresses.error;
     final failure = error == null ? null : ApiFailure.from(error);
-    final retrying = startup.isLoading || session.isLoading;
+    final retrying = startup.isLoading || session.isLoading || (addresses.hasError && addresses.isLoading);
 
     void retry() {
       if (startup.hasError) {
         ref.invalidate(startupProvider);
-      } else {
+      } else if (session.hasError) {
         ref.read(sessionProvider.notifier).retry();
+      } else {
+        // Retrying the session would not reload these: the same customer is still signed in, so nothing would change.
+        ref.invalidate(addressesProvider);
       }
     }
 
