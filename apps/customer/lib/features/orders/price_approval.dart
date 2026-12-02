@@ -80,10 +80,11 @@ class _ApprovalSheetState extends ConsumerState<_ApprovalSheet> {
   Future<void> decide(bool approve) async {
     if (busy) return;
     setState(() { busy = true; error = null; });
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref.read(adjustmentRepositoryProvider).decide(widget.order.id, widget.request.id, approve: approve);
-      ref.invalidate(orderProvider(widget.order.id));
-      ref.invalidate(ordersListProvider(Scope.active));
+      await container.read(adjustmentRepositoryProvider).decide(widget.order.id, widget.request.id, approve: approve);
+      container.invalidate(orderProvider(widget.order.id));
+      container.invalidate(ordersListProvider(Scope.active));
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
@@ -93,7 +94,7 @@ class _ApprovalSheetState extends ConsumerState<_ApprovalSheet> {
         terminal = ['ADJUSTMENT_DECIDED', 'ADJUSTMENT_EXPIRED', 'ORDER_CHANGED'].contains(failure.code);
         error = terminal ? context.l10n.priceApprovalErrorChanged : context.l10n.priceApprovalErrorSave;
       });
-      if (terminal) ref.invalidate(orderProvider(widget.order.id));
+      if (terminal) container.invalidate(orderProvider(widget.order.id));
     }
   }
 

@@ -1530,6 +1530,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonTryAgain => 'Try again';
 
   @override
+  String get commonLoading => 'Loading';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override

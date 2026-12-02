@@ -53,10 +53,11 @@ class _PayDueSheetState extends ConsumerState<_PayDueSheet> {
       _working = true;
       _error = null;
     });
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref.read(orderRepositoryProvider).payOnDelivery(order.id);
-      ref.invalidate(orderProvider(order.id));
-      refreshOrders(ref);
+      await container.read(orderRepositoryProvider).payOnDelivery(order.id);
+      container.invalidate(orderProvider(order.id));
+      refreshOrdersIn(container);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       final ok = context.l10n.payDueCashOk(rupees(order.amountDuePaise));

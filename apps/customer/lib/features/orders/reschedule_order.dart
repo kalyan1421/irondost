@@ -349,22 +349,23 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
       deliveryDate: widget.delivery.date,
       deliverySlot: widget.delivery.slot,
     );
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref.read(orderRepositoryProvider).reschedule(o.id, dto, idempotencyKey: widget.idempotencyKey);
-      ref.invalidate(orderProvider(o.id));
-      refreshOrders(ref);
+      await container.read(orderRepositoryProvider).reschedule(o.id, dto, idempotencyKey: widget.idempotencyKey);
+      container.invalidate(orderProvider(o.id));
+      refreshOrdersIn(container);
       // The order screen is behind this one: have the new time ready, so it never shows the old one for a moment.
-      await ref.read(orderProvider(o.id).future).then((_) {}, onError: (_) {});
+      await container.read(orderProvider(o.id).future).then((_) {}, onError: (_) {});
       if (mounted) Navigator.pop(context, _Outcome.done);
     } on ApiFailure catch (e) {
       if (rescheduleTimeRefused(e)) {
-        ref.invalidate(pickupSlotsProvider);
+        container.invalidate(pickupSlotsProvider);
         if (mounted) Navigator.pop(context, _Outcome.timesRefused);
         return;
       }
       if (rescheduleSlotFull(e)) {
         // Back to the picker with fresh windows: the full one now shows as Full. Nothing was changed or used up.
-        ref.invalidate(pickupSlotsProvider);
+        container.invalidate(pickupSlotsProvider);
         if (mounted) Navigator.pop(context, _Outcome.slotFull);
         return;
       }
@@ -374,8 +375,8 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
       }
       // The order moved on (picked up, or the last change was used elsewhere): show it as it is now.
       if (e.code == 'RESCHEDULE_NOT_ALLOWED' || e.code == 'RESCHEDULE_LIMIT') {
-        ref.invalidate(orderProvider(o.id));
-        refreshOrders(ref);
+        container.invalidate(orderProvider(o.id));
+        refreshOrdersIn(container);
       }
       if (mounted) {
         setState(() {

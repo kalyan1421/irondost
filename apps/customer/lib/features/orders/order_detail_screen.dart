@@ -70,7 +70,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 offline: ApiFailure.from(async.error!).isConnectivity,
                 onRetry: () => ref.invalidate(orderProvider(orderId)),
               )
-            : const Center(child: CircularProgressIndicator()),
+            : const IdLoading(),
       );
     }
 

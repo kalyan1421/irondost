@@ -424,6 +424,7 @@
   "paymentReceiptScreenOnline": "ఆన్‌లైన్",
   "razorpayCheckoutDescription": "ఆర్డర్ {number}",
   "commonTryAgain": "మళ్ళీ ప్రయత్నించండి",
+  "commonLoading": "లోడ్ అవుతోంది",
   "commonCancel": "రద్దు చేయండి",
   "commonSave": "సేవ్ చేయండి",
   "commonDone": "పూర్తయింది",

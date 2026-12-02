@@ -25,6 +25,8 @@ class IdCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: radius,
+        // Dark pages are the same colour as cards, and shadows barely show: the border is the card's edge.
+        border: context.isDark ? Border.all(color: c.border) : null,
         boxShadow: [
           BoxShadow(
             color: c.royal.withValues(alpha: 0.07),

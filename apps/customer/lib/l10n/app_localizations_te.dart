@@ -1539,6 +1539,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get commonTryAgain => 'మళ్ళీ ప్రయత్నించండి';
 
   @override
+  String get commonLoading => 'లోడ్ అవుతోంది';
+
+  @override
   String get commonCancel => 'రద్దు చేయండి';
 
   @override

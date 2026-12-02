@@ -321,7 +321,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+			shellScript = "# A Release build without the Maps key would crash on the address map (GMSServices is never given a key).\nif [ \"${CONFIGURATION}\" = \"Release\" ] && [ -z \"${MAPS_API_KEY}\" ]; then\n  echo \"error: MAPS_API_KEY is empty. Add it to ios/Flutter/Secrets.xcconfig before building a release.\" >&2\n  exit 1\nfi\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
 		A024C643DDF6034C329E7D37 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;

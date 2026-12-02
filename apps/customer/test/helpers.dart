@@ -716,8 +716,12 @@ class FakeOrderRepository implements OrderRepository {
   final cancelled = <(String, String?)>[];
   ApiFailure? cancelFailure;
 
+  /// While set, [cancel] waits for it: a way to close the sheet while the request is still running.
+  Completer<void>? cancelHold;
+
   @override
   Future<OrderDto> cancel(String id, {String? reason}) async {
+    if (cancelHold != null) await cancelHold!.future;
     if (cancelFailure != null) throw cancelFailure!;
     cancelled.add((id, reason));
     final before = orders[id] ?? testOrder(id: id);

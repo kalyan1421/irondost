@@ -310,7 +310,7 @@ class _ActiveOrder extends ConsumerWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: pickupLate ? c.surface : c.illoFoam,
+                    color: pickupLate ? c.surface : context.foamTile,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
@@ -1368,7 +1368,7 @@ class _HowItWorksCard extends ConsumerWidget {
                     step(
                       LucideIcons.truck,
                       context.l10n.homeScreenStepPickUp,
-                      const Color(0xFFD9F4FC),
+                      context.foamTile,
                     ),
                     step(
                       LucideIcons.house,

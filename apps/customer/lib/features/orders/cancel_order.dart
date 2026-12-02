@@ -73,14 +73,16 @@ class _CancelSheetState extends ConsumerState<_CancelSheet> {
       _error = null;
     });
     final id = widget.order.id;
+    // The sheet can be closed while the request runs; the container outlives it.
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref.read(orderRepositoryProvider).cancel(id, reason: _reason);
-      ref.invalidate(orderProvider(id));
-      refreshOrders(ref);
+      await container.read(orderRepositoryProvider).cancel(id, reason: _reason);
+      container.invalidate(orderProvider(id));
+      refreshOrdersIn(container);
       if (mounted) Navigator.pop(context, true);
     } on ApiFailure catch (e) {
       // A refusal means the order moved on: show it as it is now.
-      if (e.code == 'INVALID_TRANSITION') ref.invalidate(orderProvider(id));
+      if (e.code == 'INVALID_TRANSITION') container.invalidate(orderProvider(id));
       if (mounted) {
         setState(() {
           _cancelling = false;

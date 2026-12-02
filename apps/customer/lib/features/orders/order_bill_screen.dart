@@ -46,7 +46,7 @@ class OrderBillScreen extends ConsumerWidget {
       body: order == null
           ? async.hasError ? StateView(icon: LucideIcons.circleAlert, title: context.l10n.orderBillLoadFailed,
               body: context.l10n.commonCheckConnection, primary: IdButton(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(orderId))))
-            : const Center(child: CircularProgressIndicator())
+            : const IdLoading()
           : ListView(
               padding: const EdgeInsets.fromLTRB(
                 IdSpace.s5,
