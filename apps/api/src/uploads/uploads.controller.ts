@@ -1,5 +1,6 @@
 import { ImageUploadDto, IntakePhotoUploadDto } from './image-upload.dto.js';
 import { CustomerUploadsController } from './customer-uploads.controller.js';
+import { PhotosController } from './photos.controller.js';
 import { randomUUID } from 'node:crypto';
 import { Body, Controller, HttpCode, HttpStatus, Injectable, Module, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -16,6 +17,7 @@ import { INTAKE_PHOTO_PREFIX, INTAKE_PHOTOS_PER_DAY } from '../orders/intake.js'
 import { PrismaService } from '../prisma/prisma.service.js';
 import { createFileStorage, FileStorage } from './file-storage.js';
 import { IMAGE_PURPOSES, ImageRejectedError, processImage, type ImagePurpose } from './image-processing.js';
+import { photoUrl } from './photo-links.js';
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
@@ -105,7 +107,7 @@ export class IntakePhotoUploads {
       await this.prisma.orderIntakePhoto.delete({ where: { id } });
       throw err;
     }
-    return { key, url: this.storage.publicUrl(key) };
+    return { key, url: photoUrl(key) };
   }
 }
 
@@ -155,7 +157,7 @@ export class DriverUploadsController {
 }
 
 @Module({
-  controllers: [UploadsController, IntakeUploadsController, DriverUploadsController, CustomerUploadsController],
+  controllers: [UploadsController, IntakeUploadsController, DriverUploadsController, CustomerUploadsController, PhotosController],
   exports: [FileStorage],
   providers: [IntakePhotoUploads, { provide: FileStorage, inject: [APP_ENV], useFactory: (env: Env) => createFileStorage(env) }],
 })

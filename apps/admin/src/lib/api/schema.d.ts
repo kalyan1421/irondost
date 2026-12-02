@@ -204,6 +204,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/uploads/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl. */
+        post: operations["UploadsController_uploadImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/uploads/intake-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
+         *     order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
+         */
+        post: operations["IntakeUploadsController_uploadIntakePhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/driver/uploads/pickup-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
+         *     photos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.
+         */
+        post: operations["DriverUploadsController_uploadPickupPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/uploads/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomerUploadsController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/uploads/care-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the clothes for a care note, added before the order exists. Same image limits as report photos. It stays free
+         *     until an order is placed with its URL; one photo goes to one order, up to 3 on each order.
+         */
+        post: operations["CustomerUploadsController_uploadCarePhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/addresses": {
         parameters: {
             query?: never;
@@ -1027,99 +1120,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminIssuesController_message"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/uploads/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload an image (max 8 MB). It is cleaned, resized and stored as WebP; use the returned URL in imageUrl. */
-        post: operations["UploadsController_uploadImage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/uploads/intake-photos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
-         *     order with PUT /v1/admin/orders/:id/intake. A photo that is never attached is not shown anywhere.
-         */
-        post: operations["IntakeUploadsController_uploadIntakePhoto"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/uploads/pickup-photos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
-         *     photos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.
-         */
-        post: operations["DriverUploadsController_uploadPickupPhoto"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/uploads/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CustomerUploadsController_upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/uploads/care-photos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * A photo of the clothes for a care note, added before the order exists. Same image limits as report photos. It stays free
-         *     until an order is placed with its URL; one photo goes to one order, up to 3 on each order.
-         */
-        post: operations["CustomerUploadsController_uploadCarePhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2091,6 +2091,20 @@ export interface components {
         };
         RemoveDeviceDto: {
             fcmToken: string;
+        };
+        ImageUploadDto: {
+            /** @description URL of the stored image: public for admin uploads (save it in imageUrl fields); for customer photos, a link to send back with the report or order (short-lived and signed when photos are private) */
+            url: string;
+            width: number;
+            height: number;
+            /** @description Stored size in bytes */
+            bytes: number;
+        };
+        IntakePhotoUploadDto: {
+            /** @description Storage key to send in photoKeys */
+            key: string;
+            /** @description URL for a thumbnail: a short-lived signed link when photos are private */
+            url: string;
         };
         AddressDto: {
             id: string;
@@ -3128,20 +3142,6 @@ export interface components {
             compensationPaise?: number | null;
             /** @description A refund made on this order that pays the remedy. null unlinks it. */
             refundId?: string | null;
-        };
-        ImageUploadDto: {
-            /** @description Public URL to save in imageUrl fields */
-            url: string;
-            width: number;
-            height: number;
-            /** @description Stored size in bytes */
-            bytes: number;
-        };
-        IntakePhotoUploadDto: {
-            /** @description Storage key to send in photoKeys */
-            key: string;
-            /** @description Public URL, for a thumbnail */
-            url: string;
         };
         /** @enum {string} */
         LedgerKind: "PAYMENT" | "REFUND";
@@ -4183,6 +4183,138 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    UploadsController_uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @enum {string} */
+                    purpose: "catalog" | "promotion" | "banner";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadDto"];
+                };
+            };
+        };
+    };
+    IntakeUploadsController_uploadIntakePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
+                };
+            };
+        };
+    };
+    DriverUploadsController_uploadPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
+                };
+            };
+        };
+    };
+    CustomerUploadsController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadDto"];
+                };
+            };
+        };
+    };
+    CustomerUploadsController_uploadCarePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageUploadDto"];
+                };
             };
         };
     };
@@ -5600,138 +5732,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IssueDto"];
-                };
-            };
-        };
-    };
-    UploadsController_uploadImage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                    /** @enum {string} */
-                    purpose: "catalog" | "promotion" | "banner";
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImageUploadDto"];
-                };
-            };
-        };
-    };
-    IntakeUploadsController_uploadIntakePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
-                };
-            };
-        };
-    };
-    DriverUploadsController_uploadPickupPhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
-                };
-            };
-        };
-    };
-    CustomerUploadsController_upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImageUploadDto"];
-                };
-            };
-        };
-    };
-    CustomerUploadsController_uploadCarePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImageUploadDto"];
                 };
             };
         };

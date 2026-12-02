@@ -4,7 +4,8 @@ import { AppError } from '../common/errors.js';
 import type { User } from '../generated/prisma/client.js';
 import { OrderSource, Role } from '../generated/prisma/enums.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
-import { careNoteOf, carePhotoKey, carePhotoUrl, setCarePhotoBaseUrl } from './care-note.js';
+import { configurePhotoLinks } from '../uploads/photo-links.js';
+import { careNoteOf, carePhotoKey, carePhotoUrl } from './care-note.js';
 import { AdminPlaceOrderDto, PlaceOrderDto, toOrderDto, type OrderWithRelations } from './order.dto.js';
 import { OrdersService, placeRequestHash } from './orders.service.js';
 
@@ -13,7 +14,7 @@ const ME = '22222222-2222-2222-2222-222222222222';
 const OTHER = '33333333-3333-3333-3333-333333333333';
 const PHOTO = (user: string, n: number) => `${BASE}/care/${user}/aaaaaaaa-aaaa-aaaa-aaaa-${String(n).padStart(12, '0')}.webp`;
 
-beforeAll(() => setCarePhotoBaseUrl(BASE));
+beforeAll(() => configurePhotoLinks({ STORAGE_PUBLIC_BASE_URL: BASE }, null));
 
 describe('care note text', () => {
   it('is trimmed, and blank means no note', () => {

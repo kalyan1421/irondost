@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { FileStorage } from './file-storage.js';
 import { ImageRejectedError, processImage, type ProcessedImage } from './image-processing.js';
 import { ImageUploadDto } from './image-upload.dto.js';
+import { photoUrl } from './photo-links.js';
 
 @ApiTags('uploads')
 @ApiBearerAuth()
@@ -55,7 +56,7 @@ export class CustomerUploadsController {
       await this.prisma.issuePhoto.delete({ where: { id } });
       throw e;
     }
-    return { url: this.storage.publicUrl(key), width: image.width, height: image.height, bytes: image.data.length };
+    return { url: photoUrl(key), width: image.width, height: image.height, bytes: image.data.length };
   }
 
   /**
@@ -95,7 +96,7 @@ export class CustomerUploadsController {
       await this.prisma.orderCarePhoto.delete({ where: { id } });
       throw e;
     }
-    return { url: this.storage.publicUrl(key), width: image.width, height: image.height, bytes: image.data.length };
+    return { url: photoUrl(key), width: image.width, height: image.height, bytes: image.data.length };
   }
 
   /** Decodes, orients, strips metadata from and resizes the upload; a file that is not a readable image is refused. */

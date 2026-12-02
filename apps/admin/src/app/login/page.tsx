@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth/auth-provider";
+import { safeNextPath } from "@/lib/safe-next";
 
 const MOBILE = /^[6-9]\d{9}$/;
 
@@ -27,7 +28,7 @@ function LoginForm() {
   const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (state.status === "signedIn") router.replace(next.startsWith("/") ? next : "/");
+    if (state.status === "signedIn") router.replace(safeNextPath(next, window.location.origin));
   }, [state, next, router]);
 
   const error = localError ?? (state.status === "signedOut" ? state.error : undefined);

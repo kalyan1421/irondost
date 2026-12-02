@@ -85,3 +85,22 @@ describe('order email env', () => {
     expect(() => parseEnv({ ...base, ADMIN_APP_URL: 'admin.example.com' })).toThrow(/ADMIN_APP_URL/);
   });
 });
+
+describe('AUTH_DEV_BYPASS', () => {
+  const base = { DATABASE_URL: 'postgresql://x', AUTH_DEV_BYPASS: 'true' };
+
+  it('works on a development machine and in tests', () => {
+    expect(parseEnv({ ...base, NODE_ENV: 'development' }).AUTH_DEV_BYPASS).toBe(true);
+    expect(parseEnv({ ...base, NODE_ENV: 'test' }).AUTH_DEV_BYPASS).toBe(true);
+  });
+
+  it('is refused unless NODE_ENV says development or test, and on Render', () => {
+    expect(() => parseEnv(base)).toThrow(/AUTH_DEV_BYPASS: only allowed when NODE_ENV is set to development or test/);
+    expect(() => parseEnv({ ...base, NODE_ENV: 'production', FIREBASE_SERVICE_ACCOUNT_BASE64: 'x', STORAGE_DRIVER: 'supabase', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'k', SUPABASE_STORAGE_BUCKET: 'b' })).toThrow(/AUTH_DEV_BYPASS/);
+    expect(() => parseEnv({ ...base, NODE_ENV: 'development', RENDER: 'true' })).toThrow(/AUTH_DEV_BYPASS: never allowed on a hosted service/);
+  });
+
+  it('is fine switched off anywhere', () => {
+    expect(parseEnv({ DATABASE_URL: 'postgresql://x', AUTH_DEV_BYPASS: 'false' }).AUTH_DEV_BYPASS).toBe(false);
+  });
+});

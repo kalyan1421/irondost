@@ -650,7 +650,7 @@ IronDost isn't responding right now. Your orders and payments are safe. Please t
 
 Error 503 · Service unavailable
 
-Try again [Call +91 90632 90012](tel:+919063290012)
+Try again [Call +91 79934 34932](tel:+917993434932)
 
 ### Something went wrong
 
@@ -686,7 +686,7 @@ You can't book pickups right now. Call or email us and we'll sort it out.
 
 Signed in as +91 98765 43210
 
-[Call +91 90632 90012](tel:+919063290012) [Email support](mailto:kalyan91333@gmail.com) Log out
+[Call +91 79934 34932](tel:+917993434932) [Email support](mailto:irondost5@gmail.com) Log out
 
 ### Notification permission
 
@@ -796,7 +796,7 @@ Add new address
 
 Try a different word, like shirt or saree. Need something we don't list? Call us and we'll help.
 
-[Call +91 90632 90012](tel:+919063290012)
+[Call +91 79934 34932](tel:+917993434932)
 
 ##### Popular
 
@@ -1012,7 +1012,7 @@ Step 1 of 5
 
 Window today, 4 – 8 PM
 
-All our partners nearby are busy. We're still trying and will call you if we can't make it by 8 PM. [Call us](tel:+919063290012) Cancel order
+All our partners nearby are busy. We're still trying and will call you if we can't make it by 8 PM. [Call us](tel:+917993434932) Cancel order
 
 1.
 
@@ -1212,7 +1212,7 @@ Save changes
 
 ##### Talk to us
 
-[Call us +91 90632 90012](tel:+919063290012) [Email us kalyan91333@gmail.com](mailto:kalyan91333@gmail.com)
+[Call us +91 79934 34932](tel:+917993434932) [Email us irondost5@gmail.com](mailto:irondost5@gmail.com)
 
 ##### Common questions
 

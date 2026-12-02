@@ -84,8 +84,9 @@ export class AdminController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCustomerDto,
   ): Promise<UserDto> {
-    const user = await this.admin.updateCustomer(id, dto);
+    const { user, phoneChanged } = await this.admin.updateCustomer(actor, id, dto);
     this.audit.log(actor.id, 'customer.updated', 'user', id, dto);
+    if (phoneChanged) this.audit.log(actor.id, 'customer.phone_changed', 'user', id, phoneChanged);
     return toUserDto(user, { admin: true });
   }
 
