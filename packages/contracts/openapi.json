@@ -790,7 +790,7 @@
             }
           }
         },
-        "summary": "Active categories and items with prices, for the customer app and website.",
+        "summary": "Active categories and items with prices, for the customer app and website. Browsers and CDNs may keep it a minute.",
         "tags": [
           "catalog"
         ]

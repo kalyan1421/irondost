@@ -13,7 +13,7 @@ part 'catalog_client.g.dart';
 abstract class CatalogClient {
   factory CatalogClient(Dio dio, {String? baseUrl}) = _CatalogClient;
 
-  /// Active categories and items with prices, for the customer app and website.
+  /// Active categories and items with prices, for the customer app and website. Browsers and CDNs may keep it a minute.
   @GET('/v1/catalog')
   Future<List<CatalogCategoryDto>> catalogControllerList();
 }
