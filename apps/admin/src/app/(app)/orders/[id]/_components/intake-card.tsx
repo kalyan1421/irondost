@@ -14,12 +14,15 @@ import { useApiMutation } from "@/lib/api/mutation";
 import type { Order, OrderIntake, OrderStatus } from "@/lib/api/types";
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, uploadIntakePhoto } from "@/lib/api/upload";
 import { dateTime } from "@/lib/format";
+import { mapWithLimit, shrinkPhoto } from "@/lib/image-resize";
 
 /** The count can be recorded from pickup assignment until the order is at the workshop. */
 const EDITABLE: OrderStatus[] = ["PICKUP_ASSIGNED", "PICKED_UP", "PROCESSING"];
 export const MAX_INTAKE_PHOTOS = 5;
 const MAX_COUNT = 999;
 const NOTE_MAX = 300;
+/** Photo uploads in flight at once. */
+const PARALLEL_UPLOADS = 3;
 
 interface Photo {
   /** Storage key to send; null for a saved photo whose key could not be read from its URL. */
@@ -177,18 +180,22 @@ function IntakeForm({
     if (fileInput.current) fileInput.current.value = "";
     if (files.length === 0) return;
     if (files.length > room) toast.warning(`Only ${MAX_INTAKE_PHOTOS} photos fit. The first ${Math.max(room, 0)} were added.`);
-    // One at a time: the API resizes each photo and the server has little memory.
-    for (const file of files.slice(0, Math.max(room, 0))) {
-      if (file.size > MAX_IMAGE_BYTES) {
-        toast.error(`${file.name} is larger than 8 MB.`);
-        continue;
-      }
+    const accepted = files.slice(0, Math.max(room, 0)).filter((file) => {
       if (file.type && !file.type.startsWith("image/")) {
         toast.error(`${file.name} is not a photo.`);
-        continue;
+        return false;
       }
+      return true;
+    });
+    // Shrunk on the phone first (1600 px JPEG), then up to 3 at a time: a camera photo is several MB on a slow network.
+    await mapWithLimit(accepted, PARALLEL_UPLOADS, async (original) => {
       setUploading((n) => n + 1);
       try {
+        const file = await shrinkPhoto(original);
+        if (file.size > MAX_IMAGE_BYTES) {
+          toast.error(`${original.name} is larger than 8 MB.`);
+          return;
+        }
         const up = await uploadIntakePhoto(file);
         setPhotos((p) => (p.length < MAX_INTAKE_PHOTOS ? [...p, { key: up.key, url: up.url }] : p));
       } catch (err) {
@@ -196,7 +203,7 @@ function IntakeForm({
       } finally {
         setUploading((n) => n - 1);
       }
-    }
+    });
   }
 
   const busy = save.isPending || uploading > 0;
