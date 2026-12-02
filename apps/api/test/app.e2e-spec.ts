@@ -2560,6 +2560,28 @@ describe('Laundry API (e2e)', () => {
     });
   });
 
+  describe("changing a customer's sign-in number", () => {
+    it('is for a super admin only, is audited, and a clash does not reveal column names', async () => {
+      const created = await http.post('/v1/admin/customers').set(bearer(PHONES.admin)).send({ phone: '9000000008', name: 'Moving Number' }).expect(201);
+      const path = `/v1/admin/customers/${created.body.id}`;
+
+      const denied = await http.patch(path).set(bearer(PHONES.admin)).send({ phone: '9000000009' }).expect(403);
+      expect(denied.body.code).toBe('SUPER_ADMIN_ONLY');
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: created.body.id } })).phone).toBe('+919000000008');
+      // Other edits, and sending the same number back, are still fine for an admin.
+      await http.patch(path).set(bearer(PHONES.admin)).send({ name: 'Moving Number S', phone: '9000000008' }).expect(200);
+
+      const moved = await http.patch(path).set(bearer(PHONES.superAdmin)).send({ phone: '9000000009' }).expect(200);
+      expect(moved.body.phone).toBe('+919000000009');
+      const audited = () => prisma.auditLog.findFirst({ where: { action: 'customer.phone_changed', entityId: created.body.id } });
+      await waitFor(async () => (await audited()) !== null);
+      expect((await audited())!.data).toEqual({ from: '+919000000008', to: '+919000000009' });
+
+      const clash = await http.patch(path).set(bearer(PHONES.superAdmin)).send({ phone: PHONES.otherCustomer }).expect(409);
+      expect(clash.body).toEqual({ statusCode: 409, code: 'ALREADY_EXISTS', message: 'A record with these details already exists' });
+    });
+  });
+
   describe('undelivered alerts', () => {
     type Delivery = Awaited<ReturnType<typeof prisma.pushDelivery.findMany>>[number];
     const DAY_MS = 24 * 60 * 60 * 1000;

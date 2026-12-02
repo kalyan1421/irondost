@@ -11,11 +11,12 @@ export class PrismaExceptionFilter implements ExceptionFilter {
     const res = host.switchToHttp().getResponse<Response>();
     switch (error.code) {
       case 'P2002':
+        // Which columns clashed is logged for us, never sent: it names the schema's columns and constraints.
+        this.logger.warn(`Unique constraint failed on ${JSON.stringify(error.meta?.target ?? error.meta ?? null)}`);
         res.status(HttpStatus.CONFLICT).json({
           statusCode: HttpStatus.CONFLICT,
           code: 'ALREADY_EXISTS',
           message: 'A record with these details already exists',
-          details: { target: error.meta?.target },
         });
         return;
       case 'P2025':
@@ -26,6 +27,7 @@ export class PrismaExceptionFilter implements ExceptionFilter {
         });
         return;
       case 'P2003':
+        this.logger.warn(`Foreign key constraint failed on ${JSON.stringify(error.meta?.field_name ?? error.meta ?? null)}`);
         res.status(HttpStatus.CONFLICT).json({
           statusCode: HttpStatus.CONFLICT,
           code: 'IN_USE',
