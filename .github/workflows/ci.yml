@@ -86,7 +86,7 @@ jobs:
           git diff --exit-code packages/contracts/openapi.json
 
   admin:
-    name: Admin (typed client, typecheck, lint, build)
+    name: Admin (typed client, typecheck, lint, tests, build)
     runs-on: ubuntu-latest
     env:
       # pnpm install also runs apps/api's postinstall (prisma generate). That reads prisma.config.ts, which needs the
@@ -108,6 +108,7 @@ jobs:
         run: pnpm --filter @laundry/admin exec next typegen
       - run: pnpm --filter @laundry/admin exec tsc --noEmit
       - run: pnpm --filter @laundry/admin lint
+      - run: pnpm --filter @laundry/admin test
       - run: pnpm --filter @laundry/admin build
 
   partner:
