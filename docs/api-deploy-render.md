@@ -96,9 +96,12 @@ password, because this sign-in is reachable from the internet.
 
 ## Database connections
 
-The session pooler on Supabase's free tier allows about 15 connections. Prisma and pg-boss each keep a pool, so `render.yaml` sets
-`DATABASE_POOL_MAX=5` (2 × 5 = 10) and leaves room for the migration step that runs when the container starts. Raise it only if you
-also raise the pooler size (Supabase → Database → Connection pooling).
+The session pooler on Supabase's free tier allows about 15 connections. Prisma (customer and admin requests) and pg-boss (background
+jobs) each keep a pool, so `render.yaml` sets `DATABASE_POOL_MAX=8` and `JOBS_POOL_MAX=2` (10 in all), leaving room for the migration
+step that runs when the container starts. Requests get most of the connections because jobs only poll once a minute. A transaction
+waits up to `DATABASE_TX_MAX_WAIT_MS` (default 10 s) for a free connection instead of failing after Prisma's 2 s; a 2 Dec 2026 load test
+on Render's free limits produced "Unable to start a transaction in the given time" errors with the shorter wait. Raise the pools only if
+you also raise the pooler size (Supabase → Database → Connection pooling).
 
 Tables Prisma creates in the `public` schema are reachable through Supabase's own REST API with the project's public key unless that
 API is switched off or row level security is on. The apps never use it, so turn the Data API off (Supabase → Project Settings →
