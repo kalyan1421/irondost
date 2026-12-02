@@ -6,7 +6,8 @@ import { AppError } from '../common/errors.js';
 import { DispatchService } from '../dispatch/dispatch.service.js';
 import type { User } from '../generated/prisma/client.js';
 import { OrderStatus, Role } from '../generated/prisma/enums.js';
-import { OrderDto, toOrderDto, UpdateItemsDto } from '../orders/order.dto.js';
+import { canAddPickupPhotos, pickupPieceCount } from '../orders/intake.js';
+import { ItemEditPreviewDto, OrderDto, PickupPhotosDto, toOrderDto, UpdateItemsDto } from '../orders/order.dto.js';
 import { actorFor, OrdersService } from '../orders/orders.service.js';
 import { toUserDto, UserDto } from '../users/user.dto.js';
 import {
@@ -83,21 +84,56 @@ export class DriverController {
     return toOrderDto(await this.drivers.orderFor(user.id, id), 'DRIVER', new Date(), { driverId: user.id });
   }
 
-  /** Correct the item count at the doorstep before confirming pickup. */
+  /**
+   * The total the changed items would make, without saving (the same rules as saving). For the live total while the
+   * partner edits at the door; requiresApproval says the customer must OK it.
+   */
+  @Post('orders/:id/items/quote')
+  @HttpCode(200)
+  async quoteItems(
+    @CurrentUser() user: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateItemsDto,
+  ): Promise<ItemEditPreviewDto> {
+    await this.pickupItemsOrder(user, id);
+    return this.orders.previewItems(id, dto.items, dto.expectedRevision);
+  }
+
+  /**
+   * Correct the items at the doorstep before confirming pickup. A lower or equal total applies at once; a higher one waits
+   * for the customer's OK in the customer app (the order's PENDING_CUSTOMER adjustment) before Picked up is allowed.
+   */
   @Put('orders/:id/items')
   async updateItems(
     @CurrentUser() user: User,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateItemsDto,
   ): Promise<OrderDto> {
-    const order = await this.drivers.orderFor(user.id, id);
-    if (order.pickupDriverId !== user.id || order.status !== OrderStatus.PICKUP_ASSIGNED) {
-      throw AppError.conflict('ITEMS_LOCKED', 'Items can only be changed at pickup');
-    }
+    await this.pickupItemsOrder(user, id);
     const updated = await this.orders.updateItems(id, dto.items, actorFor(user, 'DRIVER'), dto.note, dto.expectedRevision);
     return toOrderDto(updated, 'DRIVER', new Date(), { driverId: user.id });
   }
 
+  /**
+   * Photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos) and an optional note.
+   * Only the order's pickup partner, only while it is PICKUP_ASSIGNED (else 409 PHOTOS_LOCKED). They are saved as the
+   * order's intake (count = the booked pieces), so the customer and staff see them. Saving again replaces them.
+   */
+  @Put('orders/:id/pickup-photos')
+  async pickupPhotos(
+    @CurrentUser() user: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PickupPhotosDto,
+  ): Promise<OrderDto> {
+    const order = await this.drivers.orderFor(user.id, id);
+    if (!canAddPickupPhotos(order, user.id)) {
+      throw AppError.conflict('PHOTOS_LOCKED', 'Photos can only be added at pickup');
+    }
+    await this.orders.recordIntake(id, { count: pickupPieceCount(order.items), note: dto.note, photoKeys: dto.photoKeys }, user);
+    return toOrderDto(await this.drivers.orderFor(user.id, id), 'DRIVER', new Date(), { driverId: user.id });
+  }
+
+  /** Needs at least one pickup photo (409 PICKUP_PHOTOS_REQUIRED) and no price request waiting (409 APPROVAL_PENDING). */
   @Post('orders/:id/picked-up')
   @HttpCode(200)
   async pickedUp(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<OrderDto> {
@@ -133,6 +169,15 @@ export class DriverController {
   ): Promise<OrderDto> {
     const order = await this.drivers.markDelivered(user, id, dto.code, dto.collectedCash ?? false, dto.note);
     return toOrderDto(order, 'DRIVER', new Date(), { driverId: user.id });
+  }
+
+  /** Items change only at the door: the order's pickup partner, while it is PICKUP_ASSIGNED (else 409 ITEMS_LOCKED). */
+  private async pickupItemsOrder(user: User, id: string) {
+    const order = await this.drivers.orderFor(user.id, id);
+    if (order.pickupDriverId !== user.id || order.status !== OrderStatus.PICKUP_ASSIGNED) {
+      throw AppError.conflict('ITEMS_LOCKED', 'Items can only be changed at pickup');
+    }
+    return order;
   }
 }
 

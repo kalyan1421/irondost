@@ -123,6 +123,12 @@ describe('Laundry API (e2e)', () => {
     return res.body.deliveryCode as string;
   }
 
+  /** A photo of the clothes on the order, as its pickup partner saves one in the partner app before Picked up. */
+  async function photographed(orderId: string): Promise<void> {
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
+    await prisma.orderIntakePhoto.create({ data: { orderId, uploadedById: order.pickupDriverId!, key: `intake/${randomUUID()}.webp` } });
+  }
+
   async function offerFor(phone: string, orderId: string): Promise<string> {
     const res = await http.get('/v1/driver/offers').set(bearer(phone)).expect(200);
     const offer = res.body.find((o: { orderId: string }) => o.orderId === orderId);
@@ -403,6 +409,7 @@ describe('Laundry API (e2e)', () => {
     });
 
     it('moves through pickup and the workshop', async () => {
+      await photographed(order1Id);
       await http.post(`/v1/driver/orders/${order1Id}/picked-up`).set(bearer(PHONES.driver2)).expect(403);
       await http.post(`/v1/driver/orders/${order1Id}/picked-up`).set(bearer(PHONES.driver1)).expect(200);
 
@@ -1493,6 +1500,7 @@ describe('Laundry API (e2e)', () => {
     it('is closed once the clothes are picked up, and for finished orders', async () => {
       const pickedUp = await book();
       await assign(pickedUp.id, driver1Id);
+      await photographed(pickedUp.id);
       await http.post(`/v1/driver/orders/${pickedUp.id}/picked-up`).set(bearer(PHONES.driver1)).expect(200);
       const late = await move(pickedUp.id, A).expect(409);
       expect(late.body.code).toBe('RESCHEDULE_NOT_ALLOWED');
@@ -4068,13 +4076,13 @@ describe('Laundry API (e2e)', () => {
     let shopper: { id: string; auth: Record<string, string>; addressId: string; phone: string };
 
     const settings = (body: Record<string, unknown>, as = superAdmin) => http.patch('/v1/admin/settings').set(as).send(body);
-    const place = async () =>
+    const place = async (quantity = 1) =>
       (
         await http
           .post('/v1/orders')
           .set(shopper.auth)
           .send({
-            items: [{ catalogItemId: itemId, quantity: 1 }],
+            items: [{ catalogItemId: itemId, quantity }],
             pickupDate: tomorrow,
             pickupSlot: 'MORNING',
             deliveryDate: addDays(tomorrow, 4),
@@ -4091,7 +4099,11 @@ describe('Laundry API (e2e)', () => {
       http.post(`/v1/admin/orders/${id}/assign`).set(admin).send({ leg, driverId }).expect(200);
     const driver = (phone: string) => ({
       order: (id: string) => http.get(`/v1/driver/orders/${id}`).set(bearer(phone)),
-      pickedUp: (id: string) => http.post(`/v1/driver/orders/${id}/picked-up`).set(bearer(phone)),
+      /** Picked up, with the photo the partner app requires first. */
+      pickedUp: async (id: string) => {
+        await photographed(id);
+        return http.post(`/v1/driver/orders/${id}/picked-up`).set(bearer(phone)).expect(200);
+      },
       atWorkshop: (id: string) => http.post(`/v1/driver/orders/${id}/at-workshop`).set(bearer(phone)),
       outForDelivery: (id: string) => http.post(`/v1/driver/orders/${id}/out-for-delivery`).set(bearer(phone)),
       delivered: (id: string, body: Record<string, unknown>) => http.post(`/v1/driver/orders/${id}/delivered`).set(bearer(phone)).send(body),
@@ -4217,7 +4229,7 @@ describe('Laundry API (e2e)', () => {
       });
 
       it('SINGLE_PARTNER: gives the delivery to the partner once it is ready, and leaves a leg staff unassign to staff', async () => {
-        await driver(P4).pickedUp(orderA.id).expect(200);
+        await driver(P4).pickedUp(orderA.id);
         await driver(P4).atWorkshop(orderA.id).expect(200);
         await staffStatus(orderA.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
         await waitFor(async () => (await statusOf(orderA.id)) === 'DELIVERY_ASSIGNED');
@@ -4255,7 +4267,7 @@ describe('Laundry API (e2e)', () => {
       it('is only for the pickup partner, once the clothes are picked up', async () => {
         const c = orderC.id;
         expect((await driver(P3).atWorkshop(c).expect(409)).body.code).toBe('NOT_ALLOWED');
-        await driver(P3).pickedUp(c).expect(200);
+        await driver(P3).pickedUp(c);
         expect((await driver(P4).atWorkshop(c).expect(409)).body.code).toBe('NOT_ALLOWED');
         await driver(P3).atWorkshop(randomUUID()).expect(404);
 
@@ -4361,7 +4373,7 @@ describe('Laundry API (e2e)', () => {
 
       it('marks delivered with the right code, and records the cash against the partner', async () => {
         await waitFor(async () => (await statusOf(orderB.id)) === 'PICKUP_ASSIGNED');
-        await driver(P4).pickedUp(orderB.id).expect(200);
+        await driver(P4).pickedUp(orderB.id);
         await driver(P4).atWorkshop(orderB.id).expect(200);
         expect((await http.get(`/v1/orders/${orderB.id}`).set(shopper.auth).expect(200)).body.deliveryCode).toBeNull();
         await staffStatus(orderB.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
@@ -4432,7 +4444,7 @@ describe('Laundry API (e2e)', () => {
         ((await http.get('/v1/admin/orders').query({ driverId, pageSize: 100 }).set(admin).expect(200)).body.items as { id: string }[]).map((o) => o.id);
       expect(await list(p3Id)).toEqual(expect.arrayContaining([d.id, orderC.id]));
       expect(await list(p3Id)).not.toContain(orderB.id);
-      await driver(P3).pickedUp(d.id).expect(200);
+      await driver(P3).pickedUp(d.id);
       await driver(P3).atWorkshop(d.id).expect(200);
       await staffStatus(d.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
       await waitFor(async () => (await statusOf(d.id)) === 'DELIVERY_ASSIGNED');
@@ -4446,7 +4458,7 @@ describe('Laundry API (e2e)', () => {
       await settings({ dispatchMode: 'MANUAL' }).expect(200);
       const toWorkshop = async (id: string, phone: string, partnerId: string) => {
         await assign(id, 'PICKUP', partnerId);
-        await driver(phone).pickedUp(id).expect(200);
+        await driver(phone).pickedUp(id);
         await driver(phone).atWorkshop(id).expect(200);
         await staffStatus(id, { status: 'READY_FOR_DELIVERY' }).expect(200);
       };
@@ -4454,7 +4466,7 @@ describe('Laundry API (e2e)', () => {
       await assign(pickupAssigned.id, 'PICKUP', p3Id);
       const pickedUp = await place();
       await assign(pickedUp.id, 'PICKUP', p3Id);
-      await driver(P3).pickedUp(pickedUp.id).expect(200);
+      await driver(P3).pickedUp(pickedUp.id);
       const deliveryAssigned = await place();
       await toWorkshop(deliveryAssigned.id, P4, p4Id);
       await assign(deliveryAssigned.id, 'DELIVERY', p3Id);
@@ -4487,6 +4499,102 @@ describe('Laundry API (e2e)', () => {
         expect(p4Active).not.toContain(id);
         expect(p4History).toContain(id);
       }
+    });
+
+    describe('pickup photos and item changes at the door', () => {
+      let image: Buffer;
+      const upload = (as: Record<string, string>, file = image) =>
+        http.post('/v1/driver/uploads/pickup-photos').set(as).attach('file', file, 'clothes.jpg');
+      const savePhotos = (id: string, body: Record<string, unknown>, phone = P3) =>
+        http.put(`/v1/driver/orders/${id}/pickup-photos`).set(bearer(phone)).send(body);
+      const changeItems = (id: string, quantity: number, revision: number) =>
+        http.put(`/v1/driver/orders/${id}/items`).set(bearer(P3)).send({ items: [{ catalogItemId: itemId, quantity }], expectedRevision: revision });
+      const pickUp = (id: string, phone = P3) => http.post(`/v1/driver/orders/${id}/picked-up`).set(bearer(phone));
+      const assignedToP3 = async (quantity = 1) => {
+        await settings({ dispatchMode: 'MANUAL' }).expect(200);
+        const order = await place(quantity);
+        await assign(order.id, 'PICKUP', p3Id);
+        return order;
+      };
+
+      beforeAll(async () => {
+        image = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#3366aa' } }).jpeg().toBuffer();
+      });
+
+      it('lets a partner upload photos, as staff do, and nobody else on the partner route', async () => {
+        const up = await upload(bearer(P3)).expect(201);
+        expect(up.body.key).toMatch(/^intake\/[0-9a-f-]{36}\.webp$/);
+        expect(up.body.url).toContain(up.body.key);
+        expect(await prisma.orderIntakePhoto.findUniqueOrThrow({ where: { key: up.body.key } })).toMatchObject({ uploadedById: p3Id, orderId: null });
+        await upload(shopper.auth).expect(403);
+        await upload(admin).expect(403);
+        expect((await upload(bearer(P3), Buffer.from('nope')).expect(400)).body.code).toBe('INVALID_IMAGE');
+      });
+
+      it('needs a photo before Picked up, records it as the intake, and closes photos once picked up', async () => {
+        const order = await assignedToP3(2);
+        expect((await pickUp(order.id).expect(409)).body.code).toBe('PICKUP_PHOTOS_REQUIRED');
+        expect((await pickUp(order.id).expect(409)).body.message).toBe('Add at least one photo of the clothes before marking picked up');
+
+        const first = (await upload(bearer(P3)).expect(201)).body;
+        const second = (await upload(bearer(P3)).expect(201)).body;
+        await savePhotos(order.id, { photoKeys: [] }).expect(400);
+        await savePhotos(order.id, { photoKeys: ['a', 'b', 'c', 'd', 'e', 'f'] }).expect(400);
+        // Another partner cannot see or photograph this order.
+        await savePhotos(order.id, { photoKeys: [first.key] }, P4).expect(404);
+        const saved = await savePhotos(order.id, { photoKeys: [first.key, second.key], note: ' 1 torn pocket ' }).expect(200);
+        expect(saved.body.intake).toMatchObject({ count: 2, note: '1 torn pocket', photoUrls: [first.url, second.url], photoKeys: [first.key, second.key] });
+        expect(saved.body.intake.recordedBy).toBeUndefined();
+        // Removing a photo saves the rest; the customer and staff see the same photos.
+        const kept = await savePhotos(order.id, { photoKeys: [second.key] }).expect(200);
+        expect(kept.body.intake).toMatchObject({ photoUrls: [second.url], note: null });
+        expect((await http.get(`/v1/orders/${order.id}`).set(shopper.auth).expect(200)).body.intake).toMatchObject({ count: 2, photoUrls: [second.url] });
+        expect((await staffView(order.id)).intake).toMatchObject({ count: 2, photoKeys: [second.key], recordedBy: { name: 'Kiran' } });
+
+        expect((await pickUp(order.id, P4).expect(403)).body.code).toBe('NOT_YOUR_ORDER');
+        const picked = await pickUp(order.id).expect(200);
+        expect(picked.body.status).toBe('PICKED_UP');
+        const late = await savePhotos(order.id, { photoKeys: [first.key] }).expect(409);
+        expect(late.body).toMatchObject({ code: 'PHOTOS_LOCKED', message: 'Photos can only be added at pickup' });
+      });
+
+      it('keeps Picked up waiting while the customer decides a higher total', async () => {
+        const order = await assignedToP3(1);
+        const photo = (await upload(bearer(P3)).expect(201)).body;
+        await savePhotos(order.id, { photoKeys: [photo.key] }).expect(200);
+        const revision = (await driver(P3).order(order.id).expect(200)).body.revision as number;
+        const raised = await changeItems(order.id, 3, revision).expect(200);
+        const request = raised.body.adjustments.find((a: { status: string }) => a.status === 'PENDING_CUSTOMER');
+        expect(request).toMatchObject({ oldTotalPaise: 6000, newTotalPaise: 18000 });
+        expect(request.expiresAt).toBeDefined();
+        expect(raised.body.totalPaise).toBe(6000);
+        // The partner's order view carries the waiting request.
+        const seen = (await driver(P3).order(order.id).expect(200)).body;
+        expect(seen.adjustments[0]).toMatchObject({ id: request.id, status: 'PENDING_CUSTOMER', newTotalPaise: 18000 });
+        expect((await pickUp(order.id).expect(409)).body.code).toBe('APPROVAL_PENDING');
+
+        await http.post(`/v1/orders/${order.id}/adjustments/${request.id}/approve`).set(shopper.auth).expect(200);
+        const picked = await pickUp(order.id).expect(200);
+        expect(picked.body).toMatchObject({ status: 'PICKED_UP', totalPaise: 18000 });
+      });
+
+      it('applies a lower total at once', async () => {
+        const order = await assignedToP3(3);
+        const revision = (await driver(P3).order(order.id).expect(200)).body.revision as number;
+        const quote = await http.post(`/v1/driver/orders/${order.id}/items/quote`).set(bearer(P3))
+          .send({ items: [{ catalogItemId: itemId, quantity: 2 }], expectedRevision: revision }).expect(200);
+        expect(quote.body).toMatchObject({ oldTotalPaise: 18000, newTotalPaise: 12000, requiresApproval: false });
+        await http.post(`/v1/driver/orders/${order.id}/items/quote`).set(bearer(P4))
+          .send({ items: [{ catalogItemId: itemId, quantity: 2 }] }).expect(404);
+        const lowered = await changeItems(order.id, 2, revision).expect(200);
+        expect(lowered.body.totalPaise).toBe(12000);
+        expect(lowered.body.items[0].quantity).toBe(2);
+        expect(lowered.body.adjustments.filter((a: { status: string }) => a.status === 'PENDING_CUSTOMER')).toHaveLength(0);
+        const photo = (await upload(bearer(P3)).expect(201)).body;
+        const saved = await savePhotos(order.id, { photoKeys: [photo.key] }).expect(200);
+        expect(saved.body.intake.count).toBe(2);
+        await pickUp(order.id).expect(200);
+      });
     });
   });
 
