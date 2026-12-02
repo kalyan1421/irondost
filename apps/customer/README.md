@@ -206,3 +206,66 @@ flutter analyze
 ```bash
 flutter test
 ```
+
+## On-device tests
+
+`integration_test/app_test.dart` drives the real app on a simulator or phone against a local API, in five flows that
+build on each other: sign up and add an address, book Dry Cleaning with cash on delivery, track and cancel that order,
+switch to Telugu and back, sign out and back in. Each run signs up a new customer (`+9190000` and five digits from the
+clock) and leaves that customer and a cancelled order in the local database. Never point it at a shared API.
+
+1. Start the local API on port 4010 with dev sign-in (from `apps/api`, with `DATABASE_URL` on your local Postgres):
+
+   ```bash
+   AUTH_DEV_BYPASS=true PORT=4010 pnpm dev
+   ```
+
+2. Load the rate card (the flows book Dry Cleaning `Shirt / T-shirt` and `Trousers / Jeans`):
+
+   ```bash
+   node scripts/rate-card-sql.mjs prisma/catalogue/2026-12-rate-card.json > /tmp/rate-card.sql
+   psql "$DATABASE_URL" -f /tmp/rate-card.sql
+   ```
+
+3. Set the service area around the LB Nagar hub (the tests put the phone there):
+
+   ```bash
+   psql "$DATABASE_URL" -c "update business_settings set service_center_latitude = 17.346688,
+     service_center_longitude = 78.550438, service_radius_km = 6, service_pincodes = '{500074}'"
+   ```
+
+   Check it with `curl -sf http://localhost:4010/v1/config`.
+
+4. Make an env file, e.g. `env/device-tests.json` (git-ignored if you like; it holds no secrets):
+
+   ```json
+   {"FLAVOR": "dev", "API_BASE_URL": "http://localhost:4010", "AUTH_MODE": "dev", "MAPS_ENABLED": "true"}
+   ```
+
+5. Run the flows. On an iOS simulator (its UDID from `flutter devices`):
+
+   ```bash
+   tool/device_tests.sh 0D9DD623-XXXX-XXXX-XXXX-XXXXXXXXXXXX env/device-tests.json
+   ```
+
+   On an Android phone (USB or `adb` over Wi-Fi), the script first runs `adb reverse tcp:4010 tcp:4010` so the phone
+   reaches the Mac's `localhost:4010`:
+
+   ```bash
+   tool/device_tests.sh 192.168.1.20:5555 env/device-tests.json
+   ```
+
+   `flutter test` installs a debug build of the app over whatever is on the device, so use a test phone, not one
+   with the store app you rely on. `MAPS_ENABLED=true` needs the Maps key in `ios/Flutter/Secrets.xcconfig` or
+   `android/secrets.properties`.
+
+Flow 1 starts from a clean slate: it clears the app's saved settings and sign-in on the device (the iOS keychain
+survives reinstalling, so the app would otherwise still be signed in, in its last language).
+
+The flows carry one temporary workaround for an API bug (PATCH /v1/me answers 500 to `"phone": null`, which the
+name step sends): see `docs/gemini-tasks/G6-device-tests-notes.md`. Add `"G6_NULL_PHONE_WORKAROUND": "false"` to the
+env file to run without it.
+
+The phone's location is the one thing replaced: the flows answer "where am I" with the hub, because the system
+location prompt is native UI a Flutter test cannot tap. A failed step says what it waited for and lists the text that
+was on screen instead.
