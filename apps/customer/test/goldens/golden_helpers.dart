@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_svg/flutter_svg.dart';
@@ -46,11 +50,9 @@ const goldenPublicConfig = PublicConfigDto(
 
 /// Override for [startupProvider] with deterministic version and support details.
 Override goldenStartupOverride() => startupProvider.overrideWith(
-      (ref) async => const Startup(
-        config: goldenPublicConfig,
-        installedVersion: '2.4.0',
-      ),
-    );
+  (ref) async =>
+      const Startup(config: goldenPublicConfig, installedVersion: '2.4.0'),
+);
 
 /// Synchronous equivalent of [basketOverrides] once [prefs] has been initialized in `setUp`.
 List<Override> goldenBasketOverrides(
@@ -62,9 +64,7 @@ List<Override> goldenBasketOverrides(
   SessionController Function()? session,
 }) => [
   sharedPreferencesProvider.overrideWithValue(prefs),
-  catalogProvider.overrideWith(
-    (ref) => Future.value(catalog ?? testCatalog()),
-  ),
+  catalogProvider.overrideWith((ref) => Future.value(catalog ?? testCatalog())),
   sessionProvider.overrideWith(session ?? SignedInSession.new),
   quoteRepositoryProvider.overrideWithValue(quotes ?? FakeQuoteRepository()),
   promotionsProvider.overrideWith((ref) async => promotions),
@@ -74,26 +74,21 @@ List<Override> goldenBasketOverrides(
 
 /// Four-service catalogue so Home shows the 2x2 service grid and four Popular prices items.
 List<CatalogCategoryDto> goldenHomeCatalog() => [
-  testCategory(
-    'wash-and-fold',
-    'Wash & Fold',
-    [
-      testItem(
-        'wf-shirt',
-        'Shirt / T-shirt / Kurta',
-        2500,
-        categoryId: 'wash-and-fold',
-      ),
-      testItem(
-        'wf-pillow',
-        'Pillow cover',
-        1000,
-        categoryId: 'wash-and-fold',
-        sortOrder: 1,
-      ),
-    ],
-    turnaroundHours: 48,
-  ),
+  testCategory('wash-and-fold', 'Wash & Fold', [
+    testItem(
+      'wf-shirt',
+      'Shirt / T-shirt / Kurta',
+      2500,
+      categoryId: 'wash-and-fold',
+    ),
+    testItem(
+      'wf-pillow',
+      'Pillow cover',
+      1000,
+      categoryId: 'wash-and-fold',
+      sortOrder: 1,
+    ),
+  ], turnaroundHours: 48),
   testCategory(
     'dry-cleaning',
     'Dry Cleaning',
@@ -175,21 +170,24 @@ GoldenTestScenario goldenScenario({
     width: size.width,
     height: size.height,
     child: ClipRect(
-      child: ProviderScope(
-        retry: noAutomaticRetry,
-        overrides: overrides,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(brightness, font: plainFont),
-          locale: locale,
-          supportedLocales: supportedAppLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          builder: _goldenAppBuilder(
-            size: size,
-            brightness: brightness,
-            textScale: textScale,
+      child: DefaultAssetBundle(
+        bundle: flatImageBundle,
+        child: ProviderScope(
+          retry: noAutomaticRetry,
+          overrides: overrides,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(brightness, font: plainFont),
+            locale: locale,
+            supportedLocales: supportedAppLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            builder: _goldenAppBuilder(
+              size: size,
+              brightness: brightness,
+              textScale: textScale,
+            ),
+            home: child,
           ),
-          home: child,
         ),
       ),
     ),
@@ -211,21 +209,24 @@ GoldenTestScenario goldenRouterScenario({
     width: size.width,
     height: size.height,
     child: ClipRect(
-      child: ProviderScope(
-        retry: noAutomaticRetry,
-        overrides: overrides,
-        child: MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(brightness, font: plainFont),
-          locale: locale,
-          supportedLocales: supportedAppLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          builder: _goldenAppBuilder(
-            size: size,
-            brightness: brightness,
-            textScale: textScale,
+      child: DefaultAssetBundle(
+        bundle: flatImageBundle,
+        child: ProviderScope(
+          retry: noAutomaticRetry,
+          overrides: overrides,
+          child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(brightness, font: plainFont),
+            locale: locale,
+            supportedLocales: supportedAppLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            builder: _goldenAppBuilder(
+              size: size,
+              brightness: brightness,
+              textScale: textScale,
+            ),
+            routerConfig: router,
           ),
-          routerConfig: router,
         ),
       ),
     ),
@@ -236,18 +237,19 @@ TransitionBuilder _goldenAppBuilder({
   required Size size,
   required Brightness brightness,
   required double textScale,
-}) => (context, child) => MediaQuery(
-  data: MediaQuery.of(context).copyWith(
-    size: size,
-    padding: EdgeInsets.zero,
-    viewPadding: EdgeInsets.zero,
-    viewInsets: EdgeInsets.zero,
-    textScaler: TextScaler.linear(textScale),
-    platformBrightness: brightness,
-    disableAnimations: true,
-  ),
-  child: _GoldenLocaleBoundary(child: child ?? const SizedBox.shrink()),
-);
+}) =>
+    (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        size: size,
+        padding: EdgeInsets.zero,
+        viewPadding: EdgeInsets.zero,
+        viewInsets: EdgeInsets.zero,
+        textScaler: TextScaler.linear(textScale),
+        platformBrightness: brightness,
+        disableAnimations: true,
+      ),
+      child: _GoldenLocaleBoundary(child: child ?? const SizedBox.shrink()),
+    );
 
 /// Marks the boundary of one scenario's [LocaleSync] so English and Telugu scenarios in the same
 /// [GoldenTestGroup] can each rebuild in their own frame without colliding on global [appStrings].
@@ -307,4 +309,56 @@ Future<void> pumpGoldenScreen(WidgetTester tester) async {
 /// Resets `Intl.defaultLocale` after a test that rendered Telugu scenarios.
 void resetGoldenLocale() {
   Intl.defaultLocale = null;
+}
+
+/// Raster image assets (PNG, JPEG, WebP) drawn as one flat colour in goldens.
+///
+/// Down-scaling a photo gives slightly different pixels on different CI machines (CPU-specific resampling), which
+/// made goldens flaky on GitHub's Linux runners. Goldens check layout, so each image keeps its place and size but is
+/// drawn flat; SVGs, fonts and everything else come from the real bundle.
+final AssetBundle flatImageBundle = _FlatImageBundle(rootBundle);
+
+final Uint8List _flatPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOYtXTjfwAGvQLwVSytjQAAAABJRU5ErkJggg==',
+);
+
+class _FlatImageBundle extends AssetBundle {
+  _FlatImageBundle(this._parent);
+
+  final AssetBundle _parent;
+
+  static bool _isRaster(String key) =>
+      RegExp(r'\.(png|jpe?g|webp)$', caseSensitive: false).hasMatch(key);
+
+  @override
+  Future<ByteData> load(String key) => _isRaster(key)
+      ? Future.value(ByteData.sublistView(_flatPng))
+      : _parent.load(key);
+
+  @override
+  Future<ImmutableBuffer> loadBuffer(String key) => _isRaster(key)
+      ? ImmutableBuffer.fromUint8List(_flatPng)
+      : _parent.loadBuffer(key);
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) =>
+      _parent.loadString(key, cache: cache);
+
+  @override
+  Future<T> loadStructuredData<T>(
+    String key,
+    Future<T> Function(String value) parser,
+  ) => _parent.loadStructuredData(key, parser);
+
+  @override
+  Future<T> loadStructuredBinaryData<T>(
+    String key,
+    FutureOr<T> Function(ByteData data) parser,
+  ) => _parent.loadStructuredBinaryData(key, parser);
+
+  @override
+  void evict(String key) => _parent.evict(key);
+
+  @override
+  void clear() => _parent.clear();
 }
