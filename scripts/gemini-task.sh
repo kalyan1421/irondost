@@ -35,7 +35,7 @@ SKILL_DIRS=()
 for d in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/skills" "$HOME/.claude/plugins/marketplaces" "$HOME/.claude/references" "$HOME/.agents/references"; do [[ -d "$d" ]] && SKILL_DIRS+=(--add-dir "$d"); done
 cd "$WT"
 PROMPT="Do the task described in the file $TASK in this repository root. Read it first, then the files it lists.
-Before you write code, read $HOME/.gemini/skills/INDEX.md. Open in full and follow every skill under 'Always for coding tasks', the ones listed for the stack you touch, and any other skill in the index whose description fits the task (for example a library or framework skill). These are the same skills Claude uses; treat them as the house rules.
+Before you write code, read $HOME/.gemini/skills/INDEX.md. Open in full and follow every skill under 'Always for coding tasks', the ones listed for the stack you touch, and any other skill in the index whose description fits the task (for example a library or framework skill). These are the same skills Claude uses; treat them as the house rules. If a skill links to a file that is missing or outside the folders you can read, skip it and carry on; never stop the task for it.
 Work in small steps: understand the existing code and its tests first, write or update tests alongside each change, keep the diff to what the brief asks, and re-read your diff for bugs, edge cases and security before you stop.
 Edit files directly. You cannot run shell commands; do not try. When finished, list the files you changed and the skills you used, and add a 'Skills used' line to your notes file if the brief asks for one."
 "$AGY" -p "$PROMPT" \
