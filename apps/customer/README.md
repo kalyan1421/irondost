@@ -207,6 +207,27 @@ flutter analyze
 flutter test
 ```
 
+## Golden tests
+
+`test/goldens/` checks the main customer screens (Home, Order detail, Basket, Checkout, Account and Sign-in) in light and
+dark, with Telugu and a compact `320×640` `@ 1.3×` Home check alongside `390×844`. Stored images live under
+`test/goldens/goldens/ci/` and are Alchemist **CI goldens** (blocks for text, shadows disabled) so macOS and the Linux CI
+runner produce identical pixels.
+
+Run only the golden tests (CI runs unit and widget tests separately with `flutter test --exclude-tags golden --coverage`):
+
+```bash
+flutter test --tags golden
+```
+
+After an intended UI change, update the stored CI goldens and review the image diffs before committing:
+
+```bash
+flutter test --tags golden --update-goldens
+```
+
+Failed comparisons write diff images to `test/goldens/failures/` (git-ignored locally and uploaded as an artifact in CI).
+
 ## On-device tests
 
 `integration_test/app_test.dart` drives the real app on a simulator or phone against a local API, in five flows that
