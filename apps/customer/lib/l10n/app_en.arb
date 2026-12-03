@@ -4066,5 +4066,25 @@
         "type": "int"
       }
     }
+  },
+  "updatePromptTitle": "A new version is ready",
+  "@updatePromptTitle": {
+    "description": "Heading of the dismissible Home card shown when a newer app version is available in the store."
+  },
+  "updatePromptBody": "Update IronDost for the latest fixes and features.",
+  "@updatePromptBody": {
+    "description": "Default body on the Home update card when the server does not send a custom message. Keep IronDost in English."
+  },
+  "updatePromptAction": "Update",
+  "@updatePromptAction": {
+    "description": "Primary button on the Home update card that opens the app store."
+  },
+  "updatePromptDismiss": "Dismiss update notice",
+  "@updatePromptDismiss": {
+    "description": "Screen-reader label and tooltip for the close button on the Home update card."
+  },
+  "accountUpdateAvailable": "Update available",
+  "@accountUpdateAvailable": {
+    "description": "Shown beside the installed app version on the Account tab when a newer version is in the store."
   }
 }

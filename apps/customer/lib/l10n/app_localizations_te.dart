@@ -4236,4 +4236,20 @@ class AppLocalizationsTe extends AppLocalizations {
   String deliveryPhotoLabel(int index, int total) {
     return '$totalలో $indexవ డెలివరీ ఫోటో';
   }
+
+  @override
+  String get updatePromptTitle => 'కొత్త వెర్షన్ సిద్ధంగా ఉంది';
+
+  @override
+  String get updatePromptBody =>
+      'కొత్త ఫీచర్లు, మెరుగుదలల కోసం IronDost అప్‌డేట్ చేయండి.';
+
+  @override
+  String get updatePromptAction => 'అప్‌డేట్ చేయండి';
+
+  @override
+  String get updatePromptDismiss => 'అప్‌డేట్ సూచన మూసివేయండి';
+
+  @override
+  String get accountUpdateAvailable => 'అప్‌డేట్ అందుబాటులో ఉంది';
 }

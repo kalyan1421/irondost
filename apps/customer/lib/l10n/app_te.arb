@@ -1142,5 +1142,25 @@
   "deliveryPhotoLabel": "{total}లో {index}వ డెలివరీ ఫోటో",
   "@deliveryPhotoLabel": {
     "description": "TODO te review"
+  },
+  "updatePromptTitle": "కొత్త వెర్షన్ సిద్ధంగా ఉంది",
+  "@updatePromptTitle": {
+    "description": "TODO te review"
+  },
+  "updatePromptBody": "కొత్త ఫీచర్లు, మెరుగుదలల కోసం IronDost అప్‌డేట్ చేయండి.",
+  "@updatePromptBody": {
+    "description": "TODO te review"
+  },
+  "updatePromptAction": "అప్‌డేట్ చేయండి",
+  "@updatePromptAction": {
+    "description": "TODO te review"
+  },
+  "updatePromptDismiss": "అప్‌డేట్ సూచన మూసివేయండి",
+  "@updatePromptDismiss": {
+    "description": "TODO te review"
+  },
+  "accountUpdateAvailable": "అప్‌డేట్ అందుబాటులో ఉంది",
+  "@accountUpdateAvailable": {
+    "description": "TODO te review"
   }
 }

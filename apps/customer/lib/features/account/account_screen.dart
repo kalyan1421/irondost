@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/routes.dart';
 import '../../core/phone.dart';
+import '../../core/store_link.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_sheet.dart';
@@ -12,6 +15,7 @@ import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
+import '../analytics/analytics.dart';
 import '../auth/session.dart';
 import '../notifications/notifications.dart';
 import '../shell/scroll_header.dart';
@@ -31,7 +35,9 @@ class AccountScreen extends ConsumerWidget {
       SignedIn(:final profile) => profile,
       _ => null,
     };
-    final version = ref.watch(startupProvider).value?.installedVersion;
+    final startup = ref.watch(startupProvider).value;
+    final version = startup?.installedVersion;
+    final updateAvailable = startup?.updateAvailable ?? false;
     final unread = ref.watch(unreadCountProvider);
 
     return ScreenBackdrop(
@@ -203,11 +209,18 @@ class AccountScreen extends ConsumerWidget {
               ),
               const SizedBox(height: IdSpace.s4),
               if (version != null)
-                Text(
-                  'IronDost $version', // l10n-ignore: brand name and version number
-                  style: t.caption.copyWith(color: c.textMuted),
-                  textAlign: TextAlign.center,
-                ),
+                if (updateAvailable)
+                  _AppVersionUpdateRow(
+                    installedVersion: version,
+                    latestVersion: startup!.version!.latestVersion,
+                    storeUrl: startup.version!.storeUrl,
+                  )
+                else
+                  Text(
+                    'IronDost $version', // l10n-ignore: brand name and version number
+                    style: t.caption.copyWith(color: c.textMuted),
+                    textAlign: TextAlign.center,
+                  ),
             ],
           ),
         ),
@@ -306,6 +319,88 @@ class _AddPhoneBanner extends StatelessWidget {
                 Text(context.l10n.commonAdd, style: t.label.copyWith(color: c.primary)),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown in place of the plain version footer when a newer version is in the store. Never dismissed.
+class _AppVersionUpdateRow extends ConsumerWidget {
+  const _AppVersionUpdateRow({
+    required this.installedVersion,
+    required this.latestVersion,
+    required this.storeUrl,
+  });
+
+  final String installedVersion;
+  final String latestVersion;
+  final String? storeUrl;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final t = context.text;
+    return Semantics(
+      button: true,
+      child: IdCard(
+        padding: const EdgeInsets.symmetric(
+          horizontal: IdSpace.s4,
+          vertical: IdSpace.s3,
+        ),
+        onTap: () {
+          ref.read(analyticsProvider).log(
+            UpdateEvents.tapped,
+            {'latest_version': latestVersion},
+          );
+          unawaited(openStoreLink(context, storeUrl));
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: IdSize.touchTarget),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: c.primarySoft,
+                    borderRadius: BorderRadius.circular(IdRadius.lg),
+                  ),
+                  child: Icon(
+                    LucideIcons.download,
+                    size: IdSize.iconMd - 2,
+                    color: c.onPrimarySoft,
+                  ),
+                ),
+              ),
+              const SizedBox(width: IdSpace.s3),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'IronDost $installedVersion', // l10n-ignore: brand name and version number
+                      style: t.bodyLg.copyWith(fontWeight: FontWeight.w500),
+                    ),
+                    Text(
+                      context.l10n.accountUpdateAvailable,
+                      style: t.labelSm.copyWith(color: c.primary),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: IdSpace.s2),
+              ExcludeSemantics(
+                child: Icon(
+                  LucideIcons.chevronRight,
+                  size: IdSize.iconSm,
+                  color: c.primary,
+                ),
+              ),
+            ],
           ),
         ),
       ),
