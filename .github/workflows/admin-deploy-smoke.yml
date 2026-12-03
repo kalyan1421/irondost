@@ -1,0 +1,70 @@
+name: Admin deploy smoke test
+
+# Vercel deploys apps/admin straight from GitHub (see docs/ci-cd.md) and posts a GitHub deployment_status event when a
+# deployment finishes. Check that every successful Production deployment serves /login with HTTP 200; ignore Previews.
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-deploy-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Smoke test deployed admin (/login)
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      TARGET_URL: ${{ github.event.deployment_status.target_url }}
+    steps:
+      - name: Check /login returns 200
+        run: |
+          set -euo pipefail
+
+          if [ -z "$TARGET_URL" ]; then
+            echo "::error::deployment_status.target_url is empty"
+            exit 1
+          fi
+
+          # check <name> <url> <expect>
+          check() {
+            local name="$1"
+            local url="$2"
+            local expect="${3:-}"
+            local code="000"
+            local attempt
+            local curl_rc
+            local body_file
+            body_file=$(mktemp)
+            for attempt in 1 2 3; do
+              curl_rc=0
+              : > "$body_file"
+              code=$(curl --silent --show-error --location --connect-timeout 15 --max-time 30 \
+                --output "$body_file" --write-out '%{http_code}' "$url") || curl_rc=$?
+              code="${code:-000}"
+              if [ "$curl_rc" -eq 0 ] && [ "$code" = "200" ]; then
+                if [ -z "$expect" ] || grep -Fq -- "$expect" "$body_file"; then
+                  rm -f "$body_file"
+                  echo "$name OK ($url -> 200)"
+                  echo "Admin deploy smoke test passed: $url returned HTTP 200." >> "$GITHUB_STEP_SUMMARY"
+                  return 0
+                fi
+              fi
+              echo "Attempt $attempt/3 failed for $name ($url): HTTP $code (curl exit $curl_rc)"
+              if [ "$attempt" -lt 3 ]; then
+                sleep 10
+              fi
+            done
+            rm -f "$body_file"
+            echo "::error::$name ($url) did not return 200 (last HTTP code: $code)"
+            return 1
+          }
+
+          check "admin /login" "${TARGET_URL%/}/login" ""

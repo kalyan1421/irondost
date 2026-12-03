@@ -1,0 +1,169 @@
+name: Uptime
+
+# Checks the live public services every 30 minutes (and on demand).
+# On any failure, opens or comments on an `uptime`-labelled GitHub issue (`Uptime: <service> is down`).
+# When all checks pass again, comments "Back up at <time IST>" on any open `uptime` issue and closes it.
+# Details and how to silence during planned maintenance: docs/ci-cd.md.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    name: Check live services
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Check API, website, partner and admin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          API: https://irondost-api-8nwz.onrender.com
+        run: |
+          set -euo pipefail
+
+          services=(API website partner admin)
+          declare -A service_failures=()
+          for s in "${services[@]}"; do
+            service_failures["$s"]=""
+          done
+
+          summary_rows=""
+          failures=0
+          body_file=$(mktemp)
+          trap 'rm -f "$body_file"' EXIT
+
+          # check <name> <url> <expect>
+          # <expect>: "" (HTTP 200 only), "jq:<expr>" (HTTP 200 + jq -e), or plain text (HTTP 200 + substring match).
+          check() {
+            local name="$1"
+            local url="$2"
+            local expect="${3:-}"
+            local service="${name%% *}"
+            local max_time=30
+            if [ "$service" = "API" ]; then
+              # Render free-plan instances may take ~50 s to wake on the first call.
+              max_time=90
+            fi
+
+            local ok=0
+            local code="000"
+            local detail=""
+            local attempt
+            local curl_rc
+            for attempt in 1 2 3; do
+              curl_rc=0
+              : > "$body_file"
+              code=$(curl --silent --show-error --location --connect-timeout 15 --max-time "$max_time" \
+                --output "$body_file" --write-out '%{http_code}' "$url") || curl_rc=$?
+              code="${code:-000}"
+
+              if [ "$curl_rc" -eq 0 ] && [ "$code" = "200" ]; then
+                if [ -z "$expect" ]; then
+                  ok=1
+                  detail="200 OK"
+                  break
+                elif [[ "$expect" == jq:* ]]; then
+                  if jq -e "${expect#jq:}" "$body_file" > /dev/null 2>&1; then
+                    ok=1
+                    detail="200 OK"
+                    break
+                  fi
+                  detail="HTTP 200, unexpected JSON"
+                else
+                  if grep -Fq -- "$expect" "$body_file"; then
+                    ok=1
+                    detail="200 OK"
+                    break
+                  fi
+                  detail="HTTP 200, missing '$expect'"
+                fi
+              elif [ "$curl_rc" -ne 0 ] && [ "$code" = "000" ]; then
+                detail="no HTTP response (curl exit $curl_rc)"
+              else
+                detail="HTTP $code"
+              fi
+
+              echo "Attempt $attempt/3 failed for $name ($url): $detail"
+              if [ "$attempt" -lt 3 ]; then
+                sleep 20
+              fi
+            done
+
+            if [ "$ok" -eq 1 ]; then
+              echo "$name OK ($url -> $code)"
+              summary_rows+="| $name | $url | $code | Pass |"$'\n'
+            else
+              echo "::error::$name ($url) failed: $detail"
+              summary_rows+="| $name | $url | $code | **Fail ($detail)** |"$'\n'
+              service_failures["$service"]+="- **$name** ($url): $detail"$'\n'
+              failures=$((failures + 1))
+            fi
+          }
+
+          check "API /v1/health" "$API/v1/health" 'jq:.status == "ok" and .database == "ok"'
+          check "API /v1/config" "$API/v1/config" ""
+          check "website" "https://irondost.in/" "IronDost"
+          check "partner" "https://irondost-partner.web.app/" "IronDost Partner"
+          check "admin" "https://admin.irondost.in/login" ""
+
+          now_ist=$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S IST')
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+          {
+            echo "## Uptime checks ($now_ist)"
+            echo
+            echo "| Check | URL | HTTP | Result |"
+            echo "| --- | --- | --- | --- |"
+            printf '%s' "$summary_rows"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$failures" -eq 0 ]; then
+            open_uptime=$(gh issue list --state open --label uptime --limit 100 --json number --jq '.[].number')
+            if [ -n "$open_uptime" ]; then
+              while IFS= read -r num; do
+                if [ -z "$num" ]; then
+                  continue
+                fi
+                gh issue comment "$num" --body "Back up at $now_ist"
+                gh issue close "$num"
+              done <<< "$open_uptime"
+            fi
+            exit 0
+          fi
+
+          gh label create uptime --color d73a4a --description "Automated uptime check alerts" --force
+          open_issues=$(gh issue list --state open --limit 100 --json number,title)
+
+          for service in "${services[@]}"; do
+            issue_title="Uptime: $service is down"
+            existing=$(printf '%s' "$open_issues" | jq -r --arg title "$issue_title" 'map(select(.title == $title))[0].number // empty')
+            if [ -n "${service_failures[$service]}" ]; then
+              body=$(printf 'Checked at **%s** ([workflow run](%s)):\n\n%s' \
+                "$now_ist" "$run_url" "${service_failures[$service]}")
+              if [ -n "$existing" ]; then
+                gh issue comment "$existing" --body "$body"
+              else
+                gh issue create --title "$issue_title" --label uptime --body "$body"
+              fi
+            elif [ -n "$existing" ]; then
+              gh issue comment "$existing" --body "Back up at $now_ist"
+              gh issue close "$existing"
+            fi
+          done
+
+          exit 1
