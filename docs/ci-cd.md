@@ -48,10 +48,25 @@ Belt and braces (also dashboard-only, not in this repo):
 | `deploy-api` | With `RENDER_API_KEY` and `RENDER_SERVICE_ID_API` set: follows the deploy id from the hook until Render reports `live` (fails on `build_failed`, `update_failed`, `canceled`...). Without them: waits 5 minutes. Then, within 10 minutes in total, `/v1/health` must report `ok` for the API and the database, `/v1/config` must return 200 and `/v1/catalog` at least one category |
 | `deploy-web` | `https://irondost-app.web.app/` and `https://irondost.in/` return 200 and contain "IronDost" |
 | `deploy-partner` | `https://irondost-partner.web.app/` returns 200 and contains "IronDost Partner" |
+| `smoke` (`.github/workflows/admin-deploy-smoke.yml`) | Runs on `deployment_status` when `state == 'success'` and `environment == 'Production'` (Vercel production deploys; previews are ignored): `<target_url>/login` returns 200 |
 
 Limitation: `/v1/health` has no version or commit field, so without the Render API key the API check proves only that *a*
 healthy API is serving, which may still be the previous version if the new deploy failed. Set `RENDER_API_KEY` to close
 that gap (or, later, add the commit to `/v1/health`).
+
+## Uptime checks
+
+`.github/workflows/uptime.yml` checks the live services every 30 minutes (`*/30 * * * *`):
+
+- **API** (`https://irondost-api-8nwz.onrender.com`): `GET /v1/health` returns 200 with `{"status":"ok","database":"ok"}`, and `GET /v1/config` returns 200 (90 s timeout per attempt so Render's free instance can wake)
+- **Website** (`https://irondost.in/`): returns 200 and contains "IronDost"
+- **Partner** (`https://irondost-partner.web.app/`): returns 200 and contains "IronDost Partner"
+- **Admin** (`https://admin.irondost.in/login`): returns 200 (following redirects)
+
+Each check retries up to 3 times, 20 s apart, and writes a result table to the run summary.
+
+- **Where failures show up:** GitHub issues labelled `uptime` (`Uptime: <service> is down`), recording which check failed, the HTTP code and the time in IST. If an open issue with that title already exists, repeat failures add a comment instead of opening another issue. When all checks pass again, the workflow comments `"Back up at <time IST>"` and closes any open `uptime` issue.
+- **Run by hand:** Actions → **Uptime** → **Run workflow** (or `gh workflow run uptime.yml`). To silence alerts during planned maintenance, disable **Uptime** under Actions and re-enable it afterwards.
 
 ## Other workflows and checks
 
