@@ -23,7 +23,8 @@ home = __import__("os").path.expanduser("~")
 allow = [f"{t}({p})" for t in tools for p in ["./**", w + "/**"]]
 # Read-only access to every skill Claude has (Claude, agents, Gemini, plugin marketplaces) and the index (~/.gemini/skills/INDEX.md)
 # ~/.gemini/bin/gemini-skills-index.py builds of them; no edits there. Added 3 Dec 2026.
-dirs = [home + "/.claude/skills", home + "/.agents/skills", home + "/.gemini/skills", home + "/.claude/plugins/marketplaces"]
+dirs = [home + "/.claude/skills", home + "/.agents/skills", home + "/.gemini/skills", home + "/.claude/plugins/marketplaces",
+        home + "/.claude/references", home + "/.agents/references"]  # skills link to shared checklists here
 allow += [f"{t}({d}/**)" for t in ["read_file", "read_many_files", "list_directory", "glob", "grep", "search_file_content"] for d in dirs]
 print(json.dumps({"permissions": {"allow": allow}}))' "$WT")
 
@@ -31,7 +32,7 @@ print(json.dumps({"permissions": {"allow": allow}}))' "$WT")
 # Rebuild the skills index first so new skills show up.
 python3 -I "$HOME/.gemini/bin/gemini-skills-index.py" >/dev/null 2>&1 || echo "warning: skills index not rebuilt" >&2
 SKILL_DIRS=()
-for d in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/skills" "$HOME/.claude/plugins/marketplaces"; do [[ -d "$d" ]] && SKILL_DIRS+=(--add-dir "$d"); done
+for d in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/skills" "$HOME/.claude/plugins/marketplaces" "$HOME/.claude/references" "$HOME/.agents/references"; do [[ -d "$d" ]] && SKILL_DIRS+=(--add-dir "$d"); done
 cd "$WT"
 PROMPT="Do the task described in the file $TASK in this repository root. Read it first, then the files it lists.
 Before you write code, read $HOME/.gemini/skills/INDEX.md. Open in full and follow every skill under 'Always for coding tasks', the ones listed for the stack you touch, and any other skill in the index whose description fits the task (for example a library or framework skill). These are the same skills Claude uses; treat them as the house rules.
