@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/phone.dart';
+import '../../core/store_link.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
@@ -145,26 +145,7 @@ class UpdateScreen extends ConsumerWidget {
     final startup = ref.watch(startupProvider).value;
     final version = startup?.version;
     final storeUrl = version?.storeUrl;
-    Future<void> openStore() async {
-      var opened = false;
-      try {
-        final uri = storeUrl == null ? null : Uri.tryParse(storeUrl);
-        if (uri != null) {
-          opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }
-      } catch (_) {
-        // A missing store application should leave a useful recovery path.
-      }
-      if (!opened && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.systemScreensUpdateLinkFailed,
-            ),
-          ),
-        );
-      }
-    }
+    final canOpenStore = hasStoreUrl(storeUrl);
 
     return Scaffold(
       backgroundColor: context.colors.surface,
@@ -173,13 +154,13 @@ class UpdateScreen extends ConsumerWidget {
         tone: StateTone.primary,
         title: context.l10n.systemScreensUpdateTitle,
         body: version?.message ?? context.l10n.systemScreensUpdateBody,
-        caption: storeUrl == null
+        caption: !canOpenStore
             ? context.l10n.systemScreensUpdateLinkUnavailable
             : context.l10n.systemScreensVersions(startup!.installedVersion, version!.latestVersion),
         primary: IdButton(
           label: context.l10n.systemScreensUpdateNow,
           expand: true,
-          onPressed: storeUrl == null ? null : openStore,
+          onPressed: !canOpenStore ? null : () => openStoreLink(context, storeUrl),
         ),
         secondary: IdButton.outline(
           label: context.l10n.systemScreensContactSupport,

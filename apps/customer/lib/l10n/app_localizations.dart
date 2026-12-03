@@ -6893,6 +6893,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivery photo {index} of {total}'**
   String deliveryPhotoLabel(int index, int total);
+
+  /// Heading of the dismissible Home card shown when a newer app version is available in the store.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get updatePromptTitle;
+
+  /// Default body on the Home update card when the server does not send a custom message. Keep IronDost in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Update IronDost for the latest fixes and features.'**
+  String get updatePromptBody;
+
+  /// Primary button on the Home update card that opens the app store.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updatePromptAction;
+
+  /// Screen-reader label and tooltip for the close button on the Home update card.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss update notice'**
+  String get updatePromptDismiss;
+
+  /// Shown beside the installed app version on the Account tab when a newer version is in the store.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get accountUpdateAvailable;
 }
 
 class _AppLocalizationsDelegate

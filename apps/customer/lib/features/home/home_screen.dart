@@ -35,6 +35,7 @@ import '../orders/delivery_code_card.dart';
 import '../orders/order_detail_screen.dart' show bookAgain;
 import '../orders/orders_list.dart';
 import '../shell/scroll_header.dart';
+import '../startup/update_prompt.dart';
 import 'banners.dart';
 import 'first_pickup.dart';
 import 'home_layout.dart';
@@ -171,6 +172,7 @@ class HomeScreen extends ConsumerWidget {
               // Each section brings its own space above it and renders nothing at all when it has nothing to show, so a
               // missing banner or order card never leaves a hole between the sections either side of it.
               children: [
+                const UpdatePromptBanner(),
                 // An order under way comes first: it is what the customer opens the app to check.
                 const _ActiveOrder(first: true),
                 if (address != null && !address.serviceable) ...[

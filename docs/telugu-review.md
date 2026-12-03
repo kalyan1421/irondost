@@ -236,3 +236,14 @@ Overflow watch (1.3×): order-detail footer buttons "{amount} ఆన్‌లై
 
 The partner web app's new Telugu (Route tab, cash card, handover photo) is in `apps/partner/src/i18n/te.ts` under the
 `G9` comment and needs the same check.
+
+## G10 — Soft update prompt (December 2026)
+
+| Key | English | Telugu | Note |
+|---|---|---|---|
+| updatePromptTitle | A new version is ready | కొత్త వెర్షన్ సిద్ధంగా ఉంది | Needs native check; matches "వెర్షన్" in systemScreensUpdateBody |
+| updatePromptBody | Update IronDost for the latest fixes and features. | కొత్త ఫీచర్లు, మెరుగుదలల కోసం IronDost అప్‌డేట్ చేయండి. | Needs native check; "మెరుగుదలల" used for "fixes/improvements", IronDost kept in English |
+| updatePromptAction | Update | అప్‌డేట్ చేయండి | Needs native check; primary button on Home update card |
+| updatePromptDismiss | Dismiss update notice | అప్‌డేట్ సూచన మూసివేయండి | Needs native check; screen-reader label/tooltip on close button |
+| accountUpdateAvailable | Update available | అప్‌డేట్ అందుబాటులో ఉంది | Needs native check; shown on Account version row |
+

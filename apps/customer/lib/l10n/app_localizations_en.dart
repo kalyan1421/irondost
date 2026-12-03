@@ -4214,4 +4214,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String deliveryPhotoLabel(int index, int total) {
     return 'Delivery photo $index of $total';
   }
+
+  @override
+  String get updatePromptTitle => 'A new version is ready';
+
+  @override
+  String get updatePromptBody =>
+      'Update IronDost for the latest fixes and features.';
+
+  @override
+  String get updatePromptAction => 'Update';
+
+  @override
+  String get updatePromptDismiss => 'Dismiss update notice';
+
+  @override
+  String get accountUpdateAvailable => 'Update available';
 }
