@@ -20,7 +20,8 @@ export interface VerifiedIdentity {
 const DEV_PREFIX = 'dev:';
 /** `dev-google:<email>` or `dev-google:<email>:<phone>` (the second form stands in for a Google account with a linked, verified phone). */
 const DEV_GOOGLE_PREFIX = 'dev-google:';
-const EMAIL_SHAPE = /^[^\s@:]+@[^\s@:]+\.[^\s@:]+$/;
+// Domain labels exclude '.', so each character has one way to match (no slow backtracking on odd input).
+const EMAIL_SHAPE = /^[^\s@:]+@[^\s@:.]+(?:\.[^\s@:.]+)+$/;
 
 /** UID prefix of admins signed in with email + password. Firebase's own UIDs never contain an underscore. */
 export const PASSWORD_UID_PREFIX = 'pw_';

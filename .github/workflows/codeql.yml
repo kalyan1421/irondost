@@ -45,6 +45,8 @@ jobs:
               - "**/.next/**"
               - "apps/api/src/generated/**"
               - "apps/customer/**"
+              # Static design-review pages, opened from disk and never deployed.
+              - "docs/**"
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:javascript-typescript
