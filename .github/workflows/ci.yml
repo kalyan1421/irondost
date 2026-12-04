@@ -70,12 +70,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      # Reads only the lockfile, so no install. Report-only for now: the step is allowed to fail and the counts go to
-      # the run summary. Once the backlog is cleared, delete `continue-on-error` to make new high/critical advisories
-      # block the merge.
+      # Reads only the lockfile, so no install. Blocking since 4 Dec 2026 (#50 cleared the backlog): a new high or
+      # critical advisory in a production dependency fails the merge. Fix it with a version bump or a scoped
+      # `overrides` entry in pnpm-workspace.yaml; the counts still go to the run summary.
       - name: pnpm audit --prod --audit-level high
         id: audit
-        continue-on-error: true
         run: pnpm audit --prod --audit-level high
       - name: Summary
         if: always()
@@ -86,7 +85,7 @@ jobs:
             if [ "${{ steps.audit.outcome }}" = "success" ]; then
               echo "No high or critical advisories."
             else
-              echo "High or critical advisories found (not blocking yet). Counts by severity:"
+              echo "High or critical advisories found. Counts by severity:"
               echo
               echo '```'
               pnpm audit --prod --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.stringify(JSON.parse(s).metadata.vulnerabilities,null,2))}catch{console.log("(could not read pnpm audit --json)")}})'
