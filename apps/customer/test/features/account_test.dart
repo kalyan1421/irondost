@@ -70,7 +70,7 @@ class _GoogleSession extends _Session {
 
 const _config = PublicConfigDto(
   appName: 'IronDost',
-  supportPhone: '+919063290012',
+  supportPhone: '+917993434932',
   supportEmail: 'help@irondost.test',
   minOrderPaise: 0,
   deliveryFeePaise: 0,

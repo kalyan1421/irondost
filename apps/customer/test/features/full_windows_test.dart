@@ -21,7 +21,7 @@ const _absent = Object();
 void main() {
   const config = PublicConfigDto(
     appName: 'IronDost',
-    supportPhone: '+919063290012',
+    supportPhone: '+917993434932',
     supportEmail: null,
     minOrderPaise: 0,
     deliveryFeePaise: 0,

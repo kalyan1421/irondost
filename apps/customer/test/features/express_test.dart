@@ -22,7 +22,7 @@ import '../helpers.dart';
 void main() {
   PublicConfigDto config({bool enabled = true}) => PublicConfigDto(
         appName: 'IronDost',
-        supportPhone: '+919063290012',
+        supportPhone: '+917993434932',
         supportEmail: null,
         minOrderPaise: 0,
         deliveryFeePaise: 0,
