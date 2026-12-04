@@ -1,10 +1,10 @@
-import '../data/api/export.dart';
+import '../data/api/exports.dart';
 import '../l10n/l10n.dart';
 
 String unitRateLabel(ItemUnit unit) => switch (unit) {
   ItemUnit.piece => appStrings.quantitiesPerPiece, ItemUnit.pair => appStrings.quantitiesPerPair,
-  ItemUnit.valueSet => appStrings.quantitiesPerSet, ItemUnit.kg => appStrings.quantitiesPerKg,
-  ItemUnit.$unknown => appStrings.quantitiesPerUnit,
+  ItemUnit.set2 => appStrings.quantitiesPerSet, ItemUnit.kg => appStrings.quantitiesPerKg,
+  _ => appStrings.quantitiesPerUnit,
 };
 
 String quantitySummary(Iterable<(ItemUnit, num)> lines) {
@@ -17,8 +17,8 @@ String quantitySummary(Iterable<(ItemUnit, num)> lines) {
     final s = appStrings;
     return switch (entry.key) {
       ItemUnit.piece => s.quantitiesItems(count, text), ItemUnit.pair => s.quantitiesPairs(count, text),
-      ItemUnit.valueSet => s.quantitiesSets(count, text), ItemUnit.kg => s.quantitiesKg(text),
-      ItemUnit.$unknown => s.quantitiesUnits(text),
+      ItemUnit.set2 => s.quantitiesSets(count, text), ItemUnit.kg => s.quantitiesKg(text),
+      _ => s.quantitiesUnits(text),
     };
   }).join(' · ');
 }

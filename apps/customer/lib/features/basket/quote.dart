@@ -57,7 +57,7 @@ final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
     final quote = await ref.read(quoteRepositoryProvider).quote(basket.items, basket.promoCode, referralCode: referralCode, express: express);
     // A code that can never apply is dropped after this quote; the bill says why once (see referralRejectionProvider).
     if (referralCode != null && !superseded && isFinalReferralError(quote.referralError)) {
-      ref.read(referralCodeProvider.notifier).reject(referralCode, quote.referralError!);
+      ref.read(referralCodeProvider.notifier).reject(referralCode, quote.referralError);
     }
     return quote;
   } on ApiFailure catch (e) {
@@ -85,5 +85,6 @@ String? promoErrorText(QuoteDtoPromoError? error, {num? shortfallPaise}) => swit
       QuoteDtoPromoError.promoLimitReached => appStrings.quotePromoLimitReached,
       QuoteDtoPromoError.promoMinOrder =>
         shortfallPaise == null ? appStrings.quotePromoBelowMin : appStrings.quotePromoAddMore(rupees(shortfallPaise)),
-      QuoteDtoPromoError.$unknown => appStrings.quotePromoUnusable,
+      QuoteDtoPromoErrorUnknown(:final rawValue) when rawValue.isEmpty => null,
+      _ => appStrings.quotePromoUnusable,
     };

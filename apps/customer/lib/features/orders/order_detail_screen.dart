@@ -354,7 +354,14 @@ class OrderDetailScreen extends ConsumerWidget {
             ),
             if (order.rating case final rating?) ...[
               const SizedBox(height: 10),
-              RatedLine(rating: rating),
+              RatedLine(
+                rating: OrderRatingDto(
+                  stars: rating.stars,
+                  comment: rating.comment,
+                  createdAt: rating.createdAt,
+                  updatedAt: rating.updatedAt,
+                ),
+              ),
             ],
           ],
         ),
@@ -420,14 +427,19 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 }
 
+PersonRefDto? _personFromPickup(OrderDtoPickupDriver? d) =>
+    d == null ? null : PersonRefDto(id: d.id, name: d.name, phone: d.phone);
+PersonRefDto? _personFromDelivery(OrderDtoDeliveryDriver? d) =>
+    d == null ? null : PersonRefDto(id: d.id, name: d.name, phone: d.phone);
+
 /// Who has the clothes right now: the delivery partner once one is assigned, else the pickup partner.
 PersonRefDto? partnerFor(OrderDto o) => switch (o.status) {
   OrderStatus.deliveryAssigned ||
-  OrderStatus.outForDelivery => o.deliveryDriver ?? o.pickupDriver,
+  OrderStatus.outForDelivery => _personFromDelivery(o.deliveryDriver) ?? _personFromPickup(o.pickupDriver),
   OrderStatus.pickupAssigned ||
   OrderStatus.pickedUp ||
   OrderStatus.processing ||
-  OrderStatus.readyForDelivery => o.pickupDriver,
+  OrderStatus.readyForDelivery => _personFromPickup(o.pickupDriver),
   _ => null,
 };
 
@@ -657,7 +669,7 @@ class _Hero extends StatelessWidget {
           order.events
               ?.where((e) => e.toStatus == OrderStatus.cancelled)
               .any(
-                (e) => e.actorRole != null && e.actorRole != Role.customer,
+                (e) => e.actorRole != Role.customer,
               ) ??
           false;
       return Container(

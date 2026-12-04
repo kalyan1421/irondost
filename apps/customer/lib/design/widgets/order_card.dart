@@ -7,7 +7,7 @@ import '../../core/order_missed.dart';
 import '../../core/order_status.dart';
 import '../../core/order_text.dart';
 import '../../core/slots.dart';
-import '../../data/api/export.dart';
+import '../../data/api/exports.dart';
 import '../theme.dart';
 import 'express_badge.dart';
 import 'service_art.dart';

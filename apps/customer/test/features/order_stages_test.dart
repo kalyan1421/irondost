@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irondost_customer/app/routes.dart';
+import 'package:irondost_customer/core/api_enums.dart';
 import 'package:irondost_customer/core/order_timeline.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/design/widgets/order_timeline.dart';
@@ -34,9 +35,9 @@ void main() {
   group('what is happening now', () {
     test('every status has its own line', () {
       final lines = {
-        for (final s in OrderStatus.values.where((s) => s != OrderStatus.$unknown)) nowLine(testOrder(status: s)),
+        for (final s in knownOrderStatuses) nowLine(testOrder(status: s)),
       };
-      expect(lines, hasLength(OrderStatus.values.length - 1));
+      expect(lines, hasLength(knownOrderStatuses.length));
       expect(nowLine(testOrder(status: OrderStatus.processing)), 'Your clothes are being washed, ironed and cared for');
     });
 

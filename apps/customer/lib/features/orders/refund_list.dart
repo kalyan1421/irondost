@@ -86,7 +86,7 @@ class _RefundChip extends StatelessWidget {
       RefundStatus.pending => (c.primarySoft, c.onPrimarySoft, LucideIcons.clock),
       RefundStatus.processed => (c.successSoft, c.success, LucideIcons.check),
       RefundStatus.failed => (c.dangerSoft, c.danger, LucideIcons.circleAlert),
-      RefundStatus.$unknown => (c.surfaceSoft, c.textMuted, null),
+      _ => (c.surfaceSoft, c.textMuted, null),
     };
     return IdPill(label: refundState(status), background: bg, foreground: fg, icon: icon);
   }

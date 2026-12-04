@@ -182,5 +182,5 @@ final basketEstimateProvider = Provider<int>((ref) {
 
 final basketQuantityLabelProvider = Provider<String>((ref) {
   final basket = ref.watch(basketProvider); final items = ref.watch(catalogItemsProvider);
-  return quantitySummary(basket.lines.entries.map((entry) => (items[entry.key]?.unit ?? ItemUnit.$unknown, entry.value)));
+  return quantitySummary(basket.lines.entries.map((entry) => (items[entry.key]?.unit ?? const ItemUnitUnknown(''), entry.value)));
 });

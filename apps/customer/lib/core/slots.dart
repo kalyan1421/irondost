@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-import '../data/api/export.dart';
+import '../data/api/exports.dart';
 import '../l10n/l10n.dart';
 
 extension SlotAvailability on SlotOptionDto {
@@ -13,7 +13,7 @@ String slotName(TimeSlot slot) => switch (slot) {
       TimeSlot.morning => appStrings.slotsMorning,
       TimeSlot.noon => appStrings.slotsAfternoon,
       TimeSlot.evening => appStrings.slotsEvening,
-      TimeSlot.$unknown => appStrings.slotsSlot,
+      _ => appStrings.slotsSlot,
     };
 
 /// Slots run on India time whatever the phone's zone is.

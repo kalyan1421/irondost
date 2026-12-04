@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:irondost_customer/app/provider_retry.dart';
+import 'package:irondost_customer/core/api_enums.dart';
 import 'package:irondost_customer/design/theme.dart';
 import 'package:irondost_customer/l10n/l10n.dart';
 import 'package:irondost_customer/data/api_client.dart';
@@ -138,7 +139,7 @@ AddressDto testAddress({
       isPrimary: isPrimary,
       formatted: '302, Sai Residency, $street, $area, Hyderabad 500034',
       serviceable: serviceable,
-      notServiceableReason: serviceable ? null : NotServiceableReason.outsideRadius,
+      notServiceableReason: serviceable ? noNotServiceableReason : NotServiceableReason.outsideRadius,
     );
 
 /// An [AddressRepository] that keeps addresses in memory and answers the area check as told.
@@ -188,7 +189,7 @@ class FakeAddressRepository implements AddressRepository {
     if (areaFails) throw const ApiFailure(ApiFailureKind.offline);
     return ServiceAreaCheckDto(
       serviceable: areaServiceable,
-      reason: areaServiceable ? null : NotServiceableReason.outsideRadius,
+      reason: areaServiceable ? noNotServiceableReason : NotServiceableReason.outsideRadius,
       distanceKm: areaServiceable ? 4.8 : 15.9,
     );
   }
@@ -393,12 +394,12 @@ class FakeQuoteRepository implements QuoteRepository {
       expressAvailable: true,
       totalPaise: subtotal - discount + travel + expressFee,
       promoCode: applied,
-      promoError: error,
+      promoError: error ?? noPromoError,
       promoShortfallPaise: promoShortfall,
       minOrderShortfallPaise: shortfall,
       canPlaceOrder: shortfall == null && (promoCode == null || error == null),
       referralApplied: referralApplied,
-      referralError: referralError,
+      referralError: referralError ?? noReferralError,
     );
   }
 }
@@ -448,7 +449,7 @@ SlotOptionDto testSlot(String date, TimeSlot slot, {bool available = true, SlotU
     return DateTime.utc(d.year, d.month, d.day, hour).subtract(const Duration(hours: 5, minutes: 30));
   }
 
-  return SlotOptionDto(date: date, slot: slot, label: label, startsAt: at(startHour), endsAt: at(endHour), available: available, reason: reason);
+  return SlotOptionDto(date: date, slot: slot, label: label, startsAt: at(startHour), endsAt: at(endHour), available: available, reason: reason ?? noSlotUnavailableReason);
 }
 
 /// Saturday 3 Oct 2026, 6:30 pm in India: this morning's and noon's windows are over.
@@ -623,8 +624,12 @@ OrderDto testOrder({
       paymentMethod: method,
       paymentStatus: paymentStatus,
       customer: null,
-      pickupDriver: pickupDriver,
-      deliveryDriver: deliveryDriver,
+      pickupDriver: pickupDriver == null
+          ? null
+          : OrderDtoPickupDriver(id: pickupDriver.id, name: pickupDriver.name, phone: pickupDriver.phone),
+      deliveryDriver: deliveryDriver == null
+          ? null
+          : OrderDtoDeliveryDriver(id: deliveryDriver.id, name: deliveryDriver.name, phone: deliveryDriver.phone),
       allowedNextStatuses: const [],
       dispatchFailedAt: dispatchFailedAt,
       cancelReason: null,
@@ -636,7 +641,14 @@ OrderDto testOrder({
       canReschedule: canReschedule,
       referralCode: null,
       turnaroundHours: turnaroundHours,
-      rating: rating,
+      rating: rating == null
+          ? null
+          : OrderDtoRating(
+              stars: rating.stars,
+              comment: rating.comment,
+              createdAt: rating.createdAt,
+              updatedAt: rating.updatedAt,
+            ),
       canRate: canRate,
       intake: intake,
       delivery: delivery,
@@ -766,12 +778,14 @@ class FakeOrderRepository implements OrderRepository {
     final pickupMoved = dto.pickupDate != before.pickupDate || dto.pickupSlot != before.pickupSlot;
     final released = pickupMoved && before.status == OrderStatus.pickupAssigned;
     final count = before.rescheduleCount.toInt() + 1;
-    const labels = {TimeSlot.morning: '07:00–11:00', TimeSlot.noon: '11:00–16:00', TimeSlot.evening: '16:00–20:00'};
+    final labels = {TimeSlot.morning: '07:00–11:00', TimeSlot.noon: '11:00–16:00', TimeSlot.evening: '16:00–20:00'};
     final order = testOrder(
       id: id,
       number: before.orderNumber,
       status: released ? OrderStatus.pending : before.status,
-      pickupDriver: released ? null : before.pickupDriver,
+      pickupDriver: released || before.pickupDriver == null
+          ? null
+          : PersonRefDto(id: before.pickupDriver!.id, name: before.pickupDriver!.name, phone: before.pickupDriver!.phone),
       method: before.paymentMethod,
       paymentStatus: before.paymentStatus,
       totalPaise: before.totalPaise.toInt(),
@@ -880,8 +894,26 @@ const instantPolling = PaymentPolling(attempts: 3, every: Duration.zero);
 
 // ── Notifications ──────────────────────────────────────────────────────────
 
-NotificationDto testNotification(String id, {String type = 'order_status', String title = 'Partner on the way', String body = 'Ravi is coming to collect order ID001046.', Object? data = const {'orderId': 'o-1', 'status': 'PICKUP_ASSIGNED'}, DateTime? readAt, DateTime? createdAt}) =>
-    NotificationDto(id: id, type: type, title: title, body: body, data: data, readAt: readAt, createdAt: createdAt ?? DateTime.now().toUtc());
+NotificationDto testNotification(
+  String id, {
+  String type = 'order_status',
+  String title = 'Partner on the way',
+  String body = 'Ravi is coming to collect order ID001046.',
+  Object? data = const {'orderId': 'o-1', 'status': 'PICKUP_ASSIGNED'},
+  DateTime? readAt,
+  DateTime? createdAt,
+}) =>
+    NotificationDto(
+      id: id,
+      type: type,
+      title: title,
+      body: body,
+      data: data is Map<Object?, Object?>
+          ? NotificationDtoData(additionalProperties: {for (final e in data.entries) '${e.key}': e.value})
+          : null,
+      readAt: readAt,
+      createdAt: createdAt ?? DateTime.now().toUtc(),
+    );
 
 /// The inbox, newest first. [unread] is computed from what is in [inbox].
 class FakeNotificationRepository implements NotificationRepository {

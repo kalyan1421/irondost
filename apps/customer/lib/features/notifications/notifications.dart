@@ -37,13 +37,12 @@ final notificationRepositoryProvider = Provider<NotificationRepository>((ref) =>
 
 /// What the notification points at, if anything: the order it is about.
 String? notificationOrderId(NotificationDto n) {
-  final data = n.data;
-  return data is Map && data['orderId'] is String ? data['orderId'] as String : null;
+  final v = n.data?.additionalProperties['orderId'];
+  return v is String ? v : null;
 }
 
 String? _dataString(NotificationDto n, String key) {
-  final data = n.data;
-  final v = data is Map ? data[key] : null;
+  final v = n.data?.additionalProperties[key];
   return v is String && v.trim().isNotEmpty ? v.trim() : null;
 }
 

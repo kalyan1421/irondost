@@ -51,7 +51,7 @@ String ratingReportText(int stars, String? comment) {
 
 /// Report a problem for [orderId], prefilled as a quality complaint with [text].
 String reportAfterRating(String orderId, String text) =>
-    Routes.report(orderId, category: IssueCategory.quality.json, text: text);
+    Routes.report(orderId, category: IssueCategory.quality.toJson(), text: text);
 
 /// "How did we do?": five stars and an optional comment for a delivered order. [focus] scrolls the card into view once
 /// (the delivered push opens the order with `?rate=1`).

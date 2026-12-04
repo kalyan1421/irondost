@@ -162,7 +162,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     final params = <String, Object>{
       'value': order.totalPaise / 100,
       'currency': 'INR',
-      'payment_method': order.paymentMethod.json ?? '',
+      'payment_method': order.paymentMethod.toJson(),
       'order_number': order.orderNumber,
     };
     analytics.log(Funnel.orderPlaced, params);

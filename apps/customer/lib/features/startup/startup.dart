@@ -33,8 +33,9 @@ final startupProvider = FutureProvider<Startup>((ref) async {
       final raw = await WakeRetry.run(
         () => api.appVersions.appVersionsControllerGet(app: ClientApp.customer, platform: platform),
       );
-      // The API answers null when no versions are configured for this app.
-      return raw is Map<String, Object?> ? AppVersionDto.fromJson(raw) : null;
+      // The API answers null (normalised to {}) when no versions are configured for this app.
+      final map = raw.additionalProperties;
+      return map.isNotEmpty ? AppVersionDto.fromJson(map) : null;
     } catch (e) {
       CrashLog.log('app-versions unavailable: ${ApiFailure.from(e).kind.name}');
       return null;

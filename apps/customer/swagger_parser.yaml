@@ -3,27 +3,47 @@
 swagger_parser:
   schema_path: ../../packages/contracts/openapi.json
   output_directory: lib/data/api
-  language: dart
-  json_serializer: json_serializable
-  root_client: true
-  root_client_name: IronDostApi
-  put_clients_in_folder: true
-  enums_to_json: true
-  unknown_enum_value: true
-  mark_files_as_generated: true
-  include_if_null: false
-  # Customer-facing endpoints only; staff and partner routes stay out of the app.
-  include_paths:
-    - "/v1/auth/**"
-    - "/v1/me"
-    - "/v1/me/**"
-    - "/v1/orders"
-    - "/v1/orders/**"
-    - "/v1/payments/razorpay/verify"
-    - "/v1/catalog"
-    - "/v1/config"
-    - "/v1/service-area/**"
-    - "/v1/schedule/**"
-    - "/v1/promotions"
-    - "/v1/banners"
-    - "/v1/app-versions"
+  generation:
+    root_api_class_name: IronDostApi
+    http_client: retrofit
+    serializer: json_serializable
+    unknown_enum_values: preserve
+    apply_parameter_defaults: true
+    include_null_parameters: false
+    use_presence_records: false
+    prune_unused_models: true
+    keep_models:
+      - '#/components/schemas/PersonRefDto'
+    naming:
+      replace_rules:
+        - target: models
+          pattern: '^[Oo]rders[ _]?[Cc]ontroller[ _]?[Ll]ist[ _]?[Ss]cope$'
+          replacement: 'Scope'
+        - target: models
+          pattern: '^Order[ _]?Intake[ _]?Dto$'
+          replacement: 'OrderIntakeDtoUnused'
+        - target: models
+          pattern: '^[Oo]rder[ _]?[Dd]to[ _]?[Ii]ntake$'
+          replacement: 'OrderIntakeDto'
+        - target: models
+          pattern: '^Order[ _]?Delivery[ _]?Dto$'
+          replacement: 'OrderDeliveryDtoUnused'
+        - target: models
+          pattern: '^[Oo]rder[ _]?[Dd]to[ _]?[Dd]elivery$'
+          replacement: 'OrderDeliveryDto'
+    # Customer-facing endpoints only; staff and partner routes stay out of the app.
+    operation_filters:
+      include_paths:
+        - "/v1/auth/**"
+        - "/v1/me"
+        - "/v1/me/**"
+        - "/v1/orders"
+        - "/v1/orders/**"
+        - "/v1/payments/razorpay/verify"
+        - "/v1/catalog"
+        - "/v1/config"
+        - "/v1/service-area/**"
+        - "/v1/schedule/**"
+        - "/v1/promotions"
+        - "/v1/banners"
+        - "/v1/app-versions"

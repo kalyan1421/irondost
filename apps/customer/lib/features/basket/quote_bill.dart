@@ -9,6 +9,7 @@ import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
 import '../referral/referral.dart';
+import 'quote.dart';
 
 /// The server's bill for a basket: items, discount, travel charge and what to pay. Dimmed while a new
 /// quote loads, a skeleton before the first one.
@@ -164,7 +165,7 @@ class QuoteBill extends StatelessWidget {
 /// [rejection]), or what it needs. Null when no code was sent, it applied, or any promo code was typed (the server
 /// then drops the friend's code).
 String? referralNote(QuoteDto q, String? referralCode, {QuoteDtoReferralError? rejection}) {
-  if (q.promoCode != null || q.promoError != null) return null;
+  if (q.promoCode != null || promoErrorText(q.promoError) != null) return null;
   if (referralCode == null) return referralErrorText(rejection);
   if (q.referralApplied) return null;
   if (referralErrorText(q.referralError) case final error?) return error;

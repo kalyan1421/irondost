@@ -1,4 +1,4 @@
-import '../data/api/export.dart';
+import '../data/api/exports.dart';
 import '../l10n/l10n.dart';
 import 'money.dart';
 import 'slots.dart';
@@ -30,7 +30,11 @@ bool canPayNow(OrderDto o) {
   if (o.adjustments?.any((a) => a.status == AdjustmentStatus.pendingCustomer) ?? false) return false;
   if (o.status == OrderStatus.cancelled || o.amountDuePaise <= 0) return false;
   if (o.paymentMethod == PaymentMethod.online) return true;
-  return o.paidPaise > 0 || o.status.index >= OrderStatus.pickedUp.index;
+  final pastPickup = switch (o.status) {
+    OrderStatus.pending || OrderStatus.pickupAssigned || OrderStatus.cancelled => false,
+    _ => true,
+  };
+  return o.paidPaise > 0 || pastPickup;
 }
 
 /// The booking's payment choice is not evidence of how money was actually received.
@@ -56,14 +60,14 @@ String refundMethod(RefundMethod method) => switch (method) {
   RefundMethod.razorpay => appStrings.orderTextRefundMethodOnline,
   RefundMethod.cash => appStrings.orderTextRefundMethodCash,
   RefundMethod.bankTransfer => appStrings.orderTextRefundMethodBank,
-  RefundMethod.$unknown => appStrings.orderTextRefundMethodOther,
+  _ => appStrings.orderTextRefundMethodOther,
 };
 
 String refundState(RefundStatus status) => switch (status) {
   RefundStatus.pending => appStrings.orderTextRefundPending,
   RefundStatus.processed => appStrings.orderTextRefundCompleted,
   RefundStatus.failed => appStrings.orderTextRefundFailed,
-  RefundStatus.$unknown => appStrings.orderTextRefundUnknown,
+  _ => appStrings.orderTextRefundUnknown,
 };
 
 /// The travel charge staff kept because the partner had already travelled: not refunded, so no refund accounts for it.

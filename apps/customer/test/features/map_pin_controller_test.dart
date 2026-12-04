@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/addresses/location_service.dart';
 import 'package:irondost_customer/features/addresses/map_pin_controller.dart';
+import 'package:irondost_customer/data/api/config/models/not_serviceable_reason.dart';
 import 'package:irondost_customer/features/addresses/place.dart';
 
 import '../helpers.dart';
@@ -60,7 +61,7 @@ void main() {
     addresses.areaServiceable = false;
     await pin().useCurrentLocation();
     expect(state().outsideArea, isTrue);
-    expect(state().area?.reason?.name, 'outsideRadius');
+    expect(state().area?.reason, NotServiceableReason.outsideRadius);
   });
 
   test('lets the customer save when the area check cannot run', () async {

@@ -161,7 +161,7 @@ List<_LineChange> _lineChanges(List<AdjustmentLineDto> before, List<AdjustmentLi
 
 String _number(num n) => n == n.toInt() ? '${n.toInt()}' : '$n';
 String _unitSuffix(ItemUnit unit) => switch (unit) {
-  ItemUnit.kg => ' kg', ItemUnit.pair => appStrings.priceApprovalUnitPairs, ItemUnit.valueSet => appStrings.priceApprovalUnitSets, _ => '',
+  ItemUnit.kg => ' kg', ItemUnit.pair => appStrings.priceApprovalUnitPairs, ItemUnit.set2 => appStrings.priceApprovalUnitSets, _ => '',
 };
 
 class _ChangeRow extends StatelessWidget {

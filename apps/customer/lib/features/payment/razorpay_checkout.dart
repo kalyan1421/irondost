@@ -79,7 +79,7 @@ class SdkRazorpayCheckout implements RazorpayCheckout {
       'key': params.keyId,
       'order_id': params.razorpayOrderId,
       'amount': params.amountPaise,
-      'currency': params.currency.json,
+      'currency': params.currency.toJson(),
       'name': 'IronDost',
       'description': appStrings.razorpayCheckoutDescription(params.orderNumber),
       'prefill': {

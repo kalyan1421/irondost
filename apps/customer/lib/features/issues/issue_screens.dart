@@ -53,7 +53,7 @@ class _ReportProblemState extends ConsumerState<ReportProblemScreen> {
     try {
       final data = jsonDecode(prefs.getString(draftKey) ?? '{}') as Map<String, dynamic>;
       description.text = data['description'] as String? ?? '';
-      category = issueCategories.keys.where((c) => c.json == data['category']).firstOrNull;
+      category = issueCategories.keys.where((c) => c.toJson() == data['category']).firstOrNull;
       urls.addAll((data['photos'] as List? ?? []).cast<String>().take(5));
       pending.addAll((data['pending'] as List? ?? []).cast<String>().take(5 - urls.length).map(XFile.new));
       requestKey = data['requestKey'] as String? ?? newUuid();
@@ -70,13 +70,13 @@ class _ReportProblemState extends ConsumerState<ReportProblemScreen> {
     } catch (_) { /* A damaged optional local draft must not block reporting. */ }
     // A draft the customer already started wins over the prefill.
     if (submitted == null && category == null && description.text.isEmpty) {
-      category = issueCategories.keys.where((c) => c.json == widget.initialCategory).firstOrNull;
+      category = issueCategories.keys.where((c) => c.toJson() == widget.initialCategory).firstOrNull;
       final text = widget.initialText?.trim() ?? '';
       if (text.isNotEmpty) description.text = text.length > 2000 ? text.substring(0, 2000) : text;
     }
     if (mounted) setState(() {});
   }
-  Future<void> persist() => prefs.setString(draftKey, jsonEncode({'description': description.text, 'category': category?.json,
+  Future<void> persist() => prefs.setString(draftKey, jsonEncode({'description': description.text, 'category': category?.toJson(),
     'photos': urls, 'pending': pending.map((f) => f.path).toList(), 'requestKey': requestKey, 'submitted': submitted?.toJson()}));
   @override
   void dispose() { upload?.cancel(); description.dispose(); super.dispose(); }

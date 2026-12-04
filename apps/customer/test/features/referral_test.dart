@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/app/links.dart';
 import 'package:irondost_customer/app/routes.dart';
+import 'package:irondost_customer/core/api_enums.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/auth/session.dart';
@@ -180,9 +181,10 @@ void main() {
   });
 
   test('every referral error has words', () {
-    for (final e in QuoteDtoReferralError.values) {
+    for (final e in [...knownReferralErrors, const QuoteDtoReferralErrorUnknown('FUTURE')]) {
       expect(referralErrorText(e), isNotEmpty);
     }
+    expect(referralErrorText(noReferralError), isNull);
     expect(referralErrorText(null), isNull);
   });
 
