@@ -73,7 +73,7 @@ Each check retries up to 3 times, 20 s apart, and writes a result table to the r
 | What | Where | Blocking? |
 | --- | --- | --- |
 | Migration drift: migrations replayed into a scratch database must equal `schema.prisma` | `api` job, `pnpm --filter @laundry/api db:drift` | Yes |
-| `pnpm audit --prod --audit-level high` | `audit` job, counts in the run summary | Not yet (`continue-on-error`); remove that line once the backlog is fixed |
+| `pnpm audit --prod --audit-level high` | `audit` job, counts in the run summary | Yes, since 4 Dec 2026 (#50 cleared the backlog). Fix a new advisory with a bump or a scoped `overrides` entry in `pnpm-workspace.yaml` |
 | CodeQL (javascript-typescript) | `.github/workflows/codeql.yml`, pushes, pull requests and weekly. Results: Security → Code scanning | Only if a branch ruleset requires it |
 | Dependabot (actions, npm, pub; weekly, minor and patch grouped) | `.github/dependabot.yml` | No, it opens pull requests |
 | Daily encrypted database backup | `.github/workflows/db-backup.yml`, [db-backup-restore.md](db-backup-restore.md) | n/a |
