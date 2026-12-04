@@ -16,7 +16,12 @@ concurrency:
 jobs:
   smoke:
     name: Smoke test deployed admin (/login)
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    # `==` ignores case, so the CI deploy jobs' `production` environment matches too; their target_url is the Actions
+    # run page. Only Vercel's deployments point at a deployed site.
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production' &&
+      !startsWith(github.event.deployment_status.target_url, 'https://github.com/')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
