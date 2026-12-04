@@ -21,7 +21,7 @@ PublicConfigDto _config({
   String? email = 'help@irondost.test',
 }) => PublicConfigDto(
   appName: 'IronDost',
-  supportPhone: '+919063290012',
+  supportPhone: '+917993434932',
   supportEmail: email,
   minOrderPaise: 0,
   deliveryFeePaise: 0,
@@ -138,7 +138,7 @@ void main() {
     ) async {
       await open(tester);
       expect(find.text('Call us'), findsOneWidget);
-      expect(find.text('+91 90632 90012'), findsOneWidget);
+      expect(find.text('+91 79934 34932'), findsOneWidget);
       expect(find.text('Email us'), findsOneWidget);
       expect(find.text('help@irondost.test'), findsOneWidget);
     });

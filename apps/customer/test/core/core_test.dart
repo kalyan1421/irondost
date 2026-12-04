@@ -20,7 +20,7 @@ void main() {
     test('formats for display', () {
       expect(IndianPhone.format('9876543210'), '98765 43210');
       expect(IndianPhone.format('9876543210', withCode: true), '+91 98765 43210');
-      expect(IndianPhone.display('+919063290012'), '+91 90632 90012');
+      expect(IndianPhone.display('+917993434932'), '+91 79934 34932');
       expect(IndianPhone.e164('9876543210'), '+919876543210');
     });
 

@@ -115,6 +115,8 @@ export class UsersService {
    * and the door details and map pins of the pickup and delivery address copies, and the pickup instructions; every care,
    * problem-report and pickup photo (rows now, files from storage right after).
    *
+   * Also erased: the raw Razorpay payload of every payment, which carries the payer's contact, email and card or UPI details.
+   *
    * Kept, for accounting and tax records: the orders themselves (items, amounts, payments, refunds, dates) with only the
    * area, city and PIN code of each address, and problem reports' text. They stay linked to the (now empty) account row.
    *
@@ -159,6 +161,8 @@ export class UsersService {
           pickup_latitude = NULL, pickup_longitude = NULL, delivery_latitude = NULL, delivery_longitude = NULL,
           instructions = NULL
         WHERE customer_id = ${user.id}::uuid`,
+      // Razorpay's payload names the payer (contact, email, card or UPI id). Amounts, status and payment ids stay.
+      this.prisma.payment.updateMany({ where: { order: { customerId: user.id } }, data: { raw: Prisma.DbNull } }),
       this.prisma.orderCarePhoto.deleteMany({ where: { userId: user.id } }),
       this.prisma.issuePhoto.deleteMany({ where: { userId: user.id } }),
       this.prisma.orderIntakePhoto.deleteMany({ where: { order: { customerId: user.id } } }),

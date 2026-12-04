@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import type { FirebaseService } from '../auth/firebase.service.js';
 import { AppError } from '../common/errors.js';
-import type { User } from '../generated/prisma/client.js';
+import { Prisma, type User } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { FileStorage } from '../uploads/file-storage.js';
@@ -86,5 +86,38 @@ describe('UsersService.update — mobile number', () => {
       await codeOf(service.update(user({ role: Role.DRIVER, phone: '+919111111111' }), { phone: '9222222222' })),
     ).toBe('PHONE_MANAGED');
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('UsersService.deleteAccount', () => {
+  it("clears the raw Razorpay payload of the customer's payments", async () => {
+    const calls: { model: string; op: string; args: unknown }[] = [];
+    const model = (name: string) =>
+      new Proxy(
+        {},
+        {
+          get: (_t, op: string) => (args: unknown) => {
+            calls.push({ model: name, op, args });
+            return Promise.resolve(op === 'count' ? 0 : op === 'findMany' ? [] : {});
+          },
+        },
+      );
+    const prisma = new Proxy(
+      { $transaction: (ops: unknown[]) => Promise.all(ops), $executeRaw: () => Promise.resolve(0) },
+      { get: (t, k: string) => (k in t ? t[k as keyof typeof t] : model(k)) },
+    );
+    const service = new UsersService(
+      prisma as unknown as PrismaService,
+      {} as FirebaseService,
+      { remove: vi.fn() } as unknown as FileStorage,
+    );
+
+    await service.deleteAccount(user({ firebaseUid: null }));
+
+    const scrub = calls.find((c) => c.model === 'payment' && c.op === 'updateMany');
+    expect(scrub?.args).toEqual({
+      where: { order: { customerId: user().id } },
+      data: { raw: Prisma.DbNull },
+    });
   });
 });
