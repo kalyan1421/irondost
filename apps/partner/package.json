@@ -36,6 +36,7 @@
     "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vite": "^8.4.1",
     "vitest": "4.1.11"
   }
 }
