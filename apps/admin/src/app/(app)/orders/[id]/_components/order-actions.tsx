@@ -14,6 +14,7 @@ import { useApiMutation } from "@/lib/api/mutation";
 import type { Order, OrderStatus } from "@/lib/api/types";
 import { rupees } from "@/lib/format";
 import { ACTION_LABEL } from "@/lib/order-status";
+import { DeliverWithDuesButton } from "./deliver-with-dues";
 
 /** Statuses an admin moves an order *forward* to from the header. Assignment lives in the partners card. */
 const FORWARD: OrderStatus[] = ["PICKED_UP", "PROCESSING", "READY_FOR_DELIVERY", "OUT_FOR_DELIVERY", "DELIVERED"];
@@ -100,6 +101,7 @@ export function OrderActions({ order }: { order: Order }) {
           }
         />
       ) : null}
+      <DeliverWithDuesButton order={order} />
       {forward.map((s) =>
         s === "DELIVERED" ? (
           <ConfirmDialog

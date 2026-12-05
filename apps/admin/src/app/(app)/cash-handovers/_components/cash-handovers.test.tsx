@@ -15,6 +15,7 @@ function makeHandover(over: Partial<CashHandover> = {}): CashHandover {
     businessDate: "2026-12-06",
     amountPaise: 16_350,
     status: "PENDING",
+    method: "CASH",
     receivedAmountPaise: null,
     receivedAt: null,
     receivedBy: null,
@@ -48,9 +49,24 @@ describe("cash handover card", () => {
       />,
     );
     expect(screen.getByText("Disputed")).toBeInTheDocument();
-    expect(screen.getByText("Counted ₹160 of ₹163.50 (₹3.50 short)")).toBeInTheDocument();
+    expect(screen.getByText("₹3.50 short")).toBeInTheDocument();
+    expect(screen.getByText("Partner claimed ₹163.50, counted ₹160")).toBeInTheDocument();
     expect(screen.getByText(/by Owner · Short/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mark received" })).not.toBeInTheDocument();
+  });
+});
+
+describe("handover method", () => {
+  it("says whether the partner handed over cash or sent UPI", () => {
+    const { rerender } = renderWithApi(<HandoverCard handover={makeHandover()} />);
+    expect(screen.getByText("Cash")).toBeInTheDocument();
+    rerender(<HandoverCard handover={makeHandover({ method: "UPI" })} />);
+    expect(screen.getByText("UPI transfer")).toBeInTheDocument();
+  });
+
+  it("tells staff to check the shop account for a UPI handover", () => {
+    renderWithApi(<ReceiveDialog handover={makeHandover({ method: "UPI" })} onClose={vi.fn()} />);
+    expect(screen.getByText(/sent this by UPI. Check the shop account/)).toBeInTheDocument();
   });
 });
 
