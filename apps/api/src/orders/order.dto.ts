@@ -55,6 +55,7 @@ import { INTAKE_NOTE_MAX, INTAKE_PHOTOS_PER_ORDER, intakePhotoUrl } from './inta
 import { REFERRAL_CODE_PATTERN, REFERRAL_ERRORS, type ReferralError } from '../referrals/referral-codes.js';
 import { nextStatuses, type ActorKind } from './order-state.js';
 import { refundablePaise } from './refund-due.js';
+import { DUE_STATES, dueStateOf, type DueState } from '../dues/dues-rules.js';
 import { canReschedule, reschedulesRemaining } from './reschedule.js';
 import { canRate } from '../ratings/rating-rules.js';
 import { photoUrl } from '../uploads/photo-links.js';
@@ -262,6 +263,15 @@ export class AdminPlaceOrderDto extends OmitType(PlaceOrderDto, ['carePhotoUrls'
   @ApiProperty()
   @IsUUID()
   customerId!: string;
+
+  @ApiPropertyOptional({
+    description:
+      'The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book ' +
+      'anyway; it is written to the audit log.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  ignoreDues?: boolean;
 
   @ApiPropertyOptional({
     example: 'Regular customer, our partner passes that way daily',
@@ -633,6 +643,18 @@ export class OrderDto {
   /** Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded. */
   @ApiProperty() travelChargeKept!: boolean;
   @ApiProperty() amountDuePaise!: number;
+  @ApiProperty({
+    enum: DUE_STATES,
+    enumName: 'DueState',
+    description:
+      'NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. ' +
+      'DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.',
+  })
+  dueState!: DueState;
+  /** When staff waived the money still due on this delivered order. Admin view only. */
+  @ApiPropertyOptional({ nullable: true, type: Date }) duesWaivedAt?: Date | null;
+  /** Why staff waived it. Admin view only. */
+  @ApiPropertyOptional({ nullable: true, type: String }) duesWaivedReason?: string | null;
   @ApiProperty({ nullable: true, type: String }) promoCode!: string | null;
   @ApiProperty({ enum: PaymentMethod, enumName: 'PaymentMethod' }) paymentMethod!: PaymentMethod;
   @ApiProperty({ enum: PaymentStatus, enumName: 'PaymentStatus' }) paymentStatus!: PaymentStatus;
@@ -920,6 +942,8 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     ...(viewer === 'ADMIN' ? { refundablePaise: refundablePaise(o) } : {}),
     travelChargeKept: o.travelChargeKept,
     amountDuePaise: Math.max(0, o.totalPaise - o.paidPaise),
+    dueState: dueStateOf(o),
+    ...(viewer === 'ADMIN' ? { duesWaivedAt: o.duesWaivedAt, duesWaivedReason: o.duesWaivedReason } : {}),
     promoCode: o.promoCode,
     paymentMethod: o.paymentMethod,
     paymentStatus: o.paymentStatus,

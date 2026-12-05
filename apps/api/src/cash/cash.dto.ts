@@ -1,10 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
 import { fromDbDate } from '../common/time.js';
 import { customerPhone } from '../common/phone.js';
 import type { CashHandover, Payment, User } from '../generated/prisma/client.js';
-import { CashHandoverStatus } from '../generated/prisma/enums.js';
+import { CashHandoverMethod, CashHandoverStatus } from '../generated/prisma/enums.js';
 import { PersonRefDto, StaffRefDto } from '../orders/order.dto.js';
 
 /** The most one handover can be counted at: ₹10 lakh, far above a day's cash. */
@@ -29,6 +29,8 @@ export class CashHandoverDto {
   /** The sum of the cash payments it covers. */
   @ApiProperty() amountPaise!: number;
   @ApiProperty({ enum: CashHandoverStatus, enumName: 'CashHandoverStatus' }) status!: CashHandoverStatus;
+  /** How the partner gave the money to the shop: the cash itself, or a UPI transfer of the same amount. */
+  @ApiProperty({ enum: CashHandoverMethod, enumName: 'CashHandoverMethod' }) method!: CashHandoverMethod;
   /** What staff counted. Null while PENDING. */
   @ApiProperty({ nullable: true, type: Number }) receivedAmountPaise!: number | null;
   @ApiProperty({ nullable: true, type: Date }) receivedAt!: Date | null;
@@ -45,6 +47,10 @@ export class CashHandoverDto {
 export class DriverCashDto {
   /** Cash collected and not yet handed over (since handovers started). */
   @ApiProperty() cashWithYouPaise!: number;
+  /** The cash soft cap from Settings, in paise. 0 = no cap. */
+  @ApiProperty() softCapPaise!: number;
+  /** cashWithYouPaise is above the soft cap: hand it over at the shop. A warning only; nothing is blocked. */
+  @ApiProperty() overCap!: boolean;
   /** The payments that make it up, oldest first. */
   @ApiProperty({ type: [CashCollectionDto] }) collections!: CashCollectionDto[];
   /** Handovers waiting for the shop to count them, oldest first. */
@@ -62,6 +68,16 @@ export class CreateCashHandoverDto {
   @Min(1)
   @Max(MAX_PAISE)
   amountPaise!: number;
+
+  @ApiPropertyOptional({
+    enum: CashHandoverMethod,
+    enumName: 'CashHandoverMethod',
+    default: CashHandoverMethod.CASH,
+    description: 'CASH: the notes and coins were handed to the shop. UPI: the same amount was sent to the shop by UPI.',
+  })
+  @IsOptional()
+  @IsEnum(CashHandoverMethod)
+  method?: CashHandoverMethod;
 }
 
 export class ReceiveCashHandoverDto {
@@ -137,6 +153,7 @@ export function toHandoverDto(h: HandoverRow, viewer: 'ADMIN' | 'DRIVER'): CashH
     businessDate: fromDbDate(h.businessDate),
     amountPaise: h.amountPaise,
     status: h.status,
+    method: h.method,
     receivedAmountPaise: h.receivedAmountPaise,
     receivedAt: h.receivedAt,
     ...(viewer === 'ADMIN' ? { receivedBy: h.receivedBy ? { id: h.receivedBy.id, name: h.receivedBy.name } : null } : {}),

@@ -10,6 +10,8 @@ enum PaymentProvider {
   razorpay('RAZORPAY'),
   @JsonValue('CASH')
   cash('CASH'),
+  @JsonValue('UPI_SHOP')
+  upiShop('UPI_SHOP'),
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
 

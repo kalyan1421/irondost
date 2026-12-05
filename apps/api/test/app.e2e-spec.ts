@@ -18,6 +18,7 @@ import { JobScheduler } from '../src/jobs/job-scheduler.js';
 import { RazorpayGateway } from '../src/payments/razorpay.gateway.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { CampaignsService } from '../src/campaigns/campaigns.service.js';
+import { DuesService } from '../src/dues/dues.service.js';
 import { ReferralsListener } from '../src/referrals/referrals.listener.js';
 import { ReferralsService } from '../src/referrals/referrals.service.js';
 import { SettingsService } from '../src/settings/settings.service.js';
@@ -3157,8 +3158,194 @@ describe('Laundry API (e2e)', () => {
       const order = await placeAndDispatch(sarees());
       await walkToOutForDelivery(order.id);
       const done = await status(order.id, { status: 'DELIVERED', reason: 'Customer paid later; code not to hand' }).expect(200);
-      expect(done.body).toMatchObject({ status: 'DELIVERED', paymentStatus: 'UNPAID', amountDuePaise: 4000 });
+      expect(done.body).toMatchObject({ status: 'DELIVERED', paymentStatus: 'UNPAID', amountDuePaise: 4000, dueState: 'DUE_AFTER_DELIVERY' });
       expect(await prisma.payment.count({ where: { orderId: order.id } })).toBe(0);
+      // Pay after delivery: the order is in dues and blocks the customer until the cash is taken.
+      const owed = await http.get('/v1/me/dues').set(bearer(PHONES.customer)).expect(200);
+      expect(owed.body).toMatchObject({ totalDuePaise: 4000, items: [expect.objectContaining({ orderId: order.id, duePaise: 4000, waived: false })] });
+      await http.post('/v1/orders/quote').set(bearer(PHONES.customer)).send({ items: [{ catalogItemId: sarees()[0].catalogItemId, quantity: 1 }] }).expect(409);
+      // Staff take the payment afterwards: it clears the dues.
+      await http.post(`${orderPath(order.id)}/payments/cash`).set(bearer(PHONES.admin)).send({ amountPaise: 4000 }).expect(204);
+      expect((await http.get('/v1/me/dues').set(bearer(PHONES.customer)).expect(200)).body).toEqual({ items: [], totalDuePaise: 0 });
+    });
+
+    describe('pay after delivery', () => {
+      const customerAuth = bearer(PHONES.customer);
+      const adminAuth = bearer(PHONES.admin);
+      const placeBody = () => ({
+        items: sarees(),
+        pickupDate: tomorrow,
+        pickupSlot: 'MORNING',
+        deliveryDate: dayAfter,
+        deliverySlot: 'EVENING',
+        pickupAddressId: addressId,
+        paymentMethod: 'COD',
+      });
+
+      /** Delivered by staff with the money still due: the order is in dues. */
+      async function deliveredWithDues() {
+        const order = await placeAndDispatch(sarees());
+        await walkToOutForDelivery(order.id);
+        const code = await deliveryCodeOf(order.id);
+        const res = await http
+          .post(`${orderPath(order.id)}/deliver-with-dues`)
+          .set(adminAuth)
+          .send({ reason: 'Customer will pay at the shop', code })
+          .expect(200);
+        return { order, res };
+      }
+
+      it('delivers with dues on a reason, blocks the customer, reminds them once per stage, and lets staff waive it', async () => {
+        // Other orders delivered unpaid earlier in the run (other customers) are in dues too: compare with what was there.
+        const base = (await http.get('/v1/admin/dues/summary').set(adminAuth).expect(200)).body as { totalDuePaise: number; count: number };
+        const { order, res } = await deliveredWithDues();
+        expect(res.body).toMatchObject({ status: 'DELIVERED', amountDuePaise: 4000, dueState: 'DUE_AFTER_DELIVERY' });
+        const events = await prisma.orderEvent.findMany({ where: { orderId: order.id, toStatus: 'DELIVERED' } });
+        expect(events[0].note).toBe('Delivered with ₹40 still due: Customer will pay at the shop');
+        await waitFor(async () => (await prisma.auditLog.count({ where: { action: 'order.delivered_with_dues', entityId: order.id } })) === 1);
+
+        // The reason is needed, and a second delivery is not a thing.
+        await http.post(`${orderPath(order.id)}/deliver-with-dues`).set(adminAuth).send({}).expect(400);
+        await http.post(`${orderPath(order.id)}/deliver-with-dues`).set(adminAuth).send({ reason: 'Again please', code: '0000' }).expect(409);
+
+        // The customer cannot quote or book while it is unpaid.
+        const blocked = await http.post('/v1/orders').set(customerAuth).send(placeBody()).expect(409);
+        expect(blocked.body).toMatchObject({ code: 'DUES_OUTSTANDING', details: { orderId: order.id, orderNumber: order.orderNumber, duePaise: 4000 } });
+        await http.post('/v1/orders/quote').set(customerAuth).send({ items: sarees() }).expect(409);
+        // Staff phone orders are refused too, unless they say they know, and then the audit log says so.
+        const adminBody = { ...placeBody(), customerId: (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id };
+        expect((await http.post('/v1/admin/orders').set(adminAuth).send(adminBody).expect(409)).body.code).toBe('DUES_OUTSTANDING');
+        const phoneOrder = await http.post('/v1/admin/orders').set(adminAuth).send({ ...adminBody, ignoreDues: true }).expect(201);
+        await waitFor(async () => (await prisma.auditLog.count({ where: { action: 'order.placed_for_customer', entityId: phoneOrder.body.id, data: { path: ['ignoreDues'], equals: true } } })) === 1);
+        await status(phoneOrder.body.id, { status: 'CANCELLED' }).expect(200);
+
+        // Admin lists.
+        const listed = await http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333' }).expect(200);
+        expect(listed.body.items).toEqual([
+          expect.objectContaining({ orderId: order.id, duePaise: 4000, daysOverdue: 0, waived: false, pendingUpi: false, remindedAt24: null, customer: expect.objectContaining({ phone: `+91${PHONES.customer}` }) }),
+        ]);
+        expect(listed.body).toMatchObject({ total: 1, totalDuePaise: 4000 });
+        expect((await http.get('/v1/admin/dues').set(adminAuth).query({ minDaysOverdue: 1 }).expect(200)).body.items).toEqual([]);
+        expect((await http.get('/v1/admin/dues').set(adminAuth).query({ customer: 'no-such-person%' }).expect(200)).body.total).toBe(0);
+        expect((await http.get('/v1/admin/dues/summary').set(adminAuth).expect(200)).body).toMatchObject({
+          totalDuePaise: base.totalDuePaise + 4000,
+          count: base.count + 1,
+        });
+
+        // 25 hours after delivery: the 24 h reminder goes out once.
+        await prisma.order.update({ where: { id: order.id }, data: { deliveredAt: new Date(Date.now() - 25 * 60 * 60 * 1000) } });
+        const dues = app.get(DuesService);
+        expect(await dues.sendReminders()).toBeGreaterThanOrEqual(1);
+        expect(await dues.sendReminders()).toBe(0);
+        await waitFor(async () => (await prisma.notification.count({ where: { type: 'dues_reminder', data: { path: ['orderId'], equals: order.id } } })) === 1);
+        const later = await http.get('/v1/admin/dues').set(adminAuth).query({ minDaysOverdue: 1 }).expect(200);
+        expect(later.body.items[0]).toMatchObject({ orderId: order.id, daysOverdue: 1, remindedAt24: expect.any(String), remindedAt72: null });
+
+        // Waiving needs a reason, works once, and frees the customer.
+        await http.post(`${orderPath(order.id)}/dues/waive`).set(adminAuth).send({ reason: '' }).expect(400);
+        await http.post(`${orderPath(order.id)}/dues/waive`).set(bearer(PHONES.driver1)).send({ reason: 'Not allowed' }).expect(403);
+        const waived = await http.post(`${orderPath(order.id)}/dues/waive`).set(adminAuth).send({ reason: 'Regular customer, settled by phone' }).expect(200);
+        expect(waived.body).toMatchObject({ dueState: 'NONE', duesWaivedReason: 'Regular customer, settled by phone', duesWaivedAt: expect.any(String) });
+        expect((await http.post(`${orderPath(order.id)}/dues/waive`).set(adminAuth).send({ reason: 'Twice' }).expect(409)).body.code).toBe('NOT_IN_DUES');
+        expect((await http.get('/v1/me/dues').set(customerAuth).expect(200)).body).toEqual({ items: [], totalDuePaise: 0 });
+        await http.post('/v1/orders/quote').set(customerAuth).send({ items: sarees() }).expect(200);
+        const mine = (query: Record<string, unknown>) => http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333', ...query }).expect(200);
+        expect((await mine({})).body.items).toEqual([]);
+        const withWaived = await mine({ includeWaived: true });
+        expect(withWaived.body).toMatchObject({ totalDuePaise: 0, items: [expect.objectContaining({ orderId: order.id, waived: true })] });
+        const history = await prisma.orderEvent.findMany({ where: { orderId: order.id }, orderBy: { createdAt: 'desc' }, take: 1 });
+        expect(history[0].note).toBe('Dues of ₹40 waived: Regular customer, settled by phone');
+        await waitFor(async () => (await prisma.auditLog.count({ where: { action: 'order.dues_waived', entityId: order.id } })) === 1);
+        // Mix: the waived money is counted today.
+        const mix = await http.get('/v1/admin/payments/mix').set(adminAuth).expect(200);
+        expect(mix.body.buckets.map((b: { bucket: string }) => b.bucket)).toEqual(['ONLINE_BEFORE_ARRIVAL', 'UPI_AT_DOOR', 'UPI_SHOP', 'CASH', 'WAIVED']);
+        expect(mix.body.buckets.find((b: { bucket: string }) => b.bucket === 'WAIVED')).toMatchObject({ count: 1, amountPaise: 4000 });
+      });
+
+      it('takes a shop-QR UPI payment from the partner, pending until staff confirm it, with one receipt', async () => {
+        const { order } = await deliveredWithDues();
+        await prisma.order.update({ where: { id: order.id }, data: { deliveryDriverId: driver1Id } });
+        const partner = bearer(PHONES.driver1);
+        const upi = (amountPaise: number, extra: Record<string, unknown> = {}) =>
+          http.post(`/v1/driver/orders/${order.id}/payments/upi-shop`).set(partner).send({ amountPaise, ...extra });
+
+        await upi(0).expect(400);
+        await upi(4001).expect(400);
+        await http.post(`/v1/driver/orders/${order.id}/payments/upi-shop`).set(bearer(PHONES.driver2)).send({ amountPaise: 4000 }).expect(404);
+        const recorded = await upi(4000, { reference: 'UTR123456789' }).expect(201);
+        expect(recorded.body).toMatchObject({ provider: 'UPI_SHOP', status: 'CREATED', amountPaise: 4000, reference: 'UTR123456789' });
+        expect((await upi(4000).expect(409)).body.code).toBe('UPI_ALREADY_PENDING');
+        // Nothing is paid yet.
+        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ paidPaise: 0, paymentStatus: 'UNPAID' });
+        const pending = await http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333' }).expect(200);
+        expect(pending.body.items).toEqual([expect.objectContaining({ orderId: order.id, pendingUpi: true, pendingUpiPaymentId: recorded.body.id })]);
+        // (Still within the first day, and a payment is on its way: nothing to remind.)
+        expect(await app.get(DuesService).sendReminders()).toBe(0);
+
+        await http.post(`/v1/admin/payments/${recorded.body.id}/confirm-upi`).set(partner).expect(403);
+        const confirmed = await http.post(`/v1/admin/payments/${recorded.body.id}/confirm-upi`).set(adminAuth).expect(200);
+        expect(confirmed.body).toMatchObject({ status: 'CAPTURED', provider: 'UPI_SHOP' });
+        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ paidPaise: 4000, paymentStatus: 'PAID' });
+        expect((await http.get('/v1/me/dues').set(customerAuth).expect(200)).body.totalDuePaise).toBe(0);
+        expect((await http.post(`/v1/admin/payments/${recorded.body.id}/confirm-upi`).set(adminAuth).expect(409)).body.code).toBe('ALREADY_DECIDED');
+        expect((await http.post(`/v1/admin/payments/${recorded.body.id}/reject-upi`).set(adminAuth).send({ reason: 'Too late' }).expect(409)).body.code).toBe('ALREADY_DECIDED');
+        await waitFor(async () => (await prisma.notification.count({ where: { type: 'payment_received', data: { path: ['orderId'], equals: order.id } } })) === 1);
+        await new Promise((r) => setTimeout(r, 100));
+        expect(await prisma.notification.count({ where: { type: 'payment_received', data: { path: ['orderId'], equals: order.id } } })).toBe(1);
+
+        const mix = await http.get('/v1/admin/payments/mix').set(adminAuth).query({ from: tomorrow, to: tomorrow }).expect(200);
+        expect(mix.body.buckets.find((b: { bucket: string }) => b.bucket === 'UPI_SHOP').count).toBe(0);
+        const today = await http.get('/v1/admin/payments/mix').set(adminAuth).expect(200);
+        expect(today.body.buckets.find((b: { bucket: string }) => b.bucket === 'UPI_SHOP')).toMatchObject({ count: 1, amountPaise: 4000 });
+        expect(today.body.avgDaysToCollect).toEqual(expect.any(Number));
+      });
+
+      it('sends a rejected shop-QR payment back to dues, with the reason on the payment', async () => {
+        const { order } = await deliveredWithDues();
+        await prisma.order.update({ where: { id: order.id }, data: { deliveryDriverId: driver1Id } });
+        const recorded = await http.post(`/v1/driver/orders/${order.id}/payments/upi-shop`).set(bearer(PHONES.driver1)).send({ amountPaise: 4000 }).expect(201);
+        await http.post(`/v1/admin/payments/${recorded.body.id}/reject-upi`).set(adminAuth).send({}).expect(400);
+        const rejected = await http.post(`/v1/admin/payments/${recorded.body.id}/reject-upi`).set(adminAuth).send({ reason: 'Nothing in the shop account' }).expect(200);
+        expect(rejected.body).toMatchObject({ status: 'FAILED', rejectedReason: 'Nothing in the shop account' });
+        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ paidPaise: 0 });
+        const dues = await http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333' }).expect(200);
+        expect(dues.body.items).toEqual([expect.objectContaining({ orderId: order.id, pendingUpi: false, pendingUpiPaymentId: null })]);
+        // The partner may try again with a payment that does arrive; here staff just take the cash to clear it.
+        await http.post(`${orderPath(order.id)}/payments/cash`).set(adminAuth).send({ amountPaise: 4000 }).expect(204);
+        expect((await http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333' }).expect(200)).body.items).toEqual([]);
+      });
+
+      it('flags a partner holding more cash than the soft cap, and records how a handover was given', async () => {
+        const partner = bearer(PHONES.driver2);
+        const settings = await http.get('/v1/admin/settings').set(bearer(PHONES.superAdmin)).expect(200);
+        expect(settings.body.cashSoftCapPaise).toBe(500000);
+        expect((await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: -1 }).expect(400)).body).toBeDefined();
+        await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: 5000 }).expect(200);
+        const base = ((await http.get('/v1/driver/cash').set(partner).expect(200)).body as { cashWithYouPaise: number }).cashWithYouPaise;
+        const held = base + 6000;
+        const anOrder = await placeAndDispatch(sarees());
+        await prisma.payment.create({
+          data: { orderId: anOrder.id, provider: 'CASH', status: 'CAPTURED', amountPaise: 6000, collectedById: driver2Id, capturedAt: new Date() },
+        });
+        try {
+          const mine = await http.get('/v1/driver/cash').set(partner).expect(200);
+          expect(mine.body).toMatchObject({ cashWithYouPaise: held, softCapPaise: 5000, overCap: true });
+          const list = await http.get('/v1/admin/drivers').set(adminAuth).expect(200);
+          expect(list.body.find((d: { id: string }) => d.id === driver2Id)).toMatchObject({ cashHeldPaise: held, overCap: true });
+          await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: 0 }).expect(200);
+          expect((await http.get('/v1/driver/cash').set(partner).expect(200)).body).toMatchObject({ softCapPaise: 0, overCap: false });
+
+          await http.post('/v1/driver/cash/handovers').set(partner).send({ amountPaise: held, method: 'BITCOIN' }).expect(400);
+          const handed = await http.post('/v1/driver/cash/handovers').set(partner).send({ amountPaise: held, method: 'UPI' }).expect(201);
+          expect(handed.body.method).toBe('UPI');
+          const received = await http.post(`/v1/admin/cash-handovers/${handed.body.id}/receive`).set(adminAuth).send({ receivedAmountPaise: held }).expect(200);
+          expect(received.body).toMatchObject({ status: 'RECEIVED', method: 'UPI' });
+          expect((await http.get('/v1/admin/drivers').set(adminAuth).expect(200)).body.find((d: { id: string }) => d.id === driver2Id).cashHeldPaise).toBe(0);
+        } finally {
+          await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: 500000 }).expect(200);
+          await status(anOrder.id, { status: 'CANCELLED' }).expect(200);
+        }
+      });
     });
 
     it('lists orders that owe the customer money, and counts them on the dashboard', async () => {
@@ -3959,6 +4146,9 @@ describe('Laundry API (e2e)', () => {
     async function deliver(orderId: string) {
       await prisma.order.update({ where: { id: orderId }, data: { status: 'OUT_FOR_DELIVERY', pickupDriverId: driver1Id, deliveryDriverId: driver2Id } });
       await http.post(`/v1/admin/orders/${orderId}/status`).set(admin).send({ status: 'DELIVERED', reason: 'Test: moved straight to delivery' }).expect(200);
+      // Settled on the spot, so a delivered order does not stay in dues and block the customer's next booking.
+      const { totalPaise } = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, select: { totalPaise: true } });
+      await http.post(`/v1/admin/orders/${orderId}/payments/cash`).set(admin).send({ amountPaise: totalPaise }).expect(204);
     }
 
     beforeAll(async () => {

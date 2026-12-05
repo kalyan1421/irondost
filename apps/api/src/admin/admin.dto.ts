@@ -265,6 +265,17 @@ export class UpdateSettingsDto {
   expressMinFeePaise?: number;
 
   @ApiPropertyOptional({
+    minimum: 0,
+    maximum: 100_000_000,
+    description: 'A partner holding more cash than this (in paise) is asked to hand it over at the shop. 0 turns it off. Default 500000 (₹5,000).',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(100_000_000)
+  cashSoftCapPaise?: number;
+
+  @ApiPropertyOptional({
     enum: DispatchMode,
     enumName: 'DispatchMode',
     description:
@@ -369,6 +380,7 @@ export class BusinessSettingsDto {
   @ApiProperty() expressTurnaroundHours!: number;
   @ApiProperty() expressSurchargePercent!: number;
   @ApiProperty({ description: 'The smallest Express charge, in paise.' }) expressMinFeePaise!: number;
+  @ApiProperty({ description: 'Cash a partner may hold before being asked to hand it over, in paise. 0 = off.' }) cashSoftCapPaise!: number;
   @ApiProperty({ enum: DispatchMode, enumName: 'DispatchMode' }) dispatchMode!: DispatchMode;
   @ApiProperty({ nullable: true, type: String, format: 'uuid' }) singlePartnerId!: string | null;
   @ApiProperty() orderEmailEnabled!: boolean;

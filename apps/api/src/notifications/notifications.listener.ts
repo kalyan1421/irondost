@@ -15,6 +15,7 @@ import {
   type IntakeRecordedEvent,
   type ReferralRewardedEvent,
   type CashHandoverDecidedEvent,
+  type DuesReminderEvent,
 } from '../events.js';
 import { handoverDecidedCopy } from '../cash/cash-rules.js';
 import { rupees } from '../common/money.js';
@@ -22,6 +23,7 @@ import { ClientApp, DispatchLeg, OrderStatus, Role } from '../generated/prisma/e
 import { PrismaService } from '../prisma/prisma.service.js';
 import { deliveryCodeLine } from '../orders/delivery-code.js';
 import { partnerRescheduleCopy, staffRescheduleCopy } from '../orders/reschedule-copy.js';
+import { duesReminderCopy, paymentReceivedCopy } from './dues-copy.js';
 import { itemsChangedCopy } from './items-changed-copy.js';
 import { intakeCopy, pickupPhotosCopy, referralRewardCopy } from './release-2-2-copy.js';
 import { PushService } from './push.service.js';
@@ -320,7 +322,20 @@ export class NotificationsListener {
   @OnEvent(Events.PaymentCaptured, { async: true, suppressErrors: true })
   async paymentCaptured(e: PaymentCapturedEvent): Promise<void> {
     try {
-      await this.inboxAndPush([e.customerId], 'payment_received', 'Payment received', `${rupees(e.amountPaise)} received for order ${e.orderNumber}.`, { orderId: e.orderId }, ClientApp.CUSTOMER);
+      // One event per confirmed payment (a webhook retry of a captured payment emits nothing), so one receipt each.
+      const { type, title, body } = paymentReceivedCopy(e.amountPaise, e.orderNumber);
+      await this.inboxAndPush([e.customerId], type, title, body, { orderId: e.orderId, orderNumber: e.orderNumber }, ClientApp.CUSTOMER);
+    } catch (err) {
+      this.logger.error(err);
+    }
+  }
+
+  /** 24 h and 72 h after delivery, an unpaid order: the dues job claims each stage before it emits this, so once per stage. */
+  @OnEvent(Events.DuesReminder, { async: true, suppressErrors: true })
+  async duesReminder(e: DuesReminderEvent): Promise<void> {
+    try {
+      const { type, title, body } = duesReminderCopy(e.amountPaise, e.orderNumber, e.stage);
+      await this.inboxAndPush([e.customerId], type, title, body, { orderId: e.orderId, orderNumber: e.orderNumber }, ClientApp.CUSTOMER);
     } catch (err) {
       this.logger.error(err);
     }
