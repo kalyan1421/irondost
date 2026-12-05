@@ -23,12 +23,14 @@ import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
 import '../addresses/addresses_screen.dart';
 import '../basket/basket.dart';
+import '../basket/basket_screen.dart' show BookingStepCaption;
 import '../basket/quote.dart';
 import '../basket/quote_bill.dart';
 import '../payment/payment_flow.dart';
 import '../referral/referral.dart';
 import '../schedule/schedule.dart';
 import 'care_note.dart';
+import 'not_served.dart';
 import 'care_note_section.dart';
 import 'checkout.dart';
 
@@ -115,10 +117,8 @@ class CheckoutScreen extends ConsumerWidget {
           body: context.l10n.checkoutScreenItemsGoneBody,
           primaryLabel: context.l10n.checkoutScreenReviewBasket,
         );
-        if (context.mounted) {
-          context.pop();
-          context.pop();
-        }
+        // Checkout sits right over the basket now: one step back is the basket.
+        if (context.mounted) context.pop();
       case CheckoutProblem.basketChanged:
         await showIdAlert(
           context,
@@ -127,10 +127,8 @@ class CheckoutScreen extends ConsumerWidget {
           body: context.l10n.checkoutScreenBasketChangedBody,
           primaryLabel: context.l10n.checkoutScreenReviewBasket,
         );
-        if (context.mounted) {
-          context.pop();
-          context.pop();
-        }
+        // Checkout sits right over the basket now: one step back is the basket.
+        if (context.mounted) context.pop();
       case CheckoutProblem.paused:
         await showIdAlert(
           context,
@@ -176,7 +174,15 @@ class CheckoutScreen extends ConsumerWidget {
         onPressed: () =>
             context.canPop() ? context.pop() : context.go(Routes.home),
       ),
-      title: Text(context.l10n.checkoutScreenTitle, style: context.text.titleLg),
+      toolbarHeight: 72,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(context.l10n.checkoutScreenTitle, style: context.text.titleLg),
+          const BookingStepCaption(step: 2),
+        ],
+      ),
     );
 
     if (basket.isEmpty && !checkout.placing) {
@@ -203,7 +209,7 @@ class CheckoutScreen extends ConsumerWidget {
           primary: IdButton(
             label: context.l10n.checkoutScreenChoosePickupTime,
             onPressed: () =>
-                context.canPop() ? context.pop() : context.go(Routes.home),
+                context.canPop() ? context.pop() : context.go(Routes.basket),
           ),
         ),
       );
@@ -246,7 +252,7 @@ class CheckoutScreen extends ConsumerWidget {
           _Where(address: address, schedule: schedule),
           if (!servable) ...[
             const SizedBox(height: IdSpace.s3),
-            _NotServed(address: address),
+            NotServed(address: address),
           ],
           const SizedBox(height: IdSpace.s6),
           const CareNoteSection(),
@@ -320,7 +326,7 @@ class _Where extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.text;
     void changePickup() =>
-        context.canPop() ? context.pop() : context.go(Routes.schedule);
+        context.canPop() ? context.pop() : context.go(Routes.basket);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -520,41 +526,6 @@ class _Suggestion extends StatelessWidget {
     );
   }
 }
-
-class _NotServed extends StatelessWidget {
-  const _NotServed({required this.address});
-  final AddressDto address;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.text;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: c.warningSoft,
-          borderRadius: BorderRadius.circular(IdRadius.md),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(LucideIcons.mapPinOff, size: IdSize.iconMd, color: c.warning),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                context.l10n.checkoutScreenNotServed(address.area ?? address.city),
-                style: t.body,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 
 class _Footer extends StatelessWidget {
   const _Footer({

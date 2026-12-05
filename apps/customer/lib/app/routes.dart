@@ -49,8 +49,12 @@ abstract final class Routes {
   static const book = '/book';
   static const bookSearch = '/book/search';
   static const basket = '/basket';
+
+  /// Retired: the times are chosen on the basket now. Old links to this path land on the basket.
   static const schedule = '/basket/schedule';
-  static const checkout = '/basket/schedule/checkout';
+
+  /// Step 2 of booking, full screen over the tabs; the basket (step 1) holds the address and the times.
+  static const checkout = '/basket/checkout';
 
   /// An order just placed (and paid, if online): the confirmation.
   static const orderConfirmed = '/order/:id/confirmed';

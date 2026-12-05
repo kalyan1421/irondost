@@ -16,7 +16,6 @@ import 'package:irondost_customer/features/notifications/notifications.dart';
 import 'package:irondost_customer/features/orders/order_detail_screen.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 
 import '../helpers.dart';
@@ -90,7 +89,7 @@ void main() {
           locale: telugu,
         ),
     'Schedule': () async => themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           overrides: [scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()), startup, ...await basketOverrides(saved: {'basket.v1': '{"lines":{"shirt":2},"promoCode":null}'})],
           textScale: scale,
           locale: telugu,

@@ -51,6 +51,11 @@ void main() {
     expect(topLevel, contains(Routes.addresses));
     expect(topLevel, contains(Routes.editProfile));
 
+    expect(topLevel, contains(Routes.checkout), reason: 'checkout opens full screen over the tabs');
+    final oldSchedule = routes.whereType<GoRoute>().singleWhere((r) => r.path == Routes.schedule);
+    expect(oldSchedule.builder, isNull, reason: 'the old time-picker path has no screen: it only redirects');
+    expect(oldSchedule.redirect, isNotNull);
+
     final shell = routes.whereType<StatefulShellRoute>().single;
     final inTabs = _paths(shell.routes).toList();
     expect(

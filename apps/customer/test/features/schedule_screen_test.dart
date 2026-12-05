@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/core/slots.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 
 import '../helpers.dart';
@@ -35,7 +34,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       themed(
-        const ScheduleScreen(),
+        const SchedulePage(),
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(fake),
           startupProvider.overrideWith((ref) async => const Startup(config: config, installedVersion: '2.0.0')),
@@ -47,7 +46,8 @@ void main() {
     return (ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)), fake);
   }
 
-  FilledButton continueButton(WidgetTester tester) => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+  /// What the basket's Continue button waits for: a pickup and a delivery chosen.
+  bool canContinue(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(SchedulePage))).read(scheduleProvider).value?.isComplete ?? false;
 
   testWidgets('shows today with the closed windows folded into one line and the earliest open one chosen', (tester) async {
     await pump(tester);
@@ -62,7 +62,7 @@ void main() {
     expect(find.text('Delivery'), findsOneWidget);
     expect(find.text('Sun 4 Oct, 4 – 8 PM'), findsOneWidget);
     expect(find.text('Earliest available delivery'), findsOneWidget);
-    expect(continueButton(tester).onPressed, isNotNull);
+    expect(canContinue(tester), isTrue);
   });
 
   testWidgets('another day lists that day\'s windows and moves delivery along', (tester) async {
@@ -138,7 +138,7 @@ void main() {
     expect(schedule.pickup!.slot, TimeSlot.morning);
     expect(find.text("Today's pickups have closed."), findsOneWidget, reason: 'a caption says today was skipped');
     expect(find.text('Delivery'), findsOneWidget);
-    expect(continueButton(tester).onPressed, isNotNull);
+    expect(canContinue(tester), isTrue);
   });
 
   testWidgets('going back to a closed today says so, offers the earliest, and Continue waits for a choice', (tester) async {
@@ -149,14 +149,14 @@ void main() {
 
     expect(find.textContaining(keepWindowTogether("Today's pickups have closed. The earliest is Sun 4 Oct, 7 – 11 AM.")), findsOneWidget);
     expect(find.text('Delivery'), findsNothing);
-    expect(continueButton(tester).onPressed, isNull);
+    expect(canContinue(tester), isFalse);
 
     await tester.tap(find.text('Pick Sun, 7 – 11 AM'));
     await tester.pumpAndSettle();
     expect(find.textContaining('The earliest is'), findsNothing, reason: 'the notice gives way to a short caption');
     expect(find.text("Today's pickups have closed."), findsOneWidget);
     expect(find.text('Delivery'), findsOneWidget);
-    expect(continueButton(tester).onPressed, isNotNull);
+    expect(canContinue(tester), isTrue);
   });
 
   testWidgets('a failed slot list says so and Try again loads it', (tester) async {
@@ -164,26 +164,26 @@ void main() {
     await pump(tester, repo: repo);
     expect(find.text("Couldn't load pickup times"), findsOneWidget);
     expect(find.textContaining("You're offline"), findsOneWidget);
-    expect(continueButton(tester).onPressed, isNull);
+    expect(canContinue(tester), isFalse);
 
     repo.pickupFailure = null;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('When should we collect?'), findsOneWidget);
-    expect(continueButton(tester).onPressed, isNotNull);
+    expect(canContinue(tester), isTrue);
   });
 
   testWidgets('a failed delivery list keeps the pickup and lets the customer retry', (tester) async {
     final repo = FakeScheduleRepository()..deliveryFailure = const ApiFailure(ApiFailureKind.server);
     await pump(tester, repo: repo);
     expect(find.text("Couldn't load delivery times."), findsOneWidget);
-    expect(continueButton(tester).onPressed, isNull);
+    expect(canContinue(tester), isFalse);
 
     repo.deliveryFailure = null;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Sun 4 Oct, 4 – 8 PM'), findsOneWidget);
-    expect(continueButton(tester).onPressed, isNotNull);
+    expect(canContinue(tester), isTrue);
   });
 
   testWidgets('no windows at all offers a call', (tester) async {

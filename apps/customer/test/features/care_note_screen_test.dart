@@ -57,12 +57,12 @@ void main() {
     uploader = FakeCareUploader();
     final orders = FakeOrderRepository();
     final router = testRouter({
-      '/schedule': () => Scaffold(
+      Routes.basket: () => Scaffold(
         body: Center(
           child: Builder(
             builder: (context) => TextButton(
               onPressed: () => context.push(Routes.checkout),
-              child: const Text('SCHEDULE PAGE'),
+              child: const Text('BASKET PAGE'),
             ),
           ),
         ),
@@ -72,7 +72,7 @@ void main() {
       Routes.orderPay: () => const Text('PAY PAGE'),
       Routes.home: () => const Text('HOME PAGE'),
       Routes.book: () => const Text('CATALOGUE PAGE'),
-    }, initial: '/schedule');
+    }, initial: Routes.basket);
     await tester.pumpWidget(
       themedRouter(
         router,

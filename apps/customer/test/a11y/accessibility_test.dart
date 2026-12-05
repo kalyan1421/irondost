@@ -32,7 +32,6 @@ import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/orders/orders_screen.dart';
 import 'package:irondost_customer/features/orders/reschedule_order.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/shell/offline_banner.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 import 'package:irondost_customer/data/reachability.dart';
@@ -239,7 +238,7 @@ void main() {
           textScale: s,
         ),
     'Schedule full windows': (b, s) async => themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           overrides: [
             scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository(todayOver: false, full: {(date: testToday, slot: TimeSlot.morning), (date: testToday, slot: TimeSlot.noon)})),
             startup,
@@ -249,7 +248,7 @@ void main() {
           textScale: s,
         ),
     'Schedule nothing left today': (b, s) async => themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           overrides: [scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository(full: {(date: testToday, slot: TimeSlot.evening)})), startup, ...await basketOverrides()],
           brightness: b,
           textScale: s,
@@ -265,7 +264,7 @@ void main() {
           textScale: s,
         ),
     'Schedule': (b, s) async => themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           overrides: [scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()), startup, ...await basketOverrides()],
           brightness: b,
           textScale: s,

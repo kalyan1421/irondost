@@ -34,7 +34,6 @@ import '../features/orders/order_detail_screen.dart';
 import '../features/payment/payment_receipt_screen.dart';
 import '../features/payment/payment_screen.dart';
 import '../features/referral/invite_screen.dart';
-import '../features/schedule/schedule_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
@@ -108,12 +107,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             return link.route;
           },
         ),
-      // Choosing a time and paying open over the tabs, full screen, from the Basket tab.
-      GoRoute(
-        path: Routes.schedule,
-        builder: (_, _) => const ScheduleScreen(),
-        routes: [GoRoute(path: 'checkout', builder: (_, _) => const CheckoutScreen())],
-      ),
+      // Paying opens over the tabs, full screen, from the Basket tab (which holds the address and the times).
+      GoRoute(path: Routes.checkout, builder: (_, _) => const CheckoutScreen()),
+      // The old time-picker page: old links land on the basket, where the times are now.
+      GoRoute(path: Routes.schedule, redirect: (_, _) => Routes.basket),
       GoRoute(
         path: Routes.orderConfirmed,
         builder: (_, state) => OrderConfirmedScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?),

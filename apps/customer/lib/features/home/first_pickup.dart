@@ -97,13 +97,24 @@ class FirstPickupCard extends ConsumerWidget {
       FirstPickupStep.address => Routes.addresses,
       FirstPickupStep.notifications => Routes.notificationPermission,
       FirstPickupStep.basket => Routes.book,
-      FirstPickupStep.slot => basket ? Routes.schedule : Routes.book,
+      FirstPickupStep.slot => basket ? Routes.basket : Routes.book,
       FirstPickupStep.careNote =>
-        !basket ? Routes.book : (slot ? Routes.checkout : Routes.schedule),
+        basket ? (slot ? Routes.checkout : Routes.basket) : Routes.book,
     };
 
     Future<void> open(FirstPickupStep step) async {
-      await context.push<Object?>(routeFor(step));
+      final route = routeFor(step);
+      // The basket is a tab: switch to it rather than stacking a second copy of the tabs. Checkout opens over it, so Back
+      // (and "Change" on the times) lands on the basket.
+      if (route == Routes.basket || route == Routes.checkout) {
+        final router = GoRouter.of(context);
+        router.go(Routes.basket);
+        if (route == Routes.checkout) {
+          await router.push<Object?>(Routes.checkout);
+        }
+        return;
+      }
+      await context.push<Object?>(route);
       if (step == FirstPickupStep.notifications) {
         ref.invalidate(pushPermissionProvider);
       }
