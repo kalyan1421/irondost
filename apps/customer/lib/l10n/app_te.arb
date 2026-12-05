@@ -141,7 +141,7 @@
   "welcomeHeadline": "డ్రై క్లీనింగ్, ఉతికి మడత, మీ ఇంటి వద్దకే.",
   "welcomeBody": "చీరలు, సూట్లు, దుప్పట్లు డ్రై క్లీనింగ్. రోజువారీ బట్టలు ఉతికి మడత. ఇస్త్రీ కూడా. ఇంటి నుంచి తీసుకెళ్లి, తిరిగి ఇస్తాం.",
   "welcomeCareTitle": "పికప్, డెలివరీ సమయాలు మీరే ఎంచుకోండి.",
-  "welcomeCareBody": "ఆన్‌లైన్‌లో లేదా డెలివరీ సమయంలో క్యాష్‌గా చెల్లించండి.",
+  "welcomeCareBody": "ఆన్‌లైన్‌లో, లేదా డెలివరీ తర్వాత క్యాష్ / UPI ద్వారా చెల్లించండి.",
   "welcomeGetStarted": "మొదలుపెట్టండి",
   "welcomeSeePrices": "సైన్ ఇన్ చేయకుండా ధరలు చూడండి",
   "googleSignInUnavailable": "ఈ వెర్షన్‌లో Google సైన్ ఇన్ ఇంకా లేదు. మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి.",
@@ -324,7 +324,7 @@
   "checkoutScreenAddToNote": "నోట్‌లో \"{phrase}\" జోడించండి",
   "checkoutScreenNotServed": "మేము ఇంకా {area}లో సర్వీస్ ఇవ్వడం లేదు. బుక్ చేయడానికి వేరే అడ్రస్ ఎంచుకోండి.",
   "checkoutScreenPayOnline": "ఆన్‌లైన్‌లో చెల్లించండి",
-  "checkoutScreenCashOnDelivery": "డెలివరీ అప్పుడు క్యాష్",
+  "checkoutScreenCashOnDelivery": "డెలివరీ తర్వాత చెల్లించండి (క్యాష్ లేదా UPI)",
   "checkoutScreenPay": "చెల్లించండి",
   "checkoutScreenPayAmount": "{amount} చెల్లించండి",
   "checkoutScreenPlaceOrder": "ఆర్డర్ చేయండి",
@@ -333,7 +333,7 @@
   "checkoutScreenFailed": "మీ ఆర్డర్ చేయలేకపోయాం. డబ్బులు ఏమీ కట్ అవ్వలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "checkoutScreenPayWith": "ఎలా చెల్లిస్తారు",
   "checkoutScreenSecureRazorpay": "Razorpay ద్వారా సురక్షిత పేమెంట్",
-  "checkoutScreenCashNote": "మీ బట్టలు డెలివరీ అయినప్పుడు క్యాష్ ఇవ్వండి",
+  "checkoutScreenCashNote": "మీ బట్టలు డెలివరీ అయిన తర్వాత క్యాష్ లేదా UPI ద్వారా చెల్లించండి",
   "scheduleAboutHours": "{hours, plural, =1{సుమారు 1 గంట} other{సుమారు {hours} గంటలు}}",
   "scheduleEverythingTakes": "అన్నింటికీ {duration} పడుతుంది. ఆ తర్వాతే డెలివరీ సమయాలు మొదలవుతాయి.",
   "scheduleServiceTakes": "{service}కి {duration} పడుతుంది",
@@ -374,8 +374,8 @@
   "scheduleScreenNothingOpenTitle": "ప్రస్తుతం పికప్ సమయాలు ఏవీ ఓపెన్‌గా లేవు",
   "scheduleScreenNothingOpenBody": "త్వరలో మరిన్ని సమయాలు ఓపెన్ చేస్తాం. ఈరోజే పికప్ కావాలంటే మాకు కాల్ చేయండి.",
   "scheduleScreenCall": "{phone}కి కాల్ చేయండి",
-  "paymentScreenCashSnack": "సరే. మీ బట్టలు డెలివరీ అయినప్పుడు క్యాష్ ఇవ్వండి.",
-  "paymentScreenCashFailed": "డెలివరీ అప్పుడు క్యాష్‌కి మార్చలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "paymentScreenCashSnack": "సరే. డెలివరీ తర్వాత క్యాష్ లేదా UPI ద్వారా చెల్లించవచ్చు.",
+  "paymentScreenCashFailed": "డెలివరీ తర్వాత చెల్లింపుకి మార్చలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "paymentScreenSecureRazorpay": "Razorpay ద్వారా సురక్షిత పేమెంట్",
   "paymentScreenOrder": "ఆర్డర్",
   "paymentScreenAmount": "మొత్తం",
@@ -392,15 +392,15 @@
   "paymentScreenOfflineTitle": "ఇంటర్నెట్ లేదు",
   "paymentScreenOfflineBody": "IronDostని చేరుకోలేకపోయాం. ఇంటర్నెట్ చెక్ చేయండి. డబ్బులు కట్ అయితే, మళ్ళీ ప్రయత్నించే ముందు సపోర్ట్‌ని సంప్రదించండి.",
   "paymentScreenUnavailableTitle": "ఆన్‌లైన్ పేమెంట్ అందుబాటులో లేదు",
-  "paymentScreenUnavailableBody": "బదులుగా డెలివరీ అప్పుడు క్యాష్ ఇవ్వవచ్చు, లేదా కాసేపాగి మళ్ళీ ప్రయత్నించండి.",
+  "paymentScreenUnavailableBody": "బదులుగా డెలివరీ తర్వాత (క్యాష్ లేదా UPI) చెల్లించవచ్చు, లేదా కాసేపాగి మళ్ళీ ప్రయత్నించండి.",
   "paymentScreenOrderCancelledTitle": "ఈ ఆర్డర్ రద్దయింది",
   "paymentScreenOrderCancelledBody": "చెల్లించాల్సింది ఏమీ లేదు.",
   "paymentScreenOtherTitle": "పేమెంట్ కన్ఫర్మ్ చేయలేకపోయాం",
-  "paymentScreenOtherBody": "డబ్బులు కట్ అయితే, మళ్ళీ ప్రయత్నించే ముందు సపోర్ట్‌ని సంప్రదించండి. మళ్ళీ ప్రయత్నించవచ్చు లేదా డెలివరీ అప్పుడు క్యాష్ ఇవ్వవచ్చు.",
+  "paymentScreenOtherBody": "డబ్బులు కట్ అయితే, మళ్ళీ ప్రయత్నించే ముందు సపోర్ట్‌ని సంప్రదించండి. మళ్ళీ ప్రయత్నించవచ్చు లేదా డెలివరీ తర్వాత (క్యాష్ లేదా UPI) చెల్లించవచ్చు.",
   "paymentScreenBackToOrder": "ఆర్డర్‌కి వెనక్కి",
   "paymentScreenBackToHome": "హోమ్‌కి వెనక్కి",
   "paymentScreenTryAgainAmount": "మళ్ళీ ప్రయత్నించండి · {amount}",
-  "paymentScreenPayCash": "బదులుగా డెలివరీ అప్పుడు క్యాష్ ఇస్తాను",
+  "paymentScreenPayCash": "బదులుగా డెలివరీ తర్వాత చెల్లిస్తాను (క్యాష్ లేదా UPI)",
   "paymentScreenStillBookedToday": "మీ పికప్ ఇంకా బుక్ అయే ఉంది: ఈరోజు, {window}. ఆర్డర్ {order}.",
   "paymentScreenStillBookedOn": "మీ పికప్ ఇంకా బుక్ అయే ఉంది: {day}, {window}. ఆర్డర్ {order}.",
   "paymentScreenStillConfirmingTitle": "ఇంకా కన్ఫర్మ్ చేస్తున్నాం",
@@ -693,9 +693,9 @@
   "orderDetailPartnerWillBring": "మీ బట్టలు తిరిగి తెస్తారు",
   "orderDetailPartnerBringing": "మీ బట్టలు తిరిగి తెస్తున్నారు",
   "orderDetailPartnerPickedUp": "మీ బట్టలు తీసుకున్నారు",
-  "orderDetailDueSwitchToCash": "ఇంకా చెల్లించలేదు. క్యాష్ ఆన్ డెలివరీకి కూడా మార్చుకోవచ్చు.",
-  "orderDetailDuePayDriver": "లేదా ఇంటి దగ్గర {name}కి క్యాష్ ఇవ్వండి.",
-  "orderDetailDuePayPartner": "లేదా బట్టలు తిరిగి వచ్చినప్పుడు పార్ట్‌నర్‌కి క్యాష్ ఇవ్వండి.",
+  "orderDetailDueSwitchToCash": "ఇంకా చెల్లించలేదు. డెలివరీ తర్వాత (క్యాష్ లేదా UPI) కూడా చెల్లించవచ్చు.",
+  "orderDetailDuePayDriver": "లేదా ఇంటి దగ్గర {name}కి క్యాష్ లేదా UPI ద్వారా చెల్లించండి.",
+  "orderDetailDuePayPartner": "లేదా బట్టలు తిరిగి వచ్చినప్పుడు పార్ట్‌నర్‌కి క్యాష్ లేదా UPI ద్వారా చెల్లించండి.",
   "orderDetailCancelledSnack": "ఆర్డర్ {number} రద్దయింది",
   "orderDetailReplaceBasketTitle": "మీ బాస్కెట్ మార్చాలా?",
   "orderDetailReplaceBasketBody": "మీ బాస్కెట్‌లో ఇప్పటికే ఐటమ్స్ ఉన్నాయి. వాటి బదులు ఈ ఆర్డర్ ఐటమ్స్ వస్తాయి.",
@@ -821,7 +821,7 @@
   "orderConfirmedStep3Body": "మీరు ఎంచుకున్న సమయంలో పార్ట్‌నర్ డెలివరీ చేస్తారు.",
   "orderConfirmedNextTitle": "తర్వాత ఏమి జరుగుతుంది",
   "orderConfirmedPaid": "{amount} చెల్లించారు",
-  "orderConfirmedPayAtDelivery": "డెలివరీ సమయంలో {amount} చెల్లించండి",
+  "orderConfirmedPayAtDelivery": "డెలివరీ తర్వాత {amount} చెల్లించండి (క్యాష్ లేదా UPI)",
   "orderConfirmedPaymentPending": "పేమెంట్ పెండింగ్‌లో ఉంది",
   "ordersScreenTitle": "ఆర్డర్లు",
   "ordersScreenFilterLabel": "ఆర్డర్ ఫిల్టర్",
@@ -871,19 +871,19 @@
   "@cancelOrderRescheduleInstead": {
     "description": "TODO te review"
   },
-  "payDueCashOk": "సరే. మీ బట్టలు డెలివరీ అయినప్పుడు {amount} క్యాష్‌లో చెల్లించండి.",
+  "payDueCashOk": "సరే. మీ బట్టలు డెలివరీ అయిన తర్వాత {amount} క్యాష్ లేదా UPI ద్వారా చెల్లించండి.",
   "payDueErrorOffline": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
-  "payDueErrorCash": "క్యాష్ ఆన్ డెలివరీకి మార్చలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "payDueErrorCash": "డెలివరీ తర్వాత చెల్లింపుకి మార్చలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "payDueTitle": "{orderNumber} కోసం {amount} చెల్లించండి",
   "payDueSubtitle": "{pieces}. డెలివరీ {when}.",
   "payDueOnlineTitle": "ఇప్పుడే ఆన్‌లైన్‌లో చెల్లించండి",
   "payDueOnlineBody": "UPI, కార్డులు, నెట్‌బ్యాంకింగ్",
-  "payDueCashTitle": "డెలివరీ సమయంలో క్యాష్",
+  "payDueCashTitle": "డెలివరీ తర్వాత చెల్లించండి (క్యాష్ లేదా UPI)",
   "payDueCashBody": "బట్టలు తిరిగి వచ్చినప్పుడు పార్ట్‌నర్‌కు చెల్లించండి",
   "payDuePayOnline": "{amount} చెల్లించండి",
-  "payDuePayCash": "డెలివరీ సమయంలో {amount} క్యాష్‌లో చెల్లించండి",
+  "payDuePayCash": "డెలివరీ తర్వాత {amount} చెల్లించండి",
   "payDueSecure": "Razorpay ద్వారా సురక్షిత పేమెంట్",
-  "payDueCashNote": "మీ బట్టలు డెలివరీ అయినప్పుడు క్యాష్‌లో చెల్లిస్తారు",
+  "payDueCashNote": "మీ బట్టలు డెలివరీ అయిన తర్వాత క్యాష్ లేదా UPI ద్వారా చెల్లిస్తారు",
   "quantitiesPerPiece": "ఒక్కో పీస్‌కి",
   "quantitiesPerPair": "ఒక్కో జతకి",
   "quantitiesPerSet": "ఒక్కో సెట్‌కి",
@@ -989,7 +989,7 @@
   "orderCardBookAgain": "మళ్ళీ బుక్ చేయండి",
   "orderCardPaid": "చెల్లించారు",
   "orderCardDue": "{amount} బాకీ",
-  "orderCardPayAtDelivery": "డెలివరీ అప్పుడు చెల్లించండి",
+  "orderCardPayAtDelivery": "డెలివరీ తర్వాత చెల్లించండి",
   "orderTimelineProgressComplete": "ఆర్డర్ పురోగతి, పూర్తయింది",
   "orderTimelineProgressStep": "ఆర్డర్ పురోగతి, {total}లో {step}వ దశ: {title}",
   "orderTimelineEstimated": "అంచనా · {when}",
@@ -1188,5 +1188,120 @@
         "type": "int"
       }
     }
+  },
+  "@checkoutScreenCashOnDelivery": {
+    "description": "TODO te review"
+  },
+  "@checkoutScreenCashNote": {
+    "description": "TODO te review"
+  },
+  "@paymentScreenCashSnack": {
+    "description": "TODO te review"
+  },
+  "@paymentScreenCashFailed": {
+    "description": "TODO te review"
+  },
+  "@paymentScreenUnavailableBody": {
+    "description": "TODO te review"
+  },
+  "@paymentScreenOtherBody": {
+    "description": "TODO te review"
+  },
+  "@paymentScreenPayCash": {
+    "description": "TODO te review"
+  },
+  "@orderDetailDueSwitchToCash": {
+    "description": "TODO te review"
+  },
+  "@orderDetailDuePayDriver": {
+    "description": "TODO te review"
+  },
+  "@orderDetailDuePayPartner": {
+    "description": "TODO te review"
+  },
+  "@orderConfirmedPayAtDelivery": {
+    "description": "TODO te review"
+  },
+  "@payDueCashOk": {
+    "description": "TODO te review"
+  },
+  "@payDueErrorCash": {
+    "description": "TODO te review"
+  },
+  "@payDueCashTitle": {
+    "description": "TODO te review"
+  },
+  "@payDuePayCash": {
+    "description": "TODO te review"
+  },
+  "@payDueCashNote": {
+    "description": "TODO te review"
+  },
+  "@orderCardPayAtDelivery": {
+    "description": "TODO te review"
+  },
+  "@welcomeCareBody": {
+    "description": "TODO te review"
+  },
+  "duesBannerOne": "{orderNumber} ఆర్డర్‌కి {amount} చెల్లించాల్సి ఉంది",
+  "@duesBannerOne": {
+    "description": "TODO te review",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      },
+      "orderNumber": {
+        "type": "String",
+        "example": "ID001042"
+      }
+    }
+  },
+  "duesBannerMany": "{count} ఆర్డర్లకు కలిపి {amount} చెల్లించాల్సి ఉంది",
+  "@duesBannerMany": {
+    "description": "TODO te review",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duesBannerBody": "కొత్త పికప్ బుక్ చేయడానికి ముందు దయచేసి చెల్లించండి.",
+  "@duesBannerBody": {
+    "description": "TODO te review"
+  },
+  "duesBannerPayNow": "ఇప్పుడు చెల్లించండి",
+  "@duesBannerPayNow": {
+    "description": "TODO te review"
+  },
+  "duesBlockTitle": "చెల్లింపు పెండింగ్‌లో ఉంది",
+  "@duesBlockTitle": {
+    "description": "TODO te review"
+  },
+  "duesBlockBody": "కొత్త పికప్ బుక్ చేయడానికి ముందు దయచేసి {orderNumber} ఆర్డర్‌కి {amount} చెల్లించండి",
+  "@duesBlockBody": {
+    "description": "TODO te review",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      },
+      "orderNumber": {
+        "type": "String",
+        "example": "ID001042"
+      }
+    }
+  },
+  "paymentReceiptScreenUpi": "UPI",
+  "@paymentReceiptScreenUpi": {
+    "description": "TODO te review"
+  },
+  "orderTextPaidByUpi": "UPI ద్వారా చెల్లించారు",
+  "@orderTextPaidByUpi": {
+    "description": "TODO te review"
   }
 }

@@ -145,7 +145,7 @@ void main() {
       expect(find.text('Picked up your clothes'), findsOneWidget);
       expect(find.byTooltip('Call Ravi'), findsOneWidget);
       expect(find.text('Pay ₹180 online'), findsOneWidget);
-      expect(find.text('Or pay the partner in cash when your clothes come back.'), findsOneWidget);
+      expect(find.text('Or pay the partner when your clothes come back, in cash or by UPI.'), findsOneWidget);
       expect(
         find.text('Thu 1 Oct, 5:40 PM · 12 items counted'),
         findsOneWidget,
@@ -169,7 +169,7 @@ void main() {
     expect(find.text('Out for delivery'), findsWidgets);
     expect(find.text('Arriving tomorrow, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'), findsOneWidget);
     expect(find.text('Bringing your clothes back'), findsOneWidget);
-    expect(find.text('Or pay Ravi in cash at the door.'), findsOneWidget);
+    expect(find.text('Or pay Ravi at the door, in cash or by UPI.'), findsOneWidget);
   });
 
   group('the status hero and the partner card', () {
@@ -302,7 +302,7 @@ void main() {
         testOrder(method: PaymentMethod.online, pickupDate: today),
       );
       expect(find.text('Pay ₹248'), findsOneWidget);
-      expect(find.text('Not paid yet. You can also switch to cash on delivery.'), findsOneWidget);
+      expect(find.text('Not paid yet. You can also pay after delivery (cash or UPI).'), findsOneWidget);
     },
   );
 
@@ -700,10 +700,10 @@ void main() {
       final (_, repo, _) = await pump(tester, owing);
       await tester.tap(find.text('Pay ₹180 online'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cash at delivery'));
+      await tester.tap(find.text('Pay after delivery (cash or UPI)'));
       await tester.pump();
       await tester.tap(
-        find.widgetWithText(FilledButton, 'Pay ₹180 in cash at delivery'),
+        find.widgetWithText(FilledButton, 'Pay ₹180 after delivery'),
       );
       await tester.pumpAndSettle();
       expect(repo.switchedToCash, isEmpty, reason: 'already cash on delivery');
@@ -719,16 +719,16 @@ void main() {
         );
         await tester.tap(find.text('Pay ₹248'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Cash at delivery'));
+        await tester.tap(find.text('Pay after delivery (cash or UPI)'));
         await tester.pump();
         await tester.tap(
-          find.widgetWithText(FilledButton, 'Pay ₹248 in cash at delivery'),
+          find.widgetWithText(FilledButton, 'Pay ₹248 after delivery'),
         );
         await tester.pumpAndSettle();
 
         expect(repo.switchedToCash, ['o-1']);
         expect(
-          find.text('OK. Pay ₹248 in cash when your clothes are delivered.'),
+          find.text('OK. Pay ₹248 after delivery, in cash or by UPI.'),
           findsOneWidget,
         );
       },
@@ -983,6 +983,7 @@ extension on OrderDto {
     intake: intake,
     canRate: canRate,
     deliveryCode: deliveryCode,
+    dueState: dueState,
     paymentStatus: paymentStatus,
     events: events,
   );

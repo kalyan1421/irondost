@@ -485,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeCareTitle => 'Choose your pickup and delivery times.';
 
   @override
-  String get welcomeCareBody => 'Pay online or in cash at delivery.';
+  String get welcomeCareBody => 'Pay online, or after delivery in cash or UPI.';
 
   @override
   String get welcomeGetStarted => 'Get started';
@@ -1135,7 +1135,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutScreenPayOnline => 'Pay online';
 
   @override
-  String get checkoutScreenCashOnDelivery => 'Cash on delivery';
+  String get checkoutScreenCashOnDelivery => 'Pay after delivery (cash or UPI)';
 
   @override
   String get checkoutScreenPay => 'Pay';
@@ -1169,7 +1169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutScreenCashNote =>
-      'You pay in cash when your clothes are delivered';
+      'You pay when your clothes are delivered, in cash or by UPI';
 
   @override
   String scheduleAboutHours(int hours) {
@@ -1349,11 +1349,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentScreenCashSnack =>
-      'OK. You\'ll pay in cash when your clothes are delivered.';
+      'OK. You\'ll pay after delivery, in cash or by UPI.';
 
   @override
   String get paymentScreenCashFailed =>
-      'Couldn\'t switch to cash on delivery. Please try again.';
+      'Couldn\'t switch to pay after delivery. Please try again.';
 
   @override
   String get paymentScreenSecureRazorpay => 'Secure payment by Razorpay';
@@ -1411,7 +1411,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentScreenUnavailableBody =>
-      'You can pay cash at delivery instead, or try again a little later.';
+      'You can pay after delivery (cash or UPI) instead, or try again a little later.';
 
   @override
   String get paymentScreenOrderCancelledTitle => 'This order was cancelled';
@@ -1424,7 +1424,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentScreenOtherBody =>
-      'If money was debited, contact support before trying again. You can try again or pay cash at delivery.';
+      'If money was debited, contact support before trying again. You can try again or pay after delivery (cash or UPI).';
 
   @override
   String get paymentScreenBackToOrder => 'Back to order';
@@ -1438,7 +1438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paymentScreenPayCash => 'Pay cash at delivery instead';
+  String get paymentScreenPayCash => 'Pay after delivery (cash or UPI) instead';
 
   @override
   String paymentScreenStillBookedToday(String window, String order) {
@@ -2555,16 +2555,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderDetailDueSwitchToCash =>
-      'Not paid yet. You can also switch to cash on delivery.';
+      'Not paid yet. You can also pay after delivery (cash or UPI).';
 
   @override
   String orderDetailDuePayDriver(String name) {
-    return 'Or pay $name in cash at the door.';
+    return 'Or pay $name at the door, in cash or by UPI.';
   }
 
   @override
   String get orderDetailDuePayPartner =>
-      'Or pay the partner in cash when your clothes come back.';
+      'Or pay the partner when your clothes come back, in cash or by UPI.';
 
   @override
   String orderDetailCancelledSnack(String number) {
@@ -3062,7 +3062,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderConfirmedPayAtDelivery(String amount) {
-    return 'Pay $amount at delivery';
+    return 'Pay $amount after delivery (cash or UPI)';
   }
 
   @override
@@ -3239,7 +3239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payDueCashOk(String amount) {
-    return 'OK. Pay $amount in cash when your clothes are delivered.';
+    return 'OK. Pay $amount after delivery, in cash or by UPI.';
   }
 
   @override
@@ -3247,7 +3247,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payDueErrorCash =>
-      'Couldn\'t switch to cash on delivery. Please try again.';
+      'Couldn\'t switch to pay after delivery. Please try again.';
 
   @override
   String payDueTitle(String amount, String orderNumber) {
@@ -3266,7 +3266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payDueOnlineBody => 'UPI, cards and netbanking';
 
   @override
-  String get payDueCashTitle => 'Cash at delivery';
+  String get payDueCashTitle => 'Pay after delivery (cash or UPI)';
 
   @override
   String get payDueCashBody => 'Pay your partner when the clothes come back';
@@ -3278,7 +3278,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payDuePayCash(String amount) {
-    return 'Pay $amount in cash at delivery';
+    return 'Pay $amount after delivery';
   }
 
   @override
@@ -3286,7 +3286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payDueCashNote =>
-      'You pay in cash when your clothes are delivered';
+      'You pay when your clothes are delivered, in cash or by UPI';
 
   @override
   String get quantitiesPerPiece => 'per piece';
@@ -3687,7 +3687,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get orderCardPayAtDelivery => 'Pay at delivery';
+  String get orderCardPayAtDelivery => 'Pay after delivery';
 
   @override
   String get orderTimelineProgressComplete => 'Order progress, complete';
@@ -4250,4 +4250,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String bookingStepOf(int step, int total) {
     return 'Step $step of $total';
   }
+
+  @override
+  String duesBannerOne(String amount, String orderNumber) {
+    return '$amount is due for order $orderNumber';
+  }
+
+  @override
+  String duesBannerMany(String amount, int count) {
+    return '$amount is due across $count orders';
+  }
+
+  @override
+  String get duesBannerBody => 'Please pay before booking a new pickup.';
+
+  @override
+  String get duesBannerPayNow => 'Pay now';
+
+  @override
+  String get duesBlockTitle => 'Payment due';
+
+  @override
+  String duesBlockBody(String amount, String orderNumber) {
+    return 'Please pay $amount for order $orderNumber before booking a new pickup';
+  }
+
+  @override
+  String get paymentReceiptScreenUpi => 'UPI';
+
+  @override
+  String get orderTextPaidByUpi => 'Paid by UPI';
 }

@@ -21,6 +21,7 @@ import 'package:irondost_customer/features/catalogue/catalogue.dart';
 import 'package:irondost_customer/features/offers/promotions.dart';
 import 'package:irondost_customer/features/home/banners.dart';
 import 'package:irondost_customer/features/notifications/notifications.dart';
+import 'package:irondost_customer/features/orders/dues.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
@@ -581,6 +582,7 @@ OrderDto testOrder({
   bool isExpress = false,
   int expressFeePaise = 0,
   String? deliveryCode,
+  DueState dueState = DueState.none,
 }) =>
     OrderDto(
       id: id,
@@ -642,6 +644,7 @@ OrderDto testOrder({
       intake: intake,
       delivery: delivery,
       deliveryCode: deliveryCode,
+      dueState: dueState,
       events: events,
       createdAt: DateTime.utc(2026, 10, 3, 12),
       updatedAt: DateTime.utc(2026, 10, 3, 12),
@@ -960,3 +963,24 @@ class SchedulePage extends StatelessWidget {
         body: ListView(padding: const EdgeInsets.all(20), children: const [ScheduleSection()]),
       );
 }
+
+// ── Dues (pay after delivery) ──────────────────────────────────────────────
+
+/// A [DuesRepository] with the dues the test sets. [failure] makes the call fail (the server is down).
+class FakeDuesRepository implements DuesRepository {
+  FakeDuesRepository([List<CustomerDueDto> items = const []]) : items = [...items];
+
+  List<CustomerDueDto> items;
+  ApiFailure? failure;
+  int calls = 0;
+
+  @override
+  Future<CustomerDuesDto> mine() async {
+    calls++;
+    if (failure != null) throw failure!;
+    return CustomerDuesDto(items: [...items], totalDuePaise: items.fold<num>(0, (a, d) => a + d.duePaise));
+  }
+}
+
+CustomerDueDto testDue({String orderId = 'o-1', String number = 'ID001046', int duePaise = 24800}) =>
+    CustomerDueDto(orderId: orderId, orderNumber: number, duePaise: duePaise, deliveredAt: DateTime.utc(2026, 10, 2, 12), waived: false);

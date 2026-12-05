@@ -18,6 +18,7 @@ import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/review_row.dart';
 import '../../l10n/l10n.dart';
+import '../orders/dues.dart';
 import '../schedule/schedule_screen.dart';
 import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
@@ -138,6 +139,12 @@ class CheckoutScreen extends ConsumerWidget {
           primaryLabel: context.l10n.commonOk,
           tone: StateTone.danger,
         );
+      case CheckoutProblem.duesOutstanding:
+        final block = ref.read(serverDuesBlockProvider);
+        if (block != null) {
+          await showDuesBlockedDialog(context, block);
+          // Paid in the meantime: the customer taps Place order again.
+        }
       case CheckoutProblem.phoneRequired:
         // The app thought a number was on file but the server has none: ask for it, then the customer taps Place order again.
         await context.push<bool>(Routes.addPhone);

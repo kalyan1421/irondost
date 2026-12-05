@@ -38,6 +38,9 @@ String paidHow(OrderDto o) {
   final payments = o.payments ?? const <OrderPaymentDto>[];
   final cash = payments.any((p) => p.provider == PaymentProvider.cash);
   final online = payments.any((p) => p.provider == PaymentProvider.razorpay);
+  final upi = payments.any((p) => p.provider == PaymentProvider.upiShop);
+  if (upi && !cash && !online) return appStrings.orderTextPaidByUpi;
+  if (upi) return appStrings.orderTextPaymentReceived;
   if (cash && online) return appStrings.orderTextPaidOnlineAndCash;
   if (cash) return appStrings.orderTextPaidInCash;
   if (online) return appStrings.orderTextPaidOnline;

@@ -12,6 +12,7 @@ import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import 'dues.dart';
 import 'order_detail_screen.dart' show bookAgain;
 import 'orders_list.dart';
 import 'pay_due.dart';
@@ -75,6 +76,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               ),
             ),
           ),
+          // Large text must never push the list off the screen: the banner scrolls inside a share of it.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
+            child: const SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: IdSpace.s5),
+              child: DuesBanner(bottomGap: IdSpace.s3),
+            ),
+          ),
           Expanded(
             child: _Orders(key: ValueKey(_scope), scope: _scope),
           ),
@@ -120,6 +129,7 @@ class _OrdersState extends ConsumerState<_Orders> {
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(ordersListProvider(scope));
+        ref.invalidate(duesProvider);
         await ref
             .read(ordersListProvider(scope).future)
             .then((_) {}, onError: (_) {});
