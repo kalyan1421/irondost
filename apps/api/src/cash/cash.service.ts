@@ -7,10 +7,10 @@ import { pageArgs } from '../common/pagination.js';
 import { fromDbDate, isIsoDate, istDate, toDbDate } from '../common/time.js';
 import { Events, type CashHandoverDecidedEvent } from '../events.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
-import { CashHandoverStatus, PaymentProvider, PaymentRecordStatus } from '../generated/prisma/enums.js';
+import { CashHandoverMethod, CashHandoverStatus, PaymentProvider, PaymentRecordStatus } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { handoverOutcome, sumPaise } from './cash-rules.js';
+import { handoverOutcome, overCap, sumPaise } from './cash-rules.js';
 import {
   type CashHandoverDto,
   type CashHandoverPageDto,
@@ -83,8 +83,12 @@ export class CashService {
         orderBy: { receivedAt: 'desc' },
       }),
     ]);
+    const cashWithYouPaise = sumPaise(collections);
+    const { cashSoftCapPaise } = await this.settings.get();
     return {
-      cashWithYouPaise: sumPaise(collections),
+      cashWithYouPaise,
+      softCapPaise: cashSoftCapPaise,
+      overCap: overCap(cashWithYouPaise, cashSoftCapPaise),
       collections: collections.map(toCollectionDto),
       pending: pending.map((h) => toHandoverDto(h, 'DRIVER')),
       lastDecided: lastDecided ? toHandoverDto(lastDecided, 'DRIVER') : null,
@@ -95,7 +99,7 @@ export class CashService {
    * Hands over all the cash the partner holds as one PENDING handover. `expectedPaise` is the amount they confirmed: if
    * more cash was recorded (or another handover took it) since they looked, nothing is saved (409 CASH_CHANGED).
    */
-  async handOver(driver: User, expectedPaise: number): Promise<CashHandoverDto> {
+  async handOver(driver: User, expectedPaise: number, method: CashHandoverMethod = CashHandoverMethod.CASH): Promise<CashHandoverDto> {
     const where = await this.notHandedOver(driver.id);
     const businessDate = toDbDate(istDate(this.clock.now()));
     const handover = await this.prisma.$transaction(async (tx) => {
@@ -107,7 +111,7 @@ export class CashService {
           cashWithYouPaise: amountPaise,
         });
       }
-      const created = await tx.cashHandover.create({ data: { driverId: driver.id, businessDate, amountPaise } });
+      const created = await tx.cashHandover.create({ data: { driverId: driver.id, businessDate, amountPaise, method } });
       // Only payments still free: a handover made a moment earlier (another phone) takes them first, and this one stops.
       const linked = await tx.payment.updateMany({
         where: { id: { in: payments.map((p) => p.id) }, cashHandoverId: null },
@@ -120,6 +124,7 @@ export class CashService {
     });
     this.audit.log(driver.id, 'cash_handover.created', 'cash_handover', handover.id, {
       amountPaise: handover.amountPaise,
+      method: handover.method,
       payments: handover.payments.length,
     });
     return toHandoverDto(handover, 'DRIVER');
@@ -178,6 +183,7 @@ export class CashService {
     this.audit.log(actor.id, status === CashHandoverStatus.RECEIVED ? 'cash_handover.received' : 'cash_handover.disputed', 'cash_handover', id, {
       driverId: handover.driverId,
       amountPaise: handover.amountPaise,
+      method: handover.method,
       receivedAmountPaise,
       note: handover.note,
     });

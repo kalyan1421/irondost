@@ -5,6 +5,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
+import '../models/customer_dues_dto.dart';
 import '../models/me_dto.dart';
 import '../models/my_referral_dto.dart';
 import '../models/notification_page_dto.dart';
@@ -51,6 +52,10 @@ abstract class MeClient {
   Future<void> usersControllerRemoveDevice({
     @Body() required RemoveDeviceDto body,
   });
+
+  /// Delivered orders the customer still owes money for, oldest first. While there is one, booking a new order is refused (409 DUES_OUTSTANDING).
+  @GET('/v1/me/dues')
+  Future<CustomerDuesDto> customerDuesControllerMine();
 
   /// The customer's invite code (created on first call), share link and text, and the reward codes earned so far.
   @GET('/v1/me/referral')

@@ -24,7 +24,7 @@ part 'orders_client.g.dart';
 abstract class OrdersClient {
   factory OrdersClient(Dio dio, {String? baseUrl}) = _OrdersClient;
 
-  /// Server-side price for a basket, including promo validation. Call before placing.
+  /// Server-side price for a basket, including promo validation. Call before placing. 409 DUES_OUTSTANDING while a delivered order is unpaid.
   @POST('/v1/orders/quote')
   Future<QuoteDto> ordersControllerQuote({
     @Body() required QuoteRequestDto body,

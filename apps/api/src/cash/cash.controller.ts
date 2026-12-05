@@ -28,12 +28,12 @@ export class DriverCashController {
 
   /**
    * Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409
-   * NOTHING_TO_HAND_OVER when there is none, 409 CASH_CHANGED when amountPaise is no longer the cash with you.
+   * NOTHING_TO_HAND_OVER when there is none, `method` says whether it was given as CASH (default) or sent by UPI, 409 CASH_CHANGED when amountPaise is no longer the cash with you.
    */
   @Post('handovers')
   @HttpCode(201)
   handOver(@CurrentUser() user: User, @Body() dto: CreateCashHandoverDto): Promise<CashHandoverDto> {
-    return this.cash.handOver(user, dto.amountPaise);
+    return this.cash.handOver(user, dto.amountPaise, dto.method);
   }
 }
 

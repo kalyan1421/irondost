@@ -21,6 +21,7 @@ export const Events = {
   IntakeRecorded: 'order.intake_recorded',
   ReferralRewarded: 'referral.rewarded',
   CashHandoverDecided: 'cash.handover_decided',
+  DuesReminder: 'dues.reminder',
 } as const;
 
 export interface OrderRef {
@@ -106,7 +107,15 @@ export interface DispatchFailedEvent {
 
 export interface PaymentCapturedEvent extends OrderRef {
   amountPaise: number;
-  provider: 'RAZORPAY' | 'CASH';
+  provider: 'RAZORPAY' | 'CASH' | 'UPI_SHOP';
+  /** The Payment row, so the emailed receipt is sent once per payment. Absent only in old tests. */
+  paymentId?: string;
+}
+
+/** A delivered order is still unpaid 24 h or 72 h after delivery. */
+export interface DuesReminderEvent extends OrderRef {
+  amountPaise: number;
+  stage: 24 | 72;
 }
 
 interface RefundEventBase extends OrderRef {

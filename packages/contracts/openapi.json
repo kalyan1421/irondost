@@ -1741,6 +1741,184 @@
         ]
       }
     },
+    "/v1/me/dues": {
+      "get": {
+        "operationId": "CustomerDuesController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDuesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delivered orders the customer still owes money for, oldest first. While there is one, booking a new order is refused (409 DUES_OUTSTANDING).",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/admin/dues": {
+      "get": {
+        "operationId": "AdminDuesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "minDaysOverdue",
+            "required": false,
+            "in": "query",
+            "description": "Only orders delivered at least this many days ago.",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "customer",
+            "required": false,
+            "in": "query",
+            "description": "Customer name or phone (part of it).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeWaived",
+            "required": false,
+            "in": "query",
+            "description": "Also list orders whose dues were waived (flagged waived: true, not counted in totalDuePaise).",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDuesPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delivered orders still unpaid, oldest first. Filter by days since delivery and customer name or phone.",
+        "tags": [
+          "admin · dues"
+        ]
+      }
+    },
+    "/v1/admin/dues/summary": {
+      "get": {
+        "operationId": "AdminDuesController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuesSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · dues"
+        ]
+      }
+    },
+    "/v1/admin/payments/mix": {
+      "get": {
+        "operationId": "AdminDuesController_mix",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First day (IST, YYYY-MM-DD). Default: 30 days before `to`.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last day (IST, YYYY-MM-DD, inclusive). Default: today.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMixDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Money in by how it arrived (online before the partner came, UPI at the door, UPI to the shop, cash, waived) over IST days.",
+        "tags": [
+          "admin · dues"
+        ]
+      }
+    },
     "/v1/orders/quote": {
       "post": {
         "operationId": "OrdersController_quote",
@@ -1772,7 +1950,7 @@
             "bearer": []
           }
         ],
-        "summary": "Server-side price for a basket, including promo validation. Call before placing.",
+        "summary": "Server-side price for a basket, including promo validation. Call before placing. 409 DUES_OUTSTANDING while a delivered order is unpaid.",
         "tags": [
           "orders"
         ]
@@ -2579,6 +2757,98 @@
         ]
       }
     },
+    "/v1/admin/orders/{id}/dues/waive": {
+      "post": {
+        "operationId": "AdminOrdersController_waiveDues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaiveDuesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Let go of the money still due on a delivered order (a reason is required). It is no longer in dues and stops blocking the\ncustomer. 409 NOT_IN_DUES when the order is not delivered, owes nothing, or is already waived.",
+        "tags": [
+          "admin · orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/deliver-with-dues": {
+      "post": {
+        "operationId": "AdminOrdersController_deliverWithDues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliverWithDuesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are\nthose of any delivery by staff (the code, or `withoutCodeReason`). 409 NOTHING_DUE when nothing is due.",
+        "tags": [
+          "admin · orders"
+        ]
+      }
+    },
     "/v1/admin/orders/{id}/items": {
       "put": {
         "operationId": "AdminOrdersController_updateItems",
@@ -2863,6 +3133,134 @@
         ]
       }
     },
+    "/v1/admin/payments/{id}/confirm-upi": {
+      "post": {
+        "operationId": "AdminUpiPaymentsController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The money arrived in the shop's UPI: captures the payment, updates what the order has paid and sends the receipt. 409 ALREADY_DECIDED when done before.",
+        "tags": [
+          "admin · payments"
+        ]
+      }
+    },
+    "/v1/admin/payments/{id}/reject-upi": {
+      "post": {
+        "operationId": "AdminUpiPaymentsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectUpiDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The money did not arrive: the pending payment is marked failed with the reason and the order stays in dues. 409 ALREADY_DECIDED when done before.",
+        "tags": [
+          "admin · payments"
+        ]
+      }
+    },
+    "/v1/driver/orders/{id}/payments/upi-shop": {
+      "post": {
+        "operationId": "DriverPaymentsController_recordUpiShop",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordUpiShopDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The customer paid by UPI to the shop's QR. Records a pending UPI_SHOP payment (the order's paid amount does not change\nuntil staff confirm it). One that covers everything due lets the delivery be finished without cash. Only the order's\ndelivery partner, while it is out for delivery or delivered (409 UPI_NOT_ALLOWED); 400 OVERPAYMENT over the amount\ndue; 409 UPI_ALREADY_PENDING when earlier pending payments plus this one pass what is due.",
+        "tags": [
+          "driver"
+        ]
+      }
+    },
     "/v1/admin/orders/{id}/refunds": {
       "post": {
         "description": "Errors: NOTHING_TO_REFUND, REFUND_EXCEEDS_PAID and REFUND_EXCEEDS_ONLINE_PAID (409, details.refundablePaise), NO_ONLINE_PAYMENT (409), REFUND_GATEWAY_ERROR (502, with Razorpay's message; nothing is saved).",
@@ -3088,7 +3486,7 @@
             "bearer": []
           }
         ],
-        "summary": "Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409\nNOTHING_TO_HAND_OVER when there is none, 409 CASH_CHANGED when amountPaise is no longer the cash with you.",
+        "summary": "Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409\nNOTHING_TO_HAND_OVER when there is none, `method` says whether it was given as CASH (default) or sent by UPI, 409 CASH_CHANGED when amountPaise is no longer the cash with you.",
         "tags": [
           "driver"
         ]
@@ -7833,6 +8231,262 @@
           "message"
         ]
       },
+      "CustomerDueDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ID000123"
+          },
+          "duePaise": {
+            "type": "number",
+            "description": "Money still due, in paise."
+          },
+          "deliveredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "waived": {
+            "type": "boolean",
+            "description": "Always false here: waived orders are left out of the customer's list."
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "duePaise",
+          "deliveredAt",
+          "waived"
+        ]
+      },
+      "CustomerDuesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Oldest first. Waived orders are not listed.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerDueDto"
+            }
+          },
+          "totalDuePaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "totalDuePaise"
+        ]
+      },
+      "DuesCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone"
+        ]
+      },
+      "AdminDueDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ID000123"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/DuesCustomerDto"
+          },
+          "duePaise": {
+            "type": "number",
+            "description": "Money still due, in paise."
+          },
+          "deliveredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "daysOverdue": {
+            "type": "number",
+            "description": "Whole days since delivery (0 on the day)."
+          },
+          "remindedAt24": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the 24 h reminder went out."
+          },
+          "remindedAt72": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the 72 h reminder went out."
+          },
+          "waived": {
+            "type": "boolean",
+            "description": "Staff waived it. Only listed with includeWaived=true, and never counted in totalDuePaise."
+          },
+          "pendingUpi": {
+            "type": "boolean",
+            "description": "A partner recorded a UPI payment to the shop QR that staff have not confirmed yet."
+          },
+          "pendingUpiPaymentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The pending UPI payment to confirm or reject (POST /v1/admin/payments/:id/confirm-upi)."
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "customer",
+          "duePaise",
+          "deliveredAt",
+          "daysOverdue",
+          "remindedAt24",
+          "remindedAt72",
+          "waived",
+          "pendingUpi",
+          "pendingUpiPaymentId"
+        ]
+      },
+      "AdminDuesPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Oldest delivery first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDueDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "description": "Orders matching the filters."
+          },
+          "totalDuePaise": {
+            "type": "number",
+            "description": "Money due on the orders matching the filters (waived ones excluded), in paise."
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalDuePaise"
+        ]
+      },
+      "DuesSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalDuePaise": {
+            "type": "number",
+            "description": "All money due on delivered orders, waived ones excluded, in paise."
+          },
+          "count": {
+            "type": "number",
+            "description": "Orders in dues."
+          },
+          "oldestDays": {
+            "type": "number",
+            "description": "Whole days since the oldest one was delivered; 0 when there are none."
+          }
+        },
+        "required": [
+          "totalDuePaise",
+          "count",
+          "oldestDays"
+        ]
+      },
+      "PaymentMixBucket": {
+        "type": "string",
+        "enum": [
+          "ONLINE_BEFORE_ARRIVAL",
+          "UPI_AT_DOOR",
+          "UPI_SHOP",
+          "CASH",
+          "WAIVED"
+        ]
+      },
+      "PaymentMixRowDto": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMixBucket"
+              }
+            ]
+          },
+          "count": {
+            "type": "number"
+          },
+          "amountPaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "bucket",
+          "count",
+          "amountPaise"
+        ]
+      },
+      "PaymentMixDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "buckets": {
+            "description": "Always all five buckets, in a fixed order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentMixRowDto"
+            }
+          },
+          "avgDaysToCollect": {
+            "type": "number",
+            "nullable": true,
+            "description": "Average days from delivery to the money arriving, for orders paid after delivery in the period. Null when there are none."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "buckets",
+          "avgDaysToCollect"
+        ]
+      },
       "OrderLineInput": {
         "type": "object",
         "properties": {
@@ -8359,6 +9013,15 @@
           "lineTotalPaise"
         ]
       },
+      "DueState": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PAY_AT_DELIVERY",
+          "DUE_AFTER_DELIVERY"
+        ],
+        "description": "NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid."
+      },
       "PaymentStatus": {
         "type": "string",
         "enum": [
@@ -8532,7 +9195,8 @@
         "type": "string",
         "enum": [
           "RAZORPAY",
-          "CASH"
+          "CASH",
+          "UPI_SHOP"
         ]
       },
       "OrderPaymentDto": {
@@ -8810,6 +9474,25 @@
           "amountDuePaise": {
             "type": "number"
           },
+          "dueState": {
+            "description": "NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DueState"
+              }
+            ]
+          },
+          "duesWaivedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When staff waived the money still due on this delivered order. Admin view only."
+          },
+          "duesWaivedReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why staff waived it. Admin view only."
+          },
           "promoCode": {
             "type": "string",
             "nullable": true
@@ -9027,6 +9710,7 @@
           "refundedPaise",
           "travelChargeKept",
           "amountDuePaise",
+          "dueState",
           "promoCode",
           "paymentMethod",
           "paymentStatus",
@@ -9196,6 +9880,10 @@
           "customerId": {
             "type": "string"
           },
+          "ignoreDues": {
+            "type": "boolean",
+            "description": "The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book anyway; it is written to the audit log."
+          },
           "outsideAreaReason": {
             "type": "string",
             "example": "Regular customer, our partner passes that way daily",
@@ -9254,6 +9942,47 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "WaiveDuesDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "example": "Regular customer, shop paid by phone call",
+            "description": "Why the money still due is let go. Kept on the order, its history and the audit log."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "DeliverWithDuesDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "example": "Customer will pay at the shop on Friday",
+            "description": "Why it is delivered with money still due. Kept on the order, its history and the audit log."
+          },
+          "code": {
+            "type": "string",
+            "example": "4821",
+            "description": "The customer's 4-digit delivery code. Without it, `withoutCodeReason` is required (as for any delivery by staff)."
+          },
+          "withoutCodeReason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "With no code: why it is delivered without it (kept on the order and in the audit log)."
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "UpdateItemsDto": {
@@ -9486,6 +10215,14 @@
             "type": "string",
             "nullable": true
           },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectedReason": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -9505,6 +10242,38 @@
           "amountPaise": {
             "type": "number",
             "description": "Amount received, in paise"
+          }
+        },
+        "required": [
+          "amountPaise"
+        ]
+      },
+      "RejectUpiDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "example": "Nothing arrived in the shop account"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RecordUpiShopDto": {
+        "type": "object",
+        "properties": {
+          "amountPaise": {
+            "type": "number",
+            "description": "What the customer paid to the shop QR, in paise. At most what is still due.",
+            "example": 24800
+          },
+          "reference": {
+            "type": "string",
+            "description": "The UPI transaction reference the customer shows (4 to 40 letters, digits, - or _).",
+            "example": "432198765012"
           }
         },
         "required": [
@@ -9805,6 +10574,14 @@
           "DISPUTED"
         ]
       },
+      "CashHandoverMethod": {
+        "type": "string",
+        "enum": [
+          "CASH",
+          "UPI"
+        ],
+        "description": "How the partner gave the money to the shop: the cash itself, or a UPI transfer of the same amount."
+      },
       "CashHandoverDto": {
         "type": "object",
         "properties": {
@@ -9832,6 +10609,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/CashHandoverStatus"
+              }
+            ]
+          },
+          "method": {
+            "description": "How the partner gave the money to the shop: the cash itself, or a UPI transfer of the same amount.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashHandoverMethod"
               }
             ]
           },
@@ -9878,6 +10663,7 @@
           "businessDate",
           "amountPaise",
           "status",
+          "method",
           "receivedAmountPaise",
           "receivedAt",
           "note",
@@ -9891,6 +10677,14 @@
           "cashWithYouPaise": {
             "type": "number",
             "description": "Cash collected and not yet handed over (since handovers started)."
+          },
+          "softCapPaise": {
+            "type": "number",
+            "description": "The cash soft cap from Settings, in paise. 0 = no cap."
+          },
+          "overCap": {
+            "type": "boolean",
+            "description": "cashWithYouPaise is above the soft cap: hand it over at the shop. A warning only; nothing is blocked."
           },
           "collections": {
             "description": "The payments that make it up, oldest first.",
@@ -9919,6 +10713,8 @@
         },
         "required": [
           "cashWithYouPaise",
+          "softCapPaise",
+          "overCap",
           "collections",
           "pending",
           "lastDecided"
@@ -9931,6 +10727,15 @@
             "type": "number",
             "description": "The amount the partner saw and confirmed. If it no longer matches the cash with them: 409 CASH_CHANGED.",
             "example": 16350
+          },
+          "method": {
+            "default": "CASH",
+            "description": "CASH: the notes and coins were handed to the shop. UPI: the same amount was sent to the shop by UPI.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashHandoverMethod"
+              }
+            ]
           }
         },
         "required": [
@@ -10248,6 +11053,7 @@
         "enum": [
           "RAZORPAY",
           "CASH",
+          "UPI_SHOP",
           "BANK_TRANSFER"
         ]
       },
@@ -10824,6 +11630,14 @@
           },
           "activeLegs": {
             "type": "number"
+          },
+          "cashHeldPaise": {
+            "type": "number",
+            "description": "Cash the partner collected and has not handed over yet, in paise."
+          },
+          "overCap": {
+            "type": "boolean",
+            "description": "cashHeldPaise is above the soft cap (Settings). Always false when the cap is 0 (off)."
           }
         },
         "required": [
@@ -10838,7 +11652,9 @@
           "longitude",
           "locationUpdatedAt",
           "lastLoginAt",
-          "activeLegs"
+          "activeLegs",
+          "cashHeldPaise",
+          "overCap"
         ]
       },
       "CreateDriverDto": {
@@ -12512,6 +13328,10 @@
             "type": "number",
             "description": "The smallest Express charge, in paise."
           },
+          "cashSoftCapPaise": {
+            "type": "number",
+            "description": "Cash a partner may hold before being asked to hand it over, in paise. 0 = off."
+          },
           "dispatchMode": {
             "allOf": [
               {
@@ -12571,6 +13391,7 @@
           "expressTurnaroundHours",
           "expressSurchargePercent",
           "expressMinFeePaise",
+          "cashSoftCapPaise",
           "dispatchMode",
           "singlePartnerId",
           "orderEmailEnabled",
@@ -12692,6 +13513,12 @@
             "type": "number",
             "minimum": 0,
             "description": "The smallest Express charge, in paise."
+          },
+          "cashSoftCapPaise": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "A partner holding more cash than this (in paise) is asked to hand it over at the shop. 0 turns it off. Default 500000 (₹5,000)."
           },
           "dispatchMode": {
             "description": "OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode.",
