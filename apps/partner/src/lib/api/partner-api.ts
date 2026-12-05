@@ -2,6 +2,7 @@ import { request } from "./client";
 import type {
   CatalogCategory,
   CashHandover,
+  CashHandoverMethod,
   DeliverRequest,
   DriverCash,
   DriverOrder,
@@ -11,6 +12,8 @@ import type {
   ItemsRequest,
   Me,
   Offer,
+  ShopUpiPayment,
+  ShopUpiRequest,
   PhotoUpload,
   PickupPhotosRequest,
   PublicConfig,
@@ -58,10 +61,15 @@ export const partnerApi = {
   delivered: (id: string, body: DeliverRequest) =>
     request<DriverOrder>("POST", `/driver/orders/${id}/delivered`, { body }),
 
+  /** The customer paid the shop's UPI QR at the door; the shop confirms it in admin. Nothing is paid until then. */
+  recordShopUpi: (id: string, body: ShopUpiRequest) =>
+    request<ShopUpiPayment>("POST", `/driver/orders/${id}/payments/upi-shop`, { body }),
+
   summary: (date: string) => request<DriverSummary>("GET", "/driver/summary", { query: { date } }),
 
   cash: () => request<DriverCash>("GET", "/driver/cash"),
-  handOverCash: (amountPaise: number) => request<CashHandover>("POST", "/driver/cash/handovers", { body: { amountPaise } }),
+  handOverCash: (amountPaise: number, method: CashHandoverMethod = "CASH") =>
+    request<CashHandover>("POST", "/driver/cash/handovers", { body: { amountPaise, method } }),
   route: (date: string) => request<DriverRoute>("GET", "/driver/route", { query: { date } }),
 };
 

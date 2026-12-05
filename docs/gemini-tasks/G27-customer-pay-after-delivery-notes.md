@@ -1,0 +1,17 @@
+# G27 notes: customer app, pay after delivery
+
+Branch `feat/pad-g27` (worktree `irondost-g27`, based on `feat/pad-api-g28`). Written by Claude (Gemini's quota was out). Dart only: no new packages, no native change, so it ships as a Shorebird patch.
+
+## What changed
+- **Wording.** The cash choice is "Pay after delivery (cash or UPI)" on checkout (choice and note), the order-confirmed chip, the pay-due sheet, the pay screen's fallback button and messages, the order detail captions, the order card chip and the welcome line. English and Telugu (`app_en.arb`, `app_te.arb`); every changed or new Telugu string carries `"description": "TODO te review"`. The Razorpay path is untouched.
+- **Dues** (`lib/features/orders/dues.dart`). `DuesRepository` (`GET /v1/me/dues`), `duesProvider` (null when unknown: signed out or the call failed), refreshed on app resume (`duesRefreshProvider`, watched by the shell), after an online payment, on `order.updated` over the socket, on `dues_reminder` / `payment_received` pushes, on pull-to-refresh, and by `refreshOrders` / `refreshOrdersIn`. `DuesBanner` ("₹X is due for order ID… / Pay now") is at the top of Home and of the Orders tab; `DuesNotice` is the same card on the order detail (when `dueState == DUE_AFTER_DELIVERY`), which also gets a "Pay ₹X" footer button. Pay now opens the existing pay-due route (`/order/:id/pay?due=1`, Razorpay).
+- **Block.** 409 `DUES_OUTSTANDING` from quote or place is read into a `DuesBlock` (`orderId`, `orderNumber`, `duePaise`). Place: a dialog "Please pay ₹X for order N before booking a new pickup" with Pay now and Cancel (`CheckoutProblem.duesOutstanding`). Quote: the same dialog once, on the basket. The basket also disables "Continue to checkout" and shows the message with a Pay now button whenever the dues call has said so, or the server refused. A failing dues call returns null and blocks nothing; the server stays the source of truth. When the dues clear, the quote is asked again.
+- **Receipt.** The existing receipt screen already showed any fully paid order. A delivered, paid order now has a "Payment receipt" row on its detail. Payments by `UPI_SHOP` show as "UPI" and "Paid by UPI". `dues_reminder` has an inbox icon; both new types open the order (they carry `orderId`).
+- **Tests.** Fixtures fixed (`testOrder(dueState:)`, `withCancelReason`). New `test/features/dues_test.dart`, plus cases in `basket_screen_test.dart` and `checkout_screen_test.dart`: banner shows/hides/refreshes, failing call hides it, Pay now opens pay-due, DUES_OUTSTANDING dialog (checkout and basket), Continue disabled, wording, Telugu at 200% text without overflow. Old wording in existing tests updated. Goldens regenerated: `checkout.png`, `order_detail_in_progress.png` (wording only).
+
+## Deviations and things to check
+1. **Branch name.** The worktree branch is `feat/pad-g27`, not `feat/pad-customer`.
+2. **Pay-due sheet for delivered orders.** An order with `dueState == DUE_AFTER_DELIVERY` skips the cash/online sheet (nothing left to switch to) and goes straight to Razorpay; the pay screen also hides "Pay after delivery instead" on a delivered order. The generic "unavailable" and "other" failure bodies still mention paying after delivery; they were not split for delivered orders.
+3. **Banner on Orders** scrolls inside at most 40% of the screen height so large text can never push the list off.
+4. **Dues are not blocked at the checkout screen itself**, only at the basket and by the server's 409 there.
+5. The Telugu strings are my own and need a native-speaker review.

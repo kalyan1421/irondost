@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../core/quantities.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +23,7 @@ import '../addresses/addresses_controller.dart';
 import '../addresses/addresses_screen.dart';
 import '../catalogue/catalogue.dart';
 import '../checkout/not_served.dart';
+import '../orders/dues.dart';
 import '../schedule/schedule.dart';
 import '../schedule/schedule_screen.dart';
 import '../catalogue/item_row.dart';
@@ -77,6 +80,14 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
     final loading = quote.isLoading;
     final failed = quote.hasError && !loading;
     final address = ref.watch(selectedAddressProvider);
+    // A booking the server refused for unpaid dues explains itself once; when they are paid the quote is asked again.
+    ref
+      ..listen(serverDuesBlockProvider, (prev, next) {
+        if (prev == null && next != null && (ModalRoute.of(context)?.isCurrent ?? false)) unawaited(showDuesBlockedDialog(context, next));
+      })
+      ..listen(bookingBlockProvider, (prev, next) {
+        if (prev != null && next == null) ref.invalidate(quoteProvider);
+      });
 
     return ScreenBackdrop(
       child: Scaffold(
@@ -719,6 +730,7 @@ class _Footer extends ConsumerWidget {
     // With large text the total and the button no longer fit side by side: the button goes below,
     // full width (the same rule as the catalogue's cart bar).
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final block = ref.watch(bookingBlockProvider);
     final IdButton button;
     var waitingForTime = false;
     if (short != null && !loading) {
@@ -729,7 +741,7 @@ class _Footer extends ConsumerWidget {
             context.canPop() ? context.pop() : context.push(Routes.book),
       );
     } else {
-      final ready = q != null && q.canPlaceOrder && !loading && address != null && address!.serviceable;
+      final ready = block == null && q != null && q.canPlaceOrder && !loading && address != null && address!.serviceable;
       waitingForTime = ready && !timeChosen;
       button = IdButton(
         label: context.l10n.basketScreenContinueCheckout,
@@ -780,6 +792,18 @@ class _Footer extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (block != null) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    context.l10n.duesBlockBody(rupees(block.duePaise), block.orderNumber),
+                    key: const Key('basket-dues-block'),
+                    style: t.caption.copyWith(color: c.warning),
+                  ),
+                ),
+                IdButton.text(label: context.l10n.duesBannerPayNow, onPressed: () => payDueOrder(context, block.orderId)),
+                const SizedBox(height: IdSpace.s2),
+              ],
               if (waitingForTime) ...[
                 Text(
                   context.l10n.basketScreenPickTimeHint,

@@ -192,6 +192,8 @@ export class DriverListItemDto {
   @ApiProperty({ nullable: true, type: Date }) locationUpdatedAt!: Date | null;
   @ApiProperty({ nullable: true, type: Date }) lastLoginAt!: Date | null;
   @ApiProperty() activeLegs!: number;
+  @ApiProperty({ description: 'Cash the partner collected and has not handed over yet, in paise.' }) cashHeldPaise!: number;
+  @ApiProperty({ description: 'cashHeldPaise is above the soft cap (Settings). Always false when the cap is 0 (off).' }) overCap!: boolean;
 }
 
 export class SummaryQuery {

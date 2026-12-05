@@ -9,6 +9,7 @@ import '../../data/api_client.dart';
 import '../auth/auth_repository.dart';
 import '../auth/session.dart';
 import '../notifications/notifications.dart';
+import '../orders/dues.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
 
@@ -107,6 +108,7 @@ final realtimeSyncProvider = Provider<void>((ref) {
     (u) {
       ref.invalidate(orderProvider(u.orderId));
       ref.invalidate(ordersListProvider(Scope.active));
+      ref.invalidate(duesProvider);
       if (u.finishes) ref.invalidate(ordersListProvider(Scope.past));
       // The inbox entry is written just after the update goes out: look again a moment later.
       inboxTimer?.cancel();
@@ -117,5 +119,13 @@ final realtimeSyncProvider = Provider<void>((ref) {
   ref.onDispose(() {
     inboxTimer?.cancel();
     sub.cancel();
+  });
+});
+
+/// Looks at what is owed again whenever the app comes back to the front (a payment may have been taken at the door).
+/// Watch it from the signed-in shell.
+final duesRefreshProvider = Provider<void>((ref) {
+  ref.listen(appForegroundProvider, (prev, next) {
+    if (next && prev == false) ref.invalidate(duesProvider);
   });
 });

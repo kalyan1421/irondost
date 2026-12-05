@@ -301,7 +301,7 @@
   "welcomeHeadline": "Dry cleaning and Wash & Fold, at your door.",
   "welcomeBody": "Sarees, suits and blankets dry cleaned. Everyday clothes washed and folded. Ironing too. Picked up and delivered.",
   "welcomeCareTitle": "Choose your pickup and delivery times.",
-  "welcomeCareBody": "Pay online or in cash at delivery.",
+  "welcomeCareBody": "Pay online, or after delivery in cash or UPI.",
   "welcomeGetStarted": "Get started",
   "welcomeSeePrices": "See prices without signing in",
   "googleSignInUnavailable": "Google sign-in isn't available in this version yet. Use your mobile number instead.",
@@ -797,7 +797,7 @@
   "@checkoutScreenPayOnline": {
     "description": "Payment method card (half width)."
   },
-  "checkoutScreenCashOnDelivery": "Cash on delivery",
+  "checkoutScreenCashOnDelivery": "Pay after delivery (cash or UPI)",
   "@checkoutScreenCashOnDelivery": {
     "description": "Payment method card (half width)."
   },
@@ -823,7 +823,7 @@
   "checkoutScreenFailed": "Couldn't place your order. Nothing was charged. Please try again.",
   "checkoutScreenPayWith": "Pay with",
   "checkoutScreenSecureRazorpay": "Secure payment by Razorpay",
-  "checkoutScreenCashNote": "You pay in cash when your clothes are delivered",
+  "checkoutScreenCashNote": "You pay when your clothes are delivered, in cash or by UPI",
   "scheduleAboutHours": "{hours, plural, =1{about 1 hour} other{about {hours} hours}}",
   "@scheduleAboutHours": {
     "description": "How long a service takes.",
@@ -1027,8 +1027,8 @@
       }
     }
   },
-  "paymentScreenCashSnack": "OK. You'll pay in cash when your clothes are delivered.",
-  "paymentScreenCashFailed": "Couldn't switch to cash on delivery. Please try again.",
+  "paymentScreenCashSnack": "OK. You'll pay after delivery, in cash or by UPI.",
+  "paymentScreenCashFailed": "Couldn't switch to pay after delivery. Please try again.",
   "paymentScreenSecureRazorpay": "Secure payment by Razorpay",
   "paymentScreenOrder": "Order",
   "paymentScreenAmount": "Amount",
@@ -1045,11 +1045,11 @@
   "paymentScreenOfflineTitle": "No connection",
   "paymentScreenOfflineBody": "We couldn’t reach IronDost. Check your connection. If money was debited, contact support before trying again.",
   "paymentScreenUnavailableTitle": "Online payment isn't available",
-  "paymentScreenUnavailableBody": "You can pay cash at delivery instead, or try again a little later.",
+  "paymentScreenUnavailableBody": "You can pay after delivery (cash or UPI) instead, or try again a little later.",
   "paymentScreenOrderCancelledTitle": "This order was cancelled",
   "paymentScreenOrderCancelledBody": "There's nothing to pay.",
   "paymentScreenOtherTitle": "We couldn't confirm the payment",
-  "paymentScreenOtherBody": "If money was debited, contact support before trying again. You can try again or pay cash at delivery.",
+  "paymentScreenOtherBody": "If money was debited, contact support before trying again. You can try again or pay after delivery (cash or UPI).",
   "paymentScreenBackToOrder": "Back to order",
   "paymentScreenBackToHome": "Back to home",
   "paymentScreenTryAgainAmount": "Try again · {amount}",
@@ -1060,7 +1060,7 @@
       }
     }
   },
-  "paymentScreenPayCash": "Pay cash at delivery instead",
+  "paymentScreenPayCash": "Pay after delivery (cash or UPI) instead",
   "paymentScreenStillBookedToday": "Your pickup is still booked for today, {window}. Order {order}.",
   "@paymentScreenStillBookedToday": {
     "description": "window: \"4 – 8 PM\"; order: order number, shown in bold.",
@@ -2281,11 +2281,11 @@
   "@orderDetailPartnerPickedUp": {
     "description": "Under the partner's name."
   },
-  "orderDetailDueSwitchToCash": "Not paid yet. You can also switch to cash on delivery.",
+  "orderDetailDueSwitchToCash": "Not paid yet. You can also pay after delivery (cash or UPI).",
   "@orderDetailDueSwitchToCash": {
     "description": "Under the Pay button of an online order."
   },
-  "orderDetailDuePayDriver": "Or pay {name} in cash at the door.",
+  "orderDetailDuePayDriver": "Or pay {name} at the door, in cash or by UPI.",
   "@orderDetailDuePayDriver": {
     "description": "Under the Pay button. name: the delivery partner's first name.",
     "placeholders": {
@@ -2294,7 +2294,7 @@
       }
     }
   },
-  "orderDetailDuePayPartner": "Or pay the partner in cash when your clothes come back.",
+  "orderDetailDuePayPartner": "Or pay the partner when your clothes come back, in cash or by UPI.",
   "@orderDetailDuePayPartner": {
     "description": "Under the Pay button."
   },
@@ -2788,7 +2788,7 @@
       }
     }
   },
-  "orderConfirmedPayAtDelivery": "Pay {amount} at delivery",
+  "orderConfirmedPayAtDelivery": "Pay {amount} after delivery (cash or UPI)",
   "@orderConfirmedPayAtDelivery": {
     "placeholders": {
       "amount": {
@@ -2899,7 +2899,7 @@
   "@cancelOrderRescheduleInstead": {
     "description": "Cancel sheet: offered when the reason is not being home or the time not suiting; opens the change-time screen instead of cancelling."
   },
-  "payDueCashOk": "OK. Pay {amount} in cash when your clothes are delivered.",
+  "payDueCashOk": "OK. Pay {amount} after delivery, in cash or by UPI.",
   "@payDueCashOk": {
     "placeholders": {
       "amount": {
@@ -2909,7 +2909,7 @@
     }
   },
   "payDueErrorOffline": "You're offline. Please try again.",
-  "payDueErrorCash": "Couldn't switch to cash on delivery. Please try again.",
+  "payDueErrorCash": "Couldn't switch to pay after delivery. Please try again.",
   "payDueTitle": "Pay {amount} for {orderNumber}",
   "@payDueTitle": {
     "description": "Sheet title; the order number is shown in the order-ID style.",
@@ -2939,7 +2939,7 @@
   },
   "payDueOnlineTitle": "Pay online now",
   "payDueOnlineBody": "UPI, cards and netbanking",
-  "payDueCashTitle": "Cash at delivery",
+  "payDueCashTitle": "Pay after delivery (cash or UPI)",
   "payDueCashBody": "Pay your partner when the clothes come back",
   "payDuePayOnline": "Pay {amount}",
   "@payDuePayOnline": {
@@ -2950,7 +2950,7 @@
       }
     }
   },
-  "payDuePayCash": "Pay {amount} in cash at delivery",
+  "payDuePayCash": "Pay {amount} after delivery",
   "@payDuePayCash": {
     "placeholders": {
       "amount": {
@@ -2963,7 +2963,7 @@
   "@payDueSecure": {
     "description": "Razorpay is a brand name; keep it in English."
   },
-  "payDueCashNote": "You pay in cash when your clothes are delivered",
+  "payDueCashNote": "You pay when your clothes are delivered, in cash or by UPI",
   "quantitiesPerPiece": "per piece",
   "@quantitiesPerPiece": {
     "description": "Price unit after a rate: ₹15 per piece."
@@ -3477,7 +3477,7 @@
       }
     }
   },
-  "orderCardPayAtDelivery": "Pay at delivery",
+  "orderCardPayAtDelivery": "Pay after delivery",
   "@orderCardPayAtDelivery": {
     "description": "Payment chip on a cash order."
   },
@@ -4115,5 +4115,63 @@
         "type": "int"
       }
     }
+  },
+  "duesBannerOne": "{amount} is due for order {orderNumber}",
+  "@duesBannerOne": {
+    "description": "Banner on Home, Orders and the order: money still to pay after delivery.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      },
+      "orderNumber": {
+        "type": "String",
+        "example": "ID001042"
+      }
+    }
+  },
+  "duesBannerMany": "{amount} is due across {count} orders",
+  "@duesBannerMany": {
+    "description": "Banner when more than one delivered order is unpaid.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duesBannerBody": "Please pay before booking a new pickup.",
+  "duesBannerPayNow": "Pay now",
+  "@duesBannerPayNow": {
+    "description": "Button on the dues banner and the booking-blocked dialog."
+  },
+  "duesBlockTitle": "Payment due",
+  "@duesBlockTitle": {
+    "description": "Title of the dialog shown when a new pickup cannot be booked until dues are paid."
+  },
+  "duesBlockBody": "Please pay {amount} for order {orderNumber} before booking a new pickup",
+  "@duesBlockBody": {
+    "description": "Dialog and basket message when dues block booking.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₹248"
+      },
+      "orderNumber": {
+        "type": "String",
+        "example": "ID001042"
+      }
+    }
+  },
+  "paymentReceiptScreenUpi": "UPI",
+  "@paymentReceiptScreenUpi": {
+    "description": "Label of a payment made by UPI to the partner or shop."
+  },
+  "orderTextPaidByUpi": "Paid by UPI",
+  "@orderTextPaidByUpi": {
+    "description": "What happened to the money on an order paid by UPI."
   }
 }

@@ -301,6 +301,7 @@ class _Row extends StatelessWidget {
         c.success,
       );
     }
+    if (n.type == 'dues_reminder') return (LucideIcons.circleAlert, c.warning);
     if (n.type == 'refund_failed') {
       return (LucideIcons.circleAlert, c.warning);
     }

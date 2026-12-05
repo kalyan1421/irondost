@@ -11,6 +11,8 @@ import { attemptsLeft, deliveryCodeLocked } from '../orders/delivery-code.js';
 import { DELIVERY_PHOTO_MAX_AGE_MS, unusableDeliveryPhotos } from '../orders/delivery-photos.js';
 import type { OrderWithRelations } from '../orders/order.dto.js';
 import { actorFor, ORDER_INCLUDE, ORDER_LIST_INCLUDE, orderRef, OrdersService } from '../orders/orders.service.js';
+import { overCap } from '../cash/cash-rules.js';
+import { upiCoversDue } from '../dues/dues-rules.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { slotLabel } from '../scheduling/schedule-rules.js';
@@ -195,13 +197,25 @@ export class DriversService {
       await this.checkDeliveryCode(order, code);
     }
     const due = order.totalPaise - order.paidPaise;
-    if (due > 0 && !collectedCash) {
+    // A shop-QR UPI payment recorded for everything due (waiting for the shop to confirm) counts as collected.
+    const pendingUpi = due > 0
+      ? (await this.prisma.payment.aggregate({
+          where: { orderId, provider: PaymentProvider.UPI_SHOP, status: PaymentRecordStatus.CREATED },
+          _sum: { amountPaise: true },
+        }))._sum.amountPaise ?? 0
+      : 0;
+    const upiCollected = upiCoversDue(due, pendingUpi);
+    if (upiCollected && collectedCash) {
+      throw AppError.conflict('UPI_PENDING', 'A shop-QR payment is already recorded for this order, so no cash is collected.', { pendingUpiPaise: pendingUpi });
+    }
+    if (due > 0 && !collectedCash && !upiCollected) {
       throw AppError.badRequest('PAYMENT_DUE', `₹${(due / 100).toFixed(2)} is still due. Collect cash or ask the customer to pay online.`, {
         amountDuePaise: due,
       });
     }
     const keys = [...new Set(photoKeys)];
     let cashPaise = 0;
+    let cashPaymentId: string | null = null;
     const delivered = await this.orders.transition(orderId, OrderStatus.DELIVERED, actorFor(driver, 'DRIVER'), {
       expectDriverId: driver.id,
       note,
@@ -228,7 +242,7 @@ export class DriversService {
         if (claimed.count !== keys.length) {
           throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
         }
-        if (collectedCash) cashPaise = await this.payments.recordCashInTx(tx, orderId, driver.id);
+        if (collectedCash) ({ amountPaise: cashPaise, paymentId: cashPaymentId } = await this.payments.recordCashInTx(tx, orderId, driver.id));
       },
     });
     if (cashPaise > 0) {
@@ -236,6 +250,7 @@ export class DriversService {
         ...orderRef(delivered),
         amountPaise: cashPaise,
         provider: 'CASH',
+        ...(cashPaymentId ? { paymentId: cashPaymentId } : {}),
       } satisfies PaymentCapturedEvent);
     }
     return delivered;
@@ -393,6 +408,20 @@ export class DriversService {
       },
       select: { status: true, pickupDriverId: true, deliveryDriverId: true },
     });
+    // Cash each partner holds: collected in cash and not in a handover yet (since handovers started).
+    const config = await this.settings.get();
+    const held = await this.prisma.payment.groupBy({
+      by: ['collectedById'],
+      where: {
+        collectedById: { in: drivers.map((d) => d.id) },
+        provider: PaymentProvider.CASH,
+        status: PaymentRecordStatus.CAPTURED,
+        cashHandoverId: null,
+        ...(config.cashHandoverFrom ? { capturedAt: { gte: config.cashHandoverFrom } } : {}),
+      },
+      _sum: { amountPaise: true },
+    });
+    const cashHeld = new Map(held.map((h) => [h.collectedById, h._sum.amountPaise ?? 0]));
     const count = new Map<string, number>();
     for (const l of legs) {
       const id = l.status === OrderStatus.PICKUP_ASSIGNED ? l.pickupDriverId : l.deliveryDriverId;
@@ -411,6 +440,8 @@ export class DriversService {
       locationUpdatedAt: d.driver?.locationUpdatedAt ?? null,
       lastLoginAt: d.lastLoginAt,
       activeLegs: count.get(d.id) ?? 0,
+      cashHeldPaise: cashHeld.get(d.id) ?? 0,
+      overCap: overCap(cashHeld.get(d.id) ?? 0, config.cashSoftCapPaise),
     }));
   }
 

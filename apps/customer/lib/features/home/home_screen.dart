@@ -31,6 +31,7 @@ import '../notifications/notifications.dart';
 import '../offers/promo_code.dart';
 import '../offers/promotions.dart';
 import '../orders/delivery_code_card.dart';
+import '../orders/dues.dart';
 import '../orders/order_detail_screen.dart' show bookAgain;
 import '../orders/orders_list.dart';
 import '../shell/scroll_header.dart';
@@ -156,6 +157,7 @@ class HomeScreen extends ConsumerWidget {
               ref.invalidate(bannersProvider);
               ref.invalidate(ordersListProvider(Scope.active));
               ref.invalidate(ordersListProvider(Scope.past));
+              ref.invalidate(duesProvider);
               await ref
                   .read(catalogProvider.future)
                   .catchError((_) => <CatalogCategoryDto>[]);
@@ -172,6 +174,8 @@ class HomeScreen extends ConsumerWidget {
               // missing banner or order card never leaves a hole between the sections either side of it.
               children: [
                 const UpdatePromptBanner(),
+                // Money still owed after delivery: Pay now opens the payment for that order.
+                const DuesBanner(bottomGap: homeSectionGap),
                 // An order under way comes first: it is what the customer opens the app to check.
                 const _ActiveOrder(first: true),
                 if (address != null && !address.serviceable) ...[

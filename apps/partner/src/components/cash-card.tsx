@@ -5,11 +5,11 @@ import { Banknote, CheckCircle2, Clock, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { keys, partnerApi } from "@/lib/api/partner-api";
-import type { CashHandover } from "@/lib/api/types";
+import type { CashHandover, CashHandoverMethod } from "@/lib/api/types";
 import { describeError } from "@/lib/errors";
 import { rupees } from "@/lib/format";
 import { useCash } from "@/lib/queries";
-import { Banner, Button, Card, Sheet } from "./ui";
+import { Banner, Button, Card, cx, Sheet } from "./ui";
 
 /**
  * "Cash with you: ₹X" on Today and Done: the cash recorded at deliveries and not handed over yet, a "Hand over ₹X"
@@ -24,9 +24,10 @@ export function CashCard() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [method, setMethod] = useState<CashHandoverMethod>("CASH");
 
   if (!cash.data) return null;
-  const { cashWithYouPaise, collections, pending, lastDecided } = cash.data;
+  const { cashWithYouPaise, collections, pending, lastDecided, softCapPaise, overCap } = cash.data;
   if (cashWithYouPaise === 0 && pending.length === 0 && !lastDecided && !sent) return null;
   const amount = rupees(cashWithYouPaise);
 
@@ -34,7 +35,7 @@ export function CashCard() {
     setSending(true);
     setError(null);
     try {
-      await partnerApi.handOverCash(cashWithYouPaise);
+      await partnerApi.handOverCash(cashWithYouPaise, method);
       setSent(true);
       setConfirming(false);
     } catch (err) {
@@ -55,6 +56,7 @@ export function CashCard() {
         </div>
       </div>
 
+      {overCap && softCapPaise > 0 ? <Banner tone="warning">{t.cash.overCap(rupees(softCapPaise))}</Banner> : null}
       {sent && pending.length > 0 ? <Banner tone="success">{t.cash.sent}</Banner> : null}
       {pending.map((h) => (
         <p key={h.id} className="flex items-center gap-2 text-[15px] font-medium">
@@ -75,7 +77,24 @@ export function CashCard() {
         </Button>
       ) : null}
 
-      <Sheet open={confirming} title={t.cash.confirmTitle(amount)} description={t.cash.confirmBody} onClose={() => !sending && setConfirming(false)}>
+      <Sheet open={confirming} title={t.cash.confirmTitle(amount)} description={method === "UPI" ? t.cash.confirmBodyUpi : t.cash.confirmBody} onClose={() => !sending && setConfirming(false)}>
+        <div role="group" aria-label={t.cash.method} className="grid grid-cols-2 gap-2">
+          {(["CASH", "UPI"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={method === m}
+              disabled={sending}
+              onClick={() => setMethod(m)}
+              className={cx(
+                "min-h-14 rounded-xl border-2 px-3 text-base font-semibold",
+                method === m ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-text",
+              )}
+            >
+              {m === "CASH" ? t.cash.methodCash : t.cash.methodUpi}
+            </button>
+          ))}
+        </div>
         <ul className="flex flex-col gap-1 text-[15px] tabular">
           {collections.map((c) => (
             <li key={c.paymentId} className="font-mono">

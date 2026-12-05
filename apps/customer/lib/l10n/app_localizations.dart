@@ -947,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeCareBody.
   ///
   /// In en, this message translates to:
-  /// **'Pay online or in cash at delivery.'**
+  /// **'Pay online, or after delivery in cash or UPI.'**
   String get welcomeCareBody;
 
   /// No description provided for @welcomeGetStarted.
@@ -2050,7 +2050,7 @@ abstract class AppLocalizations {
   /// Payment method card (half width).
   ///
   /// In en, this message translates to:
-  /// **'Cash on delivery'**
+  /// **'Pay after delivery (cash or UPI)'**
   String get checkoutScreenCashOnDelivery;
 
   /// No description provided for @checkoutScreenPay.
@@ -2104,7 +2104,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutScreenCashNote.
   ///
   /// In en, this message translates to:
-  /// **'You pay in cash when your clothes are delivered'**
+  /// **'You pay when your clothes are delivered, in cash or by UPI'**
   String get checkoutScreenCashNote;
 
   /// How long a service takes.
@@ -2350,13 +2350,13 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenCashSnack.
   ///
   /// In en, this message translates to:
-  /// **'OK. You\'ll pay in cash when your clothes are delivered.'**
+  /// **'OK. You\'ll pay after delivery, in cash or by UPI.'**
   String get paymentScreenCashSnack;
 
   /// No description provided for @paymentScreenCashFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t switch to cash on delivery. Please try again.'**
+  /// **'Couldn\'t switch to pay after delivery. Please try again.'**
   String get paymentScreenCashFailed;
 
   /// No description provided for @paymentScreenSecureRazorpay.
@@ -2458,7 +2458,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'You can pay cash at delivery instead, or try again a little later.'**
+  /// **'You can pay after delivery (cash or UPI) instead, or try again a little later.'**
   String get paymentScreenUnavailableBody;
 
   /// No description provided for @paymentScreenOrderCancelledTitle.
@@ -2482,7 +2482,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenOtherBody.
   ///
   /// In en, this message translates to:
-  /// **'If money was debited, contact support before trying again. You can try again or pay cash at delivery.'**
+  /// **'If money was debited, contact support before trying again. You can try again or pay after delivery (cash or UPI).'**
   String get paymentScreenOtherBody;
 
   /// No description provided for @paymentScreenBackToOrder.
@@ -2506,7 +2506,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenPayCash.
   ///
   /// In en, this message translates to:
-  /// **'Pay cash at delivery instead'**
+  /// **'Pay after delivery (cash or UPI) instead'**
   String get paymentScreenPayCash;
 
   /// window: "4 – 8 PM"; order: order number, shown in bold.
@@ -4269,19 +4269,19 @@ abstract class AppLocalizations {
   /// Under the Pay button of an online order.
   ///
   /// In en, this message translates to:
-  /// **'Not paid yet. You can also switch to cash on delivery.'**
+  /// **'Not paid yet. You can also pay after delivery (cash or UPI).'**
   String get orderDetailDueSwitchToCash;
 
   /// Under the Pay button. name: the delivery partner's first name.
   ///
   /// In en, this message translates to:
-  /// **'Or pay {name} in cash at the door.'**
+  /// **'Or pay {name} at the door, in cash or by UPI.'**
   String orderDetailDuePayDriver(String name);
 
   /// Under the Pay button.
   ///
   /// In en, this message translates to:
-  /// **'Or pay the partner in cash when your clothes come back.'**
+  /// **'Or pay the partner when your clothes come back, in cash or by UPI.'**
   String get orderDetailDuePayPartner;
 
   /// Snackbar. number: 'HYD-1042'.
@@ -5037,7 +5037,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderConfirmedPayAtDelivery.
   ///
   /// In en, this message translates to:
-  /// **'Pay {amount} at delivery'**
+  /// **'Pay {amount} after delivery (cash or UPI)'**
   String orderConfirmedPayAtDelivery(String amount);
 
   /// No description provided for @orderConfirmedPaymentPending.
@@ -5319,7 +5319,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDueCashOk.
   ///
   /// In en, this message translates to:
-  /// **'OK. Pay {amount} in cash when your clothes are delivered.'**
+  /// **'OK. Pay {amount} after delivery, in cash or by UPI.'**
   String payDueCashOk(String amount);
 
   /// No description provided for @payDueErrorOffline.
@@ -5331,7 +5331,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDueErrorCash.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t switch to cash on delivery. Please try again.'**
+  /// **'Couldn\'t switch to pay after delivery. Please try again.'**
   String get payDueErrorCash;
 
   /// Sheet title; the order number is shown in the order-ID style.
@@ -5361,7 +5361,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDueCashTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cash at delivery'**
+  /// **'Pay after delivery (cash or UPI)'**
   String get payDueCashTitle;
 
   /// No description provided for @payDueCashBody.
@@ -5379,7 +5379,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDuePayCash.
   ///
   /// In en, this message translates to:
-  /// **'Pay {amount} in cash at delivery'**
+  /// **'Pay {amount} after delivery'**
   String payDuePayCash(String amount);
 
   /// Razorpay is a brand name; keep it in English.
@@ -5391,7 +5391,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDueCashNote.
   ///
   /// In en, this message translates to:
-  /// **'You pay in cash when your clothes are delivered'**
+  /// **'You pay when your clothes are delivered, in cash or by UPI'**
   String get payDueCashNote;
 
   /// Price unit after a rate: ₹15 per piece.
@@ -6027,7 +6027,7 @@ abstract class AppLocalizations {
   /// Payment chip on a cash order.
   ///
   /// In en, this message translates to:
-  /// **'Pay at delivery'**
+  /// **'Pay after delivery'**
   String get orderCardPayAtDelivery;
 
   /// Screen reader label of the timeline when all steps are done.
@@ -6959,6 +6959,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {step} of {total}'**
   String bookingStepOf(int step, int total);
+
+  /// Banner on Home, Orders and the order: money still to pay after delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is due for order {orderNumber}'**
+  String duesBannerOne(String amount, String orderNumber);
+
+  /// Banner when more than one delivered order is unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is due across {count} orders'**
+  String duesBannerMany(String amount, int count);
+
+  /// No description provided for @duesBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pay before booking a new pickup.'**
+  String get duesBannerBody;
+
+  /// Button on the dues banner and the booking-blocked dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get duesBannerPayNow;
+
+  /// Title of the dialog shown when a new pickup cannot be booked until dues are paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due'**
+  String get duesBlockTitle;
+
+  /// Dialog and basket message when dues block booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pay {amount} for order {orderNumber} before booking a new pickup'**
+  String duesBlockBody(String amount, String orderNumber);
+
+  /// Label of a payment made by UPI to the partner or shop.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get paymentReceiptScreenUpi;
+
+  /// What happened to the money on an order paid by UPI.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by UPI'**
+  String get orderTextPaidByUpi;
 }
 
 class _AppLocalizationsDelegate

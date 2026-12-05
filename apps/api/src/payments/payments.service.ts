@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
+import { rupees } from '../common/money.js';
 import { customerPhone } from '../common/phone.js';
 import { Events, type PaymentCapturedEvent } from '../events.js';
 import type { Payment, Prisma, User } from '../generated/prisma/client.js';
@@ -185,6 +186,7 @@ export class PaymentsService {
         ...orderRef(result.order),
         amountPaise,
         provider: 'RAZORPAY',
+        paymentId: payment.id,
       } satisfies PaymentCapturedEvent);
     }
     return result.order;
@@ -192,15 +194,15 @@ export class PaymentsService {
 
   /**
    * Records cash for whatever is still due, inside the caller's transaction
-   * (used when a driver marks an order delivered). Returns the amount recorded.
+   * (used when a driver marks an order delivered). Returns the amount recorded and the payment's id.
    */
-  async recordCashInTx(tx: Tx, orderId: string, collectedById: string): Promise<number> {
+  async recordCashInTx(tx: Tx, orderId: string, collectedById: string): Promise<{ amountPaise: number; paymentId: string | null }> {
     await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
     await this.requireNoPendingAdjustment(orderId, tx);
     const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
     const due = order.totalPaise - order.paidPaise;
-    if (due <= 0) return 0;
-    await tx.payment.create({
+    if (due <= 0) return { amountPaise: 0, paymentId: null };
+    const payment = await tx.payment.create({
       data: {
         orderId,
         provider: PaymentProvider.CASH,
@@ -211,12 +213,12 @@ export class PaymentsService {
       },
     });
     await this.addPaid(tx, orderId, due);
-    return due;
+    return { amountPaise: due, paymentId: payment.id };
   }
 
   /** Admin records a cash payment taken outside the delivery flow. */
   async recordCash(orderId: string, amountPaise: number, collectedBy: User): Promise<void> {
-    const order = await this.prisma.$transaction(async (tx) => {
+    const { order, paymentId } = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
       const current = await tx.order.findUnique({ where: { id: orderId } });
       if (!current) throw AppError.notFound('Order');
@@ -224,7 +226,7 @@ export class PaymentsService {
       if (amountPaise > current.totalPaise - current.paidPaise) {
         throw AppError.badRequest('OVERPAYMENT', 'Amount is more than what is due');
       }
-      await tx.payment.create({
+      const payment = await tx.payment.create({
         data: {
           orderId,
           provider: PaymentProvider.CASH,
@@ -234,13 +236,128 @@ export class PaymentsService {
           capturedAt: this.clock.now(),
         },
       });
-      return this.addPaid(tx, orderId, amountPaise);
+      return { order: await this.addPaid(tx, orderId, amountPaise), paymentId: payment.id };
     });
     this.events.emit(Events.PaymentCaptured, {
       ...orderRef(order),
       amountPaise,
       provider: 'CASH',
+      paymentId,
     } satisfies PaymentCapturedEvent);
+  }
+
+  // ───────────── UPI to the shop's own QR ─────────────
+
+  /**
+   * The delivery partner says the customer paid by UPI to the shop's QR. A pending (CREATED) UPI_SHOP payment is recorded;
+   * the order's paid amount does not change until staff confirm it (confirmUpiShop). When it covers everything due, the
+   * partner can finish the delivery on it. Only the order's delivery partner, while it is out for delivery or delivered.
+   */
+  async recordUpiShop(driver: User, orderId: string, amountPaise: number, reference?: string): Promise<Payment> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+      const order = await tx.order.findFirst({ where: { id: orderId, deliveryDriverId: driver.id } });
+      if (!order) throw AppError.notFound('Order');
+      if (order.status !== OrderStatus.OUT_FOR_DELIVERY && order.status !== OrderStatus.DELIVERED) {
+        throw AppError.conflict('UPI_NOT_ALLOWED', 'A shop-QR payment can be recorded while the order is out for delivery or after it is delivered');
+      }
+      if (order.duesWaivedAt) throw AppError.conflict('DUES_WAIVED', 'The shop waived what was due on this order');
+      await this.requireNoPendingAdjustment(orderId, tx);
+      const due = order.totalPaise - order.paidPaise;
+      if (due <= 0) throw AppError.conflict('NOTHING_DUE', 'This order is already paid');
+      const pending = await tx.payment.aggregate({
+        where: { orderId, provider: PaymentProvider.UPI_SHOP, status: PaymentRecordStatus.CREATED },
+        _sum: { amountPaise: true },
+      });
+      const pendingPaise = pending._sum.amountPaise ?? 0;
+      if (amountPaise + pendingPaise > due) {
+        throw pendingPaise > 0
+          ? AppError.conflict('UPI_ALREADY_PENDING', 'A shop-QR payment is already waiting for the shop to confirm', { pendingPaise, duePaise: due })
+          : AppError.badRequest('OVERPAYMENT', 'Amount is more than what is due', { duePaise: due });
+      }
+      return tx.payment.create({
+        data: {
+          orderId,
+          provider: PaymentProvider.UPI_SHOP,
+          status: PaymentRecordStatus.CREATED,
+          amountPaise,
+          collectedById: driver.id,
+          ...(reference ? { raw: { reference } } : {}),
+        },
+      });
+    });
+  }
+
+  /**
+   * Staff saw the money arrive in the shop's UPI: the payment is captured, the order's paid amount and status move, and the
+   * customer gets the receipt. Once only (409 ALREADY_DECIDED).
+   */
+  async confirmUpiShop(paymentId: string, actor: User): Promise<Payment> {
+    const { payment, order } = await this.prisma.$transaction(async (tx) => {
+      const found = await this.upiShopPayment(tx, paymentId);
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${found.orderId}::uuid FOR UPDATE`;
+      const res = await tx.payment.updateMany({
+        where: { id: paymentId, status: PaymentRecordStatus.CREATED },
+        data: { status: PaymentRecordStatus.CAPTURED, capturedAt: this.clock.now() },
+      });
+      if (res.count === 0) throw this.upiAlreadyDecided(paymentId);
+      const order = await this.addPaid(tx, found.orderId, found.amountPaise);
+      await tx.orderEvent.create({
+        data: {
+          orderId: order.id,
+          fromStatus: order.status,
+          toStatus: order.status,
+          actorId: actor.id,
+          actorRole: actor.role,
+          note: `Shop-QR UPI payment of ${rupees(found.amountPaise)} confirmed`,
+        },
+      });
+      return { payment: await tx.payment.findUniqueOrThrow({ where: { id: paymentId } }), order };
+    });
+    this.events.emit(Events.PaymentCaptured, {
+      ...orderRef(order),
+      amountPaise: payment.amountPaise,
+      provider: 'UPI_SHOP',
+      paymentId: payment.id,
+    } satisfies PaymentCapturedEvent);
+    return payment;
+  }
+
+  /** Staff did not see the money: the pending payment is marked failed with a reason, and the order stays in dues. Once only. */
+  async rejectUpiShop(paymentId: string, reason: string, actor: User): Promise<Payment> {
+    return this.prisma.$transaction(async (tx) => {
+      const found = await this.upiShopPayment(tx, paymentId);
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${found.orderId}::uuid FOR UPDATE`;
+      const raw = { ...(typeof found.raw === 'object' && found.raw !== null && !Array.isArray(found.raw) ? found.raw : {}), rejectedReason: reason, rejectedById: actor.id };
+      const res = await tx.payment.updateMany({
+        where: { id: paymentId, status: PaymentRecordStatus.CREATED },
+        data: { status: PaymentRecordStatus.FAILED, raw },
+      });
+      if (res.count === 0) throw this.upiAlreadyDecided(paymentId);
+      const order = await tx.order.findUniqueOrThrow({ where: { id: found.orderId } });
+      await tx.orderEvent.create({
+        data: {
+          orderId: order.id,
+          fromStatus: order.status,
+          toStatus: order.status,
+          actorId: actor.id,
+          actorRole: actor.role,
+          note: `Shop-QR UPI payment of ${rupees(found.amountPaise)} rejected: ${reason}`,
+        },
+      });
+      return tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
+    });
+  }
+
+  private async upiShopPayment(tx: Tx, paymentId: string): Promise<Payment> {
+    const payment = await tx.payment.findUnique({ where: { id: paymentId } });
+    if (!payment) throw AppError.notFound('Payment');
+    if (payment.provider !== PaymentProvider.UPI_SHOP) throw AppError.badRequest('NOT_UPI_SHOP', 'This is not a shop-QR UPI payment');
+    return payment;
+  }
+
+  private upiAlreadyDecided(paymentId: string): AppError {
+    return AppError.conflict('ALREADY_DECIDED', 'This UPI payment was already confirmed or rejected', { paymentId });
   }
 
   listForOrder(orderId: string): Promise<Payment[]> {

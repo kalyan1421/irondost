@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Driver } from "@/lib/api/types";
 import { phone, relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { CashHeld } from "./cash-held";
 
 const PILL = "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset";
 const PILL_TONE = {
@@ -61,6 +62,12 @@ export function PartnerCards({
                   {d.vehicleNumber ? <span className="font-mono">{d.vehicleNumber} · </span> : null}
                   Location {d.locationUpdatedAt ? relativeTime(d.locationUpdatedAt) : "never"}
                 </div>
+                {d.cashHeldPaise > 0 ? (
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>Cash held</span>
+                    <CashHeld driver={d} />
+                  </div>
+                ) : null}
                 {problem ? (
                   <span className="flex items-center gap-1 text-xs text-foreground">
                     <AlertTriangle className="size-3 shrink-0 text-warning" aria-hidden />

@@ -74,3 +74,51 @@ describe("payments card", () => {
     expect(sent("POST", CASH)).toHaveLength(1);
   });
 });
+
+describe("payments card: pay after delivery", () => {
+  const upi = (over = {}) => makePayment({ id: "pay_upi", provider: "UPI_SHOP", status: "CREATED", amountPaise: 6000, razorpayPaymentId: null, reference: "UTR12345678", ...over });
+  const owing = makeOrder({ status: "DELIVERED", dueState: "DUE_AFTER_DELIVERY", amountDuePaise: 6000 });
+
+  it("shows the due state", async () => {
+    onApi("GET /v1/admin/orders/:id/payments", { body: [] });
+    renderWithApi(<PaymentsCard order={owing} />);
+    expect(screen.getByText("Due after delivery")).toBeInTheDocument();
+  });
+
+  it("shows a waived order's waiver and no Record cash button", async () => {
+    onApi("GET /v1/admin/orders/:id/payments", { body: [] });
+    renderWithApi(<PaymentsCard order={makeOrder({ ...owing, duesWaivedAt: "2026-12-05T10:00:00.000Z", duesWaivedReason: "Paid by phone" })} />);
+    expect(screen.getByText(/Dues waived 5 Dec 2026: “Paid by phone”/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record cash" })).not.toBeInTheDocument();
+  });
+
+  it("lists a pending shop-QR payment with its reference and confirms it", async () => {
+    onApi("GET /v1/admin/orders/:id/payments", { body: [upi()] });
+    onApi("POST /v1/admin/payments/:id/confirm-upi", { body: upi({ status: "CAPTURED" }) });
+    const { user } = renderWithApi(<PaymentsCard order={owing} />);
+    expect(await screen.findByText(/Ref UTR12345678/)).toBeInTheDocument();
+    expect(screen.getByText("UPI to the shop QR")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for you to confirm")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Confirm UPI" }));
+    await waitFor(() => expect(sent("POST", "/v1/admin/payments/pay_upi/confirm-upi")).toHaveLength(1));
+    expect(await screen.findByText("Confirmed ₹60 UPI on ID-1001")).toBeInTheDocument();
+  });
+
+  it("rejects a pending shop-QR payment with a reason", async () => {
+    onApi("GET /v1/admin/orders/:id/payments", { body: [upi()] });
+    onApi("POST /v1/admin/payments/:id/reject-upi", { body: upi({ status: "FAILED" }) });
+    const { user } = renderWithApi(<PaymentsCard order={owing} />);
+    await user.click(await screen.findByRole("button", { name: "Reject UPI" }));
+    const dialog = await screen.findByRole("dialog", { name: /Reject the UPI payment/ });
+    await user.type(within(dialog).getByLabelText("Reason for rejecting"), "Nothing arrived");
+    await user.click(within(dialog).getByRole("button", { name: "Reject payment" }));
+    await waitFor(() => expect(sent("POST", "/v1/admin/payments/pay_upi/reject-upi")[0]?.body).toEqual({ reason: "Nothing arrived" }));
+  });
+
+  it("keeps a rejected shop-QR payment in the list with its reason, and no buttons", async () => {
+    onApi("GET /v1/admin/orders/:id/payments", { body: [upi({ status: "FAILED", rejectedReason: "Nothing arrived" })] });
+    renderWithApi(<PaymentsCard order={owing} />);
+    expect(await screen.findByText("Rejected: Nothing arrived")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm UPI" })).not.toBeInTheDocument();
+  });
+});

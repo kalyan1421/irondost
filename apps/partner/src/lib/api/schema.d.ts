@@ -624,6 +624,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Delivered orders the customer still owes money for, oldest first. While there is one, booking a new order is refused (409 DUES_OUTSTANDING). */
+        get: operations["CustomerDuesController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Delivered orders still unpaid, oldest first. Filter by days since delivery and customer name or phone. */
+        get: operations["AdminDuesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dues/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminDuesController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/mix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money in by how it arrived (online before the partner came, UPI at the door, UPI to the shop, cash, waived) over IST days. */
+        get: operations["AdminDuesController_mix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/quote": {
         parameters: {
             query?: never;
@@ -633,7 +700,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Server-side price for a basket, including promo validation. Call before placing. */
+        /** Server-side price for a basket, including promo validation. Call before placing. 409 DUES_OUTSTANDING while a delivered order is unpaid. */
         post: operations["OrdersController_quote"];
         delete?: never;
         options?: never;
@@ -845,6 +912,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/orders/{id}/dues/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let go of the money still due on a delivered order (a reason is required). It is no longer in dues and stops blocking the
+         *     customer. 409 NOT_IN_DUES when the order is not delivered, owes nothing, or is already waived.
+         */
+        post: operations["AdminOrdersController_waiveDues"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/deliver-with-dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are
+         *     those of any delivery by staff (the code, or `withoutCodeReason`). 409 NOTHING_DUE when nothing is due.
+         */
+        post: operations["AdminOrdersController_deliverWithDues"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/orders/{id}/items": {
         parameters: {
             query?: never;
@@ -963,6 +1070,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/payments/{id}/confirm-upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The money arrived in the shop's UPI: captures the payment, updates what the order has paid and sends the receipt. 409 ALREADY_DECIDED when done before. */
+        post: operations["AdminUpiPaymentsController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/{id}/reject-upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The money did not arrive: the pending payment is marked failed with the reason and the order stays in dues. 409 ALREADY_DECIDED when done before. */
+        post: operations["AdminUpiPaymentsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/driver/orders/{id}/payments/upi-shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The customer paid by UPI to the shop's QR. Records a pending UPI_SHOP payment (the order's paid amount does not change
+         *     until staff confirm it). One that covers everything due lets the delivery be finished without cash. Only the order's
+         *     delivery partner, while it is out for delivery or delivered (409 UPI_NOT_ALLOWED); 400 OVERPAYMENT over the amount
+         *     due; 409 UPI_ALREADY_PENDING when earlier pending payments plus this one pass what is due.
+         */
+        post: operations["DriverPaymentsController_recordUpiShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/orders/{id}/refunds": {
         parameters: {
             query?: never;
@@ -1062,7 +1225,7 @@ export interface paths {
         put?: never;
         /**
          * Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409
-         *     NOTHING_TO_HAND_OVER when there is none, 409 CASH_CHANGED when amountPaise is no longer the cash with you.
+         *     NOTHING_TO_HAND_OVER when there is none, `method` says whether it was given as CASH (default) or sent by UPI, 409 CASH_CHANGED when amountPaise is no longer the cash with you.
          */
         post: operations["DriverCashController_handOver"];
         delete?: never;
@@ -2622,6 +2785,93 @@ export interface components {
             storeUrl: string | null;
             message: string | null;
         };
+        CustomerDueDto: {
+            orderId: string;
+            /** @example ID000123 */
+            orderNumber: string;
+            /** @description Money still due, in paise. */
+            duePaise: number;
+            /** Format: date-time */
+            deliveredAt: string;
+            /** @description Always false here: waived orders are left out of the customer's list. */
+            waived: boolean;
+        };
+        CustomerDuesDto: {
+            /** @description Oldest first. Waived orders are not listed. */
+            items: components["schemas"]["CustomerDueDto"][];
+            totalDuePaise: number;
+        };
+        DuesCustomerDto: {
+            id: string;
+            name: string | null;
+            phone: string | null;
+        };
+        AdminDueDto: {
+            orderId: string;
+            /** @example ID000123 */
+            orderNumber: string;
+            customer: components["schemas"]["DuesCustomerDto"];
+            /** @description Money still due, in paise. */
+            duePaise: number;
+            /** Format: date-time */
+            deliveredAt: string;
+            /** @description Whole days since delivery (0 on the day). */
+            daysOverdue: number;
+            /**
+             * Format: date-time
+             * @description When the 24 h reminder went out.
+             */
+            remindedAt24: string | null;
+            /**
+             * Format: date-time
+             * @description When the 72 h reminder went out.
+             */
+            remindedAt72: string | null;
+            /** @description Staff waived it. Only listed with includeWaived=true, and never counted in totalDuePaise. */
+            waived: boolean;
+            /** @description A partner recorded a UPI payment to the shop QR that staff have not confirmed yet. */
+            pendingUpi: boolean;
+            /**
+             * Format: uuid
+             * @description The pending UPI payment to confirm or reject (POST /v1/admin/payments/:id/confirm-upi).
+             */
+            pendingUpiPaymentId: string | null;
+        };
+        AdminDuesPageDto: {
+            /** @description Oldest delivery first. */
+            items: components["schemas"]["AdminDueDto"][];
+            page: number;
+            pageSize: number;
+            /** @description Orders matching the filters. */
+            total: number;
+            /** @description Money due on the orders matching the filters (waived ones excluded), in paise. */
+            totalDuePaise: number;
+        };
+        DuesSummaryDto: {
+            /** @description All money due on delivered orders, waived ones excluded, in paise. */
+            totalDuePaise: number;
+            /** @description Orders in dues. */
+            count: number;
+            /** @description Whole days since the oldest one was delivered; 0 when there are none. */
+            oldestDays: number;
+        };
+        /** @enum {string} */
+        PaymentMixBucket: "ONLINE_BEFORE_ARRIVAL" | "UPI_AT_DOOR" | "UPI_SHOP" | "CASH" | "WAIVED";
+        PaymentMixRowDto: {
+            bucket: components["schemas"]["PaymentMixBucket"];
+            count: number;
+            amountPaise: number;
+        };
+        PaymentMixDto: {
+            /** @example 2026-12-01 */
+            from: string;
+            /** @example 2026-12-31 */
+            to: string;
+            /** @description Always all five buckets, in a fixed order. */
+            buckets: components["schemas"]["PaymentMixRowDto"][];
+            /** @description Average days from delivery to the money arriving, for orders paid after delivery in the period. Null when there are none. */
+            avgDaysToCollect: number | null;
+        };
         OrderLineInput: {
             catalogItemId: string;
             quantity: number;
@@ -2777,6 +3027,11 @@ export interface components {
             quantity: number;
             lineTotalPaise: number;
         };
+        /**
+         * @description NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.
+         * @enum {string}
+         */
+        DueState: "NONE" | "PAY_AT_DELIVERY" | "DUE_AFTER_DELIVERY";
         /** @enum {string} */
         PaymentStatus: "UNPAID" | "PARTIALLY_PAID" | "PAID" | "REFUNDED";
         PersonRefDto: {
@@ -2820,7 +3075,7 @@ export interface components {
             createdBy?: components["schemas"]["StaffRefDto"] | null;
         };
         /** @enum {string} */
-        PaymentProvider: "RAZORPAY" | "CASH";
+        PaymentProvider: "RAZORPAY" | "CASH" | "UPI_SHOP";
         OrderPaymentDto: {
             id: string;
             provider: components["schemas"]["PaymentProvider"];
@@ -2904,6 +3159,15 @@ export interface components {
             /** @description Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded. */
             travelChargeKept: boolean;
             amountDuePaise: number;
+            /** @description NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid. */
+            dueState: components["schemas"]["DueState"];
+            /**
+             * Format: date-time
+             * @description When staff waived the money still due on this delivered order. Admin view only.
+             */
+            duesWaivedAt?: string | null;
+            /** @description Why staff waived it. Admin view only. */
+            duesWaivedReason?: string | null;
             promoCode: string | null;
             paymentMethod: components["schemas"]["PaymentMethod"];
             paymentStatus: components["schemas"]["PaymentStatus"];
@@ -3034,6 +3298,8 @@ export interface components {
              */
             careNote?: string;
             customerId: string;
+            /** @description The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book anyway; it is written to the audit log. */
+            ignoreDues?: boolean;
             /**
              * @description Needed when the pickup or delivery address is outside the service area (ADDRESS_NOT_SERVICEABLE). Stored on the order and in the audit log. Ignored when the address is inside.
              * @example Regular customer, our partner passes that way daily
@@ -3062,6 +3328,27 @@ export interface components {
              * @example Customer could not find the code; confirmed by phone
              */
             reason?: string;
+        };
+        WaiveDuesDto: {
+            /**
+             * @description Why the money still due is let go. Kept on the order, its history and the audit log.
+             * @example Regular customer, shop paid by phone call
+             */
+            reason: string;
+        };
+        DeliverWithDuesDto: {
+            /**
+             * @description Why it is delivered with money still due. Kept on the order, its history and the audit log.
+             * @example Customer will pay at the shop on Friday
+             */
+            reason: string;
+            /**
+             * @description The customer's 4-digit delivery code. Without it, `withoutCodeReason` is required (as for any delivery by staff).
+             * @example 4821
+             */
+            code?: string;
+            /** @description With no code: why it is delivered without it (kept on the order and in the audit log). */
+            withoutCodeReason?: string;
         };
         UpdateItemsDto: {
             /** @description Revision displayed when this edit was started. A stale edit returns ORDER_CHANGED. */
@@ -3127,12 +3414,30 @@ export interface components {
             status: components["schemas"]["PaymentRecordStatus"];
             amountPaise: number;
             razorpayPaymentId?: string | null;
+            reference?: string | null;
+            rejectedReason?: string | null;
             /** Format: date-time */
             createdAt: string;
         };
         RecordCashDto: {
             /** @description Amount received, in paise */
             amountPaise: number;
+        };
+        RejectUpiDto: {
+            /** @example Nothing arrived in the shop account */
+            reason: string;
+        };
+        RecordUpiShopDto: {
+            /**
+             * @description What the customer paid to the shop QR, in paise. At most what is still due.
+             * @example 24800
+             */
+            amountPaise: number;
+            /**
+             * @description The UPI transaction reference the customer shows (4 to 40 letters, digits, - or _).
+             * @example 432198765012
+             */
+            reference?: string;
         };
         CreateRefundDto: {
             /** @description Amount to refund, in paise. At most what was paid minus earlier refunds. */
@@ -3230,6 +3535,11 @@ export interface components {
         };
         /** @enum {string} */
         CashHandoverStatus: "PENDING" | "RECEIVED" | "DISPUTED";
+        /**
+         * @description How the partner gave the money to the shop: the cash itself, or a UPI transfer of the same amount.
+         * @enum {string}
+         */
+        CashHandoverMethod: "CASH" | "UPI";
         CashHandoverDto: {
             id: string;
             /** @description The partner who handed it over. */
@@ -3242,6 +3552,8 @@ export interface components {
             /** @description The sum of the cash payments it covers. */
             amountPaise: number;
             status: components["schemas"]["CashHandoverStatus"];
+            /** @description How the partner gave the money to the shop: the cash itself, or a UPI transfer of the same amount. */
+            method: components["schemas"]["CashHandoverMethod"];
             /** @description What staff counted. Null while PENDING. */
             receivedAmountPaise: number | null;
             /** Format: date-time */
@@ -3258,6 +3570,10 @@ export interface components {
         DriverCashDto: {
             /** @description Cash collected and not yet handed over (since handovers started). */
             cashWithYouPaise: number;
+            /** @description The cash soft cap from Settings, in paise. 0 = no cap. */
+            softCapPaise: number;
+            /** @description cashWithYouPaise is above the soft cap: hand it over at the shop. A warning only; nothing is blocked. */
+            overCap: boolean;
             /** @description The payments that make it up, oldest first. */
             collections: components["schemas"]["CashCollectionDto"][];
             /** @description Handovers waiting for the shop to count them, oldest first. */
@@ -3271,6 +3587,11 @@ export interface components {
              * @example 16350
              */
             amountPaise: number;
+            /**
+             * @description CASH: the notes and coins were handed to the shop. UPI: the same amount was sent to the shop by UPI.
+             * @default CASH
+             */
+            method?: components["schemas"]["CashHandoverMethod"];
         };
         CashHandoverPageDto: {
             items: components["schemas"]["CashHandoverDto"][];
@@ -3353,7 +3674,7 @@ export interface components {
         /** @enum {string} */
         LedgerStatusFilter: "CREATED" | "CAPTURED" | "FAILED" | "REFUNDED" | "PENDING" | "PROCESSED" | "problem";
         /** @enum {string} */
-        LedgerMethod: "RAZORPAY" | "CASH" | "BANK_TRANSFER";
+        LedgerMethod: "RAZORPAY" | "CASH" | "UPI_SHOP" | "BANK_TRANSFER";
         /** @enum {string} */
         LedgerStatus: "CREATED" | "CAPTURED" | "FAILED" | "REFUNDED" | "PENDING" | "PROCESSED";
         LedgerEntryDto: {
@@ -3524,6 +3845,10 @@ export interface components {
             /** Format: date-time */
             lastLoginAt: string | null;
             activeLegs: number;
+            /** @description Cash the partner collected and has not handed over yet, in paise. */
+            cashHeldPaise: number;
+            /** @description cashHeldPaise is above the soft cap (Settings). Always false when the cap is 0 (off). */
+            overCap: boolean;
         };
         CreateDriverDto: {
             /** @example 9876543210 */
@@ -4003,6 +4328,8 @@ export interface components {
             expressSurchargePercent: number;
             /** @description The smallest Express charge, in paise. */
             expressMinFeePaise: number;
+            /** @description Cash a partner may hold before being asked to hand it over, in paise. 0 = off. */
+            cashSoftCapPaise: number;
             dispatchMode: components["schemas"]["DispatchMode"];
             /** Format: uuid */
             singlePartnerId: string | null;
@@ -4063,6 +4390,8 @@ export interface components {
             expressSurchargePercent?: number;
             /** @description The smallest Express charge, in paise. */
             expressMinFeePaise?: number;
+            /** @description A partner holding more cash than this (in paise) is asked to hand it over at the shop. 0 turns it off. Default 500000 (₹5,000). */
+            cashSoftCapPaise?: number;
             /** @description OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode. */
             dispatchMode?: components["schemas"]["DispatchMode"];
             /**
@@ -5172,6 +5501,96 @@ export interface operations {
             };
         };
     };
+    CustomerDuesController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDuesDto"];
+                };
+            };
+        };
+    };
+    AdminDuesController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Only orders delivered at least this many days ago. */
+                minDaysOverdue?: number;
+                /** @description Customer name or phone (part of it). */
+                customer?: string;
+                /** @description Also list orders whose dues were waived (flagged waived: true, not counted in totalDuePaise). */
+                includeWaived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDuesPageDto"];
+                };
+            };
+        };
+    };
+    AdminDuesController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuesSummaryDto"];
+                };
+            };
+        };
+    };
+    AdminDuesController_mix: {
+        parameters: {
+            query?: {
+                /** @description First day (IST, YYYY-MM-DD). Default: 30 days before `to`. */
+                from?: string;
+                /** @description Last day (IST, YYYY-MM-DD, inclusive). Default: today. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMixDto"];
+                };
+            };
+        };
+    };
     OrdersController_quote: {
         parameters: {
             query?: never;
@@ -5552,6 +5971,56 @@ export interface operations {
             };
         };
     };
+    AdminOrdersController_waiveDues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaiveDuesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_deliverWithDues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliverWithDuesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
     AdminOrdersController_updateItems: {
         parameters: {
             query?: never;
@@ -5712,6 +6181,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminUpiPaymentsController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+        };
+    };
+    AdminUpiPaymentsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectUpiDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+        };
+    };
+    DriverPaymentsController_recordUpiShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordUpiShopDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
             };
         };
     };

@@ -16,6 +16,7 @@ import { dateTime, istToday, phone, relativeTime, telHref } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { PartnerAppLink, TodayCell } from "./_components/partner-app-link";
+import { CashHeld } from "./_components/cash-held";
 import { PartnerCards } from "./_components/partner-cards";
 import { PartnerDialog } from "./_components/partner-dialog";
 
@@ -143,6 +144,7 @@ function DriversList() {
                     <TableHead>Partner</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Active tasks</TableHead>
+                    <TableHead className="text-right">Cash held</TableHead>
                     <TableHead>Today</TableHead>
                     <TableHead>Location updated</TableHead>
                     <TableHead>Vehicle</TableHead>
@@ -174,6 +176,9 @@ function DriversList() {
                         <TableCell className="text-right">
                           <div className={cn("tabular", d.activeLegs === 0 && "text-muted-foreground")}>{d.activeLegs}</div>
                           {atLimit ? <div className="text-xs text-muted-foreground">At limit, no new offers</div> : null}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <CashHeld driver={d} />
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
                           <TodayCell driverId={d.id} date={today} />

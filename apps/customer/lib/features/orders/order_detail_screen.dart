@@ -30,6 +30,7 @@ import 'cancel_order.dart';
 import 'care_note_view.dart';
 import 'delivery_code_card.dart';
 import 'delivery_proof.dart';
+import 'dues.dart';
 import 'intake_receipt.dart';
 import 'order_repository.dart';
 import 'order_stage.dart';
@@ -91,7 +92,13 @@ class OrderDetailScreen extends ConsumerWidget {
         order.status == OrderStatus.pickupAssigned;
 
     final l10n = context.l10n;
+    final dueAfterDelivery = _dueAfterDelivery(order);
     final sections = <Widget>[
+      if (dueAfterDelivery)
+        DuesNotice(
+          title: l10n.duesBannerOne(rupees(order.amountDuePaise), order.orderNumber),
+          onPay: () => payDueOrder(context, order.id, order: order),
+        ),
       if (order.adjustments?.isNotEmpty ?? false) PriceApprovalCard(order: order),
       if (missed) _MissedHero(order: order) else _Hero(order: order, delayed: delayed),
       if (order.isExpress) const Align(alignment: Alignment.centerLeft, child: ExpressBadge()),
@@ -188,6 +195,17 @@ class OrderDetailScreen extends ConsumerWidget {
   }) {
     // A missed pickup's choices (new time, cancel, support) are all in its hero.
     if (missed) return null;
+    if (_dueAfterDelivery(order)) {
+      return _Footer(
+        actions: [
+          IdButton(
+            label: context.l10n.orderDetailPay(rupees(order.amountDuePaise)),
+            expand: true,
+            onPressed: () => payDueOrder(context, order.id, order: order),
+          ),
+        ],
+      );
+    }
     if (finished) {
       return _Footer(
         actions: [
@@ -368,6 +386,13 @@ class OrderDetailScreen extends ConsumerWidget {
             label: l10n.orderDetailItemsAndBill,
             onTap: () => context.push(Routes.bill(order.id), extra: order),
           ),
+          // Paid online, or in cash or by UPI after delivery: the receipt is the same.
+          if (paid)
+            IdListRow(
+              icon: LucideIcons.receipt,
+              label: l10n.paymentReceiptScreenTitle,
+              onTap: () => context.push(Routes.paid(order.id)),
+            ),
           IdListRow(
             icon: LucideIcons.circleQuestionMark,
             label: l10n.orderDetailSomethingWrong,
@@ -447,6 +472,9 @@ String partnerCaption(OrderDto o) => switch (o.status) {
   OrderStatus.outForDelivery => appStrings.orderDetailPartnerBringing,
   _ => appStrings.orderDetailPartnerPickedUp,
 };
+
+/// Delivered with money still owed: the customer pays online now, or at the door when the partner comes by.
+bool _dueAfterDelivery(OrderDto o) => o.dueState == DueState.dueAfterDelivery && o.amountDuePaise > 0 && o.status != OrderStatus.cancelled;
 
 /// Under the Pay button: the other way to settle what is owed. The amount is on the button.
 String dueCaption(OrderDto o) {

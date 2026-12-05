@@ -13,6 +13,7 @@ import { api, unwrap } from "@/lib/api/client";
 import type { Order, OrderAddress } from "@/lib/api/types";
 import { calendarDate, dateTime, phone, telHref } from "@/lib/format";
 import { CareNoteCard } from "./_components/care-note-card";
+import { DuesBanner } from "./_components/dues-banner";
 import { DeliveryCodeCard } from "./_components/delivery-code-card";
 import { DeliveryPhotosCard } from "./_components/delivery-photos-card";
 import { IntakeCard } from "./_components/intake-card";
@@ -77,6 +78,7 @@ export default function OrderDetailPage() {
       />
       <PageBody>
         <RefundDueBanner order={o} />
+        <DuesBanner order={o} />
         <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="flex min-w-0 flex-col gap-6">
             {intakeFirst ? <IntakeCard order={o} /> : null}

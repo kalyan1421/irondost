@@ -28,6 +28,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Live order updates for as long as the tabs are on screen.
     ref.watch(realtimeSyncProvider);
+    ref.watch(duesRefreshProvider);
     ref.watch(issuePhotoRecoveryProvider);
     // Deliveries seen for the first time: analytics, and the one-time store rating prompt.
     ref.watch(orderMilestonesProvider);

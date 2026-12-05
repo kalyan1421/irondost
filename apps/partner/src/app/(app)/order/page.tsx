@@ -272,6 +272,7 @@ function OrderView({ id }: { id: string }) {
       {step === "delivered" ? (
         <DeliverSheet
           open={delivering}
+          orderId={order.id}
           orderNumber={order.orderNumber}
           amountDuePaise={order.amountDuePaise}
           supportPhone={supportPhone}

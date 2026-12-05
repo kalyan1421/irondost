@@ -78,6 +78,7 @@ const schema = z.object({
   expressTurnaroundHours: whole(1).refine((v) => Number(v) <= 168, "Enter 1 to 168 hours."),
   expressSurchargePercent: whole(0).refine((v) => Number(v) <= 300, "Enter 0 to 300 percent."),
   expressMinFeePaise: money,
+  cashSoftCapPaise: money,
   supportPhone: z
     .string()
     .trim()
@@ -143,6 +144,7 @@ function toValues(s: BusinessSettings): Values {
     expressTurnaroundHours: "",
     expressSurchargePercent: "",
     expressMinFeePaise: paiseToInput(s.expressMinFeePaise),
+    cashSoftCapPaise: paiseToInput(s.cashSoftCapPaise),
     supportPhone: s.supportPhone ?? "",
     supportEmail: s.supportEmail ?? "",
     serviceCenterLatitude: s.serviceCenterLatitude?.toString() ?? "",
@@ -157,7 +159,7 @@ function toValues(s: BusinessSettings): Values {
 /** Only what differs from the saved settings, converted to API units. */
 function toPatch(v: Values, s: BusinessSettings): SettingsPatch {
   const patch: SettingsPatch = {};
-  for (const key of ["minOrderPaise", "deliveryFeePaise", "expressMinFeePaise"] as const) {
+  for (const key of ["minOrderPaise", "deliveryFeePaise", "expressMinFeePaise", "cashSoftCapPaise"] as const) {
     const paise = toPaise(v[key]);
     if (paise !== null && paise !== s[key]) patch[key] = paise;
   }
@@ -286,6 +288,20 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
         prefix: "₹",
         inputMode: "decimal",
         hint: "An Express order never pays less than this as its Express charge. Default ₹30.",
+      },
+    ],
+  },
+  {
+    title: "Cash held by partners",
+    description:
+      "Partners keep the cash they collect until they hand it in at the shop. When one holds more than the cap, the partner app warns them and the partner list flags them. Nothing is blocked.",
+    fields: [
+      {
+        name: "cashSoftCapPaise",
+        label: "Cash a partner may hold",
+        prefix: "₹",
+        inputMode: "decimal",
+        hint: "Use 0 to turn the warning off. Exactly at the cap is not over it.",
       },
     ],
   },

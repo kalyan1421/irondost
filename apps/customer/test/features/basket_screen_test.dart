@@ -10,6 +10,7 @@ import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/basket/basket_screen.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/basket/quote.dart';
+import 'package:irondost_customer/features/orders/dues.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
 
 import '../helpers.dart';
@@ -73,7 +74,7 @@ void main() {
   });
 
   group('booking step 1: address and times', () {
-    Future<GoRouter> open(WidgetTester tester, {List<AddressDto>? addresses, FakeScheduleRepository? schedule, double textScale = 1}) async {
+    Future<GoRouter> open(WidgetTester tester, {List<AddressDto>? addresses, FakeScheduleRepository? schedule, double textScale = 1, FakeDuesRepository? dues, FakeQuoteRepository? quotes, Locale locale = english}) async {
       tester.view
         ..physicalSize = const Size(390 * 2, 3200 * 2)
         ..devicePixelRatio = 2;
@@ -86,8 +87,10 @@ void main() {
       await tester.pumpWidget(themedRouter(
         router,
         textScale: textScale,
+        locale: locale,
         overrides: [
-          ...await basketOverrides(saved: {'basket.v1': tenShirtsAndASaree}),
+          ...await basketOverrides(saved: {'basket.v1': tenShirtsAndASaree}, quotes: quotes),
+          duesRepositoryProvider.overrideWithValue(dues ?? FakeDuesRepository()),
           scheduleRepositoryProvider.overrideWithValue(schedule ?? FakeScheduleRepository()),
           addressRepositoryProvider.overrideWithValue(FakeAddressRepository(addresses ?? [testAddress()])),
         ],
@@ -126,6 +129,44 @@ void main() {
       await tester.tap(find.text('Continue to checkout'));
       await tester.pumpAndSettle();
       expect(router.state.matchedLocation, Routes.checkout);
+    });
+
+    testWidgets('unpaid dues disable Continue and say what to pay first, with Pay now', (tester) async {
+      final router = await open(tester, dues: FakeDuesRepository([testDue(number: 'ID001042', duePaise: 24800)]));
+      expect(continueButton(tester).onPressed, isNull);
+      expect(find.text('Please pay ₹248 for order ID001042 before booking a new pickup'), findsOneWidget);
+      await tester.tap(find.text('Pay now'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), '/order/o-1/pay?due=1');
+    });
+
+    testWidgets('a failing dues call never blocks booking', (tester) async {
+      await open(tester, dues: FakeDuesRepository()..failure = const ApiFailure(ApiFailureKind.server, statusCode: 500));
+      expect(continueButton(tester).onPressed, isNotNull);
+      expect(find.byKey(const Key('basket-dues-block')), findsNothing);
+    });
+
+    testWidgets('a quote refused with DUES_OUTSTANDING explains it in a dialog; Cancel keeps the basket, Pay now opens the payment', (tester) async {
+      final quotes = FakeQuoteRepository()
+        ..failure = const ApiFailure(ApiFailureKind.rejected,
+            statusCode: 409, code: 'DUES_OUTSTANDING', details: {'orderId': 'o-9', 'orderNumber': 'ID001042', 'duePaise': 24800});
+      final router = await open(tester, quotes: quotes);
+      expect(find.text('Payment due'), findsOneWidget);
+      expect(find.text('Please pay ₹248 for order ID001042 before booking a new pickup'), findsNWidgets(2), reason: 'dialog and basket');
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment due'), findsNothing);
+      expect(continueButton(tester).onPressed, isNull);
+
+      await tester.tap(find.text('Pay now'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.toString(), '/order/o-9/pay?due=1');
+    });
+
+    testWidgets('Telugu at 200% text: the dues message fits', (tester) async {
+      await open(tester, dues: FakeDuesRepository([testDue(number: 'ID001042', duePaise: 24800)]), textScale: 2, locale: telugu);
+      expect(find.byKey(const Key('basket-dues-block')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a tap on the waiting button brings the times into view', (tester) async {

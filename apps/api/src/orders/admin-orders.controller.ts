@@ -21,6 +21,7 @@ import {
   ItemEditPreviewDto,
   RecordIntakeDto,
 } from './order.dto.js';
+import { DeliverWithDuesDto, WaiveDuesDto } from '../dues/dues.dto.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { attemptsLeft } from './delivery-code.js';
 import { actorFor, orderRef, OrdersService } from './orders.service.js';
@@ -62,9 +63,10 @@ export class AdminOrdersController {
     if (key !== undefined && !/^[A-Za-z0-9_-]{8,100}$/.test(key)) {
       throw AppError.badRequest('INVALID_IDEMPOTENCY_KEY', 'Idempotency-Key must be 8–100 letters, digits, "-" or "_"');
     }
-    const { order, replayed } = await this.orders.place(dto.customerId, dto, OrderSource.ADMIN, actor, key ? `admin_${actor.id}_${key}` : undefined, {
+    const { order, replayed, ignoredDues } = await this.orders.place(dto.customerId, dto, OrderSource.ADMIN, actor, key ? `admin_${actor.id}_${key}` : undefined, {
       outsideAreaReason: dto.outsideAreaReason,
       capacityOverrideReason: dto.capacityOverrideReason,
+      ignoreDues: dto.ignoreDues,
     });
     if (replayed) res.setHeader('Idempotent-Replayed', 'true');
     // The reasons are on the order only when they were needed, so the log shows exactly which rules staff went past.
@@ -73,6 +75,7 @@ export class AdminOrdersController {
         orderNumber: order.orderNumber,
         ...(order.areaOverrideReason ? { outsideAreaReason: order.areaOverrideReason } : {}),
         ...(order.capacityOverrideReason ? { capacityOverrideReason: order.capacityOverrideReason } : {}),
+        ...(ignoredDues ? { ignoreDues: true, oldestDueOrderNumber: ignoredDues.orderNumber, oldestDuePaise: ignoredDues.duePaise } : {}),
       });
     }
     return toOrderDto(order, 'ADMIN');
@@ -104,6 +107,7 @@ export class AdminOrdersController {
     const withoutCodeReason = delivering && dto.code === undefined ? (dto.reason?.trim() ?? '') : null;
     // Cash taken at the door is recorded in the same transaction as the delivery, as the partner app does.
     let cashPaise = 0;
+    let cashPaymentId: string | null = null;
     const order = await this.orders.transition(id, dto.status, actorFor(actor, 'ADMIN'), {
       note: withoutCodeReason ? [`Delivered without code: ${withoutCodeReason}`, dto.note?.trim()].filter(Boolean).join('. ') : dto.note,
       cancelReason: dto.status === OrderStatus.CANCELLED ? (dto.note ?? 'Cancelled by admin') : undefined,
@@ -121,7 +125,7 @@ export class AdminOrdersController {
                   attemptsLeft: attemptsLeft(before.deliveryCodeAttempts),
                 });
               }
-              if (dto.collectedCash) cashPaise = await this.payments.recordCashInTx(tx, id, actor.id);
+              if (dto.collectedCash) ({ amountPaise: cashPaise, paymentId: cashPaymentId } = await this.payments.recordCashInTx(tx, id, actor.id));
             }
           : undefined,
     });
@@ -130,6 +134,7 @@ export class AdminOrdersController {
         ...orderRef(order),
         amountPaise: cashPaise,
         provider: 'CASH',
+        ...(cashPaymentId ? { paymentId: cashPaymentId } : {}),
       } satisfies PaymentCapturedEvent);
     }
     this.audit.log(actor.id, 'order.status_changed', 'order', id, {
@@ -138,6 +143,35 @@ export class AdminOrdersController {
       ...(cashPaise > 0 ? { cashCollectedPaise: cashPaise } : {}),
       ...(order.travelChargeKept ? { travelChargeKeptPaise: order.deliveryFeePaise } : {}),
       ...(delivering ? (withoutCodeReason ? { deliveredWithoutCode: true, reason: withoutCodeReason } : { deliveredWithCode: true }) : {}),
+    });
+    return toOrderDto(order, 'ADMIN');
+  }
+
+  /**
+   * Let go of the money still due on a delivered order (a reason is required). It is no longer in dues and stops blocking the
+   * customer. 409 NOT_IN_DUES when the order is not delivered, owes nothing, or is already waived.
+   */
+  @Post(':id/dues/waive')
+  @HttpCode(200)
+  async waiveDues(@CurrentUser() actor: User, @Param('id', ParseUUIDPipe) id: string, @Body() dto: WaiveDuesDto): Promise<OrderDto> {
+    const { order, waivedPaise } = await this.orders.waiveDues(id, dto.reason, actor);
+    this.audit.log(actor.id, 'order.dues_waived', 'order', id, { orderNumber: order.orderNumber, waivedPaise, reason: dto.reason });
+    return toOrderDto(order, 'ADMIN');
+  }
+
+  /**
+   * Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are
+   * those of any delivery by staff (the code, or `withoutCodeReason`). 409 NOTHING_DUE when nothing is due.
+   */
+  @Post(':id/deliver-with-dues')
+  @HttpCode(200)
+  async deliverWithDues(@CurrentUser() actor: User, @Param('id', ParseUUIDPipe) id: string, @Body() dto: DeliverWithDuesDto): Promise<OrderDto> {
+    const { order, duePaise } = await this.orders.deliverWithDues(id, dto, actor);
+    this.audit.log(actor.id, 'order.delivered_with_dues', 'order', id, {
+      orderNumber: order.orderNumber,
+      duePaise,
+      reason: dto.reason,
+      ...(dto.code === undefined ? { deliveredWithoutCode: true, withoutCodeReason: dto.withoutCodeReason } : { deliveredWithCode: true }),
     });
     return toOrderDto(order, 'ADMIN');
   }
