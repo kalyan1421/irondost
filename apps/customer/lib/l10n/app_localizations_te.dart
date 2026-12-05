@@ -1816,6 +1816,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get homeScreenPriceShownFirst => 'ధర ముందే చూపిస్తాం!';
 
   @override
+  String get homeScreenBookPickup => 'పికప్ బుక్ చేయండి';
+
+  @override
   String get homeScreenOpensExplanation => 'పూర్తి వివరాలు తెరుస్తుంది';
 
   @override

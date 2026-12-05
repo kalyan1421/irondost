@@ -115,7 +115,8 @@ class PillNav extends StatelessWidget {
             decoration: BoxDecoration(
               color: c.surface,
               borderRadius: BorderRadius.circular(IdRadius.full),
-              border: Border.all(color: c.border),
+              // The hairline only shows in dark mode, where the shadow has nothing to fall on.
+              border: context.isDark ? Border.all(color: c.border) : null,
               boxShadow: [
                 BoxShadow(
                   color: c.royal.withValues(alpha: 0.16),
@@ -164,10 +165,14 @@ class _PillTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final fg = selected ? c.onPrimarySoft : c.textMuted;
+    // White on the dark-mode primary (a light blue) fails 4.5:1, so dark mode uses the brand royal for the pill.
+    final pill = context.isDark ? c.royal : c.primary;
+    const onPill = Colors.white; // token-ignore: on the solid primary pill, the same in both themes
+    final fg = selected ? onPill : c.textMuted;
     final semanticsLabel = badge > 0
         ? context.l10n.appShellTabWithBadge(label, badge)
         : label;
+    final animate = !MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -176,11 +181,13 @@ class _PillTab extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(IdRadius.full),
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: animate ? const Duration(milliseconds: 200) : Duration.zero,
+          curve: Curves.easeOut,
           height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? c.primarySoft : Colors.transparent,
+            color: selected ? pill : Colors.transparent,
             borderRadius: BorderRadius.circular(IdRadius.full),
           ),
           child: Column(
@@ -189,7 +196,8 @@ class _PillTab extends StatelessWidget {
               Badge(
                 isLabelVisible: badge > 0,
                 label: Text('$badge'),
-                backgroundColor: c.primary,
+                backgroundColor: selected ? onPill : c.primary,
+                textColor: selected ? pill : c.onPrimary,
                 child: Icon(icon, size: IdSize.iconLg - 2, color: fg),
               ),
               const SizedBox(height: 2),
@@ -198,10 +206,11 @@ class _PillTab extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 // Grows with the phone's text size up to 130%: four tabs share the bar, and the pill is 54 dp tall.
-                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                textScaler: MediaQuery.textScalerOf(context)
+                    .clamp(maxScaleFactor: 1.3),
                 style: context.text.labelSm.copyWith(
                   color: fg,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ],
@@ -241,7 +250,11 @@ void _showBanner(BuildContext context, WidgetRef ref, PushMessage message) {
         ),
         action: SnackBarAction(
           label: context.l10n.appShellView,
-          onPressed: () => openTarget(context, ref, openedPushRoute(ref.read(linkOpenerProvider), message)),
+          onPressed: () => openTarget(
+            context,
+            ref,
+            openedPushRoute(ref.read(linkOpenerProvider), message),
+          ),
         ),
       ),
     );

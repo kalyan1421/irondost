@@ -1453,13 +1453,17 @@
     "description": "Link beside 'Popular prices' that opens the full price list."
   },
   "homeScreenDoorstepSemantics": "Book a pickup. Doorstep laundry, the price is shown first.",
-  "homeScreenDoorstepLaundry": "DOORSTEP LAUNDRY",
+  "homeScreenDoorstepLaundry": "Doorstep laundry",
   "@homeScreenDoorstepLaundry": {
-    "description": "Big all-caps banner heading on Home."
+    "description": "Heading of the Home promise card."
   },
-  "homeScreenPriceShownFirst": "@ price shown first!",
+  "homeScreenPriceShownFirst": "Price shown first",
   "@homeScreenPriceShownFirst": {
     "description": "Line under DOORSTEP LAUNDRY: you see the price before you book."
+  },
+  "homeScreenBookPickup": "Book a pickup",
+  "@homeScreenBookPickup": {
+    "description": "Pill button on the Home promise card that starts a booking."
   },
   "homeScreenOpensExplanation": "Opens the full explanation",
   "@homeScreenOpensExplanation": {

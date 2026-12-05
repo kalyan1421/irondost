@@ -1799,10 +1799,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Book a pickup. Doorstep laundry, the price is shown first.';
 
   @override
-  String get homeScreenDoorstepLaundry => 'DOORSTEP LAUNDRY';
+  String get homeScreenDoorstepLaundry => 'Doorstep laundry';
 
   @override
-  String get homeScreenPriceShownFirst => '@ price shown first!';
+  String get homeScreenPriceShownFirst => 'Price shown first';
+
+  @override
+  String get homeScreenBookPickup => 'Book a pickup';
 
   @override
   String get homeScreenOpensExplanation => 'Opens the full explanation';

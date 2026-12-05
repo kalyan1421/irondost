@@ -3102,17 +3102,23 @@ abstract class AppLocalizations {
   /// **'Book a pickup. Doorstep laundry, the price is shown first.'**
   String get homeScreenDoorstepSemantics;
 
-  /// Big all-caps banner heading on Home.
+  /// Heading of the Home promise card.
   ///
   /// In en, this message translates to:
-  /// **'DOORSTEP LAUNDRY'**
+  /// **'Doorstep laundry'**
   String get homeScreenDoorstepLaundry;
 
   /// Line under DOORSTEP LAUNDRY: you see the price before you book.
   ///
   /// In en, this message translates to:
-  /// **'@ price shown first!'**
+  /// **'Price shown first'**
   String get homeScreenPriceShownFirst;
+
+  /// Pill button on the Home promise card that starts a booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a pickup'**
+  String get homeScreenBookPickup;
 
   /// Screen reader hint on the How it works card.
   ///
