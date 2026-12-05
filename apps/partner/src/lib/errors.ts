@@ -35,6 +35,12 @@ const SIMPLE_CODES = [
   "INVALID_PHOTO",
   "NOTHING_TO_HAND_OVER",
   "CASH_CHANGED",
+  "UPI_ALREADY_PENDING",
+  "OVERPAYMENT",
+  "NOTHING_DUE",
+  "DUES_WAIVED",
+  "UPI_PENDING",
+  "UPI_NOT_ALLOWED",
 ] as const;
 
 type SimpleCode = (typeof SIMPLE_CODES)[number];
