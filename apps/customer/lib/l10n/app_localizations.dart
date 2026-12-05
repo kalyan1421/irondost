@@ -6929,6 +6929,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update available'**
   String get accountUpdateAvailable;
+
+  /// Basket section header above the pickup and delivery time pickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and delivery'**
+  String get basketScreenWhen;
+
+  /// Basket footer button, step 1 of 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to checkout'**
+  String get basketScreenContinueCheckout;
+
+  /// Muted line above the basket button until a pickup time is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pickup time to continue'**
+  String get basketScreenPickTimeHint;
+
+  /// Small caption under the basket and checkout titles.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String bookingStepOf(int step, int total);
 }
 
 class _AppLocalizationsDelegate

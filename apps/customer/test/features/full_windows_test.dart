@@ -9,7 +9,6 @@ import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/orders/reschedule_order.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 
 import '../helpers.dart';
@@ -72,7 +71,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           textScale: textScale,
           overrides: [
             scheduleRepositoryProvider.overrideWithValue(repo),
@@ -85,7 +84,8 @@ void main() {
       return (ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)), repo);
     }
 
-    FilledButton continueButton(WidgetTester tester) => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+    /// What the basket's Continue button waits for: a pickup and a delivery chosen.
+    bool canContinue(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(SchedulePage))).read(scheduleProvider).value?.isComplete ?? false;
 
     testWidgets('a full window stays listed, disabled, with the word Full, between the open ones', (tester) async {
       final (container, _) = await pump(tester, FakeScheduleRepository(full: {(date: mon, slot: TimeSlot.noon)}));
@@ -108,7 +108,7 @@ void main() {
       await tester.tap(find.text('Mon'));
       await tester.pumpAndSettle();
       expect(container.read(scheduleProvider).requireValue.pickup!.slot, TimeSlot.noon);
-      expect(continueButton(tester).onPressed, isNotNull);
+      expect(canContinue(tester), isTrue);
     });
 
     testWidgets('closed and full on the same day are named separately', (tester) async {
@@ -131,12 +131,12 @@ void main() {
       expect(find.textContaining('Every pickup time on Mon 5 Oct is full.'), findsOneWidget);
       expect(find.textContaining("Today's pickups have closed"), findsNothing);
       expect(find.text('Delivery'), findsNothing);
-      expect(continueButton(tester).onPressed, isNull);
+      expect(canContinue(tester), isFalse);
 
       await tester.tap(find.textContaining('Pick '));
       await tester.pumpAndSettle();
       expect(find.text('Delivery'), findsOneWidget);
-      expect(continueButton(tester).onPressed, isNotNull);
+      expect(canContinue(tester), isTrue);
     });
 
     testWidgets('today with the rest closed and the last window full says so', (tester) async {
@@ -144,14 +144,14 @@ void main() {
       // It opens on the next day with a window open, and says why today was passed over.
       expect(find.text("Today's pickups are full or closed."), findsOneWidget);
       expect(container.read(scheduleProvider).requireValue.pickupDate, isNot(testToday));
-      expect(continueButton(tester).onPressed, isNotNull);
+      expect(canContinue(tester), isTrue);
 
       await tester.tap(find.text('Today'));
       await tester.pumpAndSettle();
       expect(find.textContaining("Today's pickups are full or closed."), findsOneWidget);
       expect(find.bySemanticsLabel('Evening, 4 – 8 PM · Full'), findsOneWidget);
       expect(find.bySemanticsLabel('Morning, 7 – 11 AM · Closed'), findsOneWidget);
-      expect(continueButton(tester).onPressed, isNull);
+      expect(canContinue(tester), isFalse);
     });
 
     testWidgets('a window that fills up while the screen is open shows as Full after the list is read again', (tester) async {
@@ -167,7 +167,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(scheduleProvider).requireValue.pickup, isNull, reason: 'the chosen window is full now, so it is not kept');
       expect(find.bySemanticsLabel('Evening, 4 – 8 PM · Full'), findsOneWidget);
-      expect(continueButton(tester).onPressed, isNull);
+      expect(canContinue(tester), isFalse);
     });
 
     testWidgets('reads at 200% text without overflowing', (tester) async {

@@ -4255,4 +4255,18 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get accountUpdateAvailable => 'అప్‌డేట్ అందుబాటులో ఉంది';
+
+  @override
+  String get basketScreenWhen => 'పికప్ మరియు డెలివరీ';
+
+  @override
+  String get basketScreenContinueCheckout => 'చెక్అవుట్‌కి కొనసాగండి';
+
+  @override
+  String get basketScreenPickTimeHint => 'కొనసాగడానికి పికప్ సమయం ఎంచుకోండి';
+
+  @override
+  String bookingStepOf(int step, int total) {
+    return 'దశ $step / $total';
+  }
 }

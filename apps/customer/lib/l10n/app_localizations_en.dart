@@ -4233,4 +4233,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountUpdateAvailable => 'Update available';
+
+  @override
+  String get basketScreenWhen => 'Pickup and delivery';
+
+  @override
+  String get basketScreenContinueCheckout => 'Continue to checkout';
+
+  @override
+  String get basketScreenPickTimeHint => 'Choose a pickup time to continue';
+
+  @override
+  String bookingStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 }

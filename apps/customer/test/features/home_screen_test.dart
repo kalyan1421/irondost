@@ -242,7 +242,6 @@ void main() {
       final router = testRouter({
         Routes.home: () => const HomeScreen(),
         Routes.basket: () => const Text('BASKET PAGE'),
-        Routes.schedule: () => const Text('SCHEDULE PAGE'),
         Routes.checkout: () => const Text('CHECKOUT PAGE'),
       }, initial: Routes.home);
       await tester.pumpWidget(
@@ -293,10 +292,10 @@ void main() {
         );
         expect(repo.placed, isEmpty, reason: 'nothing is placed for the customer');
 
-        // Back goes to the time picker, with the window chosen.
+        // Back goes to the basket, which holds the times, with the window chosen.
         GoRouter.of(tester.element(find.text('CHECKOUT PAGE'))).pop();
         await tester.pumpAndSettle();
-        expect(find.text('SCHEDULE PAGE'), findsOneWidget);
+        expect(find.text('BASKET PAGE'), findsOneWidget);
       },
     );
 

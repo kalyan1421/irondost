@@ -4087,5 +4087,29 @@
   "accountUpdateAvailable": "Update available",
   "@accountUpdateAvailable": {
     "description": "Shown beside the installed app version on the Account tab when a newer version is in the store."
+  },
+  "basketScreenWhen": "Pickup and delivery",
+  "@basketScreenWhen": {
+    "description": "Basket section header above the pickup and delivery time pickers."
+  },
+  "basketScreenContinueCheckout": "Continue to checkout",
+  "@basketScreenContinueCheckout": {
+    "description": "Basket footer button, step 1 of 2."
+  },
+  "basketScreenPickTimeHint": "Choose a pickup time to continue",
+  "@basketScreenPickTimeHint": {
+    "description": "Muted line above the basket button until a pickup time is chosen."
+  },
+  "bookingStepOf": "Step {step} of {total}",
+  "@bookingStepOf": {
+    "description": "Small caption under the basket and checkout titles.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

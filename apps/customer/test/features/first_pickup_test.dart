@@ -73,7 +73,8 @@ void main() {
       final router = testRouter({
         Routes.home: () => ListView(children: const [FirstPickupCard()]),
         Routes.book: () => const Text('CATALOGUE PAGE'),
-        Routes.schedule: () => const Text('SCHEDULE PAGE'),
+        Routes.basket: () => const Text('BASKET PAGE'),
+        Routes.checkout: () => const Text('CHECKOUT PAGE'),
         Routes.notificationPermission: () => const Text('PERMISSION PAGE'),
         Routes.addresses: () => const Text('ADDRESSES PAGE'),
       }, initial: Routes.home);
@@ -106,12 +107,12 @@ void main() {
       expect(find.bySemanticsLabel('Care note, optional, not done yet'), findsOneWidget);
     });
 
-    testWidgets('a started basket is ticked, and the time row opens the time picker', (tester) async {
+    testWidgets('a started basket is ticked, and the time row opens the basket, where the times are', (tester) async {
       final router = await pump(tester, saved: {'basket.v1': '{"lines":{"shirt":2}}'});
       expect(ticked(tester, 'Basket started'), isTrue);
       await tester.tap(find.text('Time window picked'));
       await tester.pumpAndSettle();
-      expect(router.state.matchedLocation, Routes.schedule);
+      expect(router.state.matchedLocation, Routes.basket);
     });
 
     testWidgets('each row opens its screen', (tester) async {
@@ -161,7 +162,7 @@ void main() {
       expect(find.text('Address saved'), findsNothing);
       await tester.tap(find.text('Pick a time'));
       await tester.pumpAndSettle();
-      expect(router.state.matchedLocation, Routes.schedule);
+      expect(router.state.matchedLocation, Routes.basket);
     });
 
     testWidgets('gone after the first delivery', (tester) async {

@@ -144,6 +144,13 @@ void main() {
     expect(go(Routes.orders, session: out), Routes.welcome);
   });
 
+  test('booking is two steps: the basket, then /basket/checkout; the old schedule path is only a redirect target', () {
+    expect(Routes.checkout, '/basket/checkout');
+    expect(Routes.guestRoutes, isNot(contains(Routes.checkout)));
+    const signedIn = AsyncData<Session>(SignedIn(complete));
+    expect(go(Routes.checkout, session: signedIn, addresses: const AsyncData([home])), isNull);
+  });
+
   test('a signed-in customer browsing prices stays there', () {
     expect(go(Routes.book, session: const AsyncData(SignedIn(complete)), addresses: const AsyncData([home])), isNull);
   });

@@ -1163,5 +1163,29 @@
   "accountUpdateAvailable": "అప్‌డేట్ అందుబాటులో ఉంది",
   "@accountUpdateAvailable": {
     "description": "TODO te review"
+  },
+  "basketScreenWhen": "పికప్ మరియు డెలివరీ",
+  "@basketScreenWhen": {
+    "description": "TODO te review"
+  },
+  "basketScreenContinueCheckout": "చెక్అవుట్‌కి కొనసాగండి",
+  "@basketScreenContinueCheckout": {
+    "description": "TODO te review"
+  },
+  "basketScreenPickTimeHint": "కొనసాగడానికి పికప్ సమయం ఎంచుకోండి",
+  "@basketScreenPickTimeHint": {
+    "description": "TODO te review"
+  },
+  "bookingStepOf": "దశ {step} / {total}",
+  "@bookingStepOf": {
+    "description": "TODO te review",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
