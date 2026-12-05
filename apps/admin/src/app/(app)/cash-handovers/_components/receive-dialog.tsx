@@ -48,8 +48,10 @@ export function ReceiveDialog({ handover, onClose }: { handover: CashHandover; o
         <DialogHeader>
           <DialogTitle>Mark {rupees(handover.amountPaise)} received</DialogTitle>
           <DialogDescription>
-            Count the cash from {who}. If it is a different amount, enter what you counted: the handover is marked disputed
-            and both figures are kept.
+            {handover.method === "UPI"
+              ? `${who} sent this by UPI. Check the shop account for the transfer.`
+              : `Count the cash from ${who}.`}{" "}
+            If it is a different amount, enter what you counted: the handover is marked disputed and both figures are kept.
           </DialogDescription>
         </DialogHeader>
         <form

@@ -46,4 +46,9 @@ describe("ledger cards", () => {
     expect(cards[2]).toHaveTextContent("Failed");
     expect(cards[2]).toHaveTextContent("Card declined");
   });
+
+  it("labels a payment to the shop QR", () => {
+    render(<LedgerCards items={[entry({ method: "UPI_SHOP", reference: "UTR12345678" })]} />);
+    expect(screen.getByRole("link")).toHaveTextContent("UPI to the shop QR");
+  });
 });

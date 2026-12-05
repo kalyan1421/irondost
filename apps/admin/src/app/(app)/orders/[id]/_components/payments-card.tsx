@@ -1,25 +1,72 @@
 "use client";
 
-import { Banknote } from "lucide-react";
+import { Banknote, Check, X } from "lucide-react";
 import { useState } from "react";
+import { RejectUpiDialog, useConfirmUpi } from "@/components/dues-dialogs";
+import { RecordCashDialog } from "@/components/record-cash-dialog";
 import { PaymentBadge } from "@/components/status";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { api, unwrap } from "@/lib/api/client";
-import { useApiMutation } from "@/lib/api/mutation";
-import type { Order } from "@/lib/api/types";
-import { dateTime, paiseToInput, rupees, toPaise } from "@/lib/format";
+import type { Order, Payment } from "@/lib/api/types";
+import { date, dateTime, rupees } from "@/lib/format";
 import { RefundButton, RefundList, useOrderPayments } from "./refunds";
+
+const DUE_STATE_LABEL = {
+  NONE: null,
+  PAY_AT_DELIVERY: "Pay at delivery",
+  DUE_AFTER_DELIVERY: "Due after delivery",
+} as const;
+
+const PROVIDER_LABEL: Record<Payment["provider"], string> = { CASH: "Cash", RAZORPAY: "Razorpay", UPI_SHOP: "UPI to the shop QR" };
+
+/** One payment line. A shop-QR UPI payment shows its reference and, while staff have not decided, the confirm and reject buttons. */
+function PaymentRow({ order, payment: p, onReject }: { order: Order; payment: Payment; onReject: (p: Payment) => void }) {
+  const confirm = useConfirmUpi(order.id, order.orderNumber);
+  const pending = p.provider === "UPI_SHOP" && p.status === "CREATED";
+  const rejected = p.provider === "UPI_SHOP" && p.status === "FAILED";
+  return (
+    <li className="grid gap-2 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {PROVIDER_LABEL[p.provider]}
+            {pending ? <Badge variant="outline">Waiting for you to confirm</Badge> : null}
+            {rejected ? <Badge variant="destructive">Rejected</Badge> : null}
+          </span>
+          <span className="block text-xs text-muted-foreground">
+            {dateTime(p.createdAt)}
+            {p.razorpayPaymentId ? ` · ${p.razorpayPaymentId}` : ""}
+            {p.reference ? ` · Ref ${p.reference}` : ""}
+          </span>
+        </span>
+        <span className={rejected ? "tabular font-medium text-muted-foreground line-through" : "tabular font-medium"}>{rupees(p.amountPaise)}</span>
+      </div>
+      {rejected && p.rejectedReason ? <p className="text-xs text-destructive">Rejected: {p.rejectedReason}</p> : null}
+      {pending ? (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <p className="mr-auto text-xs text-muted-foreground">The partner says the customer paid the shop QR. Check the shop account first.</p>
+          <Button size="sm" variant="outline" disabled={confirm.isPending} onClick={() => confirm.mutate(p.id)}>
+            <Check /> Confirm UPI
+          </Button>
+          <Button size="sm" variant="outline" disabled={confirm.isPending} onClick={() => onReject(p)}>
+            <X /> Reject UPI
+          </Button>
+        </div>
+      ) : null}
+    </li>
+  );
+}
 
 export function PaymentsCard({ order }: { order: Order }) {
   const payments = useOrderPayments(order.id);
   const [recording, setRecording] = useState(false);
-  const captured = (payments.data ?? []).filter((p) => p.status === "CAPTURED" || p.status === "REFUNDED");
+  const [rejecting, setRejecting] = useState<Payment | null>(null);
+  // Failed card attempts are not money received; shop-QR UPI rows stay (waiting or rejected) because staff decide them.
+  const listed = (payments.data ?? []).filter((p) => p.status === "CAPTURED" || p.status === "REFUNDED" || p.provider === "UPI_SHOP");
+  const dueLabel = DUE_STATE_LABEL[order.dueState];
   const refunds = order.refunds ?? [];
-  const canRecordCash = order.amountDuePaise > 0 && order.status !== "CANCELLED";
+  const canRecordCash = order.amountDuePaise > 0 && order.status !== "CANCELLED" && !order.duesWaivedAt;
   // Cancelled orders get the refund banner instead.
   const overpaidBy = order.status === "CANCELLED" ? 0 : order.paidPaise - order.refundedPaise - order.totalPaise;
 
@@ -61,6 +108,7 @@ export function PaymentsCard({ order }: { order: Order }) {
         </dl>
         <div className="flex items-center gap-2 text-sm">
           Status: <PaymentBadge status={order.paymentStatus} />
+          {dueLabel ? <Badge variant={order.dueState === "DUE_AFTER_DELIVERY" ? "destructive" : "outline"}>{dueLabel}</Badge> : null}
           {overpaidBy > 0 ? (
             <span className="text-xs text-amber-700 dark:text-amber-300">Overpaid by {rupees(overpaidBy)}: refund due</span>
           ) : null}
@@ -70,69 +118,23 @@ export function PaymentsCard({ order }: { order: Order }) {
             Travel charge kept: {rupees(Math.min(order.deliveryFeePaise, order.paidPaise))} stays with us because the partner had already travelled.
           </p>
         ) : null}
-        {captured.length > 0 ? (
-          <ul className="grid gap-2 border-t pt-3">
-            {captured.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {p.provider === "CASH" ? "Cash" : "Razorpay"}
-                  <span className="block text-xs text-muted-foreground">
-                    {dateTime(p.createdAt)}
-                    {p.razorpayPaymentId ? ` · ${p.razorpayPaymentId}` : ""}
-                  </span>
-                </span>
-                <span className="tabular font-medium">{rupees(p.amountPaise)}</span>
-              </li>
+        {order.duesWaivedAt ? (
+          <p className="text-xs text-muted-foreground">
+            Dues waived {date(order.duesWaivedAt)}
+            {order.duesWaivedReason ? `: “${order.duesWaivedReason}”` : ""}
+          </p>
+        ) : null}
+        {listed.length > 0 ? (
+          <ul className="grid gap-3 border-t pt-3">
+            {listed.map((p) => (
+              <PaymentRow key={p.id} order={order} payment={p} onReject={setRejecting} />
             ))}
           </ul>
         ) : null}
         {refunds.length > 0 ? <RefundList refunds={refunds} /> : null}
       </CardContent>
-      {recording ? <RecordCashDialog order={order} onClose={() => setRecording(false)} /> : null}
+      {recording ? <RecordCashDialog orderId={order.id} orderNumber={order.orderNumber} duePaise={order.amountDuePaise} onClose={() => setRecording(false)} /> : null}
+      {rejecting ? <RejectUpiDialog orderId={order.id} orderNumber={order.orderNumber} paymentId={rejecting.id} onClose={() => setRejecting(null)} /> : null}
     </Card>
-  );
-}
-
-function RecordCashDialog({ order, onClose }: { order: Order; onClose: () => void }) {
-  const [amount, setAmount] = useState(paiseToInput(order.amountDuePaise));
-  const paise = toPaise(amount);
-  const valid = paise !== null && paise > 0 && paise <= order.amountDuePaise;
-
-  const record = useApiMutation(
-    (amountPaise: number) =>
-      unwrap(api.POST("/v1/admin/orders/{id}/payments/cash", { params: { path: { id: order.id } }, body: { amountPaise } })),
-    {
-      invalidate: [["order", order.id], ["orders"], ["dashboard"], ["ledger"]],
-      success: "Cash payment recorded",
-      onSuccess: onClose,
-    },
-  );
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Record cash payment</DialogTitle>
-          <DialogDescription>
-            {order.orderNumber} · {rupees(order.amountDuePaise)} due
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-1.5">
-          <Label htmlFor="cash-amount">Amount received (₹)</Label>
-          <Input id="cash-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
-          {amount && !valid ? (
-            <p className="text-xs text-destructive">Enter an amount up to {rupees(order.amountDuePaise)}.</p>
-          ) : null}
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
-            Close
-          </Button>
-          <Button disabled={!valid || record.isPending} onClick={() => paise && record.mutate(paise)}>
-            Record {paise && valid ? rupees(paise) : "payment"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

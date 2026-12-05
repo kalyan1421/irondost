@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, Clock, Smartphone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,6 +30,19 @@ export function HandoverStatus({ handover }: { handover: CashHandover }) {
   );
 }
 
+/** How the partner gave the money to the shop: the cash itself or a UPI transfer of the same amount. */
+export function HandoverMethod({ method }: { method: CashHandover["method"] }) {
+  return method === "UPI" ? (
+    <Badge variant="outline" className="gap-1">
+      <Smartphone className="size-3" aria-hidden /> UPI transfer
+    </Badge>
+  ) : (
+    <Badge variant="outline" className="gap-1">
+      <Banknote className="size-3" aria-hidden /> Cash
+    </Badge>
+  );
+}
+
 /** One handover: partner, day, amount, the orders it covers and (pending) the button to count it. */
 export function HandoverCard({ handover: h, onReceive }: { handover: CashHandover; onReceive?: (h: CashHandover) => void }) {
   return (
@@ -44,13 +57,20 @@ export function HandoverCard({ handover: h, onReceive }: { handover: CashHandove
           </div>
           <div className="grid justify-items-end gap-1">
             <span className="tabular text-xl font-semibold">{rupees(h.amountPaise)}</span>
-            <HandoverStatus handover={h} />
+            <div className="flex flex-wrap justify-end gap-1.5">
+              <HandoverMethod method={h.method} />
+              <HandoverStatus handover={h} />
+            </div>
           </div>
         </div>
         {h.status === "DISPUTED" ? (
-          <p className="text-sm font-medium text-destructive">
-            Counted {rupees(h.receivedAmountPaise ?? 0)} of {rupees(h.amountPaise)} ({rupees(Math.abs(h.amountPaise - (h.receivedAmountPaise ?? 0)))}{" "}
-            {(h.receivedAmountPaise ?? 0) < h.amountPaise ? "short" : "over"})
+          <p className="tabular grid gap-0.5 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
+            <span className="font-semibold text-destructive">
+              {rupees(Math.abs(h.amountPaise - (h.receivedAmountPaise ?? 0)))} {(h.receivedAmountPaise ?? 0) < h.amountPaise ? "short" : "over"}
+            </span>
+            <span className="text-muted-foreground">
+              Partner claimed {rupees(h.amountPaise)}, counted {rupees(h.receivedAmountPaise ?? 0)}
+            </span>
           </p>
         ) : null}
         {h.status !== "PENDING" ? (
