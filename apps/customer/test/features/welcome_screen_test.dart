@@ -19,6 +19,12 @@ void main() {
     expect(find.text('Get started'), findsOneWidget);
   });
 
+  testWidgets('prices can be opened without signing in', (tester) async {
+    await tester.pumpWidget(themed(const WelcomeScreen()));
+    await tester.scrollUntilVisible(find.text('See prices without signing in'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('See prices without signing in'), findsOneWidget);
+  });
+
   testWidgets('it scrolls instead of overflowing on a small phone at 200% text', (tester) async {
     tester.view.physicalSize = const Size(320 * 3, 740 * 3);
     tester.view.devicePixelRatio = 3;

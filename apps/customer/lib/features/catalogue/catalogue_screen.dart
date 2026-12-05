@@ -16,6 +16,7 @@ import '../basket/basket.dart';
 import 'catalogue.dart';
 import 'catalogue_states.dart';
 import 'item_row.dart';
+import 'review_basket.dart';
 
 /// "Choose items": one tab per service (Ironing, Wash & iron, Dry cleaning), prices and the
 /// add/stepper control, and the cart bar once something is in the basket.
@@ -85,7 +86,7 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
         quantityLabel: ref.watch(basketQuantityLabelProvider),
         count: count,
         totalPaise: estimate,
-        onReview: () => context.go(Routes.basket),
+        onReview: () => reviewBasket(context, ref),
       ),
     );
   }

@@ -496,6 +496,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get welcomeGetStarted => 'మొదలుపెట్టండి';
 
   @override
+  String get welcomeSeePrices => 'సైన్ ఇన్ చేయకుండా ధరలు చూడండి';
+
+  @override
   String get googleSignInUnavailable =>
       'ఈ వెర్షన్‌లో Google సైన్ ఇన్ ఇంకా లేదు. మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి.';
 
@@ -1811,6 +1814,9 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get homeScreenPriceShownFirst => 'ధర ముందే చూపిస్తాం!';
+
+  @override
+  String get homeScreenBookPickup => 'పికప్ బుక్ చేయండి';
 
   @override
   String get homeScreenOpensExplanation => 'పూర్తి వివరాలు తెరుస్తుంది';
@@ -4252,4 +4258,18 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get accountUpdateAvailable => 'అప్‌డేట్ అందుబాటులో ఉంది';
+
+  @override
+  String get basketScreenWhen => 'పికప్ మరియు డెలివరీ';
+
+  @override
+  String get basketScreenContinueCheckout => 'చెక్అవుట్‌కి కొనసాగండి';
+
+  @override
+  String get basketScreenPickTimeHint => 'కొనసాగడానికి పికప్ సమయం ఎంచుకోండి';
+
+  @override
+  String bookingStepOf(int step, int total) {
+    return 'దశ $step / $total';
+  }
 }

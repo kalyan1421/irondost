@@ -13,7 +13,6 @@ import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/orders/receipt_pdf.dart';
 import 'package:irondost_customer/features/schedule/express.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 
 import '../helpers.dart';
@@ -194,7 +193,7 @@ void main() {
       addTearDown(tester.view.reset);
       final schedule = FakeScheduleRepository()..categoryHours.addAll({'wash-and-iron': 48, 'dry-clean': 96});
       await tester.pumpWidget(themed(
-        const ScheduleScreen(),
+        const SchedulePage(),
         locale: locale,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(schedule),
@@ -215,7 +214,7 @@ void main() {
       await tester.tap(find.byKey(const Key('express-switch')));
       await tester.pumpAndSettle();
 
-      final container = ProviderScope.containerOf(tester.element(find.byType(ScheduleScreen)));
+      final container = ProviderScope.containerOf(tester.element(find.byType(SchedulePage)));
       expect(container.read(isExpressProvider), isTrue);
       expect(tester.widget<Switch>(find.byKey(const Key('express-switch'))).value, isTrue);
     });

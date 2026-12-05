@@ -303,6 +303,7 @@
   "welcomeCareTitle": "Choose your pickup and delivery times.",
   "welcomeCareBody": "Pay online or in cash at delivery.",
   "welcomeGetStarted": "Get started",
+  "welcomeSeePrices": "See prices without signing in",
   "googleSignInUnavailable": "Google sign-in isn't available in this version yet. Use your mobile number instead.",
   "googleSignInFailed": "We couldn't sign you in with Google. Try again, or use your mobile number.",
   "googleSignInContinue": "Continue with Google",
@@ -1452,13 +1453,17 @@
     "description": "Link beside 'Popular prices' that opens the full price list."
   },
   "homeScreenDoorstepSemantics": "Book a pickup. Doorstep laundry, the price is shown first.",
-  "homeScreenDoorstepLaundry": "DOORSTEP LAUNDRY",
+  "homeScreenDoorstepLaundry": "Doorstep laundry",
   "@homeScreenDoorstepLaundry": {
-    "description": "Big all-caps banner heading on Home."
+    "description": "Heading of the Home promise card."
   },
-  "homeScreenPriceShownFirst": "@ price shown first!",
+  "homeScreenPriceShownFirst": "Price shown first",
   "@homeScreenPriceShownFirst": {
     "description": "Line under DOORSTEP LAUNDRY: you see the price before you book."
+  },
+  "homeScreenBookPickup": "Book a pickup",
+  "@homeScreenBookPickup": {
+    "description": "Pill button on the Home promise card that starts a booking."
   },
   "homeScreenOpensExplanation": "Opens the full explanation",
   "@homeScreenOpensExplanation": {
@@ -4086,5 +4091,29 @@
   "accountUpdateAvailable": "Update available",
   "@accountUpdateAvailable": {
     "description": "Shown beside the installed app version on the Account tab when a newer version is in the store."
+  },
+  "basketScreenWhen": "Pickup and delivery",
+  "@basketScreenWhen": {
+    "description": "Basket section header above the pickup and delivery time pickers."
+  },
+  "basketScreenContinueCheckout": "Continue to checkout",
+  "@basketScreenContinueCheckout": {
+    "description": "Basket footer button, step 1 of 2."
+  },
+  "basketScreenPickTimeHint": "Choose a pickup time to continue",
+  "@basketScreenPickTimeHint": {
+    "description": "Muted line above the basket button until a pickup time is chosen."
+  },
+  "bookingStepOf": "Step {step} of {total}",
+  "@bookingStepOf": {
+    "description": "Small caption under the basket and checkout titles.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

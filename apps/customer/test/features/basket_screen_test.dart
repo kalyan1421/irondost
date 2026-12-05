@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/core/text_wrap.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/design/widgets/item_photo.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/basket/basket_screen.dart';
+import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/basket/quote.dart';
+import 'package:irondost_customer/features/schedule/schedule.dart';
 
 import '../helpers.dart';
 
@@ -24,6 +28,7 @@ void main() {
     Map<String, Object> saved = const {},
     FakeQuoteRepository? quotes,
     List<PromotionDto> promotions = const [],
+    List<AddressDto>? addresses,
   }) async {
     // Tall enough that the whole basket is built; the screen scrolls on a real phone.
     tester.view
@@ -31,7 +36,11 @@ void main() {
       ..devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final fake = quotes ?? FakeQuoteRepository();
-    await tester.pumpWidget(themed(const BasketScreen(), overrides: await basketOverrides(saved: saved, quotes: fake, promotions: promotions)));
+    await tester.pumpWidget(themed(const BasketScreen(), overrides: [
+      ...await basketOverrides(saved: saved, quotes: fake, promotions: promotions),
+      scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()),
+      addressRepositoryProvider.overrideWithValue(FakeAddressRepository(addresses ?? [testAddress()])),
+    ]));
     await settle(tester);
     return (ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)), fake);
   }
@@ -40,7 +49,7 @@ void main() {
     await pump(tester);
     expect(find.text('Your basket is empty'), findsOneWidget);
     expect(find.text('Choose items'), findsOneWidget);
-    expect(find.text('Choose pickup time'), findsNothing);
+    expect(find.text('Continue to checkout'), findsNothing);
   });
 
   testWidgets('lists the saved items by service and shows the server bill', (tester) async {
@@ -60,7 +69,104 @@ void main() {
     expect(find.text('To pay'), findsOneWidget);
     expect(quotes.calls, hasLength(1));
     expect(quotes.calls.single.$2, isNull);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Choose pickup time')).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout')).onPressed, isNotNull);
+  });
+
+  group('booking step 1: address and times', () {
+    Future<GoRouter> open(WidgetTester tester, {List<AddressDto>? addresses, FakeScheduleRepository? schedule, double textScale = 1}) async {
+      tester.view
+        ..physicalSize = const Size(390 * 2, 3200 * 2)
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final router = testRouter({
+        Routes.basket: () => const BasketScreen(),
+        Routes.checkout: () => const Text('CHECKOUT PAGE'),
+        Routes.addresses: () => const Text('ADDRESSES PAGE'),
+      }, initial: Routes.basket);
+      await tester.pumpWidget(themedRouter(
+        router,
+        textScale: textScale,
+        overrides: [
+          ...await basketOverrides(saved: {'basket.v1': tenShirtsAndASaree}),
+          scheduleRepositoryProvider.overrideWithValue(schedule ?? FakeScheduleRepository()),
+          addressRepositoryProvider.overrideWithValue(FakeAddressRepository(addresses ?? [testAddress()])),
+        ],
+      ));
+      await settle(tester);
+      return router;
+    }
+
+    FilledButton continueButton(WidgetTester tester) => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout'));
+
+    testWidgets('shows the address, the times and the bill on one screen, under "Step 1 of 2"', (tester) async {
+      await open(tester);
+      expect(find.text('Step 1 of 2'), findsOneWidget);
+      expect(find.text('Pickup address'), findsOneWidget);
+      expect(find.text('Pickup and delivery'), findsOneWidget);
+      expect(find.text('When should we collect?'), findsOneWidget);
+      expect(find.text('Delivery'), findsOneWidget);
+      expect(find.text('To pay'), findsOneWidget);
+      expect(find.text('Change'), findsNWidgets(2), reason: 'the address and the delivery time');
+    });
+
+    testWidgets('Continue waits for a pickup time, then opens checkout', (tester) async {
+      // Every window today is over: nothing is chosen until the customer takes one.
+      final today = {for (final s in [TimeSlot.morning, TimeSlot.noon, TimeSlot.evening]) (date: testToday, slot: s)};
+      final router = await open(tester, schedule: FakeScheduleRepository(closed: today));
+      await tester.tap(find.text('Today'));
+      await settle(tester);
+      expect(continueButton(tester).onPressed, isNull);
+      expect(find.text('Choose a pickup time to continue'), findsOneWidget);
+
+      await tester.tap(find.text('Pick Sun, 7 – 11 AM'));
+      await settle(tester);
+      expect(continueButton(tester).onPressed, isNotNull);
+      expect(find.text('Choose a pickup time to continue'), findsNothing);
+
+      await tester.tap(find.text('Continue to checkout'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.checkout);
+    });
+
+    testWidgets('a tap on the waiting button brings the times into view', (tester) async {
+      final today = {for (final s in [TimeSlot.morning, TimeSlot.noon, TimeSlot.evening]) (date: testToday, slot: s)};
+      final router = await open(tester, schedule: FakeScheduleRepository(closed: today));
+      await tester.tap(find.text('Today'));
+      await settle(tester);
+      // Now a short phone: the times are far below the items.
+      tester.view
+        ..physicalSize = const Size(390 * 2, 600 * 2)
+        ..devicePixelRatio = 2;
+      await tester.pumpAndSettle();
+      await tester.drag(find.byKey(const Key('basket-list')), const Offset(0, 5000));
+      await tester.pumpAndSettle();
+      expect(find.text('Pickup and delivery'), findsNothing, reason: 'below the fold');
+
+      await tester.tap(find.text('Continue to checkout'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pickup and delivery'), findsOneWidget);
+      expect(router.state.matchedLocation, Routes.basket, reason: 'nothing opened');
+    });
+
+    testWidgets('an address we do not serve says so and blocks Continue', (tester) async {
+      await open(tester, addresses: [testAddress(serviceable: false, area: 'Gachibowli')]);
+      expect(find.textContaining('Gachibowli'), findsWidgets);
+      expect(continueButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('without an address it offers to add one', (tester) async {
+      final router = await open(tester, addresses: const []);
+      expect(find.text('Add an address'), findsOneWidget);
+      expect(continueButton(tester).onPressed, isNull);
+      await tester.tap(find.text('Add an address'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.addresses);
+    });
+
+    testWidgets('reads at 200% text without overflowing', (tester) async {
+      await open(tester, textScale: 2);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('travel charge', () {
@@ -156,15 +262,15 @@ void main() {
     expect(find.text('₹410'), findsNWidgets(3), reason: 'items, to pay, and the footer total');
   });
 
-  testWidgets('the Choose pickup time button waits for the new price', (tester) async {
+  testWidgets('the Continue to checkout button waits for the new price', (tester) async {
     await pump(tester, saved: {'basket.v1': tenShirtsAndASaree});
     await tester.ensureVisible(find.bySemanticsLabel('Add one Saree'));
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Add one Saree'));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Choose pickup time')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout')).onPressed, isNull);
     await settle(tester);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Choose pickup time')).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout')).onPressed, isNotNull);
   });
 
   testWidgets('taking out the last piece removes the row, and Undo puts it back', (tester) async {
@@ -194,7 +300,7 @@ void main() {
 
     expect(find.textContaining('more to book. The minimum order is ₹199.'), findsOneWidget);
     expect(find.text('Add ₹59 more'), findsOneWidget);
-    expect(find.text('Choose pickup time'), findsNothing);
+    expect(find.text('Continue to checkout'), findsNothing);
   });
 
   testWidgets('when the total cannot be worked out it says so and Try again recovers', (tester) async {
@@ -204,7 +310,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('Try again'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     expect(find.textContaining("Couldn't work out the total"), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Choose pickup time')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout')).onPressed, isNull);
 
     quotes.failure = null;
     await tester.tap(find.text('Try again'));
@@ -284,15 +390,15 @@ void main() {
 
       expect(find.text('EXPIRED'), findsOneWidget);
       expect(find.text('This code has expired.'), findsOneWidget);
-      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Choose pickup time')).onPressed, isNull);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout')).onPressed, isNull);
 
-      await tester.tap(find.text('Change'));
+      await tester.tap(find.text('Change').first);
       await settle(tester);
       await tester.tap(find.text('Remove EXPIRED'));
       await settle(tester);
       expect(container.read(basketProvider).promoCode, isNull);
       expect(find.text('Apply a promo code'), findsOneWidget);
-      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Choose pickup time')).onPressed, isNotNull);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout')).onPressed, isNotNull);
     });
   });
 

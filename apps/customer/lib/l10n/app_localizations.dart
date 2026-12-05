@@ -956,6 +956,12 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get welcomeGetStarted;
 
+  /// No description provided for @welcomeSeePrices.
+  ///
+  /// In en, this message translates to:
+  /// **'See prices without signing in'**
+  String get welcomeSeePrices;
+
   /// No description provided for @googleSignInUnavailable.
   ///
   /// In en, this message translates to:
@@ -3096,17 +3102,23 @@ abstract class AppLocalizations {
   /// **'Book a pickup. Doorstep laundry, the price is shown first.'**
   String get homeScreenDoorstepSemantics;
 
-  /// Big all-caps banner heading on Home.
+  /// Heading of the Home promise card.
   ///
   /// In en, this message translates to:
-  /// **'DOORSTEP LAUNDRY'**
+  /// **'Doorstep laundry'**
   String get homeScreenDoorstepLaundry;
 
   /// Line under DOORSTEP LAUNDRY: you see the price before you book.
   ///
   /// In en, this message translates to:
-  /// **'@ price shown first!'**
+  /// **'Price shown first'**
   String get homeScreenPriceShownFirst;
+
+  /// Pill button on the Home promise card that starts a booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a pickup'**
+  String get homeScreenBookPickup;
 
   /// Screen reader hint on the How it works card.
   ///
@@ -6923,6 +6935,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update available'**
   String get accountUpdateAvailable;
+
+  /// Basket section header above the pickup and delivery time pickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and delivery'**
+  String get basketScreenWhen;
+
+  /// Basket footer button, step 1 of 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to checkout'**
+  String get basketScreenContinueCheckout;
+
+  /// Muted line above the basket button until a pickup time is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pickup time to continue'**
+  String get basketScreenPickTimeHint;
+
+  /// Small caption under the basket and checkout titles.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String bookingStepOf(int step, int total);
 }
 
 class _AppLocalizationsDelegate

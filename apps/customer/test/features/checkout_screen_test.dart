@@ -55,7 +55,7 @@ void main() {
     final fake = orders ?? FakeOrderRepository();
     final router = testRouter(
       {
-        '/schedule': () => Scaffold(body: Center(child: Builder(builder: (context) => TextButton(onPressed: () => context.push(Routes.checkout), child: const Text('SCHEDULE PAGE'))))),
+        Routes.basket: () => Scaffold(body: Center(child: Builder(builder: (context) => TextButton(onPressed: () => context.push(Routes.checkout), child: const Text('BASKET PAGE'))))),
         Routes.checkout: () => const CheckoutScreen(),
         Routes.orderConfirmed: () => const Text('CONFIRMED PAGE'),
         Routes.orderPay: () => const Text('PAY PAGE'),
@@ -69,7 +69,7 @@ void main() {
           ),
         ),
       },
-      initial: '/schedule',
+      initial: Routes.basket,
     );
     await tester.pumpWidget(
       themedRouter(
@@ -363,7 +363,7 @@ void main() {
     expect(orders.placed[0].$2, orders.placed[1].$2, reason: 'the retry carries the same idempotency key');
   });
 
-  testWidgets('a time that closed explains, and "Pick another time" goes back to the schedule', (tester) async {
+  testWidgets('a time that closed explains, and "Pick another time" goes back to the basket', (tester) async {
     final orders = FakeOrderRepository()..failures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 400, code: 'PICKUP_SLOT_CLOSED'));
     final (router, _, container) = await pump(tester, orders: orders);
     await tester.tap(find.text('Cash on delivery'));
@@ -376,12 +376,12 @@ void main() {
 
     await tester.tap(find.text('Pick another time'));
     await settle(tester);
-    expect(find.text('SCHEDULE PAGE'), findsOneWidget);
-    expect(router.state.matchedLocation, '/schedule');
+    expect(find.text('BASKET PAGE'), findsOneWidget);
+    expect(router.state.matchedLocation, Routes.basket);
     expect(container.read(basketProvider).isEmpty, isFalse, reason: 'basket kept');
   });
 
-  testWidgets('a pickup time that filled up explains, keeps the basket, and "Pick another time" goes back to the schedule', (tester) async {
+  testWidgets('a pickup time that filled up explains, keeps the basket, and "Pick another time" goes back to the basket', (tester) async {
     final orders = FakeOrderRepository()..failures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 409, code: 'SLOT_FULL'));
     final (router, _, container) = await pump(tester, orders: orders);
     await tester.tap(find.text('Cash on delivery'));
@@ -396,9 +396,24 @@ void main() {
 
     await tester.tap(find.text('Pick another time'));
     await settle(tester);
-    expect(find.text('SCHEDULE PAGE'), findsOneWidget);
-    expect(router.state.matchedLocation, '/schedule');
+    expect(find.text('BASKET PAGE'), findsOneWidget);
+    expect(router.state.matchedLocation, Routes.basket);
     expect(container.read(basketProvider).isEmpty, isFalse, reason: 'basket kept');
+  });
+
+  testWidgets('Change on the pickup time goes back to the basket, where the times are chosen', (tester) async {
+    final (router, _, container) = await pump(tester);
+    final pickupRow = find.ancestor(of: find.text('Pickup'), matching: find.byType(ReviewRow));
+    await tester.tap(find.descendant(of: pickupRow, matching: find.text('Change')));
+    await settle(tester);
+    expect(find.text('BASKET PAGE'), findsOneWidget);
+    expect(router.state.matchedLocation, Routes.basket);
+    expect(container.read(basketProvider).isEmpty, isFalse, reason: 'basket kept');
+  });
+
+  testWidgets('shows "Step 2 of 2" under the title', (tester) async {
+    await pump(tester);
+    expect(find.text('Step 2 of 2'), findsOneWidget);
   });
 
   testWidgets('an address we do not serve is flagged and blocks placing', (tester) async {

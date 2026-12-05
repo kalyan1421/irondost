@@ -143,6 +143,7 @@
   "welcomeCareTitle": "పికప్, డెలివరీ సమయాలు మీరే ఎంచుకోండి.",
   "welcomeCareBody": "ఆన్‌లైన్‌లో లేదా డెలివరీ సమయంలో క్యాష్‌గా చెల్లించండి.",
   "welcomeGetStarted": "మొదలుపెట్టండి",
+  "welcomeSeePrices": "సైన్ ఇన్ చేయకుండా ధరలు చూడండి",
   "googleSignInUnavailable": "ఈ వెర్షన్‌లో Google సైన్ ఇన్ ఇంకా లేదు. మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి.",
   "googleSignInFailed": "Googleతో సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా మీ మొబైల్ నంబర్ వాడండి.",
   "googleSignInContinue": "Googleతో కొనసాగండి",
@@ -501,6 +502,7 @@
   "homeScreenDoorstepLaundry": "ఇంటి దగ్గరే లాండ్రీ",
   "homeScreenPriceShownFirst": "ధర ముందే చూపిస్తాం!",
   "homeScreenOpensExplanation": "పూర్తి వివరాలు తెరుస్తుంది",
+  "homeScreenBookPickup": "పికప్ బుక్ చేయండి",
   "homeScreenHowItWorks": "ఎలా పనిచేస్తుంది",
   "homeScreenStepBook": "యాప్‌లో బుక్ చేయండి",
   "homeScreenStepPickUp": "మీ ఇంటి దగ్గర పికప్ చేస్తాం",
@@ -1162,5 +1164,29 @@
   "accountUpdateAvailable": "అప్‌డేట్ అందుబాటులో ఉంది",
   "@accountUpdateAvailable": {
     "description": "TODO te review"
+  },
+  "basketScreenWhen": "పికప్ మరియు డెలివరీ",
+  "@basketScreenWhen": {
+    "description": "TODO te review"
+  },
+  "basketScreenContinueCheckout": "చెక్అవుట్‌కి కొనసాగండి",
+  "@basketScreenContinueCheckout": {
+    "description": "TODO te review"
+  },
+  "basketScreenPickTimeHint": "కొనసాగడానికి పికప్ సమయం ఎంచుకోండి",
+  "@basketScreenPickTimeHint": {
+    "description": "TODO te review"
+  },
+  "bookingStepOf": "దశ {step} / {total}",
+  "@bookingStepOf": {
+    "description": "TODO te review",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

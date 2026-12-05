@@ -26,6 +26,7 @@ import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
 import 'package:irondost_customer/features/payment/razorpay_checkout.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
+import 'package:irondost_customer/features/schedule/schedule_screen.dart' show ScheduleSection;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wraps [child] in the IronDost theme (no font downloads) and a ProviderScope.
@@ -946,4 +947,16 @@ class RecordingAnalytics implements AnalyticsSink {
 
   @override
   Future<void> setUserProperty(String name, String? value) async => properties[name] = value;
+}
+
+
+/// The pickup and delivery pickers on their own page, for tests of the picker (the basket embeds them in its list).
+class SchedulePage extends StatelessWidget {
+  const SchedulePage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(context.l10n.basketScreenWhen)),
+        body: ListView(padding: const EdgeInsets.all(20), children: const [ScheduleSection()]),
+      );
 }

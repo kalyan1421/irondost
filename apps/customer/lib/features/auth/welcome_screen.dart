@@ -43,6 +43,13 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: IdSpace.s6),
                 const _WelcomeArt(),
+                const SizedBox(height: IdSpace.s4),
+                // Prices are open to everyone, no account needed (App Review guideline 5.1.1(v)).
+                IdButton.outline(
+                  label: context.l10n.welcomeSeePrices,
+                  expand: true,
+                  onPressed: () => context.push(Routes.book),
+                ),
                 const SizedBox(height: IdSpace.s5),
                 CareNote(
                   title: context.l10n.welcomeCareTitle,

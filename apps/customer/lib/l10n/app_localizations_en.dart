@@ -491,6 +491,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGetStarted => 'Get started';
 
   @override
+  String get welcomeSeePrices => 'See prices without signing in';
+
+  @override
   String get googleSignInUnavailable =>
       'Google sign-in isn\'t available in this version yet. Use your mobile number instead.';
 
@@ -1796,10 +1799,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Book a pickup. Doorstep laundry, the price is shown first.';
 
   @override
-  String get homeScreenDoorstepLaundry => 'DOORSTEP LAUNDRY';
+  String get homeScreenDoorstepLaundry => 'Doorstep laundry';
 
   @override
-  String get homeScreenPriceShownFirst => '@ price shown first!';
+  String get homeScreenPriceShownFirst => 'Price shown first';
+
+  @override
+  String get homeScreenBookPickup => 'Book a pickup';
 
   @override
   String get homeScreenOpensExplanation => 'Opens the full explanation';
@@ -4230,4 +4236,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountUpdateAvailable => 'Update available';
+
+  @override
+  String get basketScreenWhen => 'Pickup and delivery';
+
+  @override
+  String get basketScreenContinueCheckout => 'Continue to checkout';
+
+  @override
+  String get basketScreenPickTimeHint => 'Choose a pickup time to continue';
+
+  @override
+  String bookingStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 }

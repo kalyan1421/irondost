@@ -519,8 +519,7 @@ Future<void> bookAgain(
   router.go(Routes.basket);
   if (pickup == null) return;
   ref.read(scheduleChoiceProvider.notifier).preselect(pickup);
-  // The time picker sits under checkout, so Back (or "pick another time") lands on it with the window chosen.
-  unawaited(router.push(Routes.schedule));
+  // The times are on the basket, under checkout, so Back (or "pick another time") lands on it with the window chosen.
   unawaited(router.push(Routes.checkout));
 }
 
