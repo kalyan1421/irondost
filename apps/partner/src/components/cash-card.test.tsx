@@ -19,6 +19,7 @@ const handover = (over: Partial<CashHandover> = {}): CashHandover => ({
   businessDate: "2026-12-06",
   amountPaise: 16_350,
   status: "PENDING",
+  method: "CASH",
   receivedAmountPaise: null,
   receivedAt: null,
   note: null,
@@ -28,6 +29,8 @@ const handover = (over: Partial<CashHandover> = {}): CashHandover => ({
 });
 const cash = (over: Partial<DriverCash> = {}): DriverCash => ({
   cashWithYouPaise: 16_350,
+  softCapPaise: 0,
+  overCap: false,
   collections: [collection(1, 10_350), collection(2, 6_000)],
   pending: [],
   lastDecided: null,
@@ -55,7 +58,7 @@ describe("CashCard", () => {
     await user.click(screen.getByRole("button", { name: en.cash.confirmYes }));
 
     expect(await screen.findByText("Waiting for the shop to confirm ₹163.50")).toBeInTheDocument();
-    expect(api.sent("POST", "/driver/cash/handovers").map((r) => r.body)).toEqual([{ amountPaise: 16_350 }]);
+    expect(api.sent("POST", "/driver/cash/handovers").map((r) => r.body)).toEqual([{ amountPaise: 16_350, method: "CASH" }]);
     expect(screen.getByText(en.cash.sent)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hand over/ })).not.toBeInTheDocument();
   });
@@ -81,6 +84,43 @@ describe("CashCard", () => {
     renderWithProviders(<CashCard />);
     expect(await screen.findByRole("alert")).toHaveTextContent("The shop counted ₹160, not ₹163.50. Talk to the shop.");
     expect(screen.getByText(en.cash.nothing)).toBeInTheDocument();
+  });
+
+  it("warns when the partner holds more than the cap, and not otherwise", async () => {
+    let state = cash({ softCapPaise: 10_000, overCap: true });
+    mockApi({ "GET /driver/cash": () => state });
+    const { unmount } = renderWithProviders(<CashCard />);
+    expect(await screen.findByText("You hold more than ₹100. Hand over cash to the shop.")).toBeInTheDocument();
+    unmount();
+
+    state = cash({ softCapPaise: 50_000, overCap: false });
+    renderWithProviders(<CashCard />);
+    await screen.findByText("Cash with you: ₹163.50");
+    expect(screen.queryByText(/You hold more than/)).not.toBeInTheDocument();
+  });
+
+  it("shows no warning when the cap is off (0), even if overCap were sent", async () => {
+    mockApi({ "GET /driver/cash": () => cash({ softCapPaise: 0, overCap: true }) });
+    renderWithProviders(<CashCard />);
+    await screen.findByText("Cash with you: ₹163.50");
+    expect(screen.queryByText(/You hold more than/)).not.toBeInTheDocument();
+  });
+
+  it("lets the partner hand over by UPI to the shop, and sends that method", async () => {
+    const api = mockApi({
+      "GET /driver/cash": () => cash(),
+      "POST /driver/cash/handovers": () => handover({ method: "UPI" }),
+    });
+    renderWithProviders(<CashCard />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Hand over ₹163.50" }));
+    expect(screen.getByRole("button", { name: en.cash.methodCash })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: en.cash.methodUpi }));
+    expect(screen.getByRole("button", { name: en.cash.methodUpi })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("dialog")).toHaveTextContent(en.cash.confirmBodyUpi);
+    await user.click(screen.getByRole("button", { name: en.cash.confirmYes }));
+    await waitFor(() => expect(api.sent("POST", "/driver/cash/handovers")).toHaveLength(1));
+    expect(api.sent("POST", "/driver/cash/handovers")[0].body).toEqual({ amountPaise: 16_350, method: "UPI" });
   });
 
   it("is hidden when there is no cash and nothing to report", async () => {

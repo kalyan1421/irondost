@@ -4,11 +4,12 @@ import { Camera, Loader2, Phone, RotateCw, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { partnerApi } from "@/lib/api/partner-api";
-import type { DeliverRequest, PhotoUpload } from "@/lib/api/types";
+import type { DeliverRequest, PhotoUpload, ShopUpiPayment, ShopUpiRequest } from "@/lib/api/types";
 import { describeError, type ErrorView } from "@/lib/errors";
 import { rupees, telHref } from "@/lib/format";
 import { shrinkPhoto } from "./pickup-step";
-import { Button, cx, LinkButton, Sheet } from "./ui";
+import { PaymentLinkSlot } from "./payment-link-slot";
+import { Banner, Button, cx, LinkButton, Sheet } from "./ui";
 
 /** The most handover photos one delivery keeps (the API's limit too). */
 export const MAX_DELIVERY_PHOTOS = 3;
@@ -35,34 +36,44 @@ const forget = (shot: Shot) => {
 /** The API refused the photos (missing, or not this partner's fresh upload): take them again. */
 const PHOTO_ERRORS = ["DELIVERY_PHOTO_REQUIRED", "INVALID_PHOTO"];
 
+/** The API's rule for a UPI reference: 4 to 40 of A-Z a-z 0-9 - _. */
+const UPI_REFERENCE = /^[A-Za-z0-9_-]{4,40}$/;
+
 /**
  * Delivered: a photo of the handover (1 to 3, uploaded as soon as each is taken), the customer's 4-digit code, then
- * "Cash collected ₹X?" when money is due, then submit. Next stays off until a photo has uploaded.
+ * the "Collect payment" step when money is due (cash received, or the backup: paid by UPI to the shop QR), then submit. Next stays off until a photo has uploaded.
+ * A shop-QR payment is only recorded as pending; the shop confirms it, and Delivered goes through with collectedCash false.
  * A wrong code comes back as 422 DELIVERY_CODE_WRONG with the tries left; five wrong codes lock it (423).
  */
 export function DeliverSheet({
   open,
+  orderId,
   orderNumber,
   amountDuePaise,
   supportPhone,
   submit,
   onClose,
   uploadPhoto = (file) => partnerApi.uploadDeliveryPhoto(file),
+  recordShopUpi = (id, body) => partnerApi.recordShopUpi(id, body),
 }: {
   open: boolean;
+  orderId: string;
   orderNumber: string;
   amountDuePaise: number;
   supportPhone: string;
   submit: (body: DeliverRequest) => Promise<unknown>;
   onClose: () => void;
   uploadPhoto?: (file: Blob) => Promise<PhotoUpload>;
+  recordShopUpi?: (orderId: string, body: ShopUpiRequest) => Promise<ShopUpiPayment>;
 }) {
   const { t } = useI18n();
-  const [step, setStep] = useState<"photo" | "code" | "cash">("photo");
+  const [step, setStep] = useState<"photo" | "code" | "cash" | "upi" | "upiWaiting">("photo");
   const [code, setCode] = useState("");
   const [shots, setShots] = useState<Shot[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<ErrorView | null>(null);
+  const [reference, setReference] = useState("");
+  const [recordedPaise, setRecordedPaise] = useState<number | null>(null);
   const [photoNote, setPhotoNote] = useState<string | null>(null);
   const nextId = useRef(0);
   const locked = error?.code === "DELIVERY_CODE_LOCKED";
@@ -131,6 +142,8 @@ export function DeliverSheet({
       setStep("photo");
       setCode("");
       clearPhotos();
+      setReference("");
+      setRecordedPaise(null);
       onClose();
     } catch (err) {
       const view = describeError(err, t);
@@ -147,12 +160,35 @@ export function DeliverSheet({
     }
   }
 
+  /** The customer paid the shop QR: record it as pending, then Delivered unlocks without cash. */
+  async function recordUpi() {
+    const ref = reference.trim();
+    if (ref && !UPI_REFERENCE.test(ref)) {
+      setError({ code: "BAD_REFERENCE", message: t.deliver.upiReferenceBad });
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      await recordShopUpi(orderId, { amountPaise: amountDuePaise, ...(ref ? { reference: ref } : {}) });
+      setRecordedPaise(amountDuePaise);
+      setStep("upiWaiting");
+    } catch (err) {
+      const view = describeError(err, t);
+      setError(view);
+      // One is already waiting for the shop (an earlier try): carry on to the waiting view, with the reason shown.
+      if (view.code === "UPI_ALREADY_PENDING") setRecordedPaise(amountDuePaise);
+    } finally {
+      setSending(false);
+    }
+  }
+
   function onCodeSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (code.length !== 4 || sending) return;
     if (due) {
       setError(null);
-      setStep("cash");
+      setStep(recordedPaise === null ? "cash" : "upiWaiting");
     } else {
       void send();
     }
@@ -258,15 +294,84 @@ export function DeliverSheet({
 
   if (step === "cash" && !locked) {
     return (
-      <Sheet open={open} title={t.deliver.cashTitle(rupees(amountDuePaise))} description={orderNumber} onClose={close}>
+      <Sheet open={open} title={t.deliver.collectTitle} description={orderNumber} onClose={close}>
+        <DueAmount paise={amountDuePaise} />
         {errorBlock}
         <Button variant="success" size="lg" busy={sending} onClick={() => void send(true)}>
-          {t.deliver.cashYes}
+          {t.deliver.cashYes(rupees(amountDuePaise))}
         </Button>
+        <PaymentLinkSlot orderId={orderId} amountDuePaise={amountDuePaise} />
         <Button variant="secondary" disabled={sending} onClick={() => void send(false)}>
           {t.deliver.cashNo}
         </Button>
+        <div className="mt-1 flex flex-col gap-2 border-t border-border pt-3">
+          <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t.deliver.upiBackupLabel}</p>
+          <Button
+            variant="secondary"
+            disabled={sending}
+            onClick={() => {
+              setError(null);
+              setStep("upi");
+            }}
+          >
+            {t.deliver.upiOption}
+          </Button>
+        </div>
         <Button variant="ghost" disabled={sending} onClick={() => setStep("code")}>
+          {t.common.back}
+        </Button>
+      </Sheet>
+    );
+  }
+
+  if (step === "upi" && !locked) {
+    return (
+      <Sheet open={open} title={t.deliver.upiTitle} description={t.deliver.upiHelp} onClose={close}>
+        <DueAmount paise={amountDuePaise} label={t.deliver.upiAmount(rupees(amountDuePaise))} />
+        <label htmlFor="upi-reference" className="text-[13px] font-semibold text-muted">
+          {t.deliver.upiReference}
+        </label>
+        <input
+          id="upi-reference"
+          type="text"
+          autoComplete="off"
+          autoCapitalize="characters"
+          maxLength={40}
+          disabled={sending}
+          value={reference}
+          onChange={(e) => setReference(e.target.value)}
+          aria-describedby="upi-reference-help"
+          className="h-14 w-full rounded-xl border-2 border-border-strong bg-surface px-4 font-mono text-lg focus:border-primary disabled:bg-surface-soft"
+        />
+        <p id="upi-reference-help" className="-mt-1 text-[13px] text-muted">
+          {t.deliver.upiReferenceHelp}
+        </p>
+        {errorBlock}
+        {error?.code === "UPI_ALREADY_PENDING" ? (
+          <Button size="lg" onClick={() => setStep("upiWaiting")}>
+            {t.deliver.upiWaitingTitle}
+          </Button>
+        ) : (
+          <Button size="lg" busy={sending} onClick={() => void recordUpi()}>
+            {t.deliver.upiRecord}
+          </Button>
+        )}
+        <Button variant="ghost" disabled={sending} onClick={() => setStep("cash")}>
+          {t.common.back}
+        </Button>
+      </Sheet>
+    );
+  }
+
+  if (step === "upiWaiting" && !locked) {
+    return (
+      <Sheet open={open} title={t.deliver.upiWaitingTitle} description={orderNumber} onClose={close}>
+        <Banner tone="warning">{t.deliver.upiWaitingBody(rupees(recordedPaise ?? amountDuePaise))}</Banner>
+        {errorBlock}
+        <Button variant="success" size="lg" busy={sending} onClick={() => void send(false)}>
+          {t.deliver.markDelivered}
+        </Button>
+        <Button variant="ghost" disabled={sending} onClick={() => setStep("cash")}>
           {t.common.back}
         </Button>
       </Sheet>
@@ -311,5 +416,18 @@ export function DeliverSheet({
         </Button>
       </form>
     </Sheet>
+  );
+}
+
+/** The amount still due, large, so it can be read at arm's length at the door. */
+function DueAmount({ paise, label }: { paise: number; label?: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col items-center gap-1 rounded-2xl bg-offer-soft px-4 py-4 text-on-offer">
+      <span className="text-[13px] font-semibold uppercase tracking-wide">{label ?? t.deliver.collectDue}</span>
+      <span className="font-heading text-4xl font-bold tabular" data-testid="amount-due">
+        {rupees(paise)}
+      </span>
+    </div>
   );
 }

@@ -55,6 +55,7 @@ export function order(over: Partial<DriverOrder> = {}): DriverOrder {
     refundedPaise: 0,
     travelChargeKept: false,
     amountDuePaise: 0,
+    dueState: "NONE",
     promoCode: null,
     paymentMethod: "COD",
     paymentStatus: "UNPAID",
