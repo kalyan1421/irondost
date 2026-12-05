@@ -20,7 +20,10 @@ ditto "$ARCHIVE" "$WORK/Runner.xcarchive"   # ditto keeps framework symlinks and
 FRAMEWORKS="$WORK/Runner.xcarchive/Products/Applications/Runner.app/Frameworks"
 for name in FirebaseAnalytics GoogleAppMeasurement GoogleAppMeasurementIdentitySupport GoogleAdsOnDeviceConversion; do
   binary="$FRAMEWORKS/$name.framework/$name"
-  if [[ -f "$binary" ]] && codesign -dv "$binary" 2>&1 | grep -q "Signature=adhoc"; then
+  [[ -f "$binary" ]] || continue
+  # Read the whole output first: `codesign | grep -q` under pipefail fails at random when grep quits early.
+  info="$(codesign -dv "$binary" 2>&1 || true)"
+  if [[ "$info" == *"Signature=adhoc"* ]]; then
     codesign --remove-signature "$binary"
     echo "cleared ad-hoc signature: $name"
   fi
