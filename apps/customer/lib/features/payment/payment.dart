@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/crash_log.dart';
 import '../../data/api_client.dart';
+import '../orders/dues.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
 import 'payment_repository.dart';
@@ -235,6 +236,8 @@ class PaymentController extends Notifier<PaymentState> {
     ref.read(pendingPaymentStoreProvider).clear();
     ref.invalidate(orderProvider(orderId));
     ref.invalidate(ordersListProvider(Scope.active));
+    ref.invalidate(ordersListProvider(Scope.past));
+    ref.invalidate(duesProvider);
     state = PaymentState(phase: PaymentPhase.paid, order: order);
   }
 

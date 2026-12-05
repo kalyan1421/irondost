@@ -104,7 +104,7 @@ void main() {
     expect(find.textContaining('If money was debited, contact support'), findsOneWidget);
     expect(find.textContaining(keepWindowTogether('Your pickup is still booked for today, 4 – 8 PM. Order ID001046.')), findsOneWidget);
     expect(find.text('Try again · ₹248'), findsOneWidget);
-    expect(find.text('Pay cash at delivery instead'), findsOneWidget);
+    expect(find.text('Pay after delivery (cash or UPI) instead'), findsOneWidget);
   });
 
   testWidgets('Try again opens the payment again and a good payment finishes it', (tester) async {
@@ -119,10 +119,10 @@ void main() {
     expect(find.text('CONFIRMED PAGE'), findsOneWidget);
   });
 
-  testWidgets('Pay cash at delivery instead switches the order and confirms it', (tester) async {
+  testWidgets('Pay after delivery (cash or UPI) instead switches the order and confirms it', (tester) async {
     final (_, orders, _, _) = await pump(tester, results: [const CheckoutCancelled()]);
 
-    await tester.tap(find.text('Pay cash at delivery instead'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI) instead'));
     await tester.pumpAndSettle();
 
     expect(orders.switchedToCash, ['o-1']);
@@ -133,10 +133,10 @@ void main() {
     final (_, orders, _, _) = await pump(tester, results: [const CheckoutCancelled()]);
     orders.payOnDeliveryFailure = const ApiFailure(ApiFailureKind.offline);
 
-    await tester.tap(find.text('Pay cash at delivery instead'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI) instead'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining("Couldn't switch to cash on delivery"), findsOneWidget);
+    expect(find.textContaining("Couldn't switch to pay after delivery"), findsOneWidget);
     expect(find.text('Payment cancelled'), findsOneWidget);
   });
 
@@ -163,7 +163,7 @@ void main() {
 
     expect(find.text("Online payment isn't available"), findsOneWidget);
     expect(find.textContaining('Try again'), findsNothing);
-    expect(find.text('Pay cash at delivery instead'), findsOneWidget);
+    expect(find.text('Pay after delivery (cash or UPI) instead'), findsOneWidget);
   });
 
   testWidgets('unconfirmed: the screen explains nobody needs to pay twice', (tester) async {
@@ -231,7 +231,7 @@ void main() {
     final (_, orders) = await pumpUnconfirmed(tester, testOrder(method: PaymentMethod.online));
     expect(find.text("We're still confirming"), findsOneWidget);
 
-    await tester.tap(find.text('Pay cash at delivery instead'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI) instead'));
     await tester.pumpAndSettle();
     expect(orders.switchedToCash, ['o-1']);
     expect(find.text('CONFIRMED PAGE'), findsOneWidget);
@@ -240,7 +240,7 @@ void main() {
   testWidgets('unconfirmed with money already on the order does not offer cash', (tester) async {
     await pumpUnconfirmed(tester, testOrder(method: PaymentMethod.online, paidPaise: 10000));
     expect(find.text("We're still confirming"), findsOneWidget);
-    expect(find.text('Pay cash at delivery instead'), findsNothing);
+    expect(find.text('Pay after delivery (cash or UPI) instead'), findsNothing);
     expect(find.text('Go to my orders'), findsOneWidget);
   });
 
@@ -342,12 +342,12 @@ void main() {
 
     testWidgets('cash instead goes back to the order with a note', (tester) async {
       final (_, orders, _) = await pumpDue(tester, [const CheckoutCancelled()]);
-      await tester.tap(find.text('Pay cash at delivery instead'));
+      await tester.tap(find.text('Pay after delivery (cash or UPI) instead'));
       await tester.pumpAndSettle();
 
       expect(orders.switchedToCash, ['o-1']);
       expect(find.text('ORDER PAGE'), findsOneWidget);
-      expect(find.textContaining("You'll pay in cash when your clothes are delivered"), findsOneWidget);
+      expect(find.textContaining("You'll pay after delivery, in cash or by UPI"), findsOneWidget);
     });
 
     testWidgets('saves due with the pending marker, and resuming a paid due order ends on the receipt', (tester) async {

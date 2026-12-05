@@ -490,7 +490,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get welcomeCareBody =>
-      'ఆన్‌లైన్‌లో లేదా డెలివరీ సమయంలో క్యాష్‌గా చెల్లించండి.';
+      'ఆన్‌లైన్‌లో, లేదా డెలివరీ తర్వాత క్యాష్ / UPI ద్వారా చెల్లించండి.';
 
   @override
   String get welcomeGetStarted => 'మొదలుపెట్టండి';
@@ -1143,7 +1143,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get checkoutScreenPayOnline => 'ఆన్‌లైన్‌లో చెల్లించండి';
 
   @override
-  String get checkoutScreenCashOnDelivery => 'డెలివరీ అప్పుడు క్యాష్';
+  String get checkoutScreenCashOnDelivery =>
+      'డెలివరీ తర్వాత చెల్లించండి (క్యాష్ లేదా UPI)';
 
   @override
   String get checkoutScreenPay => 'చెల్లించండి';
@@ -1177,7 +1178,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get checkoutScreenCashNote =>
-      'మీ బట్టలు డెలివరీ అయినప్పుడు క్యాష్ ఇవ్వండి';
+      'మీ బట్టలు డెలివరీ అయిన తర్వాత క్యాష్ లేదా UPI ద్వారా చెల్లించండి';
 
   @override
   String scheduleAboutHours(int hours) {
@@ -1357,11 +1358,11 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get paymentScreenCashSnack =>
-      'సరే. మీ బట్టలు డెలివరీ అయినప్పుడు క్యాష్ ఇవ్వండి.';
+      'సరే. డెలివరీ తర్వాత క్యాష్ లేదా UPI ద్వారా చెల్లించవచ్చు.';
 
   @override
   String get paymentScreenCashFailed =>
-      'డెలివరీ అప్పుడు క్యాష్‌కి మార్చలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.';
+      'డెలివరీ తర్వాత చెల్లింపుకి మార్చలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.';
 
   @override
   String get paymentScreenSecureRazorpay => 'Razorpay ద్వారా సురక్షిత పేమెంట్';
@@ -1420,7 +1421,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get paymentScreenUnavailableBody =>
-      'బదులుగా డెలివరీ అప్పుడు క్యాష్ ఇవ్వవచ్చు, లేదా కాసేపాగి మళ్ళీ ప్రయత్నించండి.';
+      'బదులుగా డెలివరీ తర్వాత (క్యాష్ లేదా UPI) చెల్లించవచ్చు, లేదా కాసేపాగి మళ్ళీ ప్రయత్నించండి.';
 
   @override
   String get paymentScreenOrderCancelledTitle => 'ఈ ఆర్డర్ రద్దయింది';
@@ -1433,7 +1434,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get paymentScreenOtherBody =>
-      'డబ్బులు కట్ అయితే, మళ్ళీ ప్రయత్నించే ముందు సపోర్ట్‌ని సంప్రదించండి. మళ్ళీ ప్రయత్నించవచ్చు లేదా డెలివరీ అప్పుడు క్యాష్ ఇవ్వవచ్చు.';
+      'డబ్బులు కట్ అయితే, మళ్ళీ ప్రయత్నించే ముందు సపోర్ట్‌ని సంప్రదించండి. మళ్ళీ ప్రయత్నించవచ్చు లేదా డెలివరీ తర్వాత (క్యాష్ లేదా UPI) చెల్లించవచ్చు.';
 
   @override
   String get paymentScreenBackToOrder => 'ఆర్డర్‌కి వెనక్కి';
@@ -1447,7 +1448,8 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get paymentScreenPayCash => 'బదులుగా డెలివరీ అప్పుడు క్యాష్ ఇస్తాను';
+  String get paymentScreenPayCash =>
+      'బదులుగా డెలివరీ తర్వాత చెల్లిస్తాను (క్యాష్ లేదా UPI)';
 
   @override
   String paymentScreenStillBookedToday(String window, String order) {
@@ -2567,16 +2569,16 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderDetailDueSwitchToCash =>
-      'ఇంకా చెల్లించలేదు. క్యాష్ ఆన్ డెలివరీకి కూడా మార్చుకోవచ్చు.';
+      'ఇంకా చెల్లించలేదు. డెలివరీ తర్వాత (క్యాష్ లేదా UPI) కూడా చెల్లించవచ్చు.';
 
   @override
   String orderDetailDuePayDriver(String name) {
-    return 'లేదా ఇంటి దగ్గర $nameకి క్యాష్ ఇవ్వండి.';
+    return 'లేదా ఇంటి దగ్గర $nameకి క్యాష్ లేదా UPI ద్వారా చెల్లించండి.';
   }
 
   @override
   String get orderDetailDuePayPartner =>
-      'లేదా బట్టలు తిరిగి వచ్చినప్పుడు పార్ట్‌నర్‌కి క్యాష్ ఇవ్వండి.';
+      'లేదా బట్టలు తిరిగి వచ్చినప్పుడు పార్ట్‌నర్‌కి క్యాష్ లేదా UPI ద్వారా చెల్లించండి.';
 
   @override
   String orderDetailCancelledSnack(String number) {
@@ -3072,7 +3074,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String orderConfirmedPayAtDelivery(String amount) {
-    return 'డెలివరీ సమయంలో $amount చెల్లించండి';
+    return 'డెలివరీ తర్వాత $amount చెల్లించండి (క్యాష్ లేదా UPI)';
   }
 
   @override
@@ -3252,7 +3254,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String payDueCashOk(String amount) {
-    return 'సరే. మీ బట్టలు డెలివరీ అయినప్పుడు $amount క్యాష్‌లో చెల్లించండి.';
+    return 'సరే. మీ బట్టలు డెలివరీ అయిన తర్వాత $amount క్యాష్ లేదా UPI ద్వారా చెల్లించండి.';
   }
 
   @override
@@ -3261,7 +3263,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get payDueErrorCash =>
-      'క్యాష్ ఆన్ డెలివరీకి మార్చలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి.';
+      'డెలివరీ తర్వాత చెల్లింపుకి మార్చలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి.';
 
   @override
   String payDueTitle(String amount, String orderNumber) {
@@ -3280,7 +3282,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get payDueOnlineBody => 'UPI, కార్డులు, నెట్‌బ్యాంకింగ్';
 
   @override
-  String get payDueCashTitle => 'డెలివరీ సమయంలో క్యాష్';
+  String get payDueCashTitle => 'డెలివరీ తర్వాత చెల్లించండి (క్యాష్ లేదా UPI)';
 
   @override
   String get payDueCashBody =>
@@ -3293,7 +3295,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String payDuePayCash(String amount) {
-    return 'డెలివరీ సమయంలో $amount క్యాష్‌లో చెల్లించండి';
+    return 'డెలివరీ తర్వాత $amount చెల్లించండి';
   }
 
   @override
@@ -3301,7 +3303,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get payDueCashNote =>
-      'మీ బట్టలు డెలివరీ అయినప్పుడు క్యాష్‌లో చెల్లిస్తారు';
+      'మీ బట్టలు డెలివరీ అయిన తర్వాత క్యాష్ లేదా UPI ద్వారా చెల్లిస్తారు';
 
   @override
   String get quantitiesPerPiece => 'ఒక్కో పీస్‌కి';
@@ -3703,7 +3705,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get orderCardPayAtDelivery => 'డెలివరీ అప్పుడు చెల్లించండి';
+  String get orderCardPayAtDelivery => 'డెలివరీ తర్వాత చెల్లించండి';
 
   @override
   String get orderTimelineProgressComplete => 'ఆర్డర్ పురోగతి, పూర్తయింది';
@@ -4272,4 +4274,35 @@ class AppLocalizationsTe extends AppLocalizations {
   String bookingStepOf(int step, int total) {
     return 'దశ $step / $total';
   }
+
+  @override
+  String duesBannerOne(String amount, String orderNumber) {
+    return '$orderNumber ఆర్డర్‌కి $amount చెల్లించాల్సి ఉంది';
+  }
+
+  @override
+  String duesBannerMany(String amount, int count) {
+    return '$count ఆర్డర్లకు కలిపి $amount చెల్లించాల్సి ఉంది';
+  }
+
+  @override
+  String get duesBannerBody =>
+      'కొత్త పికప్ బుక్ చేయడానికి ముందు దయచేసి చెల్లించండి.';
+
+  @override
+  String get duesBannerPayNow => 'ఇప్పుడు చెల్లించండి';
+
+  @override
+  String get duesBlockTitle => 'చెల్లింపు పెండింగ్‌లో ఉంది';
+
+  @override
+  String duesBlockBody(String amount, String orderNumber) {
+    return 'కొత్త పికప్ బుక్ చేయడానికి ముందు దయచేసి $orderNumber ఆర్డర్‌కి $amount చెల్లించండి';
+  }
+
+  @override
+  String get paymentReceiptScreenUpi => 'UPI';
+
+  @override
+  String get orderTextPaidByUpi => 'UPI ద్వారా చెల్లించారు';
 }

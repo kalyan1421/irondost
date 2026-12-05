@@ -106,7 +106,7 @@ void main() {
     expect(find.text('Delivery'), findsOneWidget);
     expect(find.text('Sun 4 Oct, 4 – 8 PM'), findsOneWidget);
     expect(find.text('Pay online'), findsOneWidget);
-    expect(find.text('Cash on delivery'), findsOneWidget);
+    expect(find.text('Pay after delivery (cash or UPI)'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('To pay'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     expect(find.text('Items (3)'), findsOneWidget);
@@ -151,7 +151,7 @@ void main() {
 
     final viewHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
     expect(find.text('Pay with'), findsOneWidget);
-    for (final label in ['Pay online', 'Cash on delivery']) {
+    for (final label in ['Pay online', 'Pay after delivery (cash or UPI)']) {
       expect(tester.getRect(find.text(label)).bottom, lessThanOrEqualTo(viewHeight), reason: '$label needs no scrolling');
       expect(tester.getRect(find.text(label)).top, greaterThan(viewHeight / 2), reason: '$label sits with the button at the bottom');
     }
@@ -166,11 +166,11 @@ void main() {
 
   testWidgets('cash on delivery changes the button and the reassurance line', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Cash on delivery'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI)'));
     await tester.pump();
 
     expect(find.text('Place order ₹80'), findsOneWidget);
-    expect(find.text('You pay in cash when your clothes are delivered'), findsOneWidget);
+    expect(find.text('You pay when your clothes are delivered, in cash or by UPI'), findsOneWidget);
     expect(find.text('Secure payment by Razorpay'), findsNothing);
   });
 
@@ -242,7 +242,7 @@ void main() {
 
   testWidgets('placing a cash order goes to the confirmation', (tester) async {
     final (router, orders, container) = await pump(tester);
-    await tester.tap(find.text('Cash on delivery'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI)'));
     await tester.pump();
 
     await tester.tap(find.text('Place order ₹80'));
@@ -282,7 +282,7 @@ void main() {
 
     testWidgets('is asked for a number before the order is placed, then the order goes through', (tester) async {
       final (router, orders, _) = await pump(tester, session: _GoogleSession.new);
-      await tester.tap(find.text('Cash on delivery'));
+      await tester.tap(find.text('Pay after delivery (cash or UPI)'));
       await tester.pump();
 
       await tester.tap(find.text('Place order ₹80'));
@@ -298,7 +298,7 @@ void main() {
 
     testWidgets('can back out of adding a number and stays on checkout with the basket kept', (tester) async {
       final (router, orders, container) = await pump(tester, session: _GoogleSession.new);
-      await tester.tap(find.text('Cash on delivery'));
+      await tester.tap(find.text('Pay after delivery (cash or UPI)'));
       await tester.pump();
 
       await tester.tap(find.text('Place order ₹80'));
@@ -313,7 +313,7 @@ void main() {
 
     testWidgets('a customer with a number is not asked', (tester) async {
       final (_, orders, _) = await pump(tester);
-      await tester.tap(find.text('Cash on delivery'));
+      await tester.tap(find.text('Pay after delivery (cash or UPI)'));
       await tester.pump();
       await tester.tap(find.text('Place order ₹80'));
       await settle(tester);
@@ -324,7 +324,7 @@ void main() {
     testWidgets('the server saying a number is needed opens the same screen', (tester) async {
       final orders = FakeOrderRepository()..failures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 400, code: 'PHONE_REQUIRED'));
       await pump(tester, orders: orders); // the app thought a number was on file
-      await tester.tap(find.text('Cash on delivery'));
+      await tester.tap(find.text('Pay after delivery (cash or UPI)'));
       await tester.pump();
 
       await tester.tap(find.text('Place order ₹80'));
@@ -348,7 +348,7 @@ void main() {
   testWidgets('no connection: says nothing was charged, and the same button tries again', (tester) async {
     final orders = FakeOrderRepository()..failures.add(const ApiFailure(ApiFailureKind.offline));
     await pump(tester, orders: orders);
-    await tester.tap(find.text('Cash on delivery'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI)'));
     await tester.pump();
 
     await tester.tap(find.text('Place order ₹80'));
@@ -363,10 +363,29 @@ void main() {
     expect(orders.placed[0].$2, orders.placed[1].$2, reason: 'the retry carries the same idempotency key');
   });
 
+  testWidgets('unpaid dues refuse the order with a dialog: Pay now opens the payment of the oldest order', (tester) async {
+    final orders = FakeOrderRepository()
+      ..failures.add(const ApiFailure(ApiFailureKind.rejected,
+          statusCode: 409, code: 'DUES_OUTSTANDING', details: {'orderId': 'o-7', 'orderNumber': 'ID001042', 'duePaise': 24800}));
+    final (router, _, container) = await pump(tester, orders: orders);
+    await tester.tap(find.text('Pay after delivery (cash or UPI)'));
+    await tester.pump();
+
+    await tester.tap(find.text('Place order ₹80'));
+    await settle(tester);
+    expect(find.text('Payment due'), findsOneWidget);
+    expect(find.text('Please pay ₹248 for order ID001042 before booking a new pickup'), findsOneWidget);
+    expect(container.read(basketProvider).isEmpty, isFalse, reason: 'basket kept');
+
+    await tester.tap(find.text('Pay now'));
+    await settle(tester);
+    expect(router.state.uri.toString(), '/order/o-7/pay?due=1');
+  });
+
   testWidgets('a time that closed explains, and "Pick another time" goes back to the basket', (tester) async {
     final orders = FakeOrderRepository()..failures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 400, code: 'PICKUP_SLOT_CLOSED'));
     final (router, _, container) = await pump(tester, orders: orders);
-    await tester.tap(find.text('Cash on delivery'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI)'));
     await tester.pump();
 
     await tester.tap(find.text('Place order ₹80'));
@@ -384,7 +403,7 @@ void main() {
   testWidgets('a pickup time that filled up explains, keeps the basket, and "Pick another time" goes back to the basket', (tester) async {
     final orders = FakeOrderRepository()..failures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 409, code: 'SLOT_FULL'));
     final (router, _, container) = await pump(tester, orders: orders);
-    await tester.tap(find.text('Cash on delivery'));
+    await tester.tap(find.text('Pay after delivery (cash or UPI)'));
     await tester.pump();
 
     await tester.tap(find.text('Place order ₹80'));
@@ -464,7 +483,7 @@ void main() {
       expect(find.text('Pickup booked'), findsOneWidget);
       expect(find.textContaining('A partner will come today between 4 and 8 PM.'), findsOneWidget);
       expect(find.text('ID001046'), findsOneWidget);
-      expect(find.text('Pay ₹248 at delivery'), findsOneWidget);
+      expect(find.text('Pay ₹248 after delivery (cash or UPI)'), findsOneWidget);
       expect(find.text('17 items · Home, Banjara Hills'), findsOneWidget);
       expect(find.text('Track order'), findsOneWidget);
     });

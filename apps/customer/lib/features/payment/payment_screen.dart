@@ -371,6 +371,8 @@ class _Failed extends StatelessWidget {
     final o = order;
     final amount = o == null ? null : rupees(o.amountDuePaise > 0 ? o.amountDuePaise : o.totalPaise);
     final cancelled = failure == PaymentFailure.orderCancelled;
+    // Delivered and still owed: the clothes are home, so there is no "pay after delivery" left to switch to.
+    final delivered = o != null && (o.status == OrderStatus.delivered || o.dueState == DueState.dueAfterDelivery);
 
     return _Layout(
       icon: Icon(
@@ -394,10 +396,11 @@ class _Failed extends StatelessWidget {
           : [
               if (failure != PaymentFailure.unavailable)
                 IdButton(label: amount == null ? context.l10n.commonTryAgain : context.l10n.paymentScreenTryAgainAmount(amount), onPressed: onRetry),
-              IdButton.outline(
-                label: context.l10n.paymentScreenPayCash,
-                onPressed: onCash,
-              ),
+              if (!delivered)
+                IdButton.outline(
+                  label: context.l10n.paymentScreenPayCash,
+                  onPressed: onCash,
+                ),
               IdButton.text(
                 label: due ? context.l10n.paymentScreenBackToOrder : context.l10n.paymentScreenBackToHome,
                 onPressed: () => due ? context.pop() : context.go(Routes.home),

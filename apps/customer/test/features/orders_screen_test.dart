@@ -102,7 +102,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Pay online now'), findsOneWidget);
-    expect(find.text('Cash at delivery'), findsOneWidget);
+    expect(find.text('Pay after delivery (cash or UPI)'), findsOneWidget);
   });
 
   testWidgets(
@@ -114,7 +114,7 @@ void main() {
           testOrder(id: 'c1', number: 'ID001012', pickupDate: today),
         ),
       );
-      expect(find.text('Pay at delivery'), findsOneWidget);
+      expect(find.text('Pay after delivery'), findsOneWidget);
       expect(find.textContaining('due'), findsNothing);
     },
   );

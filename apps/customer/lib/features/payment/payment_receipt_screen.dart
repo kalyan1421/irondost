@@ -61,7 +61,7 @@ class PaymentReceiptScreen extends ConsumerWidget {
           for (final p in payments) ...[
             const SizedBox(height: IdSpace.s3),
             IdCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('${rupees(p.amountPaise)} · ${p.provider == PaymentProvider.cash ? context.l10n.paymentReceiptScreenCash : context.l10n.paymentReceiptScreenOnline}', style: t.title),
+              Text('${rupees(p.amountPaise)} · ${switch (p.provider) { PaymentProvider.cash => context.l10n.paymentReceiptScreenCash, PaymentProvider.upiShop => context.l10n.paymentReceiptScreenUpi, _ => context.l10n.paymentReceiptScreenOnline }}', style: t.title),
               Text(istDateTimeLabel(p.capturedAt), style: t.body),
               if (p.reference != null) SelectableText(p.reference!, style: t.caption),
             ])),

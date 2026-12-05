@@ -12,16 +12,22 @@ import '../../design/theme.dart';
 import '../../design/widgets/choice_card.dart';
 import '../../design/widgets/id_button.dart';
 import '../../l10n/l10n.dart';
+import 'dues.dart';
 import 'order_repository.dart';
 import 'orders_list.dart';
 
 /// "Pay ₹180 for ID001042": what is still owed on an order, paid online now or left for cash at delivery.
-Future<void> showPayDueSheet(BuildContext context, OrderDto order) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => _PayDueSheet(order: order),
-);
+///
+/// A delivered order that is still owed has nothing left to choose (the clothes are home): it goes straight to online payment.
+Future<void> showPayDueSheet(BuildContext context, OrderDto order) {
+  if (order.dueState == DueState.dueAfterDelivery) return payDueOrder(context, order.id, order: order);
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _PayDueSheet(order: order),
+  );
+}
 
 class _PayDueSheet extends ConsumerStatefulWidget {
   const _PayDueSheet({required this.order});
