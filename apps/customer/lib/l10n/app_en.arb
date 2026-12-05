@@ -303,6 +303,7 @@
   "welcomeCareTitle": "Choose your pickup and delivery times.",
   "welcomeCareBody": "Pay online or in cash at delivery.",
   "welcomeGetStarted": "Get started",
+  "welcomeSeePrices": "See prices without signing in",
   "googleSignInUnavailable": "Google sign-in isn't available in this version yet. Use your mobile number instead.",
   "googleSignInFailed": "We couldn't sign you in with Google. Try again, or use your mobile number.",
   "googleSignInContinue": "Continue with Google",

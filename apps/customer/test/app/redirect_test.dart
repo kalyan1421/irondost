@@ -133,6 +133,21 @@ void main() {
     expect(go(Routes.loginCode, session: const AsyncData(SignedOut())), isNull);
   });
 
+  test('signed-out visitors can browse prices without an account (App Review 5.1.1(v))', () {
+    const out = AsyncData<Session>(SignedOut());
+    expect(go(Routes.book, session: out), isNull);
+    expect(go(Routes.bookSearch, session: out), isNull);
+    // Booking itself still needs an account.
+    expect(go(Routes.basket, session: out), Routes.welcome);
+    expect(go(Routes.schedule, session: out), Routes.welcome);
+    expect(go(Routes.checkout, session: out), Routes.welcome);
+    expect(go(Routes.orders, session: out), Routes.welcome);
+  });
+
+  test('a signed-in customer browsing prices stays there', () {
+    expect(go(Routes.book, session: const AsyncData(SignedIn(complete)), addresses: const AsyncData([home])), isNull);
+  });
+
   test('stays on the code screen while the session starts', () {
     expect(go(Routes.loginCode, session: const AsyncLoading()), isNull);
   });

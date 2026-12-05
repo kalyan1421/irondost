@@ -491,6 +491,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGetStarted => 'Get started';
 
   @override
+  String get welcomeSeePrices => 'See prices without signing in';
+
+  @override
   String get googleSignInUnavailable =>
       'Google sign-in isn\'t available in this version yet. Use your mobile number instead.';
 

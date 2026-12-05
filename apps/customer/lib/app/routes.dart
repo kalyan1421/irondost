@@ -118,6 +118,10 @@ abstract final class Routes {
   };
 
   static const signedOutRoutes = {welcome, login, loginCode};
+
+  /// Screens anyone can open without an account: the price list and its search (App Review guideline 5.1.1(v)).
+  /// Booking (basket, schedule, checkout) still needs one.
+  static const guestRoutes = {book, bookSearch};
   static const gateRoutes = {launch, unavailable, update, paused, setupName};
 
   /// First-run address setup, shown until the customer has an address.

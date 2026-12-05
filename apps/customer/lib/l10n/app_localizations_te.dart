@@ -496,6 +496,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get welcomeGetStarted => 'మొదలుపెట్టండి';
 
   @override
+  String get welcomeSeePrices => 'సైన్ ఇన్ చేయకుండా ధరలు చూడండి';
+
+  @override
   String get googleSignInUnavailable =>
       'ఈ వెర్షన్‌లో Google సైన్ ఇన్ ఇంకా లేదు. మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి.';
 

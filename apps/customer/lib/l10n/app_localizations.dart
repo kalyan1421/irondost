@@ -956,6 +956,12 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get welcomeGetStarted;
 
+  /// No description provided for @welcomeSeePrices.
+  ///
+  /// In en, this message translates to:
+  /// **'See prices without signing in'**
+  String get welcomeSeePrices;
+
   /// No description provided for @googleSignInUnavailable.
   ///
   /// In en, this message translates to:
