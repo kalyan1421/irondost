@@ -2,12 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/env.dart';
+import '../core/api_enums.dart';
 import '../core/crash_log.dart';
 import '../features/auth/auth_repository.dart';
-import 'api/export.dart';
+import 'api/iron_dost_api.dart';
 import 'reachability.dart';
 
-export 'api/export.dart';
+export 'api/iron_dost_api.dart';
 export 'api_failure.dart';
 
 /// Dio with the API base URL, timeouts and the signed-in user's bearer token.
@@ -29,6 +30,7 @@ final dioProvider = Provider<Dio>((ref) {
       final state = ref.read(reachabilityProvider.notifier);
       reached ? state.reached() : state.lost();
     }))
+    ..add(const _ApiJsonNormalizeInterceptor())
     ..add(_CrashLogInterceptor());
   return dio;
 });
@@ -77,5 +79,15 @@ class _CrashLogInterceptor extends Interceptor {
     final status = err.response?.statusCode;
     CrashLog.log('api ${err.requestOptions.method} ${err.requestOptions.uri.path} -> ${status ?? err.type.name}');
     handler.next(err);
+  }
+}
+
+class _ApiJsonNormalizeInterceptor extends Interceptor {
+  const _ApiJsonNormalizeInterceptor();
+
+  @override
+  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+    response.data = normalizeApiJson(response.requestOptions.path, response.data);
+    handler.next(response);
   }
 }

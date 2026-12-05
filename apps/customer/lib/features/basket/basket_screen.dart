@@ -556,7 +556,7 @@ class _PromoRow extends ConsumerWidget {
         !loading &&
         quote != null &&
         quote!.promoCode == code &&
-        quote!.promoError == null;
+        error == null;
 
     if (error != null) {
       return Container(

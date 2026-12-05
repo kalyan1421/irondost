@@ -75,7 +75,7 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
   Future<void> _review(OrderDto order, RescheduleStart start, Schedule schedule) async {
     final pickup = schedule.pickup!;
     final delivery = schedule.delivery!;
-    final signature = '${order.id}|${pickup.date}|${pickup.slot.name}|${delivery.date}|${delivery.slot.name}';
+    final signature = '${order.id}|${pickup.date}|${pickup.slot.toJson()}|${delivery.date}|${delivery.slot.toJson()}';
     if (signature != _signature) {
       _signature = signature;
       _key = newUuid();

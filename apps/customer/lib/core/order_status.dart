@@ -1,4 +1,4 @@
-import '../data/api/export.dart';
+import '../data/api/exports.dart';
 import '../l10n/l10n.dart';
 
 /// Chip tones from the design system's "Order status" page.
@@ -16,13 +16,13 @@ extension OrderStatusCopy on OrderStatus {
         OrderStatus.outForDelivery => appStrings.orderStatusOutForDelivery,
         OrderStatus.delivered => appStrings.orderStatusDelivered,
         OrderStatus.cancelled => appStrings.orderStatusCancelled,
-        OrderStatus.$unknown => appStrings.orderStatusUpdating,
+        _ => appStrings.orderStatusUpdating,
       };
 
   StatusTone get tone => switch (this) {
         OrderStatus.deliveryAssigned || OrderStatus.outForDelivery => StatusTone.accent,
         OrderStatus.delivered => StatusTone.success,
-        OrderStatus.cancelled || OrderStatus.$unknown => StatusTone.neutral,
+        OrderStatus.cancelled || OrderStatusUnknown() => StatusTone.neutral,
         _ => StatusTone.info,
       };
 
@@ -33,6 +33,6 @@ extension OrderStatusCopy on OrderStatus {
         OrderStatus.processing || OrderStatus.readyForDelivery => 3,
         OrderStatus.deliveryAssigned || OrderStatus.outForDelivery => 4,
         OrderStatus.delivered => 5,
-        OrderStatus.cancelled || OrderStatus.$unknown => 0,
+        _ => 0,
       };
 }

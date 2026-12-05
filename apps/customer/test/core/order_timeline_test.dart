@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irondost_customer/core/api_enums.dart';
 import 'package:irondost_customer/core/order_timeline.dart';
 import 'package:irondost_customer/data/api_client.dart';
 
 import '../helpers.dart';
 
 void main() {
-  OrderEventDto event(OrderStatus to, DateTime at) => OrderEventDto(fromStatus: null, toStatus: to, actorRole: null, note: null, createdAt: at);
+  OrderEventDto event(OrderStatus to, DateTime at) =>
+      OrderEventDto(fromStatus: noOrderStatus, toStatus: to, actorRole: noActorRole, note: null, createdAt: at);
 
   List<ProgressState> states(List<TimelineStep> steps) => [for (final s in steps) s.state];
 

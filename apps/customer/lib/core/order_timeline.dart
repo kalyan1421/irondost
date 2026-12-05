@@ -1,4 +1,4 @@
-import '../data/api/export.dart';
+import '../data/api/exports.dart';
 import '../l10n/l10n.dart';
 import 'order_missed.dart';
 import 'order_status.dart';
@@ -113,7 +113,7 @@ String nowLine(OrderDto o, {DateTime? now}) => switch (o.status) {
       OrderStatus.outForDelivery => appStrings.orderTimelineNowOnWayBack,
       OrderStatus.delivered => appStrings.orderTimelineNowDelivered,
       OrderStatus.cancelled => appStrings.orderTimelineNowCancelled,
-      OrderStatus.$unknown => appStrings.orderTimelineNowUpdating,
+      _ => appStrings.orderTimelineNowUpdating,
     };
 
 /// The action that fits where the order is: approving a new price comes first whenever one waits, then a care note

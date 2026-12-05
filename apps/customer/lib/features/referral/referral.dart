@@ -96,5 +96,6 @@ String? referralErrorText(QuoteDtoReferralError? error) => switch (error) {
       QuoteDtoReferralError.referralSelf => appStrings.referralSelf,
       QuoteDtoReferralError.referralNotFirstOrder => appStrings.referralNotFirstOrder,
       QuoteDtoReferralError.referralPhoneUsed => appStrings.referralPhoneUsed,
-      QuoteDtoReferralError.$unknown => appStrings.referralUnknown,
+      QuoteDtoReferralErrorUnknown(:final rawValue) when rawValue.isEmpty => null,
+      _ => appStrings.referralUnknown,
     };

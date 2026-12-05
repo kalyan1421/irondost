@@ -89,7 +89,7 @@ final issuePhotoRecoveryProvider = FutureProvider<void>((ref) async {
 });
 /// The problem types a customer can report, in the current language, in the order they are listed.
 Map<IssueCategory, String> get issueCategories => {
-  IssueCategory.valueLate: appStrings.issuesLateDelivery, IssueCategory.missedPickup: appStrings.issuesMissedPickup,
+  IssueCategory.late2: appStrings.issuesLateDelivery, IssueCategory.missedPickup: appStrings.issuesMissedPickup,
   IssueCategory.damaged: appStrings.issuesDamaged, IssueCategory.missingItem: appStrings.issuesMissing,
   IssueCategory.quality: appStrings.issuesQuality, IssueCategory.billing: appStrings.issuesBilling,
   IssueCategory.rider: appStrings.issuesPartner, IssueCategory.other: appStrings.issuesOther,

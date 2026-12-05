@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/app/provider_retry.dart';
 import 'package:irondost_customer/app/redirect.dart';
 import 'package:irondost_customer/app/routes.dart';
+import 'package:irondost_customer/core/api_enums.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
@@ -53,7 +54,7 @@ void main() {
     isPrimary: true,
     formatted: '302, Sai Residency, Road No. 12, Banjara Hills, Hyderabad 500034',
     serviceable: true,
-    notServiceableReason: null,
+    notServiceableReason: noNotServiceableReason,
   );
   const withAddress = AsyncData<List<AddressDto>>([home]);
 

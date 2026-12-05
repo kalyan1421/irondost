@@ -7,7 +7,7 @@ import '../helpers.dart';
 
 void main() {
   test('mixed quantities keep kilograms separate from garments, pairs and sets', () {
-    expect(quantitySummary([(ItemUnit.piece, 2), (ItemUnit.kg, 3), (ItemUnit.pair, 1), (ItemUnit.valueSet, 2)]), '2 items · 3 kg · 1 pair · 2 sets');
+    expect(quantitySummary([(ItemUnit.piece, 2), (ItemUnit.kg, 3), (ItemUnit.pair, 1), (ItemUnit.set2, 2)]), '2 items · 3 kg · 1 pair · 2 sets');
   });
   OrderDto order({OrderStatus status = OrderStatus.pending, PaymentMethod method = PaymentMethod.cod, PaymentStatus paid = PaymentStatus.unpaid, int paidPaise = 0, int total = 24800, int refunded = 0}) =>
       testOrder(status: status, method: method, paymentStatus: paid, paidPaise: paidPaise, totalPaise: total, refundedPaise: refunded);

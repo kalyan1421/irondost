@@ -1,6 +1,7 @@
 import '../analytics/analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api_enums.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
@@ -146,7 +147,7 @@ class ScheduleChoiceController extends _PicksController {
   @override
   void pickPickup(SlotOptionDto option) {
     super.pickPickup(option);
-    ref.read(analyticsProvider).log(Funnel.slotPicked, {'slot': option.slot.json ?? '', 'date': option.date});
+    ref.read(analyticsProvider).log(Funnel.slotPicked, {'slot': option.slot.toJson(), 'date': option.date});
   }
 
   /// After an order is placed.
@@ -277,7 +278,7 @@ AsyncValue<Schedule> buildSchedule(
   final all = [
     for (final s in slots.requireValue)
       if (own != null && s.isFull && slotKey(s) == own)
-        SlotOptionDto(date: s.date, slot: s.slot, label: s.label, startsAt: s.startsAt, endsAt: s.endsAt, available: true, reason: null)
+        SlotOptionDto(date: s.date, slot: s.slot, label: s.label, startsAt: s.startsAt, endsAt: s.endsAt, available: true, reason: noSlotUnavailableReason)
       else
         s,
   ];

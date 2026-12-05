@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/app/routes.dart';
+import 'package:irondost_customer/core/api_enums.dart';
 import 'package:irondost_customer/core/slots.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
@@ -54,12 +55,18 @@ void main() {
         'available': false,
         if (reason != _absent) 'reason': reason,
       };
-      expect(SlotOptionDto.fromJson(json(reason: 'FULL')).isFull, isTrue);
-      expect(SlotOptionDto.fromJson(json(reason: null)).isFull, isFalse);
-      expect(SlotOptionDto.fromJson(json()).isFull, isFalse, reason: 'an older API sends no reason at all');
-      final unknown = SlotOptionDto.fromJson(json(reason: 'SOMETHING_NEW'));
+      SlotOptionDto decode(Map<String, Object?> raw) =>
+          SlotOptionDto.fromJson(normalizeApiJson('/v1/schedule/pickup-slots', raw)! as Map<String, Object?>);
+      expect(decode(json(reason: 'FULL')).isFull, isTrue);
+      expect(decode(json(reason: null)).isFull, isFalse);
+      expect(decode(json()).isFull, isFalse, reason: 'an older API sends no reason at all');
+      final unknown = decode(json(reason: 'SOMETHING_NEW'));
       expect(unknown.isFull, isFalse);
-      expect(unknown.reason, SlotUnavailableReason.$unknown, reason: 'a reason the app does not know does not break reading the list');
+      expect(
+        unknown.reason,
+        const SlotUnavailableReasonUnknown('SOMETHING_NEW'),
+        reason: 'a reason the app does not know does not break reading the list',
+      );
     });
   });
 
