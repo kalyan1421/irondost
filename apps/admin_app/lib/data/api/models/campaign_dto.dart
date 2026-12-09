@@ -31,9 +31,10 @@ class CampaignDto {
     required this.createdByName,
     required this.createdAt,
   });
-  
-  factory CampaignDto.fromJson(Map<String, Object?> json) => _$CampaignDtoFromJson(json);
-  
+
+  factory CampaignDto.fromJson(Map<String, Object?> json) =>
+      _$CampaignDtoFromJson(json);
+
   final String id;
   final String title;
   final String body;

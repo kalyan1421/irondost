@@ -16,9 +16,10 @@ class PaymentMixDto {
     required this.buckets,
     required this.avgDaysToCollect,
   });
-  
-  factory PaymentMixDto.fromJson(Map<String, Object?> json) => _$PaymentMixDtoFromJson(json);
-  
+
+  factory PaymentMixDto.fromJson(Map<String, Object?> json) =>
+      _$PaymentMixDtoFromJson(json);
+
   final String from;
   final String to;
 

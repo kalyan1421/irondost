@@ -8,12 +8,11 @@ part 'issue_message_body_dto.g.dart';
 
 @JsonSerializable()
 class IssueMessageBodyDto {
-  const IssueMessageBodyDto({
-    required this.body,
-  });
-  
-  factory IssueMessageBodyDto.fromJson(Map<String, Object?> json) => _$IssueMessageBodyDtoFromJson(json);
-  
+  const IssueMessageBodyDto({required this.body});
+
+  factory IssueMessageBodyDto.fromJson(Map<String, Object?> json) =>
+      _$IssueMessageBodyDtoFromJson(json);
+
   final String body;
 
   Map<String, Object?> toJson() => _$IssueMessageBodyDtoToJson(this);

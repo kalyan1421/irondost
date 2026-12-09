@@ -6,6 +6,7 @@
   },
   "commonRetry": "Retry",
   "commonLoading": "Loading",
+  "commonCancel": "Cancel",
   "errorDefaultTitle": "Something went wrong",
   "tabToday": "Today",
   "tabOrders": "Orders",
@@ -54,5 +55,104 @@
   },
   "signInTitle": "Sign in",
   "signInEmptyTitle": "Staff sign-in",
-  "signInEmptyBody": "Phone verification for IronDost admins arrives with authentication setup."
+  "signInEmptyBody": "Phone verification for IronDost admins arrives with authentication setup.",
+  "signInSubtitle": "Sign in with your IronDost staff account.",
+  "signInEmailLabel": "Email",
+  "signInEmailHint": "name@irondost.in",
+  "signInEmailRequired": "Enter your email address.",
+  "signInEmailInvalid": "Enter a valid email address.",
+  "signInPasswordLabel": "Password",
+  "signInPasswordRequired": "Enter your password.",
+  "signInShowPassword": "Show password",
+  "signInHidePassword": "Hide password",
+  "signInSubmitButton": "Sign in",
+  "signInErrorStaffOnly": "This app is for IronDost staff only.",
+  "signInErrorFirebaseDisabled": "Email sign-in needs Firebase, which is not set up in this build",
+  "signInErrorWrongPassword": "Incorrect email or password.",
+  "signInErrorTooManyTries": "Too many sign-in attempts. Wait a few minutes and try again.",
+  "signInErrorOffline": "You are offline. Check your internet connection and try again.",
+  "signInErrorTimeout": "The server took too long to respond. Try again.",
+  "signInErrorAccountDisabled": "This admin account has been disabled.",
+  "signInErrorNotRegistered": "This account is not registered. Ask a super admin to add you.",
+  "signInErrorServer": "Could not reach IronDost right now. Try again shortly.",
+  "signInDevSectionTitle": "Dev sign-in",
+  "signInDevSectionBody": "Local API bypass (requires AUTH_DEV_BYPASS=true).",
+  "signInDevPhoneLabel": "Admin phone",
+  "signInDevPhoneHint": "+91 98765 43210",
+  "signInDevPhoneRequired": "Enter an Indian mobile number.",
+  "signInDevPhoneInvalid": "Enter a valid 10-digit Indian mobile number.",
+  "signInDevSubmitButton": "Sign in with dev token",
+  "splashRestoreFailedTitle": "Could not verify session",
+  "apiErrorOffline": "No internet connection. Check your network and try again.",
+  "apiErrorTimeout": "The request timed out. Try again.",
+  "apiErrorUnauthorized": "Your session expired. Sign in again.",
+  "apiErrorTooManyRequests": "Too many requests. Wait a moment and try again.",
+  "apiErrorServer": "Server error. Try again shortly.",
+  "apiErrorRejected": "Request could not be completed.",
+  "roleAdmin": "Admin",
+  "roleSuperAdmin": "Super admin",
+  "meUnnamedAdmin": "IronDost Staff",
+  "meVersionLabel": "App version",
+  "meVersionFlavorValue": "{version} ({flavor})",
+  "@meVersionFlavorValue": {
+    "description": "Installed version and build flavor on the Me screen.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "flavor": {
+        "type": "String"
+      }
+    }
+  },
+  "meLiveUpdatesConnected": "Live updates: connected",
+  "meLiveUpdatesDisconnected": "Live updates: disconnected",
+  "meSignOutButton": "Sign out",
+  "meSignOutConfirmTitle": "Sign out?",
+  "meSignOutConfirmBody": "You will need to sign in again to manage orders.",
+  "orderDetailPlaceholderTitle": "Order {orderId}",
+  "@orderDetailPlaceholderTitle": {
+    "description": "Title for the order detail placeholder screen.",
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetailPlaceholderBody": "Full order details for {orderId} arrive in the next update.",
+  "@orderDetailPlaceholderBody": {
+    "description": "Body copy on the order detail placeholder screen.",
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationChannelOrdersName": "Orders",
+  "notificationChannelOrdersDescription": "New orders, payment alerts, and customer issues.",
+  "updateRequiredTitle": "Update IronDost Admin",
+  "updateRequiredBody": "This build ({installedVersion}) is below the minimum supported version ({minVersion}). Update to continue.",
+  "@updateRequiredBody": {
+    "description": "Default body on the blocking update screen.",
+    "placeholders": {
+      "installedVersion": {
+        "type": "String"
+      },
+      "minVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerTitle": "Update available",
+  "updateBannerBody": "Version {latestVersion} of IronDost Admin is available.",
+  "@updateBannerBody": {
+    "description": "Default body on the optional update banner.",
+    "placeholders": {
+      "latestVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "updateActionButton": "Update",
+  "updateDismissTooltip": "Dismiss update notice"
 }

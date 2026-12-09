@@ -14,9 +14,10 @@ class CreateDriverDto {
     this.vehicleNumber,
     this.licenseNumber,
   });
-  
-  factory CreateDriverDto.fromJson(Map<String, Object?> json) => _$CreateDriverDtoFromJson(json);
-  
+
+  factory CreateDriverDto.fromJson(Map<String, Object?> json) =>
+      _$CreateDriverDtoFromJson(json);
+
   final String phone;
   final String name;
   final String? vehicleNumber;

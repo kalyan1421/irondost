@@ -15,9 +15,10 @@ class CreateStaffDto {
     required this.name,
     required this.role,
   });
-  
-  factory CreateStaffDto.fromJson(Map<String, Object?> json) => _$CreateStaffDtoFromJson(json);
-  
+
+  factory CreateStaffDto.fromJson(Map<String, Object?> json) =>
+      _$CreateStaffDtoFromJson(json);
+
   final String phone;
   final String name;
   final CreateStaffDtoRole role;

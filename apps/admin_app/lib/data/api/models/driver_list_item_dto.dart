@@ -24,9 +24,10 @@ class DriverListItemDto {
     required this.cashHeldPaise,
     required this.overCap,
   });
-  
-  factory DriverListItemDto.fromJson(Map<String, Object?> json) => _$DriverListItemDtoFromJson(json);
-  
+
+  factory DriverListItemDto.fromJson(Map<String, Object?> json) =>
+      _$DriverListItemDtoFromJson(json);
+
   final String id;
   final String phone;
   final String? name;

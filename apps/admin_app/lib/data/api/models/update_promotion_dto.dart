@@ -25,9 +25,10 @@ class UpdatePromotionDto {
     this.validTo,
     this.imageUrl,
   });
-  
-  factory UpdatePromotionDto.fromJson(Map<String, Object?> json) => _$UpdatePromotionDtoFromJson(json);
-  
+
+  factory UpdatePromotionDto.fromJson(Map<String, Object?> json) =>
+      _$UpdatePromotionDtoFromJson(json);
+
   final String? code;
   final String? title;
   final String? description;

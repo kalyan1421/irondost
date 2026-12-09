@@ -25,9 +25,10 @@ class PublicConfigDto {
     required this.expressMinFeePaise,
     required this.slots,
   });
-  
-  factory PublicConfigDto.fromJson(Map<String, Object?> json) => _$PublicConfigDtoFromJson(json);
-  
+
+  factory PublicConfigDto.fromJson(Map<String, Object?> json) =>
+      _$PublicConfigDtoFromJson(json);
+
   final String appName;
   final String? supportPhone;
   final String? supportEmail;

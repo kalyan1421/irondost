@@ -8,12 +8,11 @@ part 'waive_dues_dto.g.dart';
 
 @JsonSerializable()
 class WaiveDuesDto {
-  const WaiveDuesDto({
-    required this.reason,
-  });
-  
-  factory WaiveDuesDto.fromJson(Map<String, Object?> json) => _$WaiveDuesDtoFromJson(json);
-  
+  const WaiveDuesDto({required this.reason});
+
+  factory WaiveDuesDto.fromJson(Map<String, Object?> json) =>
+      _$WaiveDuesDtoFromJson(json);
+
   /// Why the money still due is let go. Kept on the order, its history and the audit log.
   final String reason;
 

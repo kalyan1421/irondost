@@ -24,9 +24,10 @@ class InsightsDto {
     required this.ratings,
     required this.generatedAt,
   });
-  
-  factory InsightsDto.fromJson(Map<String, Object?> json) => _$InsightsDtoFromJson(json);
-  
+
+  factory InsightsDto.fromJson(Map<String, Object?> json) =>
+      _$InsightsDtoFromJson(json);
+
   final String from;
   final String to;
   final CustomerInsightsDto customers;

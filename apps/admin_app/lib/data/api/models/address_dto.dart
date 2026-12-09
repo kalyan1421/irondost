@@ -28,9 +28,10 @@ class AddressDto {
     required this.serviceable,
     required this.notServiceableReason,
   });
-  
-  factory AddressDto.fromJson(Map<String, Object?> json) => _$AddressDtoFromJson(json);
-  
+
+  factory AddressDto.fromJson(Map<String, Object?> json) =>
+      _$AddressDtoFromJson(json);
+
   final String id;
   final String label;
   final String houseNo;

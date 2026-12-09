@@ -8,13 +8,11 @@ part 'audience_count_dto.g.dart';
 
 @JsonSerializable()
 class AudienceCountDto {
-  const AudienceCountDto({
-    required this.customers,
-    required this.reachable,
-  });
-  
-  factory AudienceCountDto.fromJson(Map<String, Object?> json) => _$AudienceCountDtoFromJson(json);
-  
+  const AudienceCountDto({required this.customers, required this.reachable});
+
+  factory AudienceCountDto.fromJson(Map<String, Object?> json) =>
+      _$AudienceCountDtoFromJson(json);
+
   /// Customers who match
   final num customers;
 

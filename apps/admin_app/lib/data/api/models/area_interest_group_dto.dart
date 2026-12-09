@@ -18,9 +18,10 @@ class AreaInterestGroupDto {
     required this.nearestKm,
     required this.newestAt,
   });
-  
-  factory AreaInterestGroupDto.fromJson(Map<String, Object?> json) => _$AreaInterestGroupDtoFromJson(json);
-  
+
+  factory AreaInterestGroupDto.fromJson(Map<String, Object?> json) =>
+      _$AreaInterestGroupDtoFromJson(json);
+
   final String pincode;
   final String locality;
   final DistanceBand band;

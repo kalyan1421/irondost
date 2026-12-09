@@ -16,9 +16,10 @@ class QuoteRequestDto {
     this.promoCode,
     this.referralCode,
   });
-  
-  factory QuoteRequestDto.fromJson(Map<String, Object?> json) => _$QuoteRequestDtoFromJson(json);
-  
+
+  factory QuoteRequestDto.fromJson(Map<String, Object?> json) =>
+      _$QuoteRequestDtoFromJson(json);
+
   final List<OrderLineInput> items;
   final String? promoCode;
 

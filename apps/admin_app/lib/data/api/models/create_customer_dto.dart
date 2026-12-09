@@ -13,9 +13,10 @@ class CreateCustomerDto {
     required this.name,
     this.email,
   });
-  
-  factory CreateCustomerDto.fromJson(Map<String, Object?> json) => _$CreateCustomerDtoFromJson(json);
-  
+
+  factory CreateCustomerDto.fromJson(Map<String, Object?> json) =>
+      _$CreateCustomerDtoFromJson(json);
+
   final String phone;
   final String name;
   final String? email;

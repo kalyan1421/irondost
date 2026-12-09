@@ -16,9 +16,10 @@ class LowRatingDto {
     required this.customerName,
     required this.createdAt,
   });
-  
-  factory LowRatingDto.fromJson(Map<String, Object?> json) => _$LowRatingDtoFromJson(json);
-  
+
+  factory LowRatingDto.fromJson(Map<String, Object?> json) =>
+      _$LowRatingDtoFromJson(json);
+
   final String orderId;
   final String orderNumber;
   final num stars;

@@ -3,9 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:irondost_admin/app/router.dart';
 import 'package:irondost_admin/app/screens/admin_screens.dart';
+import 'package:irondost_admin/data/api_client.dart';
 import 'package:irondost_admin/design/widgets/empty_state.dart';
+import 'package:irondost_admin/features/auth/auth_repository.dart';
 import 'package:irondost_admin/l10n/l10n.dart';
 import 'package:irondost_admin/main.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
@@ -79,53 +83,53 @@ void main() {
       expect(branchRootPaths, expectedTabPaths);
     });
 
-    test('defines all 16 More sections and excludes partner/dispatch entries', () {
-      final router = buildAdminRouter();
-      addTearDown(router.dispose);
+    test(
+      'defines all 16 More sections and excludes partner/dispatch entries',
+      () {
+        final router = buildAdminRouter();
+        addTearDown(router.dispose);
 
-      expect(MoreSection.values, hasLength(16));
-      expect(
-        MoreSection.values.map((s) => s.label(en)).toList(),
-        expectedMoreLabels,
-      );
-
-      final shell = router.configuration.routes
-          .whereType<StatefulShellRoute>()
-          .single;
-      final moreRoot = shell.branches[3].routes.single as GoRoute;
-      expect(moreRoot.path, '/more');
-
-      final childSlugs = moreRoot.routes
-          .whereType<GoRoute>()
-          .map((r) => r.path)
-          .toList();
-      expect(childSlugs, hasLength(16));
-      expect(childSlugs, MoreSection.values.map((s) => s.slug).toList());
-
-      final allPathsAndLabels = <String>[
-        for (final route in router.configuration.routes.whereType<GoRoute>())
-          route.path,
-        for (final tab in AdminTab.values) ...[
-          tab.path,
-          tab.label(en),
-        ],
-        for (final section in MoreSection.values) ...[
-          section.slug,
-          section.path,
-          section.label(en),
-        ],
-      ].map((s) => s.toLowerCase()).toList();
-
-      for (final forbidden in forbiddenTerms) {
+        expect(MoreSection.values, hasLength(16));
         expect(
-          allPathsAndLabels.where((item) => item.contains(forbidden)),
-          isEmpty,
-          reason: 'Router must not contain removed entry "$forbidden"',
+          MoreSection.values.map((s) => s.label(en)).toList(),
+          expectedMoreLabels,
         );
-      }
-    });
 
-    test('includes an unwired /sign-in placeholder route', () {
+        final shell = router.configuration.routes
+            .whereType<StatefulShellRoute>()
+            .single;
+        final moreRoot = shell.branches[3].routes.single as GoRoute;
+        expect(moreRoot.path, '/more');
+
+        final childSlugs = moreRoot.routes
+            .whereType<GoRoute>()
+            .map((r) => r.path)
+            .toList();
+        expect(childSlugs, hasLength(16));
+        expect(childSlugs, MoreSection.values.map((s) => s.slug).toList());
+
+        final allPathsAndLabels = <String>[
+          for (final route in router.configuration.routes.whereType<GoRoute>())
+            route.path,
+          for (final tab in AdminTab.values) ...[tab.path, tab.label(en)],
+          for (final section in MoreSection.values) ...[
+            section.slug,
+            section.path,
+            section.label(en),
+          ],
+        ].map((s) => s.toLowerCase()).toList();
+
+        for (final forbidden in forbiddenTerms) {
+          expect(
+            allPathsAndLabels.where((item) => item.contains(forbidden)),
+            isEmpty,
+            reason: 'Router must not contain removed entry "$forbidden"',
+          );
+        }
+      },
+    );
+
+    test('includes /sign-in and /splash top-level routes', () {
       final router = buildAdminRouter();
       addTearDown(router.dispose);
 
@@ -134,59 +138,26 @@ void main() {
           .map((r) => r.path)
           .toList();
       expect(topLevelPaths, contains(AdminRoutes.signIn));
+      expect(topLevelPaths, contains(AdminRoutes.splash));
     });
   });
 
   group('Admin router widget navigation', () {
-    testWidgets('opens every More section placeholder and omits removed sections', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildAdminRoot());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'opens every More section placeholder and omits removed sections',
+      (tester) async {
+        final auth = FakeAuthRepository.signedIn();
+        addTearDown(auth.dispose);
 
-      // Starts on Today, not redirected to /sign-in yet.
-      expect(find.byType(TodayScreen), findsOneWidget);
-
-      // Switch to More tab.
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(en.tabMore),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(MoreScreen), findsOneWidget);
-
-      for (final section in MoreSection.values) {
-        final label = section.label(en);
-        final rowKey = find.byKey(ValueKey<String>('more-${section.slug}'));
-        await tester.scrollUntilVisible(
-          rowKey,
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.ensureVisible(rowKey);
-        await tester.pumpAndSettle();
-
-        expect(find.text(label), findsOneWidget);
-        expect(find.text('Delivery partners'), findsNothing);
-        expect(find.text('Cash handovers'), findsNothing);
-        expect(find.text('Dispatch'), findsNothing);
-
-        await tester.tap(rowKey);
-        await tester.pumpAndSettle();
-
-        expect(find.byType(MoreSectionScreen), findsOneWidget);
-        expect(find.byType(EmptyState), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byType(AppBar),
-            matching: find.text(label),
+        await tester.pumpWidget(
+          buildAdminRoot(
+            overrides: [authRepositoryProvider.overrideWithValue(auth)],
           ),
-          findsOneWidget,
         );
+        await tester.pumpAndSettle();
 
-        // Tap More tab again to pop back to /more root.
+        expect(find.byType(TodayScreen), findsOneWidget);
+
         await tester.tap(
           find.descendant(
             of: find.byType(NavigationBar),
@@ -195,24 +166,219 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
-      }
-    });
 
-    testWidgets('/sign-in placeholder route renders when navigated directly', (
+        for (final section in MoreSection.values) {
+          final label = section.label(en);
+          final rowKey = find.byKey(ValueKey<String>('more-${section.slug}'));
+          await tester.scrollUntilVisible(
+            rowKey,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.ensureVisible(rowKey);
+          await tester.pumpAndSettle();
+
+          expect(find.text(label), findsOneWidget);
+          expect(find.text('Delivery partners'), findsNothing);
+          expect(find.text('Cash handovers'), findsNothing);
+          expect(find.text('Dispatch'), findsNothing);
+
+          await tester.tap(rowKey);
+          await tester.pumpAndSettle();
+
+          expect(find.byType(MoreSectionScreen), findsOneWidget);
+          expect(find.byType(EmptyState), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text(label),
+            ),
+            findsOneWidget,
+          );
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(NavigationBar),
+              matching: find.text(en.tabMore),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(MoreScreen), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets('/sign-in route renders sign-in form when signed out', (
       tester,
     ) async {
-      final router = buildAdminRouter(initialLocation: AdminRoutes.signIn);
+      final auth = FakeAuthRepository.signedOut();
+      addTearDown(auth.dispose);
+
+      final router = buildAdminRouter(
+        initialLocation: AdminRoutes.signIn,
+        auth: auth,
+      );
       addTearDown(router.dispose);
 
       await tester.pumpWidget(
         buildAdminRoot(
-          overrides: [routerProvider.overrideWithValue(router)],
+          overrides: [
+            authRepositoryProvider.overrideWithValue(auth),
+            routerProvider.overrideWithValue(router),
+          ],
         ),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(SignInScreen), findsOneWidget);
-      expect(find.text(en.signInEmptyTitle), findsOneWidget);
+      expect(find.text(en.signInEmailLabel), findsOneWidget);
+      expect(find.text(en.signInPasswordLabel), findsOneWidget);
+    });
+  });
+
+  group('Admin router auth redirects', () {
+    testWidgets(
+      'shows plain splash while session is loading, without flashing sign-in',
+      (tester) async {
+        final auth = FakeAuthRepository.loading();
+        addTearDown(auth.dispose);
+
+        await tester.pumpWidget(
+          buildAdminRoot(
+            overrides: [authRepositoryProvider.overrideWithValue(auth)],
+          ),
+        );
+        await tester.pump();
+
+        expect(find.byType(SplashScreen), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byType(SignInScreen), findsNothing);
+
+        auth.finishLoading(user: testAdminUser());
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TodayScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets('redirects signed-out users from /today to /sign-in', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository.signedOut();
+      addTearDown(auth.dispose);
+
+      await tester.pumpWidget(
+        buildAdminRoot(
+          overrides: [authRepositoryProvider.overrideWithValue(auth)],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.byType(TodayScreen), findsNothing);
+    });
+
+    testWidgets('redirects signed-in admin on /sign-in to /today', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository.signedIn(
+        user: testAdminUser(role: Role.admin),
+      );
+      addTearDown(auth.dispose);
+
+      final router = buildAdminRouter(
+        initialLocation: AdminRoutes.signIn,
+        auth: auth,
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        buildAdminRoot(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(auth),
+            routerProvider.overrideWithValue(router),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TodayScreen), findsOneWidget);
+      expect(find.byType(SignInScreen), findsNothing);
+    });
+
+    testWidgets(
+      'signs out customer role immediately and shows staff-only message',
+      (tester) async {
+        final auth = FakeAuthRepository(
+          user: testAdminUser(role: Role.customer),
+          phase: AuthPhase.signedIn,
+          activeToken: 'customer-token',
+        );
+        addTearDown(auth.dispose);
+
+        await tester.pumpWidget(
+          buildAdminRoot(
+            overrides: [authRepositoryProvider.overrideWithValue(auth)],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SignInScreen), findsOneWidget);
+        expect(find.byType(TodayScreen), findsNothing);
+        expect(
+          find.text('This app is for IronDost staff only.'),
+          findsOneWidget,
+        );
+        expect(auth.isSignedIn, isFalse);
+        expect(auth.signOutCalls, greaterThanOrEqualTo(1));
+      },
+    );
+
+    testWidgets('Me tab Sign out asks confirmation and redirects to /sign-in', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository.signedIn(
+        user: testAdminUser(
+          name: 'Kiran Verma',
+          email: 'kiran@irondost.in',
+          role: Role.superAdmin,
+        ),
+      );
+      addTearDown(auth.dispose);
+
+      await tester.pumpWidget(
+        buildAdminRoot(
+          overrides: [authRepositoryProvider.overrideWithValue(auth)],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(en.tabMe),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kiran Verma'), findsOneWidget);
+      expect(find.text('kiran@irondost.in'), findsOneWidget);
+      expect(find.text(en.roleSuperAdmin), findsOneWidget);
+
+      final signOutRow = find.byKey(const ValueKey<String>('me-sign-out'));
+      await tester.ensureVisible(signOutRow);
+      await tester.tap(signOutRow);
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.meSignOutConfirmTitle), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('me-sign-out-confirm')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(auth.signOutCalls, 1);
+      expect(find.byType(SignInScreen), findsOneWidget);
     });
   });
 }

@@ -16,9 +16,10 @@ class AuditPageDto {
     required this.pageSize,
     required this.total,
   });
-  
-  factory AuditPageDto.fromJson(Map<String, Object?> json) => _$AuditPageDtoFromJson(json);
-  
+
+  factory AuditPageDto.fromJson(Map<String, Object?> json) =>
+      _$AuditPageDtoFromJson(json);
+
   final List<AuditEntryDto> items;
   final num page;
   final num pageSize;

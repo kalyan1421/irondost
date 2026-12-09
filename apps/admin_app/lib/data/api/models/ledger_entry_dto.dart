@@ -28,9 +28,10 @@ class LedgerEntryDto {
     required this.failureReason,
     required this.occurredAt,
   });
-  
-  factory LedgerEntryDto.fromJson(Map<String, Object?> json) => _$LedgerEntryDtoFromJson(json);
-  
+
+  factory LedgerEntryDto.fromJson(Map<String, Object?> json) =>
+      _$LedgerEntryDtoFromJson(json);
+
   /// Id of the payment or refund record
   final String id;
   final LedgerKind kind;

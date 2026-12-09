@@ -16,9 +16,10 @@ class DriverProfileDto {
     required this.longitude,
     required this.locationUpdatedAt,
   });
-  
-  factory DriverProfileDto.fromJson(Map<String, Object?> json) => _$DriverProfileDtoFromJson(json);
-  
+
+  factory DriverProfileDto.fromJson(Map<String, Object?> json) =>
+      _$DriverProfileDtoFromJson(json);
+
   final String? vehicleNumber;
   final String? licenseNumber;
   final bool isOnline;

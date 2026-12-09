@@ -31,9 +31,10 @@ class AdminPlaceOrderDto {
     this.outsideAreaReason,
     this.capacityOverrideReason,
   });
-  
-  factory AdminPlaceOrderDto.fromJson(Map<String, Object?> json) => _$AdminPlaceOrderDtoFromJson(json);
-  
+
+  factory AdminPlaceOrderDto.fromJson(Map<String, Object?> json) =>
+      _$AdminPlaceOrderDtoFromJson(json);
+
   final List<OrderLineInput> items;
   final String? promoCode;
 

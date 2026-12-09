@@ -15,9 +15,10 @@ class CreateRefundDto {
     required this.method,
     required this.note,
   });
-  
-  factory CreateRefundDto.fromJson(Map<String, Object?> json) => _$CreateRefundDtoFromJson(json);
-  
+
+  factory CreateRefundDto.fromJson(Map<String, Object?> json) =>
+      _$CreateRefundDtoFromJson(json);
+
   /// Amount to refund, in paise. At most what was paid minus earlier refunds.
   final num amountPaise;
 

@@ -14,9 +14,10 @@ class PartnerRatingDto {
     required this.count,
     required this.averageStars,
   });
-  
-  factory PartnerRatingDto.fromJson(Map<String, Object?> json) => _$PartnerRatingDtoFromJson(json);
-  
+
+  factory PartnerRatingDto.fromJson(Map<String, Object?> json) =>
+      _$PartnerRatingDtoFromJson(json);
+
   final String driverId;
   final String? name;
 

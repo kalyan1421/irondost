@@ -13,9 +13,10 @@ class LapsedCountsDto {
     required this.days60,
     required this.days90,
   });
-  
-  factory LapsedCountsDto.fromJson(Map<String, Object?> json) => _$LapsedCountsDtoFromJson(json);
-  
+
+  factory LapsedCountsDto.fromJson(Map<String, Object?> json) =>
+      _$LapsedCountsDtoFromJson(json);
+
   /// Last order 30–59 days ago
   final num days30;
 

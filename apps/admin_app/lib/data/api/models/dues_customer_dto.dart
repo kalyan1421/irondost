@@ -13,9 +13,10 @@ class DuesCustomerDto {
     required this.name,
     required this.phone,
   });
-  
-  factory DuesCustomerDto.fromJson(Map<String, Object?> json) => _$DuesCustomerDtoFromJson(json);
-  
+
+  factory DuesCustomerDto.fromJson(Map<String, Object?> json) =>
+      _$DuesCustomerDtoFromJson(json);
+
   final String id;
   final String? name;
   final String? phone;

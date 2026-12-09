@@ -17,9 +17,10 @@ class AdminRatingPageDto {
     required this.total,
     required this.averageStars,
   });
-  
-  factory AdminRatingPageDto.fromJson(Map<String, Object?> json) => _$AdminRatingPageDtoFromJson(json);
-  
+
+  factory AdminRatingPageDto.fromJson(Map<String, Object?> json) =>
+      _$AdminRatingPageDtoFromJson(json);
+
   final List<AdminRatingDto> items;
   final num page;
   final num pageSize;

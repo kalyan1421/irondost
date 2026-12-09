@@ -8,14 +8,11 @@ part 'update_me_dto.g.dart';
 
 @JsonSerializable()
 class UpdateMeDto {
-  const UpdateMeDto({
-    this.name,
-    this.email,
-    this.phone,
-  });
-  
-  factory UpdateMeDto.fromJson(Map<String, Object?> json) => _$UpdateMeDtoFromJson(json);
-  
+  const UpdateMeDto({this.name, this.email, this.phone});
+
+  factory UpdateMeDto.fromJson(Map<String, Object?> json) =>
+      _$UpdateMeDtoFromJson(json);
+
   final String? name;
   final String? email;
 

@@ -22,9 +22,10 @@ class AreaInterestItemDto {
     required this.createdAt,
     required this.notifiedAt,
   });
-  
-  factory AreaInterestItemDto.fromJson(Map<String, Object?> json) => _$AreaInterestItemDtoFromJson(json);
-  
+
+  factory AreaInterestItemDto.fromJson(Map<String, Object?> json) =>
+      _$AreaInterestItemDtoFromJson(json);
+
   final String id;
   final String customerId;
   final String? customerName;

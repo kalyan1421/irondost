@@ -15,9 +15,10 @@ class UpdateCustomerDto {
     this.isActive,
     this.isTest,
   });
-  
-  factory UpdateCustomerDto.fromJson(Map<String, Object?> json) => _$UpdateCustomerDtoFromJson(json);
-  
+
+  factory UpdateCustomerDto.fromJson(Map<String, Object?> json) =>
+      _$UpdateCustomerDtoFromJson(json);
+
   final String? phone;
   final String? name;
   final String? email;

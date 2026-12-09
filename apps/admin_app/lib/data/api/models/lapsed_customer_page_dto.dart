@@ -16,9 +16,10 @@ class LapsedCustomerPageDto {
     required this.pageSize,
     required this.total,
   });
-  
-  factory LapsedCustomerPageDto.fromJson(Map<String, Object?> json) => _$LapsedCustomerPageDtoFromJson(json);
-  
+
+  factory LapsedCustomerPageDto.fromJson(Map<String, Object?> json) =>
+      _$LapsedCustomerPageDtoFromJson(json);
+
   final List<LapsedCustomerDto> items;
   final num page;
   final num pageSize;

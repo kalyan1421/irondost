@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "264618787416",
+    "project_id": "irondost-app",
+    "storage_bucket": "irondost-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:264618787416:android:380c5f259703bb6ec7c02d",
+        "android_client_info": {
+          "package_name": "com.irondost.admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "264618787416-jc01v9tgh2reht2j6r0voi84u1cdqv6s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnJYTA08GGAbbxLoTXpmC_QUe1PocJJxU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "264618787416-jc01v9tgh2reht2j6r0voi84u1cdqv6s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

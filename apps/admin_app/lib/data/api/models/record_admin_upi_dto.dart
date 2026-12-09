@@ -8,12 +8,11 @@ part 'record_admin_upi_dto.g.dart';
 
 @JsonSerializable()
 class RecordAdminUpiDto {
-  const RecordAdminUpiDto({
-    this.reference,
-  });
-  
-  factory RecordAdminUpiDto.fromJson(Map<String, Object?> json) => _$RecordAdminUpiDtoFromJson(json);
-  
+  const RecordAdminUpiDto({this.reference});
+
+  factory RecordAdminUpiDto.fromJson(Map<String, Object?> json) =>
+      _$RecordAdminUpiDtoFromJson(json);
+
   /// The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.
   final String? reference;
 

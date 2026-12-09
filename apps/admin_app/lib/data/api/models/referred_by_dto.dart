@@ -18,9 +18,10 @@ class ReferredByDto {
     required this.code,
     required this.status,
   });
-  
-  factory ReferredByDto.fromJson(Map<String, Object?> json) => _$ReferredByDtoFromJson(json);
-  
+
+  factory ReferredByDto.fromJson(Map<String, Object?> json) =>
+      _$ReferredByDtoFromJson(json);
+
   final String referralId;
   final String referrerId;
   final String? referrerName;

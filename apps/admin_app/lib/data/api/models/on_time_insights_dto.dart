@@ -16,9 +16,10 @@ class OnTimeInsightsDto {
     required this.delivery,
     required this.partners,
   });
-  
-  factory OnTimeInsightsDto.fromJson(Map<String, Object?> json) => _$OnTimeInsightsDtoFromJson(json);
-  
+
+  factory OnTimeInsightsDto.fromJson(Map<String, Object?> json) =>
+      _$OnTimeInsightsDtoFromJson(json);
+
   /// Picked up by the end of the booked pickup window.
   final OnTimeRateDto pickup;
 

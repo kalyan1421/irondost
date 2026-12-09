@@ -17,9 +17,10 @@ class AdminDuesPageDto {
     required this.total,
     required this.totalDuePaise,
   });
-  
-  factory AdminDuesPageDto.fromJson(Map<String, Object?> json) => _$AdminDuesPageDtoFromJson(json);
-  
+
+  factory AdminDuesPageDto.fromJson(Map<String, Object?> json) =>
+      _$AdminDuesPageDtoFromJson(json);
+
   /// Oldest delivery first.
   final List<AdminDueDto> items;
   final num page;

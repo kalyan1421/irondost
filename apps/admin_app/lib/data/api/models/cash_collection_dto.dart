@@ -15,9 +15,10 @@ class CashCollectionDto {
     required this.amountPaise,
     required this.collectedAt,
   });
-  
-  factory CashCollectionDto.fromJson(Map<String, Object?> json) => _$CashCollectionDtoFromJson(json);
-  
+
+  factory CashCollectionDto.fromJson(Map<String, Object?> json) =>
+      _$CashCollectionDtoFromJson(json);
+
   final String paymentId;
   final String orderId;
   final String orderNumber;

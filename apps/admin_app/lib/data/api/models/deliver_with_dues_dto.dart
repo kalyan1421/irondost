@@ -13,9 +13,10 @@ class DeliverWithDuesDto {
     this.code,
     this.withoutCodeReason,
   });
-  
-  factory DeliverWithDuesDto.fromJson(Map<String, Object?> json) => _$DeliverWithDuesDtoFromJson(json);
-  
+
+  factory DeliverWithDuesDto.fromJson(Map<String, Object?> json) =>
+      _$DeliverWithDuesDtoFromJson(json);
+
   /// Why it is delivered with money still due. Kept on the order, its history and the audit log.
   final String reason;
 

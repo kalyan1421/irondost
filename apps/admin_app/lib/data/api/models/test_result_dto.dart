@@ -8,13 +8,11 @@ part 'test_result_dto.g.dart';
 
 @JsonSerializable()
 class TestResultDto {
-  const TestResultDto({
-    required this.delivered,
-    required this.devices,
-  });
-  
-  factory TestResultDto.fromJson(Map<String, Object?> json) => _$TestResultDtoFromJson(json);
-  
+  const TestResultDto({required this.delivered, required this.devices});
+
+  factory TestResultDto.fromJson(Map<String, Object?> json) =>
+      _$TestResultDtoFromJson(json);
+
   final bool delivered;
 
   /// Devices the test was sent to

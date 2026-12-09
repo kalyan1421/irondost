@@ -18,9 +18,10 @@ class AdjustmentLineDto {
     required this.quantity,
     required this.lineTotalPaise,
   });
-  
-  factory AdjustmentLineDto.fromJson(Map<String, Object?> json) => _$AdjustmentLineDtoFromJson(json);
-  
+
+  factory AdjustmentLineDto.fromJson(Map<String, Object?> json) =>
+      _$AdjustmentLineDtoFromJson(json);
+
   final String? catalogItemId;
   final String name;
   final ItemUnit unit;

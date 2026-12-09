@@ -17,9 +17,10 @@ class UpdateCategoryDto {
     this.imageUrl,
     this.turnaroundHours,
   });
-  
-  factory UpdateCategoryDto.fromJson(Map<String, Object?> json) => _$UpdateCategoryDtoFromJson(json);
-  
+
+  factory UpdateCategoryDto.fromJson(Map<String, Object?> json) =>
+      _$UpdateCategoryDtoFromJson(json);
+
   final String? name;
   final String? slug;
   final String? imageUrl;

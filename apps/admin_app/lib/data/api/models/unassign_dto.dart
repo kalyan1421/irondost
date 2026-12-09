@@ -10,12 +10,11 @@ part 'unassign_dto.g.dart';
 
 @JsonSerializable()
 class UnassignDto {
-  const UnassignDto({
-    required this.leg,
-  });
-  
-  factory UnassignDto.fromJson(Map<String, Object?> json) => _$UnassignDtoFromJson(json);
-  
+  const UnassignDto({required this.leg});
+
+  factory UnassignDto.fromJson(Map<String, Object?> json) =>
+      _$UnassignDtoFromJson(json);
+
   final DispatchLeg leg;
 
   Map<String, Object?> toJson() => _$UnassignDtoToJson(this);

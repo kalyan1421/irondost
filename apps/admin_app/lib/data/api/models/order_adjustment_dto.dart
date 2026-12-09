@@ -27,9 +27,10 @@ class OrderAdjustmentDto {
     required this.decidedAt,
     required this.createdAt,
   });
-  
-  factory OrderAdjustmentDto.fromJson(Map<String, Object?> json) => _$OrderAdjustmentDtoFromJson(json);
-  
+
+  factory OrderAdjustmentDto.fromJson(Map<String, Object?> json) =>
+      _$OrderAdjustmentDtoFromJson(json);
+
   final String id;
   final AdjustmentStatus status;
   final String reason;

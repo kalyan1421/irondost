@@ -29,9 +29,10 @@ class QuoteDto {
     required this.referralApplied,
     required this.referralError,
   });
-  
-  factory QuoteDto.fromJson(Map<String, Object?> json) => _$QuoteDtoFromJson(json);
-  
+
+  factory QuoteDto.fromJson(Map<String, Object?> json) =>
+      _$QuoteDtoFromJson(json);
+
   final List<QuoteLineDto> lines;
   final num subtotalPaise;
   final num discountPaise;

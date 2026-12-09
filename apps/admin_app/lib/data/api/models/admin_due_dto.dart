@@ -23,9 +23,10 @@ class AdminDueDto {
     required this.pendingUpi,
     required this.pendingUpiPaymentId,
   });
-  
-  factory AdminDueDto.fromJson(Map<String, Object?> json) => _$AdminDueDtoFromJson(json);
-  
+
+  factory AdminDueDto.fromJson(Map<String, Object?> json) =>
+      _$AdminDueDtoFromJson(json);
+
   final String orderId;
   final String orderNumber;
   final DuesCustomerDto customer;

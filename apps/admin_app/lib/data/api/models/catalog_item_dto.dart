@@ -23,9 +23,10 @@ class CatalogItemDto {
     required this.sortOrder,
     required this.isActive,
   });
-  
-  factory CatalogItemDto.fromJson(Map<String, Object?> json) => _$CatalogItemDtoFromJson(json);
-  
+
+  factory CatalogItemDto.fromJson(Map<String, Object?> json) =>
+      _$CatalogItemDtoFromJson(json);
+
   final String id;
   final String categoryId;
   final String name;

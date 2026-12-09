@@ -13,9 +13,10 @@ class DailyOrders {
     required this.orders,
     required this.valuePaise,
   });
-  
-  factory DailyOrders.fromJson(Map<String, Object?> json) => _$DailyOrdersFromJson(json);
-  
+
+  factory DailyOrders.fromJson(Map<String, Object?> json) =>
+      _$DailyOrdersFromJson(json);
+
   final String date;
   final num orders;
   final num valuePaise;

@@ -15,9 +15,10 @@ class CampaignAudienceDto {
     this.pincodes,
     this.inactiveDays,
   });
-  
-  factory CampaignAudienceDto.fromJson(Map<String, Object?> json) => _$CampaignAudienceDtoFromJson(json);
-  
+
+  factory CampaignAudienceDto.fromJson(Map<String, Object?> json) =>
+      _$CampaignAudienceDtoFromJson(json);
+
   final CampaignAudience audience;
 
   /// AREA only: 6-digit PIN codes

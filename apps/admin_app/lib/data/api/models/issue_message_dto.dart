@@ -14,9 +14,10 @@ class IssueMessageDto {
     required this.body,
     required this.createdAt,
   });
-  
-  factory IssueMessageDto.fromJson(Map<String, Object?> json) => _$IssueMessageDtoFromJson(json);
-  
+
+  factory IssueMessageDto.fromJson(Map<String, Object?> json) =>
+      _$IssueMessageDtoFromJson(json);
+
   final String id;
   final bool fromStaff;
   final String body;

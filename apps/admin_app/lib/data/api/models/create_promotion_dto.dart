@@ -25,9 +25,10 @@ class CreatePromotionDto {
     this.maxRedemptions,
     this.imageUrl,
   });
-  
-  factory CreatePromotionDto.fromJson(Map<String, Object?> json) => _$CreatePromotionDtoFromJson(json);
-  
+
+  factory CreatePromotionDto.fromJson(Map<String, Object?> json) =>
+      _$CreatePromotionDtoFromJson(json);
+
   final String code;
   final String title;
   final String? description;

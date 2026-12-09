@@ -8,12 +8,11 @@ part 'admin_login_result_dto.g.dart';
 
 @JsonSerializable()
 class AdminLoginResultDto {
-  const AdminLoginResultDto({
-    required this.token,
-  });
-  
-  factory AdminLoginResultDto.fromJson(Map<String, Object?> json) => _$AdminLoginResultDtoFromJson(json);
-  
+  const AdminLoginResultDto({required this.token});
+
+  factory AdminLoginResultDto.fromJson(Map<String, Object?> json) =>
+      _$AdminLoginResultDtoFromJson(json);
+
   final String token;
 
   Map<String, Object?> toJson() => _$AdminLoginResultDtoToJson(this);

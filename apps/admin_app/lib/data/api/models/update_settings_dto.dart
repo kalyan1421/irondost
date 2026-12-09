@@ -43,9 +43,10 @@ class UpdateSettingsDto {
     this.orderEmailRecipients,
     this.orderEmailSubject,
   });
-  
-  factory UpdateSettingsDto.fromJson(Map<String, Object?> json) => _$UpdateSettingsDtoFromJson(json);
-  
+
+  factory UpdateSettingsDto.fromJson(Map<String, Object?> json) =>
+      _$UpdateSettingsDtoFromJson(json);
+
   /// Price-approval expiry, in hours.
   final num? adjustmentExpiryHours;
 

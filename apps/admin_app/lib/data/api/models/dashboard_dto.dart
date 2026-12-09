@@ -27,9 +27,10 @@ class DashboardDto {
     required this.collectedLast30DaysPaise,
     required this.dailyOrders,
   });
-  
-  factory DashboardDto.fromJson(Map<String, Object?> json) => _$DashboardDtoFromJson(json);
-  
+
+  factory DashboardDto.fromJson(Map<String, Object?> json) =>
+      _$DashboardDtoFromJson(json);
+
   final num openIssues;
   final num overdueIssues;
   final num pendingAdjustments;

@@ -16,9 +16,10 @@ class ReferralOrderRefDto {
     required this.status,
     required this.totalPaise,
   });
-  
-  factory ReferralOrderRefDto.fromJson(Map<String, Object?> json) => _$ReferralOrderRefDtoFromJson(json);
-  
+
+  factory ReferralOrderRefDto.fromJson(Map<String, Object?> json) =>
+      _$ReferralOrderRefDtoFromJson(json);
+
   final String id;
   final String orderNumber;
   final OrderStatus status;

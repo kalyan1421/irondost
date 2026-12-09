@@ -17,9 +17,10 @@ class LapsedCustomerDto {
     required this.lastOrderNumber,
     this.lastOrderPincode,
   });
-  
-  factory LapsedCustomerDto.fromJson(Map<String, Object?> json) => _$LapsedCustomerDtoFromJson(json);
-  
+
+  factory LapsedCustomerDto.fromJson(Map<String, Object?> json) =>
+      _$LapsedCustomerDtoFromJson(json);
+
   final String id;
   final String? name;
   final String? phone;

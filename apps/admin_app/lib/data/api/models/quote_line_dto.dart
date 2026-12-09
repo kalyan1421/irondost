@@ -18,9 +18,10 @@ class QuoteLineDto {
     required this.quantity,
     required this.lineTotalPaise,
   });
-  
-  factory QuoteLineDto.fromJson(Map<String, Object?> json) => _$QuoteLineDtoFromJson(json);
-  
+
+  factory QuoteLineDto.fromJson(Map<String, Object?> json) =>
+      _$QuoteLineDtoFromJson(json);
+
   final String catalogItemId;
   final String name;
   final ItemUnit unit;

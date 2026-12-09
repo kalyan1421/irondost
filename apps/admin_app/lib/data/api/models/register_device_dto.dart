@@ -16,9 +16,10 @@ class RegisterDeviceDto {
     required this.platform,
     required this.app,
   });
-  
-  factory RegisterDeviceDto.fromJson(Map<String, Object?> json) => _$RegisterDeviceDtoFromJson(json);
-  
+
+  factory RegisterDeviceDto.fromJson(Map<String, Object?> json) =>
+      _$RegisterDeviceDtoFromJson(json);
+
   final String fcmToken;
   final DevicePlatform platform;
   final ClientApp app;

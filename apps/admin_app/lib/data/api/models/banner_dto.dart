@@ -16,9 +16,10 @@ class BannerDto {
     required this.sortOrder,
     required this.isActive,
   });
-  
-  factory BannerDto.fromJson(Map<String, Object?> json) => _$BannerDtoFromJson(json);
-  
+
+  factory BannerDto.fromJson(Map<String, Object?> json) =>
+      _$BannerDtoFromJson(json);
+
   final String id;
   final String imageUrl;
   final String? title;

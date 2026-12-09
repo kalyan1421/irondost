@@ -21,9 +21,10 @@ class UpdateItemDto {
     this.offerPricePaise,
     this.imageUrl,
   });
-  
-  factory UpdateItemDto.fromJson(Map<String, Object?> json) => _$UpdateItemDtoFromJson(json);
-  
+
+  factory UpdateItemDto.fromJson(Map<String, Object?> json) =>
+      _$UpdateItemDtoFromJson(json);
+
   final String? categoryId;
   final String? name;
   final String? description;

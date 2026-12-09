@@ -16,9 +16,10 @@ class OrderPageDto {
     required this.pageSize,
     required this.total,
   });
-  
-  factory OrderPageDto.fromJson(Map<String, Object?> json) => _$OrderPageDtoFromJson(json);
-  
+
+  factory OrderPageDto.fromJson(Map<String, Object?> json) =>
+      _$OrderPageDtoFromJson(json);
+
   final List<OrderDto> items;
   final num page;
   final num pageSize;

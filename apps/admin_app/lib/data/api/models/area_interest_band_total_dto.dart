@@ -10,13 +10,11 @@ part 'area_interest_band_total_dto.g.dart';
 
 @JsonSerializable()
 class AreaInterestBandTotalDto {
-  const AreaInterestBandTotalDto({
-    required this.band,
-    required this.count,
-  });
-  
-  factory AreaInterestBandTotalDto.fromJson(Map<String, Object?> json) => _$AreaInterestBandTotalDtoFromJson(json);
-  
+  const AreaInterestBandTotalDto({required this.band, required this.count});
+
+  factory AreaInterestBandTotalDto.fromJson(Map<String, Object?> json) =>
+      _$AreaInterestBandTotalDtoFromJson(json);
+
   final DistanceBand band;
   final num count;
 

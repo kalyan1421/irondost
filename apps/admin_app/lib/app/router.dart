@@ -1,19 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/crash_log.dart';
+import '../features/auth/auth_repository.dart';
 import '../l10n/l10n.dart';
 import 'screens/admin_screens.dart';
 import 'shell.dart';
 
 /// Named route paths for IronDost Admin.
 abstract final class AdminRoutes {
+  static const String splash = '/splash';
   static const String today = '/today';
   static const String orders = '/orders';
   static const String newOrder = '/new';
   static const String more = '/more';
   static const String me = '/me';
   static const String signIn = '/sign-in';
+
+  static String orderDetail(String id) => '$orders/$id';
 }
 
 /// The five primary bottom-navigation destinations in display order.
@@ -196,11 +203,53 @@ enum MoreSection {
   };
 }
 
-/// Builds the admin [GoRouter]. Auth redirect to `/sign-in` arrives in G32.
-GoRouter buildAdminRouter({String initialLocation = AdminRoutes.today}) {
+/// Pure route guard for IronDost Admin:
+/// - Restoring session -> `/splash` (plain logo + spinner, avoiding a sign-in flash)
+/// - Non-staff role -> schedules immediate sign-out with staff-only notice and redirects to `/sign-in`
+/// - Signed out -> `/sign-in`
+/// - Signed-in staff on `/sign-in` or `/splash` -> `/today`
+String? adminRedirectFor({
+  required AuthRepository auth,
+  required String location,
+}) {
+  if (auth.isLoading) {
+    return location == AdminRoutes.splash ? null : AdminRoutes.splash;
+  }
+
+  final user = auth.currentUser;
+  if (user != null && !isStaffRole(user.role)) {
+    unawaited(Future<void>.microtask(auth.rejectNonStaff));
+    return location == AdminRoutes.signIn ? null : AdminRoutes.signIn;
+  }
+
+  if (!auth.isSignedIn) {
+    return location == AdminRoutes.signIn ? null : AdminRoutes.signIn;
+  }
+
+  if (location == AdminRoutes.signIn || location == AdminRoutes.splash) {
+    return AdminRoutes.today;
+  }
+  return null;
+}
+
+/// Builds the admin [GoRouter]. When [auth] is supplied, attaches auth redirects and refresh notifications.
+GoRouter buildAdminRouter({
+  String initialLocation = AdminRoutes.today,
+  AuthRepository? auth,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    observers: <NavigatorObserver>[CrashLogObserver()],
+    refreshListenable: auth,
+    redirect: auth == null
+        ? null
+        : (_, state) =>
+              adminRedirectFor(auth: auth, location: state.matchedLocation),
     routes: [
+      GoRoute(
+        path: AdminRoutes.splash,
+        builder: (_, _) => const SplashScreen(),
+      ),
       GoRoute(
         path: AdminRoutes.signIn,
         builder: (_, _) => const SignInScreen(),
@@ -221,6 +270,14 @@ GoRouter buildAdminRouter({String initialLocation = AdminRoutes.today}) {
               GoRoute(
                 path: AdminRoutes.orders,
                 builder: (_, _) => const OrdersScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => OrderDetailPlaceholderScreen(
+                      orderId: state.pathParameters['id']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -262,7 +319,8 @@ GoRouter buildAdminRouter({String initialLocation = AdminRoutes.today}) {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final router = buildAdminRouter();
+  final auth = ref.watch(authRepositoryProvider);
+  final router = buildAdminRouter(auth: auth);
   ref.onDispose(router.dispose);
   return router;
 });

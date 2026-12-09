@@ -16,9 +16,10 @@ class PartnerOnTimeDto {
     required this.pickup,
     required this.delivery,
   });
-  
-  factory PartnerOnTimeDto.fromJson(Map<String, Object?> json) => _$PartnerOnTimeDtoFromJson(json);
-  
+
+  factory PartnerOnTimeDto.fromJson(Map<String, Object?> json) =>
+      _$PartnerOnTimeDtoFromJson(json);
+
   final String driverId;
   final String? name;
   final OnTimeRateDto pickup;

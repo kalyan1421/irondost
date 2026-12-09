@@ -16,9 +16,10 @@ class LedgerTotalsDto {
     required this.refundPending,
     required this.failed,
   });
-  
-  factory LedgerTotalsDto.fromJson(Map<String, Object?> json) => _$LedgerTotalsDtoFromJson(json);
-  
+
+  factory LedgerTotalsDto.fromJson(Map<String, Object?> json) =>
+      _$LedgerTotalsDtoFromJson(json);
+
   /// Payments with status CAPTURED
   final LedgerAmountDto captured;
 

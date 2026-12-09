@@ -8,13 +8,11 @@ part 'order_line_input.g.dart';
 
 @JsonSerializable()
 class OrderLineInput {
-  const OrderLineInput({
-    required this.catalogItemId,
-    required this.quantity,
-  });
-  
-  factory OrderLineInput.fromJson(Map<String, Object?> json) => _$OrderLineInputFromJson(json);
-  
+  const OrderLineInput({required this.catalogItemId, required this.quantity});
+
+  factory OrderLineInput.fromJson(Map<String, Object?> json) =>
+      _$OrderLineInputFromJson(json);
+
   final String catalogItemId;
   final num quantity;
 

@@ -13,9 +13,10 @@ class PersonRefDto {
     required this.name,
     required this.phone,
   });
-  
-  factory PersonRefDto.fromJson(Map<String, Object?> json) => _$PersonRefDtoFromJson(json);
-  
+
+  factory PersonRefDto.fromJson(Map<String, Object?> json) =>
+      _$PersonRefDtoFromJson(json);
+
   final String id;
   final String? name;
   final String? phone;

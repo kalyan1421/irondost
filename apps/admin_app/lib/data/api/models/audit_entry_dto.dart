@@ -18,9 +18,10 @@ class AuditEntryDto {
     required this.data,
     required this.createdAt,
   });
-  
-  factory AuditEntryDto.fromJson(Map<String, Object?> json) => _$AuditEntryDtoFromJson(json);
-  
+
+  factory AuditEntryDto.fromJson(Map<String, Object?> json) =>
+      _$AuditEntryDtoFromJson(json);
+
   final String id;
   final String action;
   final String entity;

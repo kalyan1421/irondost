@@ -16,9 +16,10 @@ class DeliveryPageDto {
     required this.pageSize,
     required this.total,
   });
-  
-  factory DeliveryPageDto.fromJson(Map<String, Object?> json) => _$DeliveryPageDtoFromJson(json);
-  
+
+  factory DeliveryPageDto.fromJson(Map<String, Object?> json) =>
+      _$DeliveryPageDtoFromJson(json);
+
   final List<DeliveryDto> items;
   final num page;
   final num pageSize;

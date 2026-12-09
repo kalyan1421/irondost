@@ -45,9 +45,10 @@ class BusinessSettingsDto {
     required this.orderEmailConfigured,
     required this.updatedAt,
   });
-  
-  factory BusinessSettingsDto.fromJson(Map<String, Object?> json) => _$BusinessSettingsDtoFromJson(json);
-  
+
+  factory BusinessSettingsDto.fromJson(Map<String, Object?> json) =>
+      _$BusinessSettingsDtoFromJson(json);
+
   final num adjustmentExpiryHours;
   final num? issueFirstResponseHours;
   final num minOrderPaise;
