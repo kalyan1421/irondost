@@ -157,8 +157,17 @@ class _NextUpCardState extends ConsumerState<_NextUpCard> {
   Future<void> _handleNextStep(OrderNextStepSpec step) async {
     if (_submitting) return;
     final order = widget.stop.order;
-    if (step.isDeferred) {
-      await showDeferredNextStepSheet(context, step);
+    final flowKind = step.flowKind;
+    if (flowKind != null) {
+      final updated = await openOrderStepFlow(
+        context,
+        flowKind: flowKind,
+        orderId: order.id,
+        initialOrder: order,
+      );
+      if (updated != null && mounted) {
+        await ref.read(todayBoardProvider.notifier).refresh();
+      }
       return;
     }
     final target = step.targetStatus;

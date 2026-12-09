@@ -5,30 +5,30 @@ import '../design/theme.dart';
 import '../design/widgets/status_chip.dart';
 import '../l10n/l10n.dart';
 
-/// Which G34 flow a deferred next-step button previews in its bottom sheet.
-enum DeferredNextStepKind { pickup, delivery }
+/// Which full-screen step flow opens from a next-step button (`Mark picked up` or `Mark delivered`).
+enum OrderStepFlowKind { pickup, delivery }
 
 /// Describes the next lifecycle action available to the admin for an order's current [OrderStatus].
 @immutable
 class OrderNextStepSpec {
   const OrderNextStepSpec.simple({required this.targetStatus})
-    : deferredKind = null;
+    : flowKind = null;
 
-  const OrderNextStepSpec.deferred(this.deferredKind) : targetStatus = null;
+  const OrderNextStepSpec.flow(this.flowKind) : targetStatus = null;
 
   /// Non-null for simple one-confirm status transitions (`PROCESSING`, `READY_FOR_DELIVERY`, `OUT_FOR_DELIVERY`).
   final OrderStatus? targetStatus;
 
-  /// Non-null for G34 flows (`Mark picked up` and `Mark delivered`) that show a "next update" bottom sheet for now.
-  final DeferredNextStepKind? deferredKind;
+  /// Non-null for multi-input step screens (`PickupScreen` and `DeliveryScreen`).
+  final OrderStepFlowKind? flowKind;
 
-  bool get isDeferred => deferredKind != null;
+  bool get isFlow => flowKind != null;
 
   String buttonLabel(AppLocalizations l10n) {
-    if (deferredKind == DeferredNextStepKind.pickup) {
+    if (flowKind == OrderStepFlowKind.pickup) {
       return l10n.orderActionMarkPickedUp;
     }
-    if (deferredKind == DeferredNextStepKind.delivery) {
+    if (flowKind == OrderStepFlowKind.delivery) {
       return l10n.orderActionMarkDelivered;
     }
     return switch (targetStatus) {
@@ -53,21 +53,13 @@ class OrderNextStepSpec {
       _ => displayNumber,
     };
   }
-
-  String deferredSheetMessage(AppLocalizations l10n) {
-    return switch (deferredKind) {
-      DeferredNextStepKind.pickup => l10n.orderPickupNextUpdateBody,
-      DeferredNextStepKind.delivery => l10n.orderDeliveryNextUpdateBody,
-      null => '',
-    };
-  }
 }
 
 /// Maps [status] to the next-step button specification, or `null` when terminal (`DELIVERED`, `CANCELLED`).
 OrderNextStepSpec? nextStepForOrderStatus(OrderStatus status) {
   return switch (status) {
     OrderStatus.pending || OrderStatus.pickupAssigned =>
-      const OrderNextStepSpec.deferred(DeferredNextStepKind.pickup),
+      const OrderNextStepSpec.flow(OrderStepFlowKind.pickup),
     OrderStatus.pickedUp => const OrderNextStepSpec.simple(
       targetStatus: OrderStatus.processing,
     ),
@@ -76,8 +68,8 @@ OrderNextStepSpec? nextStepForOrderStatus(OrderStatus status) {
     ),
     OrderStatus.readyForDelivery || OrderStatus.deliveryAssigned =>
       const OrderNextStepSpec.simple(targetStatus: OrderStatus.outForDelivery),
-    OrderStatus.outForDelivery => const OrderNextStepSpec.deferred(
-      DeferredNextStepKind.delivery,
+    OrderStatus.outForDelivery => const OrderNextStepSpec.flow(
+      OrderStepFlowKind.delivery,
     ),
     OrderStatus.delivered ||
     OrderStatus.cancelled ||

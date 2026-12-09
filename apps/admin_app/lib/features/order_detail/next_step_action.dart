@@ -1,56 +1,46 @@
 import 'package:flutter/material.dart';
 
 import '../../core/order_status_ui.dart';
-import '../../design/theme.dart';
+import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
+import '../delivery/delivery_screen.dart';
+import '../pickup/pickup_screen.dart';
 
-/// Opens the G34 placeholder bottom sheet for pickup-with-photos or delivery-with-code/photo.
-/// Sends NO API request.
-Future<void> showDeferredNextStepSheet(
-  BuildContext context,
-  OrderNextStepSpec step,
-) {
-  final l10n = context.l10n;
-  final message = step.deferredSheetMessage(l10n);
-  return showModalBottomSheet<void>(
-    context: context,
-    builder: (sheetContext) {
-      final c = sheetContext.colors;
-      final t = sheetContext.text;
-      return SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            IdSpace.s5,
-            IdSpace.s2,
-            IdSpace.s5,
-            IdSpace.s5,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(l10n.orderNextUpdateSheetTitle, style: t.titleLg),
-              ),
-              const SizedBox(height: IdSpace.s2),
-              Text(message, style: t.body.copyWith(color: c.textMuted)),
-              const SizedBox(height: IdSpace.s5),
-              FilledButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: Text(l10n.commonClose),
-              ),
-            ],
-          ),
+/// Opens the full-screen [PickupScreen] (`Mark picked up`) or [DeliveryScreen] (`Mark delivered`)
+/// above any bottom navigation shell, returning the updated [OrderDto] when completed or `null` if cancelled.
+Future<OrderDto?> openOrderStepFlow(
+  BuildContext context, {
+  required OrderStepFlowKind flowKind,
+  required String orderId,
+  OrderDto? initialOrder,
+}) {
+  return Navigator.of(context, rootNavigator: true).push<OrderDto?>(
+    MaterialPageRoute<OrderDto?>(
+      fullscreenDialog: true,
+      settings: switch (flowKind) {
+        OrderStepFlowKind.pickup => const RouteSettings(
+          name: '/orders/:id/pickup',
         ),
-      );
-    },
+        OrderStepFlowKind.delivery => const RouteSettings(
+          name: '/orders/:id/deliver',
+        ),
+      },
+      builder: (_) => switch (flowKind) {
+        OrderStepFlowKind.pickup => PickupScreen(
+          orderId: orderId,
+          initialOrder: initialOrder,
+        ),
+        OrderStepFlowKind.delivery => DeliveryScreen(
+          orderId: orderId,
+          initialOrder: initialOrder,
+        ),
+      },
+    ),
   );
 }
 
 /// Asks confirmation before executing one of the simple forward status steps
-/// (`Mark order #123 at workshop?`, `Mark order #123 ready?`, `Mark order #123 out for delivery?`).
+/// (`Mark order 123 at workshop?`, `Mark order 123 ready?`, `Mark order 123 out for delivery?`).
 Future<bool> confirmSimpleNextStep(
   BuildContext context, {
   required String orderNumber,

@@ -1086,7 +1086,7 @@ export class OrdersService implements OnModuleInit {
       const before = await tx.order.findUnique({ where: { id: orderId } });
       if (!before) throw AppError.notFound('Order');
       if (!INTAKE_STATUSES.includes(before.status)) {
-        throw AppError.conflict('INTAKE_NOT_ALLOWED', 'The pickup count can be recorded from pickup assignment until processing');
+        throw AppError.conflict('INTAKE_NOT_ALLOWED', 'The pickup count can be recorded from booking until processing');
       }
       // Each photo must be an intake upload that is free or already on this order.
       const photos = await tx.orderIntakePhoto.findMany({

@@ -105,7 +105,7 @@ void main() {
 
   group('OrderDetailScreen actions, cards, and error states', () {
     testWidgets(
-      'deferred G34 steps open "next update" bottom sheet and send no API call',
+      'Mark picked up and Mark delivered open full-screen Pickup and Delivery flows with no mutation on open',
       (tester) async {
         var currentStatus = 'PENDING';
         final auth = FakeAuthRepository.signedIn();
@@ -134,21 +134,19 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final beforePickupCount = adapter.requests.length;
         await tester.tap(
           find.byKey(const ValueKey<String>('order-detail-next-step-button')),
         );
         await tester.pumpAndSettle();
 
-        expect(
-          find.text('Pickup with photos comes in the next update'),
-          findsOneWidget,
-        );
-        expect(adapter.requests.length, beforePickupCount);
-        await tester.tap(find.text(en.commonClose));
+        expect(find.text('Coming in the next update'), findsNothing);
+        expect(find.text(en.pickupPhotosTitle), findsOneWidget);
+        expect(adapter.requests.where((r) => r.method != 'GET'), isEmpty);
+
+        await tester.tap(find.byType(CloseButton));
         await tester.pumpAndSettle();
 
-        // Also verify OUT_FOR_DELIVERY ("Mark delivered") shows next-update sheet with no POST.
+        // Also verify OUT_FOR_DELIVERY ("Mark delivered") opens Delivery flow with no POST on open.
         currentStatus = 'OUT_FOR_DELIVERY';
         await tester.pumpWidget(
           _buildOrderDetailHarness(
@@ -165,7 +163,9 @@ void main() {
                   ),
                 );
               }
-              throw StateError('Unexpected request ${options.method} ${options.uri.path}');
+              throw StateError(
+                'Unexpected request ${options.method} ${options.uri.path}',
+              );
             }),
           ),
         );
@@ -175,7 +175,11 @@ void main() {
           find.byKey(const ValueKey<String>('order-detail-next-step-button')),
         );
         await tester.pumpAndSettle();
-        expect(find.textContaining('next update'), findsWidgets);
+        expect(find.text('Coming in the next update'), findsNothing);
+        expect(
+          find.byKey(const ValueKey<String>('delivery-code-input')),
+          findsOneWidget,
+        );
       },
     );
 

@@ -78,15 +78,24 @@ class OrderDetailNotifier extends AsyncNotifier<OrderDto> {
   Future<OrderDto> advanceStatus(OrderStatus nextStatus) async {
     final repo = ref.read(orderDetailRepositoryProvider);
     final updated = await repo.changeStatus(id: orderId, status: nextStatus);
+    return applyUpdatedOrder(updated);
+  }
+
+  /// Applies an already-mutated [OrderDto] (from Pickup or Delivery), refreshes full detail, and invalidates Today.
+  Future<OrderDto> applyUpdatedOrder(OrderDto updated) async {
+    if (ref.mounted) {
+      state = AsyncData<OrderDto>(updated);
+      ref.invalidate(todayBoardProvider);
+    }
+    final repo = ref.read(orderDetailRepositoryProvider);
     OrderDto fresh = updated;
     try {
       fresh = await repo.fetchOrder(orderId);
+      if (ref.mounted) {
+        state = AsyncData<OrderDto>(fresh);
+      }
     } on Object {
       fresh = updated;
-    }
-    if (ref.mounted) {
-      state = AsyncData<OrderDto>(fresh);
-      ref.invalidate(todayBoardProvider);
     }
     return fresh;
   }
