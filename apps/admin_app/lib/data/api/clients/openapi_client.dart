@@ -93,10 +93,12 @@ import '../models/referral_status.dart';
 import '../models/register_device_dto.dart';
 import '../models/reject_upi_dto.dart';
 import '../models/remove_device_dto.dart';
+import '../models/slot_option_dto.dart';
 import '../models/start_session_dto.dart';
 import '../models/status.dart';
 import '../models/test_campaign_dto.dart';
 import '../models/test_result_dto.dart';
+import '../models/time_slot.dart';
 import '../models/unassign_dto.dart';
 import '../models/update_address_dto.dart';
 import '../models/update_banner_dto.dart';
@@ -130,6 +132,23 @@ abstract class OpenapiClient {
   @POST('/v1/auth/admin-login')
   Future<AdminLoginResultDto> authControllerAdminLogin({
     @Body() required AdminLoginDto body,
+  });
+
+  @GET('/v1/schedule/pickup-slots')
+  Future<List<SlotOptionDto>> schedulingControllerPickupSlots({
+    @Query('days') num? days = 7,
+  });
+
+  /// [categoryIds] - Comma-separated catalogue category ids in the basket. Delivery follows the slowest one's turnaround; unknown ids are ignored. Without it, the business-wide minimum turnaround applies.
+  ///
+  /// [express] - Windows for an Express order: delivery follows the pickup by the Express hours (config.expressTurnaroundHours). Needs categoryIds, Express switched on and every category Express-allowed; otherwise 400 EXPRESS_NOT_AVAILABLE.
+  @GET('/v1/schedule/delivery-slots')
+  Future<List<SlotOptionDto>> schedulingControllerDeliverySlots({
+    @Query('pickupDate') required String pickupDate,
+    @Query('pickupSlot') required TimeSlot pickupSlot,
+    @Query('categoryIds') String? categoryIds,
+    @Query('days') num? days = 7,
+    @Query('express') bool? express = false,
   });
 
   @GET('/v1/config')

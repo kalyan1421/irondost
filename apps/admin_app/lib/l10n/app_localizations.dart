@@ -205,19 +205,235 @@ abstract class AppLocalizations {
   /// No description provided for @ordersEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'This screen is on its way. Use the web admin for now.'**
+  /// **'Orders placed in the app or by phone appear here.'**
   String get ordersEmptyBody;
+
+  /// No description provided for @ordersFilteredEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders match these filters'**
+  String get ordersFilteredEmptyTitle;
+
+  /// No description provided for @ordersFilteredEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search or clear the filters.'**
+  String get ordersFilteredEmptyBody;
+
+  /// No description provided for @ordersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number, phone or name'**
+  String get ordersSearchHint;
+
+  /// No description provided for @ordersSearchClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get ordersSearchClearTooltip;
+
+  /// No description provided for @ordersTabActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get ordersTabActive;
+
+  /// No description provided for @ordersTabPickups.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups'**
+  String get ordersTabPickups;
+
+  /// No description provided for @ordersTabWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'At workshop'**
+  String get ordersTabWorkshop;
+
+  /// No description provided for @ordersTabDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get ordersTabDeliveries;
+
+  /// No description provided for @ordersTabDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get ordersTabDelivered;
+
+  /// No description provided for @ordersTabCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get ordersTabCancelled;
+
+  /// No description provided for @ordersTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ordersTabAll;
+
+  /// No description provided for @ordersFilterRefundDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund due'**
+  String get ordersFilterRefundDue;
+
+  /// No description provided for @ordersFilterApprovalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Price approval pending'**
+  String get ordersFilterApprovalPending;
+
+  /// No description provided for @ordersFilterBalanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get ordersFilterBalanceDue;
+
+  /// No description provided for @ordersFilterLateOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Late orders'**
+  String get ordersFilterLateOrders;
+
+  /// No description provided for @ordersFilterLateAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All timings'**
+  String get ordersFilterLateAll;
+
+  /// No description provided for @ordersFilterPickupOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup overdue'**
+  String get ordersFilterPickupOverdue;
+
+  /// No description provided for @ordersFilterReturnOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Return overdue'**
+  String get ordersFilterReturnOverdue;
+
+  /// No description provided for @ordersFilterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get ordersFilterStatus;
+
+  /// No description provided for @ordersFilterAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Any status'**
+  String get ordersFilterAllStatuses;
+
+  /// No description provided for @ordersFilterDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get ordersFilterDates;
+
+  /// No description provided for @ordersDateTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date type'**
+  String get ordersDateTypeLabel;
+
+  /// No description provided for @ordersDateTypePickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup date'**
+  String get ordersDateTypePickup;
+
+  /// No description provided for @ordersDateTypeDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery date'**
+  String get ordersDateTypeDelivery;
+
+  /// No description provided for @ordersDateTypeCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get ordersDateTypeCreated;
+
+  /// No description provided for @ordersDateFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get ordersDateFromLabel;
+
+  /// No description provided for @ordersDateToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get ordersDateToLabel;
+
+  /// No description provided for @ordersDateNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get ordersDateNotSet;
+
+  /// No description provided for @ordersDateClearButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get ordersDateClearButton;
+
+  /// No description provided for @ordersDateApplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get ordersDateApplyButton;
+
+  /// No description provided for @ordersClearFiltersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get ordersClearFiltersButton;
+
+  /// No description provided for @ordersLoadMoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more orders'**
+  String get ordersLoadMoreButton;
+
+  /// No description provided for @ordersRowPickupSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup {date} · {slot}'**
+  String ordersRowPickupSchedule(String date, String slot);
+
+  /// No description provided for @ordersRowDeliverySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery {date} · {slot}'**
+  String ordersRowDeliverySchedule(String date, String slot);
+
+  /// No description provided for @ordersRowAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due'**
+  String ordersRowAmountDue(String amount);
+
+  /// No description provided for @ordersDateChipRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{type}: {range}'**
+  String ordersDateChipRange(String type, String range);
 
   /// No description provided for @newOrderEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Walk-in and phone orders'**
+  /// **'Find or add a customer'**
   String get newOrderEmptyTitle;
 
   /// No description provided for @newOrderEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'This screen is on its way. Use the web admin for now.'**
+  /// **'Search by phone or name, or create a new customer to start a phone order.'**
   String get newOrderEmptyBody;
 
   /// No description provided for @meEmptyTitle.
@@ -1923,6 +2139,942 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} kg'**
   String unitKg(String count);
+
+  /// No description provided for @orderMoreActionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get orderMoreActionsTooltip;
+
+  /// No description provided for @orderMoreActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get orderMoreActionsTitle;
+
+  /// No description provided for @orderMoreActionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No other actions are available for this order.'**
+  String get orderMoreActionsNone;
+
+  /// No description provided for @orderActionMoveToStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Set status: {status}'**
+  String orderActionMoveToStatus(String status);
+
+  /// No description provided for @orderActionSetStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move order {orderNumber} to {status}?'**
+  String orderActionSetStatusTitle(String orderNumber, String status);
+
+  /// No description provided for @orderActionSetStatusConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Update status'**
+  String get orderActionSetStatusConfirm;
+
+  /// No description provided for @orderActionStatusUpdatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber} updated'**
+  String orderActionStatusUpdatedSnack(String orderNumber);
+
+  /// No description provided for @orderActionDeliverWithDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver with dues'**
+  String get orderActionDeliverWithDues;
+
+  /// No description provided for @orderActionRecordCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash'**
+  String get orderActionRecordCash;
+
+  /// No description provided for @orderActionRecordUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Record UPI'**
+  String get orderActionRecordUpi;
+
+  /// No description provided for @orderActionRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get orderActionRefund;
+
+  /// No description provided for @orderActionWaiveDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive dues'**
+  String get orderActionWaiveDues;
+
+  /// No description provided for @orderActionCancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get orderActionCancelOrder;
+
+  /// No description provided for @orderCancelDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order {orderNumber}?'**
+  String orderCancelDialogTitle(String orderNumber);
+
+  /// No description provided for @orderCancelDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer is notified. This cannot be undone.'**
+  String get orderCancelDialogBody;
+
+  /// No description provided for @orderCancelReasonFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get orderCancelReasonFieldLabel;
+
+  /// No description provided for @orderCancelReasonFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Customer called to cancel'**
+  String get orderCancelReasonFieldHint;
+
+  /// No description provided for @orderCancelKeepOrderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get orderCancelKeepOrderButton;
+
+  /// No description provided for @orderCancelKeepTravelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep travel charge ({amount})'**
+  String orderCancelKeepTravelTitle(String amount);
+
+  /// No description provided for @orderCancelKeepTravelOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stays with us and is left out of the refund.'**
+  String orderCancelKeepTravelOnHint(String amount);
+
+  /// No description provided for @orderCancelKeepTravelOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave off to refund everything paid, including the {amount} travel charge.'**
+  String orderCancelKeepTravelOffHint(String amount);
+
+  /// No description provided for @orderCancelledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber} cancelled'**
+  String orderCancelledSnack(String orderNumber);
+
+  /// No description provided for @orderRefundDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund {orderNumber}'**
+  String orderRefundDialogTitle(String orderNumber);
+
+  /// No description provided for @orderRefundDialogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid · up to {refundable} can be refunded'**
+  String orderRefundDialogSubtitle(String paid, String refundable);
+
+  /// No description provided for @orderRefundAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get orderRefundAmountLabel;
+
+  /// No description provided for @orderRefundAmountLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount up to {max}.'**
+  String orderRefundAmountLimitError(String max);
+
+  /// No description provided for @orderRefundOnlineLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {online} was paid online. Refund the rest by cash or bank transfer.'**
+  String orderRefundOnlineLimitError(String online);
+
+  /// No description provided for @orderRefundMethodHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund by'**
+  String get orderRefundMethodHeading;
+
+  /// No description provided for @orderRefundMethodRazorpayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Razorpay (back to card or UPI)'**
+  String get orderRefundMethodRazorpayTitle;
+
+  /// No description provided for @orderRefundMethodRazorpayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaches the customer in 7–14 business days.'**
+  String get orderRefundMethodRazorpayHint;
+
+  /// No description provided for @orderRefundMethodCashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash returned'**
+  String get orderRefundMethodCashTitle;
+
+  /// No description provided for @orderRefundMethodCashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already handed the cash back. This records it.'**
+  String get orderRefundMethodCashHint;
+
+  /// No description provided for @orderRefundMethodBankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer / UPI sent manually'**
+  String get orderRefundMethodBankTitle;
+
+  /// No description provided for @orderRefundMethodBankHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already sent the money. This records it.'**
+  String get orderRefundMethodBankHint;
+
+  /// No description provided for @orderRefundNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the customer'**
+  String get orderRefundNoteLabel;
+
+  /// No description provided for @orderRefundNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Sorry we couldn\'t pick up your clothes. Your payment is on its way back.'**
+  String get orderRefundNoteHint;
+
+  /// No description provided for @orderRefundNoteHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 500 characters. Shown to the customer in the app and notification.'**
+  String get orderRefundNoteHelper;
+
+  /// No description provided for @orderRefundSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund {amount}'**
+  String orderRefundSubmitButton(String amount);
+
+  /// No description provided for @orderRefundSuccessSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund of {amount} recorded'**
+  String orderRefundSuccessSnack(String amount);
+
+  /// No description provided for @orderCashDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash payment'**
+  String get orderCashDialogTitle;
+
+  /// No description provided for @orderCashDialogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{orderNumber} · {due} due'**
+  String orderCashDialogSubtitle(String orderNumber, String due);
+
+  /// No description provided for @orderCashAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received (₹)'**
+  String get orderCashAmountLabel;
+
+  /// No description provided for @orderCashAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount up to {due}.'**
+  String orderCashAmountError(String due);
+
+  /// No description provided for @orderCashSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cash'**
+  String get orderCashSubmitButton;
+
+  /// No description provided for @orderCashRecordedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash payment recorded'**
+  String get orderCashRecordedSnack;
+
+  /// No description provided for @orderUpiDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record UPI payment'**
+  String get orderUpiDialogTitle;
+
+  /// No description provided for @orderUpiDialogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Records {due} received by UPI for {orderNumber}.'**
+  String orderUpiDialogSubtitle(String due, String orderNumber);
+
+  /// No description provided for @orderUpiSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {due} UPI'**
+  String orderUpiSubmitButton(String due);
+
+  /// No description provided for @orderUpiRecordedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI payment recorded'**
+  String get orderUpiRecordedSnack;
+
+  /// No description provided for @orderWaiveDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive {due} on {orderNumber}?'**
+  String orderWaiveDialogTitle(String due, String orderNumber);
+
+  /// No description provided for @orderWaiveDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer no longer owes this money and can book again. You cannot undo it.'**
+  String get orderWaiveDialogBody;
+
+  /// No description provided for @orderWaiveReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for waiving'**
+  String get orderWaiveReasonLabel;
+
+  /// No description provided for @orderWaiveReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Paid the shop by phone transfer, confirmed on call'**
+  String get orderWaiveReasonHint;
+
+  /// No description provided for @orderWaiveSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive dues'**
+  String get orderWaiveSubmitButton;
+
+  /// No description provided for @orderWaiveSuccessSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived {due} on {orderNumber}'**
+  String orderWaiveSuccessSnack(String due, String orderNumber);
+
+  /// No description provided for @newOrderStepCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get newOrderStepCustomer;
+
+  /// No description provided for @newOrderStepAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get newOrderStepAddress;
+
+  /// No description provided for @newOrderStepItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get newOrderStepItems;
+
+  /// No description provided for @newOrderStepSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Slots'**
+  String get newOrderStepSlots;
+
+  /// No description provided for @newOrderStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get newOrderStepReview;
+
+  /// No description provided for @newOrderBackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get newOrderBackButton;
+
+  /// No description provided for @newOrderNextButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get newOrderNextButton;
+
+  /// No description provided for @newOrderPlaceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get newOrderPlaceButton;
+
+  /// No description provided for @newOrderResetTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get newOrderResetTooltip;
+
+  /// No description provided for @newOrderCustomerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by 10-digit phone or name'**
+  String get newOrderCustomerSearchHint;
+
+  /// No description provided for @newOrderAddCustomerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get newOrderAddCustomerButton;
+
+  /// No description provided for @newOrderCustomerNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers matched this search.'**
+  String get newOrderCustomerNoMatches;
+
+  /// No description provided for @newOrderCustomerSelectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected customer'**
+  String get newOrderCustomerSelectedLabel;
+
+  /// No description provided for @newOrderCustomerChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get newOrderCustomerChangeButton;
+
+  /// No description provided for @newOrderCustomerInactiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get newOrderCustomerInactiveBadge;
+
+  /// No description provided for @newOrderCustomerInactiveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer account is suspended. Reactivate it before placing an order.'**
+  String get newOrderCustomerInactiveWarning;
+
+  /// No description provided for @newCustomerDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get newCustomerDialogTitle;
+
+  /// No description provided for @newCustomerPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number (+91)'**
+  String get newCustomerPhoneLabel;
+
+  /// No description provided for @newCustomerPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'98765 43210'**
+  String get newCustomerPhoneHint;
+
+  /// No description provided for @newCustomerPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 10-digit Indian mobile number.'**
+  String get newCustomerPhoneInvalid;
+
+  /// No description provided for @newCustomerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get newCustomerNameLabel;
+
+  /// No description provided for @newCustomerNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ramesh Rao'**
+  String get newCustomerNameHint;
+
+  /// No description provided for @newCustomerEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get newCustomerEmailLabel;
+
+  /// No description provided for @newCustomerEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ramesh@example.com'**
+  String get newCustomerEmailHint;
+
+  /// No description provided for @newCustomerSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create customer'**
+  String get newCustomerSaveButton;
+
+  /// No description provided for @newOrderAddressHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and delivery address'**
+  String get newOrderAddressHeading;
+
+  /// No description provided for @newOrderAddAddressButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get newOrderAddAddressButton;
+
+  /// No description provided for @newOrderNoAddressesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses yet'**
+  String get newOrderNoAddressesTitle;
+
+  /// No description provided for @newOrderNoAddressesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an address to check the service area and continue.'**
+  String get newOrderNoAddressesBody;
+
+  /// No description provided for @newOrderPrimaryBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get newOrderPrimaryBadge;
+
+  /// No description provided for @newOrderAreaChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking service area…'**
+  String get newOrderAreaChecking;
+
+  /// No description provided for @newOrderAreaInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the service area'**
+  String get newOrderAreaInside;
+
+  /// No description provided for @newOrderAreaInsideWithKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the service area ({km} km)'**
+  String newOrderAreaInsideWithKm(String km);
+
+  /// No description provided for @newOrderAreaNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'This address needs map coordinates or a served PIN code before booking.'**
+  String get newOrderAreaNeedsLocation;
+
+  /// No description provided for @newOrderAreaOutsidePincode.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code is outside the regular service area.'**
+  String get newOrderAreaOutsidePincode;
+
+  /// No description provided for @newOrderAreaOutsideRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the service radius ({km} km away).'**
+  String newOrderAreaOutsideRadius(String km);
+
+  /// No description provided for @newOrderOutsideReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside-area override reason'**
+  String get newOrderOutsideReasonLabel;
+
+  /// No description provided for @newOrderOutsideReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Regular customer near the boundary, approved by manager'**
+  String get newOrderOutsideReasonHint;
+
+  /// No description provided for @newOrderOverrideReasonHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 5 characters. Saved on the order and audit log.'**
+  String get newOrderOverrideReasonHelper;
+
+  /// No description provided for @newAddressDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get newAddressDialogTitle;
+
+  /// No description provided for @newAddressLabelHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get newAddressLabelHeading;
+
+  /// No description provided for @newAddressLabelHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get newAddressLabelHome;
+
+  /// No description provided for @newAddressLabelWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get newAddressLabelWork;
+
+  /// No description provided for @newAddressLabelOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get newAddressLabelOther;
+
+  /// No description provided for @newAddressHouseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'House / flat number'**
+  String get newAddressHouseLabel;
+
+  /// No description provided for @newAddressBuildingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Building / apartment (optional)'**
+  String get newAddressBuildingLabel;
+
+  /// No description provided for @newAddressStreetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Street / road'**
+  String get newAddressStreetLabel;
+
+  /// No description provided for @newAddressAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Area / locality (optional)'**
+  String get newAddressAreaLabel;
+
+  /// No description provided for @newAddressLandmarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark (optional)'**
+  String get newAddressLandmarkLabel;
+
+  /// No description provided for @newAddressCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get newAddressCityLabel;
+
+  /// No description provided for @newAddressStateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get newAddressStateLabel;
+
+  /// No description provided for @newAddressPincodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit PIN code'**
+  String get newAddressPincodeLabel;
+
+  /// No description provided for @newAddressPincodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 6-digit PIN code.'**
+  String get newAddressPincodeInvalid;
+
+  /// No description provided for @newAddressCoordsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map coordinates lat, lng (optional)'**
+  String get newAddressCoordsLabel;
+
+  /// No description provided for @newAddressCoordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 17.4126, 78.4482'**
+  String get newAddressCoordsHint;
+
+  /// No description provided for @newAddressCoordsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter latitude and longitude separated by a comma.'**
+  String get newAddressCoordsInvalid;
+
+  /// No description provided for @newAddressSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save address'**
+  String get newAddressSaveButton;
+
+  /// No description provided for @newOrderCatalogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active catalogue items available.'**
+  String get newOrderCatalogEmpty;
+
+  /// No description provided for @newOrderExpressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Express turnaround'**
+  String get newOrderExpressTitle;
+
+  /// No description provided for @newOrderExpressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster delivery with an Express surcharge'**
+  String get newOrderExpressSubtitle;
+
+  /// No description provided for @newOrderExpressUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Express is unavailable for one or more selected categories.'**
+  String get newOrderExpressUnavailableHint;
+
+  /// No description provided for @newOrderPromoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code (optional)'**
+  String get newOrderPromoLabel;
+
+  /// No description provided for @newOrderPromoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. FIRST50'**
+  String get newOrderPromoHint;
+
+  /// No description provided for @newOrderPromoNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code was not found.'**
+  String get newOrderPromoNotFound;
+
+  /// No description provided for @newOrderPromoExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This promo code has expired.'**
+  String get newOrderPromoExpired;
+
+  /// No description provided for @newOrderPromoLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This promo code has reached its usage limit.'**
+  String get newOrderPromoLimitReached;
+
+  /// No description provided for @newOrderPromoMinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} more to use this promo code.'**
+  String newOrderPromoMinOrder(String amount);
+
+  /// No description provided for @newOrderQuoteHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote summary'**
+  String get newOrderQuoteHeading;
+
+  /// No description provided for @newOrderQuoteUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating quote…'**
+  String get newOrderQuoteUpdating;
+
+  /// No description provided for @newOrderSubtotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Items subtotal'**
+  String get newOrderSubtotalLabel;
+
+  /// No description provided for @newOrderDiscountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get newOrderDiscountLabel;
+
+  /// No description provided for @newOrderTravelChargeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel charge'**
+  String get newOrderTravelChargeLabel;
+
+  /// No description provided for @newOrderFreeTravelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} more in items for free travel.'**
+  String newOrderFreeTravelHint(String amount);
+
+  /// No description provided for @newOrderExpressChargeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get newOrderExpressChargeLabel;
+
+  /// No description provided for @newOrderTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get newOrderTotalLabel;
+
+  /// No description provided for @newOrderMinOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} more to reach the minimum order.'**
+  String newOrderMinOrderHint(String amount);
+
+  /// No description provided for @newOrderPickupSlotHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup window'**
+  String get newOrderPickupSlotHeading;
+
+  /// No description provided for @newOrderDeliverySlotHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery window'**
+  String get newOrderDeliverySlotHeading;
+
+  /// No description provided for @newOrderPickPickupFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pickup window to see available delivery windows.'**
+  String get newOrderPickPickupFirst;
+
+  /// No description provided for @newOrderNoSlotsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No windows available in the next 7 days.'**
+  String get newOrderNoSlotsAvailable;
+
+  /// No description provided for @newOrderSlotFullBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get newOrderSlotFullBadge;
+
+  /// No description provided for @newOrderAllowFullSlotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow full pickup window'**
+  String get newOrderAllowFullSlotTitle;
+
+  /// No description provided for @newOrderAllowFullSlotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a full pickup window with an audit reason'**
+  String get newOrderAllowFullSlotSubtitle;
+
+  /// No description provided for @newOrderCapacityReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-window override reason'**
+  String get newOrderCapacityReasonLabel;
+
+  /// No description provided for @newOrderCapacityReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Urgent request approved by workshop lead'**
+  String get newOrderCapacityReasonHint;
+
+  /// No description provided for @newOrderReviewCustomerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer & address'**
+  String get newOrderReviewCustomerHeading;
+
+  /// No description provided for @newOrderReviewScheduleHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get newOrderReviewScheduleHeading;
+
+  /// No description provided for @newOrderPaymentHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get newOrderPaymentHeading;
+
+  /// No description provided for @newOrderPaymentCodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on delivery (cash or UPI)'**
+  String get newOrderPaymentCodTitle;
+
+  /// No description provided for @newOrderPaymentCodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect cash or UPI when clothes are returned'**
+  String get newOrderPaymentCodHint;
+
+  /// No description provided for @newOrderPaymentOnlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay online in customer app'**
+  String get newOrderPaymentOnlineTitle;
+
+  /// No description provided for @newOrderPaymentOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer pays from their IronDost app'**
+  String get newOrderPaymentOnlineHint;
+
+  /// No description provided for @newOrderInstructionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup instructions (optional)'**
+  String get newOrderInstructionsLabel;
+
+  /// No description provided for @newOrderInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gate code, floor, landmark notes for pickup'**
+  String get newOrderInstructionsHint;
+
+  /// No description provided for @newOrderCareNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop care note (optional)'**
+  String get newOrderCareNoteLabel;
+
+  /// No description provided for @newOrderCareNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stains, delicate fabric, starch preference'**
+  String get newOrderCareNoteHint;
+
+  /// No description provided for @newOrderDuesWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid dues on a delivered order'**
+  String get newOrderDuesWarningTitle;
+
+  /// No description provided for @newOrderDuesOverrideToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book anyway with an override'**
+  String get newOrderDuesOverrideToggle;
+
+  /// No description provided for @newOrderDuesReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for overriding dues'**
+  String get newOrderDuesReasonLabel;
+
+  /// No description provided for @newOrderDuesReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Customer promised to clear both bills at pickup'**
+  String get newOrderDuesReasonHint;
+
+  /// No description provided for @newOrderPlacedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber} placed'**
+  String newOrderPlacedSnack(String orderNumber);
 }
 
 class _AppLocalizationsDelegate

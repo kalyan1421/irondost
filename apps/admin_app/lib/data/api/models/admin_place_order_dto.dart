@@ -28,6 +28,7 @@ class AdminPlaceOrderDto {
     this.instructions,
     this.careNote,
     this.ignoreDues,
+    this.ignoreDuesReason,
     this.outsideAreaReason,
     this.capacityOverrideReason,
   });
@@ -61,6 +62,9 @@ class AdminPlaceOrderDto {
 
   /// The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book anyway; it is written to the audit log.
   final bool? ignoreDues;
+
+  /// Why staff booked past unpaid dues. Written to the audit log with ignoreDues; ignored when nothing is due.
+  final String? ignoreDuesReason;
 
   /// Needed when the pickup or delivery address is outside the service area (ADDRESS_NOT_SERVICEABLE). Stored on the order and in the audit log. Ignored when the address is inside.
   final String? outsideAreaReason;

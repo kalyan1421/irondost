@@ -12,6 +12,8 @@ export 'models/user_dto.dart';
 export 'models/admin_login_dto.dart';
 export 'models/admin_login_result_dto.dart';
 export 'models/time_slot.dart';
+export 'models/slot_unavailable_reason.dart';
+export 'models/slot_option_dto.dart';
 export 'models/slot_definition_dto.dart';
 export 'models/public_config_dto.dart';
 export 'models/not_serviceable_reason.dart';

@@ -79,6 +79,80 @@ class _OpenapiClient implements OpenapiClient {
   }
 
   @override
+  Future<List<SlotOptionDto>> schedulingControllerPickupSlots({
+    num? days = 7,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'days': days};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<List<SlotOptionDto>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/v1/schedule/pickup-slots',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<List<dynamic>>(_options);
+    late List<SlotOptionDto> _value;
+    try {
+      _value = _result.data!
+          .map((dynamic i) => SlotOptionDto.fromJson(i as Map<String, dynamic>))
+          .toList();
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<List<SlotOptionDto>> schedulingControllerDeliverySlots({
+    required String pickupDate,
+    required TimeSlot pickupSlot,
+    String? categoryIds,
+    num? days = 7,
+    bool? express = false,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'pickupDate': pickupDate,
+      r'pickupSlot': pickupSlot.toJson(),
+      r'categoryIds': categoryIds,
+      r'days': days,
+      r'express': express,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<List<SlotOptionDto>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/v1/schedule/delivery-slots',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<List<dynamic>>(_options);
+    late List<SlotOptionDto> _value;
+    try {
+      _value = _result.data!
+          .map((dynamic i) => SlotOptionDto.fromJson(i as Map<String, dynamic>))
+          .toList();
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<PublicConfigDto> publicConfigControllerGet() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

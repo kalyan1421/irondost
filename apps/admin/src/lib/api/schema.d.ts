@@ -3342,6 +3342,11 @@ export interface components {
             /** @description The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book anyway; it is written to the audit log. */
             ignoreDues?: boolean;
             /**
+             * @description Why staff booked past unpaid dues. Written to the audit log with ignoreDues; ignored when nothing is due.
+             * @example Pays monthly in cash
+             */
+            ignoreDuesReason?: string;
+            /**
              * @description Needed when the pickup or delivery address is outside the service area (ADDRESS_NOT_SERVICEABLE). Stored on the order and in the audit log. Ignored when the address is inside.
              * @example Regular customer, our partner passes that way daily
              */

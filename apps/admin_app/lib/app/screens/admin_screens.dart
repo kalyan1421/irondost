@@ -22,7 +22,9 @@ import '../router.dart';
 
 export '../../features/auth/sign_in_screen.dart';
 export '../../features/delivery/delivery_screen.dart';
+export '../../features/new_order/new_order_screen.dart';
 export '../../features/order_detail/order_detail_screen.dart';
+export '../../features/orders/orders_screen.dart';
 export '../../features/pickup/pickup_screen.dart';
 export '../../features/today/today_screen.dart';
 
@@ -67,42 +69,6 @@ class SplashScreen extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Orders tab (`/orders`) placeholder screen (G35).
-class OrdersScreen extends StatelessWidget {
-  const OrdersScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabOrders)),
-      body: EmptyState(
-        icon: Icons.receipt_long_outlined,
-        title: l10n.ordersEmptyTitle,
-        body: l10n.ordersEmptyBody,
-      ),
-    );
-  }
-}
-
-/// New order tab (`/new`) placeholder screen.
-class NewOrderScreen extends StatelessWidget {
-  const NewOrderScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabNewOrder)),
-      body: EmptyState(
-        icon: Icons.add_circle_outline,
-        title: l10n.newOrderEmptyTitle,
-        body: l10n.newOrderEmptyBody,
-      ),
     );
   }
 }

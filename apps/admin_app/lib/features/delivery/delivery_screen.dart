@@ -23,10 +23,16 @@ import 'delivery_rules.dart';
 /// 3. Payment when money is due: Cash (`collectedCash: true`), UPI (`collectedUpi: {reference?}`), or Not paid yet (`POST /deliver-with-dues`)
 /// 4. Pinned confirm button above the keyboard
 class DeliveryScreen extends ConsumerStatefulWidget {
-  const DeliveryScreen({super.key, required this.orderId, this.initialOrder});
+  const DeliveryScreen({
+    super.key,
+    required this.orderId,
+    this.initialOrder,
+    this.initialPaymentChoice,
+  });
 
   final String orderId;
   final OrderDto? initialOrder;
+  final DeliveryPaymentChoice? initialPaymentChoice;
 
   @override
   ConsumerState<DeliveryScreen> createState() => _DeliveryScreenState();
@@ -56,6 +62,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
   @override
   void initState() {
     super.initState();
+    _paymentChoice = widget.initialPaymentChoice;
     _realtimeSub = ref.listenManual<AsyncValue<RealtimeEvent>>(
       realtimeEventsProvider,
       (_, next) {
