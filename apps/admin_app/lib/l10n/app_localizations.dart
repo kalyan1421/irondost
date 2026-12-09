@@ -3075,6 +3075,1356 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order {orderNumber} placed'**
   String newOrderPlacedSnack(String orderNumber);
+
+  /// No description provided for @paymentsMixButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mix'**
+  String get paymentsMixButton;
+
+  /// No description provided for @paymentsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number or phone'**
+  String get paymentsSearchHint;
+
+  /// No description provided for @paymentsFilterNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get paymentsFilterNeedsAttention;
+
+  /// No description provided for @paymentsFilterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get paymentsFilterType;
+
+  /// No description provided for @paymentsFilterAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get paymentsFilterAllTypes;
+
+  /// No description provided for @paymentsKindPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get paymentsKindPayments;
+
+  /// No description provided for @paymentsKindRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get paymentsKindRefunds;
+
+  /// No description provided for @paymentsKindPaymentRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentsKindPaymentRow;
+
+  /// No description provided for @paymentsKindRefundRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get paymentsKindRefundRow;
+
+  /// No description provided for @paymentsFilterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get paymentsFilterStatus;
+
+  /// No description provided for @paymentsFilterAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get paymentsFilterAllStatuses;
+
+  /// No description provided for @paymentsStatusPendingRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending refunds'**
+  String get paymentsStatusPendingRefunds;
+
+  /// No description provided for @paymentsStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get paymentsStatusFailed;
+
+  /// No description provided for @paymentsStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentsStatusPaid;
+
+  /// No description provided for @paymentsStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get paymentsStatusRefunded;
+
+  /// No description provided for @paymentsStatusCheckoutStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout started'**
+  String get paymentsStatusCheckoutStarted;
+
+  /// No description provided for @paymentsBadgeStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get paymentsBadgeStarted;
+
+  /// No description provided for @paymentsFilterMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get paymentsFilterMethod;
+
+  /// No description provided for @paymentsFilterAllMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'All methods'**
+  String get paymentsFilterAllMethods;
+
+  /// No description provided for @paymentsFilterDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get paymentsFilterDates;
+
+  /// No description provided for @paymentsDateRangeChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates: {range}'**
+  String paymentsDateRangeChip(String range);
+
+  /// No description provided for @paymentsPresetLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String paymentsPresetLastDays(String days);
+
+  /// No description provided for @paymentsTotalCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get paymentsTotalCollected;
+
+  /// No description provided for @paymentsTotalRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get paymentsTotalRefunded;
+
+  /// No description provided for @paymentsTotalRefundPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund pending'**
+  String get paymentsTotalRefundPending;
+
+  /// No description provided for @paymentsTotalFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get paymentsTotalFailed;
+
+  /// No description provided for @paymentsCountPaymentSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payment'**
+  String paymentsCountPaymentSingular(String count);
+
+  /// No description provided for @paymentsCountPaymentPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments'**
+  String paymentsCountPaymentPlural(String count);
+
+  /// No description provided for @paymentsCountRefundSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} refund'**
+  String paymentsCountRefundSingular(String count);
+
+  /// No description provided for @paymentsCountRefundPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} refunds'**
+  String paymentsCountRefundPlural(String count);
+
+  /// No description provided for @paymentsCountEntrySingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entry'**
+  String paymentsCountEntrySingular(String count);
+
+  /// No description provided for @paymentsCountEntryPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries'**
+  String paymentsCountEntryPlural(String count);
+
+  /// No description provided for @paymentsTotalsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals cover all {entries} that match, not only this page.'**
+  String paymentsTotalsCaption(String entries);
+
+  /// No description provided for @paymentsEmptyAttentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs attention'**
+  String get paymentsEmptyAttentionTitle;
+
+  /// No description provided for @paymentsEmptyAttentionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment or refund is pending or failed for these filters.'**
+  String get paymentsEmptyAttentionBody;
+
+  /// No description provided for @paymentsEmptyFilteredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments or refunds match these filters'**
+  String get paymentsEmptyFilteredTitle;
+
+  /// No description provided for @paymentsEmptyFilteredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search, or clear the filters.'**
+  String get paymentsEmptyFilteredBody;
+
+  /// No description provided for @paymentsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet'**
+  String get paymentsEmptyTitle;
+
+  /// No description provided for @paymentsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and refunds appear here as customers pay and staff refund.'**
+  String get paymentsEmptyBody;
+
+  /// No description provided for @paymentsLoadMoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more entries'**
+  String get paymentsLoadMoreButton;
+
+  /// No description provided for @paymentMixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mix'**
+  String get paymentMixTitle;
+
+  /// No description provided for @paymentMixSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How orders got paid over IST calendar days.'**
+  String get paymentMixSubtitle;
+
+  /// No description provided for @paymentMixRangeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String paymentMixRangeSummary(String from, String to);
+
+  /// No description provided for @paymentMixMoneyReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get paymentMixMoneyReceived;
+
+  /// No description provided for @paymentMixPaymentsCountSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{payments}, waived left out'**
+  String paymentMixPaymentsCountSub(String payments);
+
+  /// No description provided for @paymentMixAvgDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Average days to collect'**
+  String get paymentMixAvgDaysLabel;
+
+  /// No description provided for @paymentMixAvgDaysNoneSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No order was paid after delivery in this range'**
+  String get paymentMixAvgDaysNoneSub;
+
+  /// No description provided for @paymentMixAvgDaysSub.
+  ///
+  /// In en, this message translates to:
+  /// **'From delivery to the payment that completed the order'**
+  String get paymentMixAvgDaysSub;
+
+  /// No description provided for @paymentMixHowPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How orders were paid'**
+  String get paymentMixHowPaidTitle;
+
+  /// No description provided for @paymentMixHowPaidSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are counted on the day they were confirmed.'**
+  String get paymentMixHowPaidSubtitle;
+
+  /// No description provided for @paymentMixOrdersCountSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} order'**
+  String paymentMixOrdersCountSingular(String count);
+
+  /// No description provided for @paymentMixOrdersCountPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders'**
+  String paymentMixOrdersCountPlural(String count);
+
+  /// No description provided for @paymentMixBucketOnlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Online before arrival'**
+  String get paymentMixBucketOnlineLabel;
+
+  /// No description provided for @paymentMixBucketOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in the app before pickup'**
+  String get paymentMixBucketOnlineHint;
+
+  /// No description provided for @paymentMixBucketUpiDoorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI at the door'**
+  String get paymentMixBucketUpiDoorLabel;
+
+  /// No description provided for @paymentMixBucketUpiDoorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in the app after pickup, usually at the door'**
+  String get paymentMixBucketUpiDoorHint;
+
+  /// No description provided for @paymentMixBucketUpiShopLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI to the shop QR'**
+  String get paymentMixBucketUpiShopLabel;
+
+  /// No description provided for @paymentMixBucketUpiShopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid via the shop UPI QR, confirmed by staff'**
+  String get paymentMixBucketUpiShopHint;
+
+  /// No description provided for @paymentMixBucketCashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentMixBucketCashLabel;
+
+  /// No description provided for @paymentMixBucketCashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash collected at delivery or at the shop'**
+  String get paymentMixBucketCashHint;
+
+  /// No description provided for @paymentMixBucketWaivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived'**
+  String get paymentMixBucketWaivedLabel;
+
+  /// No description provided for @paymentMixBucketWaivedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Money staff let go, at the amount still due'**
+  String get paymentMixBucketWaivedHint;
+
+  /// No description provided for @paymentMixRangeTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at most 180 days.'**
+  String get paymentMixRangeTooLongError;
+
+  /// No description provided for @paymentMixRangeOrderError.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date is after the end date.'**
+  String get paymentMixRangeOrderError;
+
+  /// No description provided for @upiPendingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to confirm'**
+  String get upiPendingBadge;
+
+  /// No description provided for @upiRejectedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get upiRejectedBadge;
+
+  /// No description provided for @upiRefPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Ref {reference}'**
+  String upiRefPrefix(String reference);
+
+  /// No description provided for @upiRejectedReasonLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String upiRejectedReasonLine(String reason);
+
+  /// No description provided for @upiPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the shop UPI account before confirming.'**
+  String get upiPendingHint;
+
+  /// No description provided for @upiConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm UPI'**
+  String get upiConfirmButton;
+
+  /// No description provided for @upiRejectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject UPI'**
+  String get upiRejectButton;
+
+  /// No description provided for @upiConfirmDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {amount} UPI on {orderNumber}?'**
+  String upiConfirmDialogTitle(String amount, String orderNumber);
+
+  /// No description provided for @upiConfirmDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirm after checking that the money arrived in the shop UPI account. A receipt will be sent to the customer.'**
+  String get upiConfirmDialogBody;
+
+  /// No description provided for @upiConfirmSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm payment'**
+  String get upiConfirmSubmitButton;
+
+  /// No description provided for @upiConfirmedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed {amount} UPI on {orderNumber}'**
+  String upiConfirmedSnack(String amount, String orderNumber);
+
+  /// No description provided for @upiRejectDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject the UPI payment on {orderNumber}?'**
+  String upiRejectDialogTitle(String orderNumber);
+
+  /// No description provided for @upiRejectDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this when the money did not arrive in the shop account. The order stays in dues.'**
+  String get upiRejectDialogBody;
+
+  /// No description provided for @upiRejectReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejecting'**
+  String get upiRejectReasonLabel;
+
+  /// No description provided for @upiRejectReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Nothing arrived in the shop account'**
+  String get upiRejectReasonHint;
+
+  /// No description provided for @upiRejectSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject payment'**
+  String get upiRejectSubmitButton;
+
+  /// No description provided for @upiRejectedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI payment on {orderNumber} rejected'**
+  String upiRejectedSnack(String orderNumber);
+
+  /// No description provided for @duesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name or phone'**
+  String get duesSearchHint;
+
+  /// No description provided for @duesTotalDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total due'**
+  String get duesTotalDueLabel;
+
+  /// No description provided for @duesTotalDueSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived orders left out'**
+  String get duesTotalDueSub;
+
+  /// No description provided for @duesOrdersCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders in dues'**
+  String get duesOrdersCountLabel;
+
+  /// No description provided for @duesOldestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get duesOldestLabel;
+
+  /// No description provided for @duesOldestSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Since delivery'**
+  String get duesOldestSub;
+
+  /// No description provided for @duesDaysSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} day'**
+  String duesDaysSingular(String days);
+
+  /// No description provided for @duesDaysPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String duesDaysPlural(String days);
+
+  /// No description provided for @duesFilterOverdueAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue: any'**
+  String get duesFilterOverdueAny;
+
+  /// No description provided for @duesFilterOverdueAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue ≥ {days}d'**
+  String duesFilterOverdueAtLeast(String days);
+
+  /// No description provided for @duesOverdueSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue at least (days)'**
+  String get duesOverdueSheetTitle;
+
+  /// No description provided for @duesOverdueAnyOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get duesOverdueAnyOption;
+
+  /// No description provided for @duesFilterIncludeWaived.
+  ///
+  /// In en, this message translates to:
+  /// **'Include waived'**
+  String get duesFilterIncludeWaived;
+
+  /// No description provided for @duesViewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{orders} · {amount} due'**
+  String duesViewSummary(String orders, String amount);
+
+  /// No description provided for @duesUpiWaitingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI waiting for you'**
+  String get duesUpiWaitingBadge;
+
+  /// No description provided for @duesWaivedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived'**
+  String get duesWaivedBadge;
+
+  /// No description provided for @duesDeliveredLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered {date} · {days} overdue'**
+  String duesDeliveredLine(String date, String days);
+
+  /// No description provided for @duesRemindersLine.
+  ///
+  /// In en, this message translates to:
+  /// **'24 h: {r24} · 72 h: {r72}'**
+  String duesRemindersLine(String r24, String r72);
+
+  /// No description provided for @duesReminderSent.
+  ///
+  /// In en, this message translates to:
+  /// **'sent'**
+  String get duesReminderSent;
+
+  /// No description provided for @duesReminderNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'not yet'**
+  String get duesReminderNotYet;
+
+  /// No description provided for @duesOpenOrderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open order {orderNumber}'**
+  String duesOpenOrderButton(String orderNumber);
+
+  /// No description provided for @duesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due'**
+  String get duesEmptyTitle;
+
+  /// No description provided for @duesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every delivered order is paid. Orders delivered with money still owed show here.'**
+  String get duesEmptyBody;
+
+  /// No description provided for @duesEmptyFilteredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No dues match'**
+  String get duesEmptyFilteredTitle;
+
+  /// No description provided for @duesEmptyFilteredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search or clear the filters.'**
+  String get duesEmptyFilteredBody;
+
+  /// No description provided for @duesLoadMoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more dues'**
+  String get duesLoadMoreButton;
+
+  /// No description provided for @issuesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search order number'**
+  String get issuesSearchHint;
+
+  /// No description provided for @issuesStatusNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get issuesStatusNew;
+
+  /// No description provided for @issuesStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get issuesStatusInProgress;
+
+  /// No description provided for @issuesStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get issuesStatusResolved;
+
+  /// No description provided for @issuesStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed with an explanation'**
+  String get issuesStatusRejected;
+
+  /// No description provided for @issuesStatusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get issuesStatusAll;
+
+  /// No description provided for @issuesFilterOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Response overdue'**
+  String get issuesFilterOverdue;
+
+  /// No description provided for @issuesFilterMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to me'**
+  String get issuesFilterMine;
+
+  /// No description provided for @issuesCategoryLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get issuesCategoryLate;
+
+  /// No description provided for @issuesCategoryMissedPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed pickup'**
+  String get issuesCategoryMissedPickup;
+
+  /// No description provided for @issuesCategoryDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get issuesCategoryDamaged;
+
+  /// No description provided for @issuesCategoryMissingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing item'**
+  String get issuesCategoryMissingItem;
+
+  /// No description provided for @issuesCategoryQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get issuesCategoryQuality;
+
+  /// No description provided for @issuesCategoryBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing'**
+  String get issuesCategoryBilling;
+
+  /// No description provided for @issuesCategoryRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery visit'**
+  String get issuesCategoryRider;
+
+  /// No description provided for @issuesCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get issuesCategoryOther;
+
+  /// No description provided for @issuesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports match these filters'**
+  String get issuesEmptyTitle;
+
+  /// No description provided for @issuesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another status or clear the assignment and overdue filters.'**
+  String get issuesEmptyBody;
+
+  /// No description provided for @issuesLoadMoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more issues'**
+  String get issuesLoadMoreButton;
+
+  /// No description provided for @issuesSeenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen {when}'**
+  String issuesSeenAt(String when);
+
+  /// No description provided for @issuesTargetDueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {when}'**
+  String issuesTargetDueAt(String when);
+
+  /// No description provided for @issuesNoPublicDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'No public deadline'**
+  String get issuesNoPublicDeadline;
+
+  /// No description provided for @issueDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get issueDetailTitle;
+
+  /// No description provided for @issueDetailOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue · {orderNumber}'**
+  String issueDetailOrderTitle(String orderNumber);
+
+  /// No description provided for @issueNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue not found'**
+  String get issueNotFoundTitle;
+
+  /// No description provided for @issueNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer report could not be found.'**
+  String get issueNotFoundBody;
+
+  /// No description provided for @issueOpenOrderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open order'**
+  String get issueOpenOrderButton;
+
+  /// No description provided for @issueReceivedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {when}'**
+  String issueReceivedAt(String when);
+
+  /// No description provided for @issueAssignedToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to you'**
+  String get issueAssignedToYou;
+
+  /// No description provided for @issueAssignedToOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to another staff member'**
+  String get issueAssignedToOther;
+
+  /// No description provided for @issueUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get issueUnassigned;
+
+  /// No description provided for @issueAssignToMeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to me'**
+  String get issueAssignToMeButton;
+
+  /// No description provided for @issueAssignedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to you'**
+  String get issueAssignedSnack;
+
+  /// No description provided for @issueConversationSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get issueConversationSection;
+
+  /// No description provided for @issueNoRepliesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet.'**
+  String get issueNoRepliesYet;
+
+  /// No description provided for @issueAuthorStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'IronDost team'**
+  String get issueAuthorStaff;
+
+  /// No description provided for @issueAuthorCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get issueAuthorCustomer;
+
+  /// No description provided for @issueReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to the customer'**
+  String get issueReplyLabel;
+
+  /// No description provided for @issueReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply…'**
+  String get issueReplyHint;
+
+  /// No description provided for @issueReplySendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get issueReplySendButton;
+
+  /// No description provided for @issueReplySentSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply sent'**
+  String get issueReplySentSnack;
+
+  /// No description provided for @issueConversationClosedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation closed. Reopen the report below to continue.'**
+  String get issueConversationClosedNotice;
+
+  /// No description provided for @issueStatusSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Status and resolution'**
+  String get issueStatusSection;
+
+  /// No description provided for @issueRecordedResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded resolution: {note}'**
+  String issueRecordedResolution(String note);
+
+  /// No description provided for @issueAgreedRemedySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed remedy: {amount}'**
+  String issueAgreedRemedySummary(String amount);
+
+  /// No description provided for @issueAgreedRemedyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no payout'**
+  String get issueAgreedRemedyNone;
+
+  /// No description provided for @issueResolutionLabelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution shown to the customer (required)'**
+  String get issueResolutionLabelRequired;
+
+  /// No description provided for @issueResolutionLabelOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution shown to the customer (when closing)'**
+  String get issueResolutionLabelOptional;
+
+  /// No description provided for @issueResolutionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain what was checked and the agreed remedy.'**
+  String get issueResolutionHint;
+
+  /// No description provided for @issueRemedyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed remedy in rupees (optional)'**
+  String get issueRemedyLabel;
+
+  /// No description provided for @issueRemedyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 50'**
+  String get issueRemedyHint;
+
+  /// No description provided for @issueRemedyRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from 0 to 1,00,000.'**
+  String get issueRemedyRangeError;
+
+  /// No description provided for @issueRefundLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund that pays it'**
+  String get issueRefundLinkLabel;
+
+  /// No description provided for @issueRefundLinkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No refund linked'**
+  String get issueRefundLinkNone;
+
+  /// No description provided for @issueRemedyTooSmallError.
+  ///
+  /// In en, this message translates to:
+  /// **'The linked refund ({refundAmount}) is larger than the agreed remedy.'**
+  String issueRemedyTooSmallError(String refundAmount);
+
+  /// No description provided for @issueSaveStatusButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save status'**
+  String get issueSaveStatusButton;
+
+  /// No description provided for @issueUpdatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue updated'**
+  String get issueUpdatedSnack;
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number or name'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add customer'**
+  String get customersAddButton;
+
+  /// No description provided for @customersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get customersEmptyTitle;
+
+  /// No description provided for @customersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who sign up in the app or are added here for phone orders appear in this list.'**
+  String get customersEmptyBody;
+
+  /// No description provided for @customersEmptySearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers match this search'**
+  String get customersEmptySearchTitle;
+
+  /// No description provided for @customersEmptySearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the number or name. If they are new, add them as a customer.'**
+  String get customersEmptySearchBody;
+
+  /// No description provided for @customersNoOrdersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get customersNoOrdersYet;
+
+  /// No description provided for @customersJoinedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String customersJoinedOn(String date);
+
+  /// No description provided for @customersLastOrderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last order {date}'**
+  String customersLastOrderOn(String date);
+
+  /// No description provided for @customersActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get customersActiveBadge;
+
+  /// No description provided for @customersTestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Test account'**
+  String get customersTestBadge;
+
+  /// No description provided for @customersLoadMoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more customers'**
+  String get customersLoadMoreButton;
+
+  /// No description provided for @customerDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customerDetailTitle;
+
+  /// No description provided for @customerNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not found'**
+  String get customerNotFoundTitle;
+
+  /// No description provided for @customerNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer account could not be found.'**
+  String get customerNotFoundBody;
+
+  /// No description provided for @customerProfileSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get customerProfileSection;
+
+  /// No description provided for @customerEditProfileButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get customerEditProfileButton;
+
+  /// No description provided for @customerDeleteAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get customerDeleteAccountButton;
+
+  /// No description provided for @customerFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get customerFieldName;
+
+  /// No description provided for @customerFieldMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get customerFieldMobile;
+
+  /// No description provided for @customerFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get customerFieldEmail;
+
+  /// No description provided for @customerFieldSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer since'**
+  String get customerFieldSince;
+
+  /// No description provided for @customerFieldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get customerFieldStatus;
+
+  /// No description provided for @customerFieldReferredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Referred by'**
+  String get customerFieldReferredBy;
+
+  /// No description provided for @customerNotGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given'**
+  String get customerNotGiven;
+
+  /// No description provided for @customerReferredNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get customerReferredNobody;
+
+  /// No description provided for @customerReferralPending.
+  ///
+  /// In en, this message translates to:
+  /// **'first order not delivered yet'**
+  String get customerReferralPending;
+
+  /// No description provided for @customerReferralQualified.
+  ///
+  /// In en, this message translates to:
+  /// **'first order delivered'**
+  String get customerReferralQualified;
+
+  /// No description provided for @customerReferralRewarded.
+  ///
+  /// In en, this message translates to:
+  /// **'referrer rewarded'**
+  String get customerReferralRewarded;
+
+  /// No description provided for @customerReferralVoid.
+  ///
+  /// In en, this message translates to:
+  /// **'voided'**
+  String get customerReferralVoid;
+
+  /// No description provided for @customerStatusActiveDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get customerStatusActiveDetail;
+
+  /// No description provided for @customerStatusInactiveDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive: cannot sign in or get new orders'**
+  String get customerStatusInactiveDetail;
+
+  /// No description provided for @customerTestAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test account'**
+  String get customerTestAccountTitle;
+
+  /// No description provided for @customerTestAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff and test accounts are left out of Insights. Their orders still work as normal.'**
+  String get customerTestAccountSubtitle;
+
+  /// No description provided for @customerEditDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get customerEditDialogTitle;
+
+  /// No description provided for @customerEditPhoneChangedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the number signs this customer out of the app. They sign in again with an OTP sent to the new number.'**
+  String get customerEditPhoneChangedWarning;
+
+  /// No description provided for @customerEditEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get customerEditEmailInvalid;
+
+  /// No description provided for @customerEditActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get customerEditActiveTitle;
+
+  /// No description provided for @customerEditActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive customers cannot sign in to the app, and new orders cannot be placed for them.'**
+  String get customerEditActiveSubtitle;
+
+  /// No description provided for @customerEditSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get customerEditSaveButton;
+
+  /// No description provided for @customerProfileUpdatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get customerProfileUpdatedSnack;
+
+  /// No description provided for @customerDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this customer\'s account?'**
+  String get customerDeleteConfirmTitle;
+
+  /// No description provided for @customerDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this when the customer has asked us to delete their account and cannot do it in the app. Their name, number, email, addresses and notifications are erased and they are signed out. Past orders stay in the records without their details. This cannot be undone.'**
+  String get customerDeleteConfirmBody;
+
+  /// No description provided for @customerDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer account deleted'**
+  String get customerDeletedSnack;
+
+  /// No description provided for @customerDuesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues'**
+  String get customerDuesSection;
+
+  /// No description provided for @customerDuesNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due — all delivered orders are paid.'**
+  String get customerDuesNoneBody;
+
+  /// No description provided for @customerAddressesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get customerAddressesSection;
+
+  /// No description provided for @customerAddressesMaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A customer can have up to 10 addresses. Delete one to add another.'**
+  String get customerAddressesMaxHint;
+
+  /// No description provided for @customerAddressesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses yet.'**
+  String get customerAddressesEmptyBody;
+
+  /// No description provided for @customerOutsideAreaBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside service area'**
+  String get customerOutsideAreaBadge;
+
+  /// No description provided for @customerEditAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit address'**
+  String get customerEditAddressTitle;
+
+  /// No description provided for @customerEditAddressTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {label} address'**
+  String customerEditAddressTooltip(String label);
+
+  /// No description provided for @customerDeleteAddressTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {label} address'**
+  String customerDeleteAddressTooltip(String label);
+
+  /// No description provided for @customerAddressMakePrimaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this the primary address'**
+  String get customerAddressMakePrimaryLabel;
+
+  /// No description provided for @customerDeleteAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the {label} address?'**
+  String customerDeleteAddressTitle(String label);
+
+  /// No description provided for @customerDeleteAddressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders already placed keep their copy of this address.'**
+  String get customerDeleteAddressBody;
+
+  /// No description provided for @customerDeleteAddressConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete address'**
+  String get customerDeleteAddressConfirm;
+
+  /// No description provided for @customerAddressSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Address saved'**
+  String get customerAddressSavedSnack;
+
+  /// No description provided for @customerAddressDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Address deleted'**
+  String get customerAddressDeletedSnack;
+
+  /// No description provided for @customerOrdersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get customerOrdersSection;
+
+  /// No description provided for @customerOrdersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet.'**
+  String get customerOrdersEmptyBody;
 }
 
 class _AppLocalizationsDelegate

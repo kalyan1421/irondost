@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_admin/core/phone.dart';
 import 'package:irondost_admin/data/api_client.dart';
 import 'package:irondost_admin/features/auth/auth_repository.dart';
@@ -528,3 +530,11 @@ Map<String, Object?> testOrderPageJson(
   };
 }
 
+/// A phone-width test view tall enough to lay out a whole list screen at once, so one test can check every row
+/// without scrolling. Scrolling itself is checked on the simulator.
+void useTallPhoneView(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(430 * 3, 2400 * 3)
+    ..devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+}

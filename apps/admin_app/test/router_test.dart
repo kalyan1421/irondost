@@ -144,7 +144,7 @@ void main() {
 
   group('Admin router widget navigation', () {
     testWidgets(
-      'opens every More section placeholder and omits removed sections',
+      'opens every More section screen and omits removed sections',
       (tester) async {
         final auth = FakeAuthRepository.signedIn();
         addTearDown(auth.dispose);
@@ -186,8 +186,19 @@ void main() {
           await tester.tap(rowKey);
           await tester.pumpAndSettle();
 
-          expect(find.byType(MoreSectionScreen), findsOneWidget);
-          expect(find.byType(EmptyState), findsOneWidget);
+          switch (section) {
+            case MoreSection.customers:
+              expect(find.byType(CustomersScreen), findsOneWidget);
+            case MoreSection.payments:
+              expect(find.byType(PaymentsScreen), findsOneWidget);
+            case MoreSection.dues:
+              expect(find.byType(DuesScreen), findsOneWidget);
+            case MoreSection.issues:
+              expect(find.byType(IssuesScreen), findsOneWidget);
+            default:
+              expect(find.byType(MoreSectionScreen), findsOneWidget);
+              expect(find.byType(EmptyState), findsOneWidget);
+          }
           expect(
             find.descendant(
               of: find.byType(AppBar),

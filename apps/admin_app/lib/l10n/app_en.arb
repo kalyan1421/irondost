@@ -1111,5 +1111,514 @@
         "type": "String"
       }
     }
-  }
+  },
+  "paymentsMixButton": "Payment mix",
+  "paymentsSearchHint": "Order number or phone",
+  "paymentsFilterNeedsAttention": "Needs attention",
+  "paymentsFilterType": "Type",
+  "paymentsFilterAllTypes": "All types",
+  "paymentsKindPayments": "Payments",
+  "paymentsKindRefunds": "Refunds",
+  "paymentsKindPaymentRow": "Payment",
+  "paymentsKindRefundRow": "Refund",
+  "paymentsFilterStatus": "Status",
+  "paymentsFilterAllStatuses": "All statuses",
+  "paymentsStatusPendingRefunds": "Pending refunds",
+  "paymentsStatusFailed": "Failed",
+  "paymentsStatusPaid": "Paid",
+  "paymentsStatusRefunded": "Refunded",
+  "paymentsStatusCheckoutStarted": "Checkout started",
+  "paymentsBadgeStarted": "Started",
+  "paymentsFilterMethod": "Method",
+  "paymentsFilterAllMethods": "All methods",
+  "paymentsFilterDates": "Dates",
+  "paymentsDateRangeChip": "Dates: {range}",
+  "@paymentsDateRangeChip": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsPresetLastDays": "Last {days} days",
+  "@paymentsPresetLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsTotalCollected": "Collected",
+  "paymentsTotalRefunded": "Refunded",
+  "paymentsTotalRefundPending": "Refund pending",
+  "paymentsTotalFailed": "Failed",
+  "paymentsCountPaymentSingular": "{count} payment",
+  "@paymentsCountPaymentSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsCountPaymentPlural": "{count} payments",
+  "@paymentsCountPaymentPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsCountRefundSingular": "{count} refund",
+  "@paymentsCountRefundSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsCountRefundPlural": "{count} refunds",
+  "@paymentsCountRefundPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsCountEntrySingular": "{count} entry",
+  "@paymentsCountEntrySingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsCountEntryPlural": "{count} entries",
+  "@paymentsCountEntryPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsTotalsCaption": "Totals cover all {entries} that match, not only this page.",
+  "@paymentsTotalsCaption": {
+    "placeholders": {
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsEmptyAttentionTitle": "Nothing needs attention",
+  "paymentsEmptyAttentionBody": "No payment or refund is pending or failed for these filters.",
+  "paymentsEmptyFilteredTitle": "No payments or refunds match these filters",
+  "paymentsEmptyFilteredBody": "Try a different search, or clear the filters.",
+  "paymentsEmptyTitle": "No payments yet",
+  "paymentsEmptyBody": "Payments and refunds appear here as customers pay and staff refund.",
+  "paymentsLoadMoreButton": "Load more entries",
+  "paymentMixTitle": "Payment mix",
+  "paymentMixSubtitle": "How orders got paid over IST calendar days.",
+  "paymentMixRangeSummary": "{from} to {to}",
+  "@paymentMixRangeSummary": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMixMoneyReceived": "Money received",
+  "paymentMixPaymentsCountSub": "{payments}, waived left out",
+  "@paymentMixPaymentsCountSub": {
+    "placeholders": {
+      "payments": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMixAvgDaysLabel": "Average days to collect",
+  "paymentMixAvgDaysNoneSub": "No order was paid after delivery in this range",
+  "paymentMixAvgDaysSub": "From delivery to the payment that completed the order",
+  "paymentMixHowPaidTitle": "How orders were paid",
+  "paymentMixHowPaidSubtitle": "Payments are counted on the day they were confirmed.",
+  "paymentMixOrdersCountSingular": "{count} order",
+  "@paymentMixOrdersCountSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMixOrdersCountPlural": "{count} orders",
+  "@paymentMixOrdersCountPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentMixBucketOnlineLabel": "Online before arrival",
+  "paymentMixBucketOnlineHint": "Paid in the app before pickup",
+  "paymentMixBucketUpiDoorLabel": "UPI at the door",
+  "paymentMixBucketUpiDoorHint": "Paid in the app after pickup, usually at the door",
+  "paymentMixBucketUpiShopLabel": "UPI to the shop QR",
+  "paymentMixBucketUpiShopHint": "Paid via the shop UPI QR, confirmed by staff",
+  "paymentMixBucketCashLabel": "Cash",
+  "paymentMixBucketCashHint": "Cash collected at delivery or at the shop",
+  "paymentMixBucketWaivedLabel": "Waived",
+  "paymentMixBucketWaivedHint": "Money staff let go, at the amount still due",
+  "paymentMixRangeTooLongError": "Choose at most 180 days.",
+  "paymentMixRangeOrderError": "The start date is after the end date.",
+  "upiPendingBadge": "Waiting for you to confirm",
+  "upiRejectedBadge": "Rejected",
+  "upiRefPrefix": "Ref {reference}",
+  "@upiRefPrefix": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "upiRejectedReasonLine": "Rejected: {reason}",
+  "@upiRejectedReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "upiPendingHint": "Check the shop UPI account before confirming.",
+  "upiConfirmButton": "Confirm UPI",
+  "upiRejectButton": "Reject UPI",
+  "upiConfirmDialogTitle": "Confirm {amount} UPI on {orderNumber}?",
+  "@upiConfirmDialogTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "upiConfirmDialogBody": "Only confirm after checking that the money arrived in the shop UPI account. A receipt will be sent to the customer.",
+  "upiConfirmSubmitButton": "Confirm payment",
+  "upiConfirmedSnack": "Confirmed {amount} UPI on {orderNumber}",
+  "@upiConfirmedSnack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "upiRejectDialogTitle": "Reject the UPI payment on {orderNumber}?",
+  "@upiRejectDialogTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "upiRejectDialogBody": "Use this when the money did not arrive in the shop account. The order stays in dues.",
+  "upiRejectReasonLabel": "Reason for rejecting",
+  "upiRejectReasonHint": "e.g. Nothing arrived in the shop account",
+  "upiRejectSubmitButton": "Reject payment",
+  "upiRejectedSnack": "UPI payment on {orderNumber} rejected",
+  "@upiRejectedSnack": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "duesSearchHint": "Customer name or phone",
+  "duesTotalDueLabel": "Total due",
+  "duesTotalDueSub": "Waived orders left out",
+  "duesOrdersCountLabel": "Orders in dues",
+  "duesOldestLabel": "Oldest",
+  "duesOldestSub": "Since delivery",
+  "duesDaysSingular": "{days} day",
+  "@duesDaysSingular": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "duesDaysPlural": "{days} days",
+  "@duesDaysPlural": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "duesFilterOverdueAny": "Overdue: any",
+  "duesFilterOverdueAtLeast": "Overdue ≥ {days}d",
+  "@duesFilterOverdueAtLeast": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "duesOverdueSheetTitle": "Overdue at least (days)",
+  "duesOverdueAnyOption": "Any",
+  "duesFilterIncludeWaived": "Include waived",
+  "duesViewSummary": "{orders} · {amount} due",
+  "@duesViewSummary": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "duesUpiWaitingBadge": "UPI waiting for you",
+  "duesWaivedBadge": "Waived",
+  "duesDeliveredLine": "Delivered {date} · {days} overdue",
+  "@duesDeliveredLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "duesRemindersLine": "24 h: {r24} · 72 h: {r72}",
+  "@duesRemindersLine": {
+    "placeholders": {
+      "r24": {
+        "type": "String"
+      },
+      "r72": {
+        "type": "String"
+      }
+    }
+  },
+  "duesReminderSent": "sent",
+  "duesReminderNotYet": "not yet",
+  "duesOpenOrderButton": "Open order {orderNumber}",
+  "@duesOpenOrderButton": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "duesEmptyTitle": "Nothing is due",
+  "duesEmptyBody": "Every delivered order is paid. Orders delivered with money still owed show here.",
+  "duesEmptyFilteredTitle": "No dues match",
+  "duesEmptyFilteredBody": "Try a different search or clear the filters.",
+  "duesLoadMoreButton": "Load more dues",
+  "issuesSearchHint": "Search order number",
+  "issuesStatusNew": "New",
+  "issuesStatusInProgress": "In progress",
+  "issuesStatusResolved": "Resolved",
+  "issuesStatusRejected": "Closed with an explanation",
+  "issuesStatusAll": "All",
+  "issuesFilterOverdue": "Response overdue",
+  "issuesFilterMine": "Assigned to me",
+  "issuesCategoryLate": "Late",
+  "issuesCategoryMissedPickup": "Missed pickup",
+  "issuesCategoryDamaged": "Damaged",
+  "issuesCategoryMissingItem": "Missing item",
+  "issuesCategoryQuality": "Quality",
+  "issuesCategoryBilling": "Billing",
+  "issuesCategoryRider": "Delivery visit",
+  "issuesCategoryOther": "Other",
+  "issuesEmptyTitle": "No reports match these filters",
+  "issuesEmptyBody": "Try another status or clear the assignment and overdue filters.",
+  "issuesLoadMoreButton": "Load more issues",
+  "issuesSeenAt": "Seen {when}",
+  "@issuesSeenAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "issuesTargetDueAt": "Target {when}",
+  "@issuesTargetDueAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "issuesNoPublicDeadline": "No public deadline",
+  "issueDetailTitle": "Issue",
+  "issueDetailOrderTitle": "Issue · {orderNumber}",
+  "@issueDetailOrderTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "issueNotFoundTitle": "Issue not found",
+  "issueNotFoundBody": "This customer report could not be found.",
+  "issueOpenOrderButton": "Open order",
+  "issueReceivedAt": "Received {when}",
+  "@issueReceivedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "issueAssignedToYou": "Assigned to you",
+  "issueAssignedToOther": "Assigned to another staff member",
+  "issueUnassigned": "Unassigned",
+  "issueAssignToMeButton": "Assign to me",
+  "issueAssignedSnack": "Assigned to you",
+  "issueConversationSection": "Conversation",
+  "issueNoRepliesYet": "No replies yet.",
+  "issueAuthorStaff": "IronDost team",
+  "issueAuthorCustomer": "Customer",
+  "issueReplyLabel": "Reply to the customer",
+  "issueReplyHint": "Write a reply…",
+  "issueReplySendButton": "Send reply",
+  "issueReplySentSnack": "Reply sent",
+  "issueConversationClosedNotice": "Conversation closed. Reopen the report below to continue.",
+  "issueStatusSection": "Status and resolution",
+  "issueRecordedResolution": "Recorded resolution: {note}",
+  "@issueRecordedResolution": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "issueAgreedRemedySummary": "Agreed remedy: {amount}",
+  "@issueAgreedRemedySummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "issueAgreedRemedyNone": "no payout",
+  "issueResolutionLabelRequired": "Resolution shown to the customer (required)",
+  "issueResolutionLabelOptional": "Resolution shown to the customer (when closing)",
+  "issueResolutionHint": "Explain what was checked and the agreed remedy.",
+  "issueRemedyLabel": "Agreed remedy in rupees (optional)",
+  "issueRemedyHint": "e.g. 50",
+  "issueRemedyRangeError": "Enter an amount from 0 to 1,00,000.",
+  "issueRefundLinkLabel": "Refund that pays it",
+  "issueRefundLinkNone": "No refund linked",
+  "issueRemedyTooSmallError": "The linked refund ({refundAmount}) is larger than the agreed remedy.",
+  "@issueRemedyTooSmallError": {
+    "placeholders": {
+      "refundAmount": {
+        "type": "String"
+      }
+    }
+  },
+  "issueSaveStatusButton": "Save status",
+  "issueUpdatedSnack": "Issue updated",
+  "customersSearchHint": "Phone number or name",
+  "customersAddButton": "Add customer",
+  "customersEmptyTitle": "No customers yet",
+  "customersEmptyBody": "Customers who sign up in the app or are added here for phone orders appear in this list.",
+  "customersEmptySearchTitle": "No customers match this search",
+  "customersEmptySearchBody": "Check the number or name. If they are new, add them as a customer.",
+  "customersNoOrdersYet": "No orders yet",
+  "customersJoinedOn": "Joined {date}",
+  "@customersJoinedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customersLastOrderOn": "Last order {date}",
+  "@customersLastOrderOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customersActiveBadge": "Active",
+  "customersTestBadge": "Test account",
+  "customersLoadMoreButton": "Load more customers",
+  "customerDetailTitle": "Customer",
+  "customerNotFoundTitle": "Customer not found",
+  "customerNotFoundBody": "This customer account could not be found.",
+  "customerProfileSection": "Profile",
+  "customerEditProfileButton": "Edit profile",
+  "customerDeleteAccountButton": "Delete account",
+  "customerFieldName": "Name",
+  "customerFieldMobile": "Mobile",
+  "customerFieldEmail": "Email",
+  "customerFieldSince": "Customer since",
+  "customerFieldStatus": "Status",
+  "customerFieldReferredBy": "Referred by",
+  "customerNotGiven": "Not given",
+  "customerReferredNobody": "Nobody",
+  "customerReferralPending": "first order not delivered yet",
+  "customerReferralQualified": "first order delivered",
+  "customerReferralRewarded": "referrer rewarded",
+  "customerReferralVoid": "voided",
+  "customerStatusActiveDetail": "Active",
+  "customerStatusInactiveDetail": "Inactive: cannot sign in or get new orders",
+  "customerTestAccountTitle": "Test account",
+  "customerTestAccountSubtitle": "Staff and test accounts are left out of Insights. Their orders still work as normal.",
+  "customerEditDialogTitle": "Edit profile",
+  "customerEditPhoneChangedWarning": "Changing the number signs this customer out of the app. They sign in again with an OTP sent to the new number.",
+  "customerEditEmailInvalid": "Enter a valid email address.",
+  "customerEditActiveTitle": "Active",
+  "customerEditActiveSubtitle": "Inactive customers cannot sign in to the app, and new orders cannot be placed for them.",
+  "customerEditSaveButton": "Save profile",
+  "customerProfileUpdatedSnack": "Profile updated",
+  "customerDeleteConfirmTitle": "Delete this customer's account?",
+  "customerDeleteConfirmBody": "Use this when the customer has asked us to delete their account and cannot do it in the app. Their name, number, email, addresses and notifications are erased and they are signed out. Past orders stay in the records without their details. This cannot be undone.",
+  "customerDeletedSnack": "Customer account deleted",
+  "customerDuesSection": "Dues",
+  "customerDuesNoneBody": "Nothing due — all delivered orders are paid.",
+  "customerAddressesSection": "Addresses",
+  "customerAddressesMaxHint": "A customer can have up to 10 addresses. Delete one to add another.",
+  "customerAddressesEmptyBody": "No saved addresses yet.",
+  "customerOutsideAreaBadge": "Outside service area",
+  "customerEditAddressTitle": "Edit address",
+  "customerEditAddressTooltip": "Edit {label} address",
+  "@customerEditAddressTooltip": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDeleteAddressTooltip": "Delete {label} address",
+  "@customerDeleteAddressTooltip": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "customerAddressMakePrimaryLabel": "Make this the primary address",
+  "customerDeleteAddressTitle": "Delete the {label} address?",
+  "@customerDeleteAddressTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDeleteAddressBody": "Orders already placed keep their copy of this address.",
+  "customerDeleteAddressConfirm": "Delete address",
+  "customerAddressSavedSnack": "Address saved",
+  "customerAddressDeletedSnack": "Address deleted",
+  "customerOrdersSection": "Orders",
+  "customerOrdersEmptyBody": "No orders yet."
 }

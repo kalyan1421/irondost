@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
+import '../dues/dues_providers.dart';
 import '../orders/orders_providers.dart';
+import '../payments/payments_providers.dart';
 import '../realtime/realtime.dart';
 import '../today/today_providers.dart';
 import 'order_detail_repository.dart';
@@ -42,6 +44,7 @@ class OrderDetailNotifier extends AsyncNotifier<OrderDto> {
           .read(orderDetailRepositoryProvider)
           .fetchOrder(orderId);
       if (ref.mounted) {
+        ref.invalidate(orderPaymentsProvider(orderId));
         state = AsyncData<OrderDto>(fresh);
       }
     } on Object {
@@ -51,6 +54,7 @@ class OrderDetailNotifier extends AsyncNotifier<OrderDto> {
 
   Future<void> refresh() async {
     if (!ref.mounted) return;
+    ref.invalidate(orderPaymentsProvider(orderId));
     try {
       final fresh = await ref
           .read(orderDetailRepositoryProvider)
@@ -87,8 +91,12 @@ class OrderDetailNotifier extends AsyncNotifier<OrderDto> {
     if (ref.mounted) {
       state = AsyncData<OrderDto>(updated);
       ref
+        ..invalidate(orderPaymentsProvider(orderId))
         ..invalidate(todayBoardProvider)
-        ..invalidate(ordersListProvider);
+        ..invalidate(ordersListProvider)
+        ..invalidate(paymentsLedgerProvider)
+        ..invalidate(duesSummaryProvider)
+        ..invalidate(duesListProvider);
     }
     final repo = ref.read(orderDetailRepositoryProvider);
     OrderDto fresh = updated;

@@ -11,6 +11,12 @@ import '../../design/theme.dart';
 import '../../design/widgets/status_chip.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import '../dues/dues_providers.dart';
+import '../orders/orders_providers.dart';
+import '../payments/payments_providers.dart';
+import '../payments/upi_decision_dialogs.dart';
+import '../today/today_providers.dart';
+import 'order_detail_providers.dart';
 
 bool hasOrderCareNote(OrderDto order) {
   final note = order.careNote?.trim();
@@ -607,18 +613,94 @@ class OrderDeliveryPhotosCard extends StatelessWidget {
   }
 }
 
-/// 8. Payments card: method, paid/due/refunded totals, status badges, captured payments, and refunds.
-class OrderPaymentsCard extends StatelessWidget {
+/// 8. Payments card: method, paid/due/refunded totals, status badges, payments (with UPI_SHOP confirm/reject), and refunds.
+class OrderPaymentsCard extends ConsumerWidget {
   const OrderPaymentsCard({super.key, required this.order});
 
   final OrderDto order;
 
+  Future<void> _handleConfirmUpi(
+    BuildContext context,
+    WidgetRef ref,
+    PaymentDto payment,
+  ) async {
+    final confirmed = await showConfirmUpiDialog(
+      context,
+      order: order,
+      payment: payment,
+    );
+    if (confirmed == null) return;
+    ref
+      ..invalidate(orderPaymentsProvider(order.id))
+      ..invalidate(todayBoardProvider)
+      ..invalidate(ordersListProvider)
+      ..invalidate(paymentsLedgerProvider)
+      ..invalidate(duesSummaryProvider)
+      ..invalidate(duesListProvider);
+    await ref.read(orderDetailProvider(order.id).notifier).refresh();
+    if (!context.mounted) return;
+    final l10n = context.l10n;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.upiConfirmedSnack(
+              formatRupees(payment.amountPaise),
+              order.orderNumber,
+            ),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _handleRejectUpi(
+    BuildContext context,
+    WidgetRef ref,
+    PaymentDto payment,
+  ) async {
+    final rejected = await showRejectUpiDialog(
+      context,
+      order: order,
+      payment: payment,
+    );
+    if (rejected == null) return;
+    ref
+      ..invalidate(orderPaymentsProvider(order.id))
+      ..invalidate(todayBoardProvider)
+      ..invalidate(ordersListProvider)
+      ..invalidate(paymentsLedgerProvider)
+      ..invalidate(duesSummaryProvider)
+      ..invalidate(duesListProvider);
+    await ref.read(orderDetailProvider(order.id).notifier).refresh();
+    if (!context.mounted) return;
+    final l10n = context.l10n;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l10n.upiRejectedSnack(order.orderNumber))),
+      );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final c = context.colors;
     final t = context.text;
-    final payments = order.payments ?? const <OrderPaymentDto>[];
+    final asyncDetailedPayments = ref.watch(orderPaymentsProvider(order.id));
+    final detailedPayments = switch (asyncDetailedPayments) {
+      AsyncData<List<PaymentDto>?>(:final value) => value,
+      _ => null,
+    };
+    final shownDetailedPayments = detailedPayments
+        ?.where(
+          (p) =>
+              p.status == PaymentRecordStatus.captured ||
+              p.status == PaymentRecordStatus.refunded ||
+              p.provider == PaymentProvider.upiShop,
+        )
+        .toList(growable: false);
+    final fallbackPayments = order.payments ?? const <OrderPaymentDto>[];
     final refunds = order.refunds ?? const <RefundDto>[];
     final (payStatusLabel, payStatusTone) = _paymentStatusChip(
       order.paymentStatus,
@@ -682,12 +764,23 @@ class OrderPaymentsCard extends StatelessWidget {
                 ),
             ],
           ),
-          if (payments.isNotEmpty) ...[
+          if (shownDetailedPayments != null &&
+              shownDetailedPayments.isNotEmpty) ...[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: IdSpace.s3),
               child: Divider(),
             ),
-            for (final (i, p) in payments.indexed) ...[
+            for (final (i, p) in shownDetailedPayments.indexed) ...[
+              if (i > 0) const SizedBox(height: IdSpace.s3),
+              _buildDetailedPaymentRow(context, ref, p),
+            ],
+          ] else if (shownDetailedPayments == null &&
+              fallbackPayments.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: IdSpace.s3),
+              child: Divider(),
+            ),
+            for (final (i, p) in fallbackPayments.indexed) ...[
               if (i > 0) const SizedBox(height: IdSpace.s2),
               Row(
                 children: [
@@ -754,6 +847,133 @@ class OrderPaymentsCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildDetailedPaymentRow(
+    BuildContext context,
+    WidgetRef ref,
+    PaymentDto p,
+  ) {
+    final l10n = context.l10n;
+    final c = context.colors;
+    final t = context.text;
+    final isPendingUpi =
+        p.provider == PaymentProvider.upiShop &&
+        p.status == PaymentRecordStatus.created;
+    final isRejectedUpi =
+        p.provider == PaymentProvider.upiShop &&
+        p.status == PaymentRecordStatus.failed;
+    final rzpId = p.razorpayPaymentId?.trim();
+    final refText = p.reference?.trim();
+    final rejReason = p.rejectedReason?.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: IdSpace.s2,
+                    runSpacing: IdSpace.s1,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(_providerLabel(p.provider, l10n), style: t.body),
+                      if (isPendingUpi)
+                        StatusChip(
+                          label: l10n.upiPendingBadge,
+                          tone: StatusTone.warning,
+                        ),
+                      if (isRejectedUpi)
+                        StatusChip(
+                          label: l10n.upiRejectedBadge,
+                          tone: StatusTone.danger,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    [
+                      formatIstDateTime(p.createdAt),
+                      if (rzpId != null && rzpId.isNotEmpty) rzpId,
+                      if (refText != null && refText.isNotEmpty)
+                        l10n.upiRefPrefix(refText),
+                    ].join(' · '),
+                    style: t.caption.copyWith(color: c.textMuted),
+                  ),
+                  if (isRejectedUpi &&
+                      rejReason != null &&
+                      rejReason.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.upiRejectedReasonLine(rejReason),
+                      style: t.caption.copyWith(
+                        color: c.danger,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: IdSpace.s2),
+            Text(
+              key: ValueKey<String>('payment-amount-${p.id}'),
+              formatRupees(p.amountPaise),
+              style: t.body.copyWith(
+                fontWeight: FontWeight.w600,
+                color: isRejectedUpi ? c.textMuted : c.text,
+                decoration: isRejectedUpi ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ],
+        ),
+        if (isPendingUpi) ...[
+          const SizedBox(height: IdSpace.s2),
+          Text(
+            l10n.upiPendingHint,
+            style: t.caption.copyWith(color: c.textMuted),
+          ),
+          const SizedBox(height: IdSpace.s2),
+          Wrap(
+            spacing: IdSpace.s2,
+            runSpacing: IdSpace.s2,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: IdSize.touchTarget,
+                ),
+                child: OutlinedButton.icon(
+                  key: ValueKey<String>('payment-confirm-upi-${p.id}'),
+                  onPressed: () => unawaited(_handleConfirmUpi(context, ref, p)),
+                  icon: const Icon(
+                    Icons.check_circle_outline,
+                    size: IdSize.iconSm,
+                  ),
+                  label: Text(l10n.upiConfirmButton),
+                ),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: IdSize.touchTarget,
+                ),
+                child: OutlinedButton.icon(
+                  key: ValueKey<String>('payment-reject-upi-${p.id}'),
+                  style: OutlinedButton.styleFrom(foregroundColor: c.danger),
+                  onPressed: () => unawaited(_handleRejectUpi(context, ref, p)),
+                  icon: const Icon(Icons.cancel_outlined, size: IdSize.iconSm),
+                  label: Text(l10n.upiRejectButton),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 
