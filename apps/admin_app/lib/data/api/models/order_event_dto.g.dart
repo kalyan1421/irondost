@@ -21,9 +21,9 @@ OrderEventDto _$OrderEventDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$OrderEventDtoToJson(OrderEventDto instance) =>
     <String, dynamic>{
-      'fromStatus': instance.fromStatus,
+      'fromStatus': ?instance.fromStatus,
       'toStatus': instance.toStatus,
-      'actorRole': instance.actorRole,
-      'note': instance.note,
+      'actorRole': ?instance.actorRole,
+      'note': ?instance.note,
       'createdAt': instance.createdAt.toIso8601String(),
     };

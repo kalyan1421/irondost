@@ -44,6 +44,6 @@ Map<String, dynamic> _$OrderAdjustmentDtoToJson(OrderAdjustmentDto instance) =>
       'itemsBefore': instance.itemsBefore,
       'itemsAfter': instance.itemsAfter,
       'expiresAt': instance.expiresAt.toIso8601String(),
-      'decidedAt': instance.decidedAt?.toIso8601String(),
+      'decidedAt': ?instance.decidedAt?.toIso8601String(),
       'createdAt': instance.createdAt.toIso8601String(),
     };

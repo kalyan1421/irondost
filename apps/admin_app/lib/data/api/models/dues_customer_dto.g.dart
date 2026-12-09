@@ -16,6 +16,6 @@ DuesCustomerDto _$DuesCustomerDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$DuesCustomerDtoToJson(DuesCustomerDto instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'name': instance.name,
-      'phone': instance.phone,
+      'name': ?instance.name,
+      'phone': ?instance.phone,
     };

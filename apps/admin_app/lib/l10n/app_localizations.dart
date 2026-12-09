@@ -118,6 +118,36 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get commonCancel;
 
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @commonFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get commonFree;
+
+  /// No description provided for @commonUnnamedCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed customer'**
+  String get commonUnnamedCustomer;
+
+  /// No description provided for @commonNoNumberYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No number yet'**
+  String get commonNoNumberYet;
+
+  /// No description provided for @commonExpress.
+  ///
+  /// In en, this message translates to:
+  /// **'Express'**
+  String get commonExpress;
+
   /// No description provided for @errorDefaultTitle.
   ///
   /// In en, this message translates to:
@@ -157,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nothing scheduled yet'**
+  /// **'Nothing scheduled today'**
   String get todayEmptyTitle;
 
   /// No description provided for @todayEmptyBody.
@@ -175,7 +205,7 @@ abstract class AppLocalizations {
   /// No description provided for @ordersEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Search, filter and update every customer order from here.'**
+  /// **'This screen is on its way. Use the web admin for now.'**
   String get ordersEmptyBody;
 
   /// No description provided for @newOrderEmptyTitle.
@@ -187,7 +217,7 @@ abstract class AppLocalizations {
   /// No description provided for @newOrderEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Create an order on behalf of a customer in an upcoming update.'**
+  /// **'This screen is on its way. Use the web admin for now.'**
   String get newOrderEmptyBody;
 
   /// No description provided for @meEmptyTitle.
@@ -340,11 +370,11 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get placeholderEmptyTitle;
 
-  /// Body copy on a placeholder admin section screen.
+  /// No description provided for @placeholderEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'{section} will be connected to the admin API in a follow-up task.'**
-  String placeholderEmptyBody(String section);
+  /// **'This screen is on its way. Use the web admin for now.'**
+  String get placeholderEmptyBody;
 
   /// No description provided for @signInTitle.
   ///
@@ -598,6 +628,12 @@ abstract class AppLocalizations {
   /// **'Live updates: connected'**
   String get meLiveUpdatesConnected;
 
+  /// No description provided for @meLiveUpdatesConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Live updates: connecting'**
+  String get meLiveUpdatesConnecting;
+
   /// No description provided for @meLiveUpdatesDisconnected.
   ///
   /// In en, this message translates to:
@@ -681,6 +717,702 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dismiss update notice'**
   String get updateDismissTooltip;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting pickup'**
+  String get statusPending;
+
+  /// No description provided for @statusPickupAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup assigned'**
+  String get statusPickupAssigned;
+
+  /// No description provided for @statusPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get statusPickedUp;
+
+  /// No description provided for @statusProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'At workshop'**
+  String get statusProcessing;
+
+  /// No description provided for @statusReadyForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for delivery'**
+  String get statusReadyForDelivery;
+
+  /// No description provided for @statusDeliveryAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery assigned'**
+  String get statusDeliveryAssigned;
+
+  /// No description provided for @statusOutForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get statusOutForDelivery;
+
+  /// No description provided for @statusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get statusDelivered;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @paymentStatusUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get paymentStatusUnpaid;
+
+  /// No description provided for @paymentStatusPartiallyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Part paid'**
+  String get paymentStatusPartiallyPaid;
+
+  /// No description provided for @paymentStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentStatusPaid;
+
+  /// No description provided for @paymentStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get paymentStatusRefunded;
+
+  /// No description provided for @paymentMethodCod.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get paymentMethodCod;
+
+  /// No description provided for @paymentMethodOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get paymentMethodOnline;
+
+  /// No description provided for @paymentProviderCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentProviderCash;
+
+  /// No description provided for @paymentProviderRazorpay.
+  ///
+  /// In en, this message translates to:
+  /// **'Razorpay'**
+  String get paymentProviderRazorpay;
+
+  /// No description provided for @paymentProviderUpiShop.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI to the shop QR'**
+  String get paymentProviderUpiShop;
+
+  /// No description provided for @dueStatePayAtDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at delivery'**
+  String get dueStatePayAtDelivery;
+
+  /// No description provided for @dueStateAfterDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Due after delivery'**
+  String get dueStateAfterDelivery;
+
+  /// No description provided for @todayNextUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get todayNextUpTitle;
+
+  /// No description provided for @todayLegPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get todayLegPickup;
+
+  /// No description provided for @todayLegDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get todayLegDelivery;
+
+  /// No description provided for @todayNeedsAttentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get todayNeedsAttentionTitle;
+
+  /// No description provided for @todayAttentionOpenIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Open issues'**
+  String get todayAttentionOpenIssues;
+
+  /// No description provided for @todayAttentionPriceApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for price approval'**
+  String get todayAttentionPriceApproval;
+
+  /// No description provided for @todayAttentionRefundsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds due'**
+  String get todayAttentionRefundsDue;
+
+  /// No description provided for @todayAttentionUndeliveredAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Undelivered alerts'**
+  String get todayAttentionUndeliveredAlerts;
+
+  /// No description provided for @todaySectionPickups.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups today'**
+  String get todaySectionPickups;
+
+  /// No description provided for @todaySectionWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'At the workshop'**
+  String get todaySectionWorkshop;
+
+  /// No description provided for @todaySectionDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries today'**
+  String get todaySectionDeliveries;
+
+  /// No description provided for @todaySectionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'None right now'**
+  String get todaySectionEmpty;
+
+  /// No description provided for @orderDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get orderDetailTitle;
+
+  /// No description provided for @orderNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order not found'**
+  String get orderNotFoundTitle;
+
+  /// No description provided for @orderNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This order could not be found. It may have been removed.'**
+  String get orderNotFoundBody;
+
+  /// No description provided for @orderPlacedByPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed {when} by phone'**
+  String orderPlacedByPhone(String when);
+
+  /// No description provided for @orderPlacedInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed {when} in the app'**
+  String orderPlacedInApp(String when);
+
+  /// No description provided for @orderTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get orderTotalLabel;
+
+  /// No description provided for @orderPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get orderPaidLabel;
+
+  /// No description provided for @orderDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get orderDueLabel;
+
+  /// No description provided for @orderRefundedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get orderRefundedLabel;
+
+  /// No description provided for @orderRefundDueBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {paid} but cancelled. Refund due ({due}).'**
+  String orderRefundDueBanner(String paid, String due);
+
+  /// No description provided for @orderDuesAfterDeliveryBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{due} still due after delivery.'**
+  String orderDuesAfterDeliveryBanner(String due);
+
+  /// No description provided for @orderDuesWaivedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues waived on {when}'**
+  String orderDuesWaivedBanner(String when);
+
+  /// No description provided for @orderCustomerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get orderCustomerSection;
+
+  /// No description provided for @orderCustomerDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer account deleted'**
+  String get orderCustomerDeleted;
+
+  /// No description provided for @orderCallButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get orderCallButton;
+
+  /// No description provided for @orderAddressSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get orderAddressSection;
+
+  /// No description provided for @orderDirectionsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get orderDirectionsButton;
+
+  /// No description provided for @orderLandmarkPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark: {landmark}'**
+  String orderLandmarkPrefix(String landmark);
+
+  /// No description provided for @orderSameAddressAsPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Same address as pickup'**
+  String get orderSameAddressAsPickup;
+
+  /// No description provided for @orderScheduleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get orderScheduleSection;
+
+  /// No description provided for @orderTurnaroundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnaround'**
+  String get orderTurnaroundLabel;
+
+  /// No description provided for @orderTurnaroundExpressValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h · Express, due back the next day'**
+  String orderTurnaroundExpressValue(String hours);
+
+  /// No description provided for @orderTurnaroundStandardValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h from pickup'**
+  String orderTurnaroundStandardValue(String hours);
+
+  /// No description provided for @orderDeliveryTooSoonWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'After item changes, the booked delivery is sooner than turnaround allows.'**
+  String get orderDeliveryTooSoonWarning;
+
+  /// No description provided for @orderInstructionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup instructions'**
+  String get orderInstructionsLabel;
+
+  /// No description provided for @orderAreaOverrideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked outside the service area'**
+  String get orderAreaOverrideLabel;
+
+  /// No description provided for @orderCapacityOverrideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked into a full window'**
+  String get orderCapacityOverrideLabel;
+
+  /// No description provided for @orderCancelReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation reason'**
+  String get orderCancelReasonLabel;
+
+  /// No description provided for @orderItemsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get orderItemsSection;
+
+  /// No description provided for @orderSubtotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get orderSubtotalLabel;
+
+  /// No description provided for @orderDiscountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get orderDiscountLabel;
+
+  /// No description provided for @orderDiscountWithPromoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount ({code})'**
+  String orderDiscountWithPromoLabel(String code);
+
+  /// No description provided for @orderTravelChargeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel charge'**
+  String get orderTravelChargeLabel;
+
+  /// No description provided for @orderTravelChargeKeptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel charge (kept)'**
+  String get orderTravelChargeKeptLabel;
+
+  /// No description provided for @orderExpressChargeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge'**
+  String get orderExpressChargeLabel;
+
+  /// No description provided for @orderPriceApprovalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for customer approval'**
+  String get orderPriceApprovalPending;
+
+  /// No description provided for @orderPriceApprovalApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Price request: Approved'**
+  String get orderPriceApprovalApproved;
+
+  /// No description provided for @orderPriceApprovalDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Price request: Declined'**
+  String get orderPriceApprovalDeclined;
+
+  /// No description provided for @orderPriceApprovalExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Price request: Expired'**
+  String get orderPriceApprovalExpired;
+
+  /// No description provided for @orderCareNoteSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Care note'**
+  String get orderCareNoteSection;
+
+  /// No description provided for @orderCareNoteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From the customer, for the workshop.'**
+  String get orderCareNoteSubtitle;
+
+  /// No description provided for @orderIntakeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake'**
+  String get orderIntakeSection;
+
+  /// No description provided for @orderIntakePiecesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get orderIntakePiecesLabel;
+
+  /// No description provided for @orderIntakeRecordedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get orderIntakeRecordedLabel;
+
+  /// No description provided for @orderIntakeRecordedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{when} by {staff}'**
+  String orderIntakeRecordedBy(String when, String staff);
+
+  /// No description provided for @orderIntakeNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get orderIntakeNoteLabel;
+
+  /// No description provided for @orderPaymentsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get orderPaymentsSection;
+
+  /// No description provided for @orderPaymentMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get orderPaymentMethodLabel;
+
+  /// No description provided for @orderPaymentStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get orderPaymentStatusLabel;
+
+  /// No description provided for @orderRefundsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get orderRefundsHeading;
+
+  /// No description provided for @orderRefundMethodBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer / UPI'**
+  String get orderRefundMethodBankTransfer;
+
+  /// No description provided for @orderRefundStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get orderRefundStatusPending;
+
+  /// No description provided for @orderRefundStatusProcessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get orderRefundStatusProcessed;
+
+  /// No description provided for @orderRefundStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get orderRefundStatusFailed;
+
+  /// No description provided for @orderDeliveryCodeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery code'**
+  String get orderDeliveryCodeSection;
+
+  /// No description provided for @orderDeliveryCodeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get orderDeliveryCodeLocked;
+
+  /// No description provided for @orderDeliveryCodeLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'5 wrong codes were typed. Confirm with the customer before marking delivered.'**
+  String get orderDeliveryCodeLockedBody;
+
+  /// No description provided for @orderDeliveredWithoutCodeReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String orderDeliveredWithoutCodeReason(String reason);
+
+  /// No description provided for @orderDeliveryPhotosSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery photos'**
+  String get orderDeliveryPhotosSection;
+
+  /// No description provided for @orderTimelineSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get orderTimelineSection;
+
+  /// No description provided for @orderTimelineEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Order edited'**
+  String get orderTimelineEdited;
+
+  /// No description provided for @orderActorCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get orderActorCustomer;
+
+  /// No description provided for @orderActorPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get orderActorPartner;
+
+  /// No description provided for @orderActorAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get orderActorAdmin;
+
+  /// No description provided for @orderActorAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get orderActorAutomatic;
+
+  /// No description provided for @orderActionMarkPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark picked up'**
+  String get orderActionMarkPickedUp;
+
+  /// No description provided for @orderActionMarkAtWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark at workshop'**
+  String get orderActionMarkAtWorkshop;
+
+  /// No description provided for @orderActionMarkReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark ready'**
+  String get orderActionMarkReady;
+
+  /// No description provided for @orderActionMarkOutForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark out for delivery'**
+  String get orderActionMarkOutForDelivery;
+
+  /// No description provided for @orderActionMarkDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark delivered'**
+  String get orderActionMarkDelivered;
+
+  /// No description provided for @orderConfirmAtWorkshopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark order {orderNumber} at workshop?'**
+  String orderConfirmAtWorkshopTitle(String orderNumber);
+
+  /// No description provided for @orderConfirmReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark order {orderNumber} ready?'**
+  String orderConfirmReadyTitle(String orderNumber);
+
+  /// No description provided for @orderConfirmOutForDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark order {orderNumber} out for delivery?'**
+  String orderConfirmOutForDeliveryTitle(String orderNumber);
+
+  /// No description provided for @orderConfirmStepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer will see the updated status immediately.'**
+  String get orderConfirmStepBody;
+
+  /// No description provided for @orderNextUpdateSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in the next update'**
+  String get orderNextUpdateSheetTitle;
+
+  /// No description provided for @orderPickupNextUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup with photos comes in the next update'**
+  String get orderPickupNextUpdateBody;
+
+  /// No description provided for @orderDeliveryNextUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery with code and proof photo comes in the next update'**
+  String get orderDeliveryNextUpdateBody;
+
+  /// No description provided for @unitItemSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item'**
+  String unitItemSingular(String count);
+
+  /// No description provided for @unitItemPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String unitItemPlural(String count);
+
+  /// No description provided for @unitPairSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pair'**
+  String unitPairSingular(String count);
+
+  /// No description provided for @unitPairPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pairs'**
+  String unitPairPlural(String count);
+
+  /// No description provided for @unitSetSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} set'**
+  String unitSetSingular(String count);
+
+  /// No description provided for @unitSetPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sets'**
+  String unitSetPlural(String count);
+
+  /// No description provided for @unitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} kg'**
+  String unitKg(String count);
 }
 
 class _AppLocalizationsDelegate

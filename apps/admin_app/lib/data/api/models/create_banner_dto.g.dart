@@ -18,8 +18,8 @@ CreateBannerDto _$CreateBannerDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$CreateBannerDtoToJson(CreateBannerDto instance) =>
     <String, dynamic>{
       'imageUrl': instance.imageUrl,
-      'title': instance.title,
-      'linkUrl': instance.linkUrl,
+      'title': ?instance.title,
+      'linkUrl': ?instance.linkUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
     };

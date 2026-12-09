@@ -27,12 +27,12 @@ Map<String, dynamic> _$AreaInterestItemDtoToJson(
 ) => <String, dynamic>{
   'id': instance.id,
   'customerId': instance.customerId,
-  'customerName': instance.customerName,
-  'customerPhone': instance.customerPhone,
+  'customerName': ?instance.customerName,
+  'customerPhone': ?instance.customerPhone,
   'pincode': instance.pincode,
   'locality': instance.locality,
-  'distanceKm': instance.distanceKm,
+  'distanceKm': ?instance.distanceKm,
   'band': instance.band,
   'createdAt': instance.createdAt.toIso8601String(),
-  'notifiedAt': instance.notifiedAt?.toIso8601String(),
+  'notifiedAt': ?instance.notifiedAt?.toIso8601String(),
 };

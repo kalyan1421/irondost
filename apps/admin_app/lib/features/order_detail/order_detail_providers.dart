@@ -1,0 +1,93 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/api_client.dart';
+import '../realtime/realtime.dart';
+import '../today/today_providers.dart';
+import 'order_detail_repository.dart';
+
+final orderDetailRepositoryProvider = Provider<OrderDetailRepository>((ref) {
+  return OrderDetailRepository(api: ref.watch(adminApiProvider));
+});
+
+final orderDetailProvider = AsyncNotifierProvider.autoDispose
+    .family<OrderDetailNotifier, OrderDto, String>(OrderDetailNotifier.new);
+
+class OrderDetailNotifier extends AsyncNotifier<OrderDto> {
+  OrderDetailNotifier(this.orderId);
+
+  final String orderId;
+
+  @override
+  Future<OrderDto> build() async {
+    final repo = ref.watch(orderDetailRepositoryProvider);
+
+    ref.listen<AsyncValue<RealtimeEvent>>(realtimeEventsProvider, (_, next) {
+      if (!next.hasValue) return;
+      final event = next.requireValue;
+      if (event is OrderUpdatedEvent && event.orderId == orderId) {
+        unawaited(refreshSilently());
+      }
+    });
+
+    return repo.fetchOrder(orderId);
+  }
+
+  Future<void> refreshSilently() async {
+    if (!ref.mounted) return;
+    try {
+      final fresh = await ref
+          .read(orderDetailRepositoryProvider)
+          .fetchOrder(orderId);
+      if (ref.mounted) {
+        state = AsyncData<OrderDto>(fresh);
+      }
+    } on Object {
+      // Preserve current order view on transient live-refresh failure.
+    }
+  }
+
+  Future<void> refresh() async {
+    if (!ref.mounted) return;
+    try {
+      final fresh = await ref
+          .read(orderDetailRepositoryProvider)
+          .fetchOrder(orderId);
+      if (ref.mounted) {
+        state = AsyncData<OrderDto>(fresh);
+      }
+    } on Object catch (error, stackTrace) {
+      if (ref.mounted && !state.hasValue) {
+        state = AsyncError<OrderDto>(error, stackTrace);
+      }
+    }
+  }
+
+  Future<void> retry() async {
+    state = const AsyncLoading<OrderDto>();
+    final next = await AsyncValue.guard(
+      () => ref.read(orderDetailRepositoryProvider).fetchOrder(orderId),
+    );
+    if (ref.mounted) {
+      state = next;
+    }
+  }
+
+  /// Calls `POST /v1/admin/orders/{id}/status`, refreshes this order, and invalidates Today.
+  Future<OrderDto> advanceStatus(OrderStatus nextStatus) async {
+    final repo = ref.read(orderDetailRepositoryProvider);
+    final updated = await repo.changeStatus(id: orderId, status: nextStatus);
+    OrderDto fresh = updated;
+    try {
+      fresh = await repo.fetchOrder(orderId);
+    } on Object {
+      fresh = updated;
+    }
+    if (ref.mounted) {
+      state = AsyncData<OrderDto>(fresh);
+      ref.invalidate(todayBoardProvider);
+    }
+    return fresh;
+  }
+}

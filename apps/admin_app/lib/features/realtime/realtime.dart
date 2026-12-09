@@ -209,15 +209,24 @@ class AppForeground extends Notifier<bool> {
   }
 }
 
+/// Current state of the admin Socket.IO live-updates channel.
+enum RealtimeStatus { connected, connecting, off }
+
 class _RealtimeHub {
-  _RealtimeHub(RealtimeConnection? connection) : _connection = connection {
-    if (connection != null) {
+  _RealtimeHub(RealtimeConnection? connection, {required bool active})
+    : _connection = connection,
+      status = ValueNotifier<RealtimeStatus>(
+        active ? RealtimeStatus.connecting : RealtimeStatus.off,
+      ) {
+    if (connection != null && active) {
       _eventSub = connection.events.listen((event) {
         if (!_events.isClosed) _events.add(event);
       }, onError: (_) {});
       _statusSub = connection.connectionChanges.listen(
-        (isConnected) => connected.value = isConnected,
-        onError: (_) => connected.value = false,
+        (isConnected) => status.value = isConnected
+            ? RealtimeStatus.connected
+            : RealtimeStatus.connecting,
+        onError: (_) => status.value = RealtimeStatus.connecting,
       );
     }
   }
@@ -225,7 +234,7 @@ class _RealtimeHub {
   final RealtimeConnection? _connection;
   final StreamController<RealtimeEvent> _events =
       StreamController<RealtimeEvent>.broadcast();
-  final ValueNotifier<bool> connected = ValueNotifier<bool>(false);
+  final ValueNotifier<RealtimeStatus> status;
   StreamSubscription<RealtimeEvent>? _eventSub;
   StreamSubscription<bool>? _statusSub;
 
@@ -235,8 +244,8 @@ class _RealtimeHub {
     unawaited(_eventSub?.cancel());
     unawaited(_statusSub?.cancel());
     _connection?.dispose();
-    connected.value = false;
-    connected.dispose();
+    status.value = RealtimeStatus.off;
+    status.dispose();
     unawaited(_events.close());
   }
 }
@@ -246,8 +255,12 @@ final _realtimeHubProvider = Provider<_RealtimeHub>((ref) {
   final isForeground = ref.watch(appForegroundProvider);
   final source = ref.watch(realtimeSourceProvider);
 
-  final connection = (isSignedIn && isForeground) ? source.connect() : null;
-  final hub = _RealtimeHub(connection);
+  final shouldConnect = isSignedIn && isForeground;
+  final connection = shouldConnect ? source.connect() : null;
+  final hub = _RealtimeHub(
+    connection,
+    active: shouldConnect && source is! NoopRealtimeSource,
+  );
   ref.onDispose(hub.dispose);
   return hub;
 });
@@ -262,11 +275,16 @@ final realtimeEventsProvider = StreamProvider<RealtimeEvent>(
   (ref) => ref.watch(_realtimeHubProvider).events,
 );
 
-/// Whether the Socket.IO connection is currently established (shown in debug mode on the Me tab).
-final realtimeConnectedProvider = Provider<bool>((ref) {
+/// Detailed live-update connection state (`connected`, `connecting`, or `off`).
+final realtimeStatusProvider = Provider<RealtimeStatus>((ref) {
   final hub = ref.watch(_realtimeHubProvider);
   void listener() => ref.invalidateSelf();
-  hub.connected.addListener(listener);
-  ref.onDispose(() => hub.connected.removeListener(listener));
-  return hub.connected.value;
+  hub.status.addListener(listener);
+  ref.onDispose(() => hub.status.removeListener(listener));
+  return hub.status.value;
+});
+
+/// Whether the Socket.IO connection is currently established.
+final realtimeConnectedProvider = Provider<bool>((ref) {
+  return ref.watch(realtimeStatusProvider) == RealtimeStatus.connected;
 });

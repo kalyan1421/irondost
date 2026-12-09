@@ -28,11 +28,11 @@ PublicConfigDto _$PublicConfigDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$PublicConfigDtoToJson(PublicConfigDto instance) =>
     <String, dynamic>{
       'appName': instance.appName,
-      'supportPhone': instance.supportPhone,
-      'supportEmail': instance.supportEmail,
+      'supportPhone': ?instance.supportPhone,
+      'supportEmail': ?instance.supportEmail,
       'minOrderPaise': instance.minOrderPaise,
       'deliveryFeePaise': instance.deliveryFeePaise,
-      'freeDeliveryAbovePaise': instance.freeDeliveryAbovePaise,
+      'freeDeliveryAbovePaise': ?instance.freeDeliveryAbovePaise,
       'minTurnaroundHours': instance.minTurnaroundHours,
       'maxAdvanceDays': instance.maxAdvanceDays,
       'expressEnabled': instance.expressEnabled,

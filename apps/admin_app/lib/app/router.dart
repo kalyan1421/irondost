@@ -237,7 +237,9 @@ GoRouter buildAdminRouter({
   String initialLocation = AdminRoutes.today,
   AuthRepository? auth,
 }) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
     observers: <NavigatorObserver>[CrashLogObserver()],
     refreshListenable: auth,
@@ -273,7 +275,8 @@ GoRouter buildAdminRouter({
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (_, state) => OrderDetailPlaceholderScreen(
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (_, state) => OrderDetailScreen(
                       orderId: state.pathParameters['id']!,
                     ),
                   ),

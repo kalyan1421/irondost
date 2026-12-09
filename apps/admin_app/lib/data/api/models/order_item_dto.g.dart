@@ -19,7 +19,7 @@ OrderItemDto _$OrderItemDtoFromJson(Map<String, dynamic> json) => OrderItemDto(
 Map<String, dynamic> _$OrderItemDtoToJson(OrderItemDto instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'catalogItemId': instance.catalogItemId,
+      'catalogItemId': ?instance.catalogItemId,
       'name': instance.name,
       'unit': instance.unit,
       'unitPricePaise': instance.unitPricePaise,

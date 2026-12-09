@@ -17,7 +17,7 @@ OrderRatingDto _$OrderRatingDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$OrderRatingDtoToJson(OrderRatingDto instance) =>
     <String, dynamic>{
       'stars': instance.stars,
-      'comment': instance.comment,
+      'comment': ?instance.comment,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
     };

@@ -23,13 +23,13 @@ UpdateItemDto _$UpdateItemDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateItemDtoToJson(UpdateItemDto instance) =>
     <String, dynamic>{
-      'categoryId': instance.categoryId,
-      'name': instance.name,
-      'description': instance.description,
+      'categoryId': ?instance.categoryId,
+      'name': ?instance.name,
+      'description': ?instance.description,
       'unit': instance.unit,
-      'pricePaise': instance.pricePaise,
-      'offerPricePaise': instance.offerPricePaise,
-      'imageUrl': instance.imageUrl,
+      'pricePaise': ?instance.pricePaise,
+      'offerPricePaise': ?instance.offerPricePaise,
+      'imageUrl': ?instance.imageUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
     };

@@ -22,7 +22,7 @@ Map<String, dynamic> _$CustomerInsightsDtoToJson(
   'newCustomers': instance.newCustomers,
   'activeCustomers': instance.activeCustomers,
   'repeatCustomers': instance.repeatCustomers,
-  'repeatRate': instance.repeatRate,
-  'medianDaysBetweenOrders': instance.medianDaysBetweenOrders,
+  'repeatRate': ?instance.repeatRate,
+  'medianDaysBetweenOrders': ?instance.medianDaysBetweenOrders,
   'lapsed': instance.lapsed,
 };

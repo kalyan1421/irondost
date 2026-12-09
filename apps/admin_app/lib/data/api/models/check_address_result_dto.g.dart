@@ -21,7 +21,7 @@ Map<String, dynamic> _$CheckAddressResultDtoToJson(
   CheckAddressResultDto instance,
 ) => <String, dynamic>{
   'served': instance.served,
-  'reason': instance.reason,
-  'distanceKm': instance.distanceKm,
+  'reason': ?instance.reason,
+  'distanceKm': ?instance.distanceKm,
   'verified': instance.verified,
 };

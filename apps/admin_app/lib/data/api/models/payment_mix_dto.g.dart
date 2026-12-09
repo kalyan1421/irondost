@@ -21,5 +21,5 @@ Map<String, dynamic> _$PaymentMixDtoToJson(PaymentMixDto instance) =>
       'from': instance.from,
       'to': instance.to,
       'buckets': instance.buckets,
-      'avgDaysToCollect': instance.avgDaysToCollect,
+      'avgDaysToCollect': ?instance.avgDaysToCollect,
     };

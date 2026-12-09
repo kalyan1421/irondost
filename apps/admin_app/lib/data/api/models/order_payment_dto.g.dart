@@ -20,6 +20,6 @@ Map<String, dynamic> _$OrderPaymentDtoToJson(OrderPaymentDto instance) =>
       'id': instance.id,
       'provider': instance.provider,
       'amountPaise': instance.amountPaise,
-      'reference': instance.reference,
+      'reference': ?instance.reference,
       'capturedAt': instance.capturedAt.toIso8601String(),
     };

@@ -19,7 +19,7 @@ PartnerOnTimeDto _$PartnerOnTimeDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$PartnerOnTimeDtoToJson(PartnerOnTimeDto instance) =>
     <String, dynamic>{
       'driverId': instance.driverId,
-      'name': instance.name,
+      'name': ?instance.name,
       'pickup': instance.pickup,
       'delivery': instance.delivery,
     };

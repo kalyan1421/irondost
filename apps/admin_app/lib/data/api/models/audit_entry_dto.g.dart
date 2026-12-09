@@ -23,9 +23,9 @@ Map<String, dynamic> _$AuditEntryDtoToJson(AuditEntryDto instance) =>
       'id': instance.id,
       'action': instance.action,
       'entity': instance.entity,
-      'entityId': instance.entityId,
-      'actorId': instance.actorId,
-      'actorName': instance.actorName,
-      'data': instance.data,
+      'entityId': ?instance.entityId,
+      'actorId': ?instance.actorId,
+      'actorName': ?instance.actorName,
+      'data': ?instance.data,
       'createdAt': instance.createdAt.toIso8601String(),
     };

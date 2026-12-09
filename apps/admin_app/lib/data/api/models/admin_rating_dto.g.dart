@@ -31,10 +31,10 @@ Map<String, dynamic> _$AdminRatingDtoToJson(AdminRatingDto instance) =>
       'orderId': instance.orderId,
       'orderNumber': instance.orderNumber,
       'stars': instance.stars,
-      'comment': instance.comment,
+      'comment': ?instance.comment,
       'customer': instance.customer,
-      'pickupDriver': instance.pickupDriver,
-      'deliveryDriver': instance.deliveryDriver,
+      'pickupDriver': ?instance.pickupDriver,
+      'deliveryDriver': ?instance.deliveryDriver,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
     };

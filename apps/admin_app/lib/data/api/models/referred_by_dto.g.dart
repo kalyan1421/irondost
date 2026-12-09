@@ -20,8 +20,8 @@ Map<String, dynamic> _$ReferredByDtoToJson(ReferredByDto instance) =>
     <String, dynamic>{
       'referralId': instance.referralId,
       'referrerId': instance.referrerId,
-      'referrerName': instance.referrerName,
-      'referrerPhone': instance.referrerPhone,
+      'referrerName': ?instance.referrerName,
+      'referrerPhone': ?instance.referrerPhone,
       'code': instance.code,
       'status': instance.status,
     };

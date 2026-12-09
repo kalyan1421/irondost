@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:irondost_admin/core/phone.dart';
 import 'package:irondost_admin/data/api_client.dart';
 import 'package:irondost_admin/features/auth/auth_repository.dart';
+import 'package:irondost_admin/features/realtime/realtime.dart';
 
 /// Builds a representative [UserDto] for tests.
 UserDto testAdminUser({
@@ -266,3 +267,261 @@ class FakeHttpClientAdapter implements HttpClientAdapter {
     closed = true;
   }
 }
+
+/// Controllable [RealtimeSource] for widget and provider tests.
+class FakeRealtimeSource implements RealtimeSource {
+  final List<FakeRealtimeConnection> connections = <FakeRealtimeConnection>[];
+
+  FakeRealtimeConnection get latestConnection => connections.last;
+
+  @override
+  RealtimeConnection connect() {
+    final connection = FakeRealtimeConnection();
+    connections.add(connection);
+    return connection;
+  }
+}
+
+class FakeRealtimeConnection implements RealtimeConnection {
+  final StreamController<RealtimeEvent> eventsController =
+      StreamController<RealtimeEvent>.broadcast();
+  final StreamController<bool> connectedController =
+      StreamController<bool>.broadcast();
+  bool disposed = false;
+
+  @override
+  Stream<RealtimeEvent> get events => eventsController.stream;
+
+  @override
+  Stream<bool> get connectionChanges => connectedController.stream;
+
+  @override
+  void dispose() {
+    disposed = true;
+    unawaited(eventsController.close());
+    unawaited(connectedController.close());
+  }
+}
+
+/// Builds a valid [DashboardDto] JSON map for tests.
+Map<String, Object?> testDashboardJson({
+  int openIssues = 0,
+  int overdueIssues = 0,
+  int pendingAdjustments = 0,
+  int undeliveredAlerts = 0,
+  int refundsDue = 0,
+  int pickupsToday = 0,
+  int deliveriesToday = 0,
+  int ordersToday = 0,
+  int needsAttention = 0,
+  Map<String, int> byStatus = const <String, int>{},
+}) {
+  return <String, Object?>{
+    'openIssues': openIssues,
+    'overdueIssues': overdueIssues,
+    'pendingAdjustments': pendingAdjustments,
+    'undeliveredAlerts': undeliveredAlerts,
+    'byStatus': byStatus,
+    'pickupsToday': pickupsToday,
+    'deliveriesToday': deliveriesToday,
+    'ordersToday': ordersToday,
+    'needsAttention': needsAttention,
+    'refundsDue': refundsDue,
+    'driversOnline': 0,
+    'collectedTodayPaise': 0,
+    'collectedLast7DaysPaise': 0,
+    'collectedLast30DaysPaise': 0,
+    'dailyOrders': <Object?>[],
+  };
+}
+
+/// Builds a valid [OrderAddressDto] JSON map for tests.
+Map<String, Object?> testAddressJson({
+  String label = 'Home',
+  String formatted = 'Flat 302, Road No 12, Banjara Hills, Hyderabad 500034',
+  String houseNo = 'Flat 302',
+  String? building = 'Palm Residency',
+  String street = 'Road No 12',
+  String? area = 'Banjara Hills',
+  String? landmark = 'Near City Center Mall',
+  String city = 'Hyderabad',
+  String state = 'Telangana',
+  String pincode = '500034',
+  double? latitude = 17.4126,
+  double? longitude = 78.4482,
+  String? contactName = 'Priya Nair',
+  String contactPhone = '+919876501234',
+}) {
+  return <String, Object?>{
+    'label': label,
+    'formatted': formatted,
+    'houseNo': houseNo,
+    'building': building,
+    'street': street,
+    'area': area,
+    'landmark': landmark,
+    'city': city,
+    'state': state,
+    'pincode': pincode,
+    'latitude': latitude,
+    'longitude': longitude,
+    'contactName': contactName,
+    'contactPhone': contactPhone,
+  };
+}
+
+/// Builds a valid [OrderDto] JSON map for tests.
+Map<String, Object?> testOrderJson({
+  String id = 'ord-123',
+  String orderNumber = '123',
+  String status = 'PENDING',
+  String source = 'CUSTOMER_APP',
+  bool isExpress = false,
+  String pickupDate = '2026-12-09',
+  String pickupSlot = 'MORNING',
+  String pickupSlotLabel = '07:00–11:00',
+  String deliveryDate = '2026-12-10',
+  String deliverySlot = 'EVENING',
+  String deliverySlotLabel = '16:00–20:00',
+  Map<String, Object?>? pickupAddress,
+  Map<String, Object?>? deliveryAddress,
+  Map<String, Object?>? customer = const <String, Object?>{
+    'id': 'cust-1',
+    'name': 'Priya Nair',
+    'phone': '+919876501234',
+  },
+  String? instructions,
+  String? careNote,
+  List<String> carePhotoUrls = const <String>[],
+  List<Map<String, Object?>>? items,
+  int subtotalPaise = 15000,
+  int discountPaise = 0,
+  int deliveryFeePaise = 0,
+  int expressFeePaise = 0,
+  int totalPaise = 15000,
+  int paidPaise = 0,
+  int refundedPaise = 0,
+  int? refundablePaise,
+  bool travelChargeKept = false,
+  int amountDuePaise = 15000,
+  String dueState = 'PAY_AT_DELIVERY',
+  String paymentMethod = 'COD',
+  String paymentStatus = 'UNPAID',
+  String? promoCode,
+  List<String> allowedNextStatuses = const <String>[
+    'PICKED_UP',
+    'PROCESSING',
+    'READY_FOR_DELIVERY',
+    'OUT_FOR_DELIVERY',
+    'DELIVERED',
+    'CANCELLED',
+  ],
+  String? deliveryCode = '4821',
+  bool? deliveryCodeLocked,
+  String? deliveredWithoutCodeReason,
+  Map<String, Object?>? intake,
+  Map<String, Object?>? delivery,
+  List<Map<String, Object?>>? payments,
+  List<Map<String, Object?>>? refunds,
+  List<Map<String, Object?>>? events,
+  int? turnaroundHours = 24,
+  String createdAt = '2026-12-09T03:30:00.000Z',
+  String updatedAt = '2026-12-09T03:30:00.000Z',
+}) {
+  final addr = pickupAddress ?? testAddressJson();
+  return <String, Object?>{
+    'id': id,
+    'orderNumber': orderNumber,
+    'status': status,
+    'source': source,
+    'isExpress': isExpress,
+    'pickupDate': pickupDate,
+    'pickupSlot': pickupSlot,
+    'pickupSlotLabel': pickupSlotLabel,
+    'deliveryDate': deliveryDate,
+    'deliverySlot': deliverySlot,
+    'deliverySlotLabel': deliverySlotLabel,
+    'pickupAddress': addr,
+    'deliveryAddress': deliveryAddress ?? addr,
+    'instructions': instructions,
+    'careNote': careNote,
+    'carePhotoUrls': carePhotoUrls,
+    'items':
+        items ??
+        <Map<String, Object?>>[
+          <String, Object?>{
+            'id': 'line-1',
+            'catalogItemId': 'cat-shirt',
+            'name': 'Cotton Shirt',
+            'unit': 'PIECE',
+            'unitPricePaise': 5000,
+            'quantity': 3,
+            'lineTotalPaise': 15000,
+          },
+        ],
+    'subtotalPaise': subtotalPaise,
+    'discountPaise': discountPaise,
+    'deliveryFeePaise': deliveryFeePaise,
+    'expressFeePaise': expressFeePaise,
+    'totalPaise': totalPaise,
+    'paidPaise': paidPaise,
+    'refundedPaise': refundedPaise,
+    'refundablePaise': refundablePaise,
+    'travelChargeKept': travelChargeKept,
+    'amountDuePaise': amountDuePaise,
+    'dueState': dueState,
+    'pickedUpAt': null,
+    'promoCode': promoCode,
+    'paymentMethod': paymentMethod,
+    'paymentStatus': paymentStatus,
+    'customer': customer,
+    'pickupDriver': null,
+    'deliveryDriver': null,
+    'allowedNextStatuses': allowedNextStatuses,
+    'dispatchFailedAt': null,
+    'cancelReason': null,
+    'deliveredAt': null,
+    'cancelledAt': null,
+    'rescheduleCount': 0,
+    'reschedulesRemaining': 2,
+    'canReschedule': false,
+    'createdAt': createdAt,
+    'updatedAt': updatedAt,
+    'deliveryCode': deliveryCode,
+    'deliveryCodeLocked': deliveryCodeLocked,
+    'deliveredWithoutCodeReason': deliveredWithoutCodeReason,
+    'intake': intake,
+    'delivery': delivery,
+    'turnaroundHours': turnaroundHours,
+    'canRate': false,
+    'rating': null,
+    'referralCode': null,
+    'payments': payments,
+    'refunds': refunds,
+    'events':
+        events ??
+        <Map<String, Object?>>[
+          <String, Object?>{
+            'fromStatus': null,
+            'toStatus': 'PENDING',
+            'actorRole': 'CUSTOMER',
+            'note': 'Order placed',
+            'createdAt': createdAt,
+          },
+        ],
+  };
+}
+
+/// Wraps a list of order JSON maps in an [OrderPageDto] JSON map.
+Map<String, Object?> testOrderPageJson(
+  List<Map<String, Object?>> items, {
+  int? total,
+}) {
+  return <String, Object?>{
+    'items': items,
+    'page': 1,
+    'pageSize': 100,
+    'total': total ?? items.length,
+  };
+}
+

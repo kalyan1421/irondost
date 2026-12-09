@@ -74,22 +74,26 @@ class AdminShell extends ConsumerWidget {
             color: c.surface,
             border: Border(top: BorderSide(color: c.border)),
           ),
-          child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: clampedScaler),
-            child: NavigationBar(
-              selectedIndex: shell.currentIndex,
-              onDestinationSelected: (index) => shell.goBranch(
-                index,
-                initialLocation: index == shell.currentIndex,
+          child: Builder(
+            builder: (navContext) => MediaQuery(
+              data: MediaQuery.of(navContext)
+                  .removePadding(removeTop: true)
+                  .copyWith(textScaler: clampedScaler),
+              child: NavigationBar(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: (index) => shell.goBranch(
+                  index,
+                  initialLocation: index == shell.currentIndex,
+                ),
+                destinations: [
+                  for (final tab in AdminTab.values)
+                    NavigationDestination(
+                      icon: Icon(tab.icon),
+                      selectedIcon: Icon(tab.selectedIcon),
+                      label: tab.label(l10n),
+                    ),
+                ],
               ),
-              destinations: [
-                for (final tab in AdminTab.values)
-                  NavigationDestination(
-                    icon: Icon(tab.icon),
-                    selectedIcon: Icon(tab.selectedIcon),
-                    label: tab.label(l10n),
-                  ),
-              ],
             ),
           ),
         ),

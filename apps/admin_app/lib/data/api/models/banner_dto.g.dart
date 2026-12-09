@@ -18,8 +18,8 @@ BannerDto _$BannerDtoFromJson(Map<String, dynamic> json) => BannerDto(
 Map<String, dynamic> _$BannerDtoToJson(BannerDto instance) => <String, dynamic>{
   'id': instance.id,
   'imageUrl': instance.imageUrl,
-  'title': instance.title,
-  'linkUrl': instance.linkUrl,
+  'title': ?instance.title,
+  'linkUrl': ?instance.linkUrl,
   'sortOrder': instance.sortOrder,
   'isActive': instance.isActive,
 };

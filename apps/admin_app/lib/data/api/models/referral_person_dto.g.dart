@@ -16,6 +16,6 @@ ReferralPersonDto _$ReferralPersonDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ReferralPersonDtoToJson(ReferralPersonDto instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'name': instance.name,
-      'phone': instance.phone,
+      'name': ?instance.name,
+      'phone': ?instance.phone,
     };

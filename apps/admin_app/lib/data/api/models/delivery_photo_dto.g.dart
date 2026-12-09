@@ -19,5 +19,5 @@ Map<String, dynamic> _$DeliveryPhotoDtoToJson(DeliveryPhotoDto instance) =>
     <String, dynamic>{
       'url': instance.url,
       'takenAt': instance.takenAt.toIso8601String(),
-      'takenBy': instance.takenBy,
+      'takenBy': ?instance.takenBy,
     };

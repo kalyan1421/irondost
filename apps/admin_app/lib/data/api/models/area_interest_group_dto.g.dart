@@ -24,6 +24,6 @@ Map<String, dynamic> _$AreaInterestGroupDtoToJson(
   'locality': instance.locality,
   'band': instance.band,
   'count': instance.count,
-  'nearestKm': instance.nearestKm,
+  'nearestKm': ?instance.nearestKm,
   'newestAt': instance.newestAt.toIso8601String(),
 };

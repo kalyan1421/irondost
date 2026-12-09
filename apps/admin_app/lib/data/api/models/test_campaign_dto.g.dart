@@ -27,13 +27,13 @@ TestCampaignDto _$TestCampaignDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$TestCampaignDtoToJson(TestCampaignDto instance) =>
     <String, dynamic>{
       'audience': instance.audience,
-      'pincodes': instance.pincodes,
-      'inactiveDays': instance.inactiveDays,
+      'pincodes': ?instance.pincodes,
+      'inactiveDays': ?instance.inactiveDays,
       'title': instance.title,
       'body': instance.body,
-      'imageUrl': instance.imageUrl,
-      'link': instance.link,
-      'scheduledAt': instance.scheduledAt?.toIso8601String(),
-      'clientRequestId': instance.clientRequestId,
+      'imageUrl': ?instance.imageUrl,
+      'link': ?instance.link,
+      'scheduledAt': ?instance.scheduledAt?.toIso8601String(),
+      'clientRequestId': ?instance.clientRequestId,
       'phone': instance.phone,
     };

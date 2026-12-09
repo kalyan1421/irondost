@@ -18,6 +18,6 @@ Map<String, dynamic> _$CreateDriverDtoToJson(CreateDriverDto instance) =>
     <String, dynamic>{
       'phone': instance.phone,
       'name': instance.name,
-      'vehicleNumber': instance.vehicleNumber,
-      'licenseNumber': instance.licenseNumber,
+      'vehicleNumber': ?instance.vehicleNumber,
+      'licenseNumber': ?instance.licenseNumber,
     };

@@ -21,9 +21,9 @@ Map<String, dynamic> _$CreateCategoryDtoToJson(CreateCategoryDto instance) =>
     <String, dynamic>{
       'name': instance.name,
       'slug': instance.slug,
-      'imageUrl': instance.imageUrl,
+      'imageUrl': ?instance.imageUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
-      'turnaroundHours': instance.turnaroundHours,
+      'turnaroundHours': ?instance.turnaroundHours,
       'expressAllowed': instance.expressAllowed,
     };

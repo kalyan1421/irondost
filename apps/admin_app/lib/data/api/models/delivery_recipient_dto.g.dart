@@ -18,6 +18,6 @@ Map<String, dynamic> _$DeliveryRecipientDtoToJson(
   DeliveryRecipientDto instance,
 ) => <String, dynamic>{
   'id': instance.id,
-  'name': instance.name,
-  'phone': instance.phone,
+  'name': ?instance.name,
+  'phone': ?instance.phone,
 };

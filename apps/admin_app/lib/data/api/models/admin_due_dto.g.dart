@@ -32,9 +32,9 @@ Map<String, dynamic> _$AdminDueDtoToJson(AdminDueDto instance) =>
       'duePaise': instance.duePaise,
       'deliveredAt': instance.deliveredAt.toIso8601String(),
       'daysOverdue': instance.daysOverdue,
-      'remindedAt24': instance.remindedAt24?.toIso8601String(),
-      'remindedAt72': instance.remindedAt72?.toIso8601String(),
+      'remindedAt24': ?instance.remindedAt24?.toIso8601String(),
+      'remindedAt72': ?instance.remindedAt72?.toIso8601String(),
       'waived': instance.waived,
       'pendingUpi': instance.pendingUpi,
-      'pendingUpiPaymentId': instance.pendingUpiPaymentId,
+      'pendingUpiPaymentId': ?instance.pendingUpiPaymentId,
     };

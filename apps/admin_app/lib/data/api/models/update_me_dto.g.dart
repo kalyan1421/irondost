@@ -14,7 +14,7 @@ UpdateMeDto _$UpdateMeDtoFromJson(Map<String, dynamic> json) => UpdateMeDto(
 
 Map<String, dynamic> _$UpdateMeDtoToJson(UpdateMeDto instance) =>
     <String, dynamic>{
-      'name': instance.name,
-      'email': instance.email,
-      'phone': instance.phone,
+      'name': ?instance.name,
+      'email': ?instance.email,
+      'phone': ?instance.phone,
     };

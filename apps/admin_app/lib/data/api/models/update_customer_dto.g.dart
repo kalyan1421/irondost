@@ -17,9 +17,9 @@ UpdateCustomerDto _$UpdateCustomerDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateCustomerDtoToJson(UpdateCustomerDto instance) =>
     <String, dynamic>{
-      'phone': instance.phone,
-      'name': instance.name,
-      'email': instance.email,
-      'isActive': instance.isActive,
-      'isTest': instance.isTest,
+      'phone': ?instance.phone,
+      'name': ?instance.name,
+      'email': ?instance.email,
+      'isActive': ?instance.isActive,
+      'isTest': ?instance.isTest,
     };

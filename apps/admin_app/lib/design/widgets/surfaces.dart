@@ -76,13 +76,14 @@ class IdListGroup extends StatelessWidget {
   }
 }
 
-/// Settings/navigation row: leading icon tile, label, optional trailing value, and chevron when tappable.
+/// Settings/navigation row: leading icon tile, label, optional trailing value/widget, and chevron when tappable.
 class IdListRow extends StatelessWidget {
   const IdListRow({
     super.key,
     required this.icon,
     required this.label,
     this.value,
+    this.trailing,
     this.onTap,
     this.showChevron = true,
     this.destructive = false,
@@ -91,6 +92,7 @@ class IdListRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String? value;
+  final Widget? trailing;
   final VoidCallback? onTap;
   final bool showChevron;
   final bool destructive;
@@ -162,6 +164,10 @@ class IdListRow extends StatelessWidget {
                         child: valueText,
                       ),
                       const SizedBox(width: IdSpace.s2),
+                    ],
+                    if (trailing != null) ...[
+                      const SizedBox(width: IdSpace.s2),
+                      trailing!,
                     ],
                     if (onTap != null && showChevron && !destructive)
                       Icon(

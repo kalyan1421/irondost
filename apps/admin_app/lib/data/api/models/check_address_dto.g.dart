@@ -15,7 +15,7 @@ CheckAddressDto _$CheckAddressDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CheckAddressDtoToJson(CheckAddressDto instance) =>
     <String, dynamic>{
-      'latitude': instance.latitude,
-      'longitude': instance.longitude,
-      'pincode': instance.pincode,
+      'latitude': ?instance.latitude,
+      'longitude': ?instance.longitude,
+      'pincode': ?instance.pincode,
     };

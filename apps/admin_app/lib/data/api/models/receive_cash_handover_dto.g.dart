@@ -17,5 +17,5 @@ Map<String, dynamic> _$ReceiveCashHandoverDtoToJson(
   ReceiveCashHandoverDto instance,
 ) => <String, dynamic>{
   'receivedAmountPaise': instance.receivedAmountPaise,
-  'note': instance.note,
+  'note': ?instance.note,
 };

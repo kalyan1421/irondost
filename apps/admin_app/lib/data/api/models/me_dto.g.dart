@@ -25,15 +25,15 @@ MeDto _$MeDtoFromJson(Map<String, dynamic> json) => MeDto(
 
 Map<String, dynamic> _$MeDtoToJson(MeDto instance) => <String, dynamic>{
   'id': instance.id,
-  'phone': instance.phone,
+  'phone': ?instance.phone,
   'phoneVerified': instance.phoneVerified,
-  'name': instance.name,
-  'email': instance.email,
+  'name': ?instance.name,
+  'email': ?instance.email,
   'role': instance.role,
   'isActive': instance.isActive,
   'isProfileComplete': instance.isProfileComplete,
   'offersPush': instance.offersPush,
-  'isTest': instance.isTest,
+  'isTest': ?instance.isTest,
   'createdAt': instance.createdAt.toIso8601String(),
-  'driver': instance.driver,
+  'driver': ?instance.driver,
 };

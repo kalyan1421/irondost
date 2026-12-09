@@ -22,6 +22,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCancel => 'Cancel';
 
   @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonFree => 'Free';
+
+  @override
+  String get commonUnnamedCustomer => 'Unnamed customer';
+
+  @override
+  String get commonNoNumberYet => 'No number yet';
+
+  @override
+  String get commonExpress => 'Express';
+
+  @override
   String get errorDefaultTitle => 'Something went wrong';
 
   @override
@@ -40,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMe => 'Me';
 
   @override
-  String get todayEmptyTitle => 'Nothing scheduled yet';
+  String get todayEmptyTitle => 'Nothing scheduled today';
 
   @override
   String get todayEmptyBody =>
@@ -51,14 +66,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ordersEmptyBody =>
-      'Search, filter and update every customer order from here.';
+      'This screen is on its way. Use the web admin for now.';
 
   @override
   String get newOrderEmptyTitle => 'Walk-in and phone orders';
 
   @override
   String get newOrderEmptyBody =>
-      'Create an order on behalf of a customer in an upcoming update.';
+      'This screen is on its way. Use the web admin for now.';
 
   @override
   String get meEmptyTitle => 'Admin account';
@@ -137,9 +152,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeholderEmptyTitle => 'Coming soon';
 
   @override
-  String placeholderEmptyBody(String section) {
-    return '$section will be connected to the admin API in a follow-up task.';
-  }
+  String get placeholderEmptyBody =>
+      'This screen is on its way. Use the web admin for now.';
 
   @override
   String get signInTitle => 'Sign in';
@@ -282,6 +296,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meLiveUpdatesConnected => 'Live updates: connected';
 
   @override
+  String get meLiveUpdatesConnecting => 'Live updates: connecting';
+
+  @override
   String get meLiveUpdatesDisconnected => 'Live updates: disconnected';
 
   @override
@@ -332,4 +349,400 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateDismissTooltip => 'Dismiss update notice';
+
+  @override
+  String get statusPending => 'Awaiting pickup';
+
+  @override
+  String get statusPickupAssigned => 'Pickup assigned';
+
+  @override
+  String get statusPickedUp => 'Picked up';
+
+  @override
+  String get statusProcessing => 'At workshop';
+
+  @override
+  String get statusReadyForDelivery => 'Ready for delivery';
+
+  @override
+  String get statusDeliveryAssigned => 'Delivery assigned';
+
+  @override
+  String get statusOutForDelivery => 'Out for delivery';
+
+  @override
+  String get statusDelivered => 'Delivered';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get paymentStatusUnpaid => 'Unpaid';
+
+  @override
+  String get paymentStatusPartiallyPaid => 'Part paid';
+
+  @override
+  String get paymentStatusPaid => 'Paid';
+
+  @override
+  String get paymentStatusRefunded => 'Refunded';
+
+  @override
+  String get paymentMethodCod => 'Cash on delivery';
+
+  @override
+  String get paymentMethodOnline => 'Online';
+
+  @override
+  String get paymentProviderCash => 'Cash';
+
+  @override
+  String get paymentProviderRazorpay => 'Razorpay';
+
+  @override
+  String get paymentProviderUpiShop => 'UPI to the shop QR';
+
+  @override
+  String get dueStatePayAtDelivery => 'Pay at delivery';
+
+  @override
+  String get dueStateAfterDelivery => 'Due after delivery';
+
+  @override
+  String get todayNextUpTitle => 'Next up';
+
+  @override
+  String get todayLegPickup => 'Pickup';
+
+  @override
+  String get todayLegDelivery => 'Delivery';
+
+  @override
+  String get todayNeedsAttentionTitle => 'Needs attention';
+
+  @override
+  String get todayAttentionOpenIssues => 'Open issues';
+
+  @override
+  String get todayAttentionPriceApproval => 'Waiting for price approval';
+
+  @override
+  String get todayAttentionRefundsDue => 'Refunds due';
+
+  @override
+  String get todayAttentionUndeliveredAlerts => 'Undelivered alerts';
+
+  @override
+  String get todaySectionPickups => 'Pickups today';
+
+  @override
+  String get todaySectionWorkshop => 'At the workshop';
+
+  @override
+  String get todaySectionDeliveries => 'Deliveries today';
+
+  @override
+  String get todaySectionEmpty => 'None right now';
+
+  @override
+  String get orderDetailTitle => 'Order';
+
+  @override
+  String get orderNotFoundTitle => 'Order not found';
+
+  @override
+  String get orderNotFoundBody =>
+      'This order could not be found. It may have been removed.';
+
+  @override
+  String orderPlacedByPhone(String when) {
+    return 'Placed $when by phone';
+  }
+
+  @override
+  String orderPlacedInApp(String when) {
+    return 'Placed $when in the app';
+  }
+
+  @override
+  String get orderTotalLabel => 'Total';
+
+  @override
+  String get orderPaidLabel => 'Paid';
+
+  @override
+  String get orderDueLabel => 'Due';
+
+  @override
+  String get orderRefundedLabel => 'Refunded';
+
+  @override
+  String orderRefundDueBanner(String paid, String due) {
+    return 'Paid $paid but cancelled. Refund due ($due).';
+  }
+
+  @override
+  String orderDuesAfterDeliveryBanner(String due) {
+    return '$due still due after delivery.';
+  }
+
+  @override
+  String orderDuesWaivedBanner(String when) {
+    return 'Dues waived on $when';
+  }
+
+  @override
+  String get orderCustomerSection => 'Customer';
+
+  @override
+  String get orderCustomerDeleted => 'Customer account deleted';
+
+  @override
+  String get orderCallButton => 'Call';
+
+  @override
+  String get orderAddressSection => 'Address';
+
+  @override
+  String get orderDirectionsButton => 'Directions';
+
+  @override
+  String orderLandmarkPrefix(String landmark) {
+    return 'Landmark: $landmark';
+  }
+
+  @override
+  String get orderSameAddressAsPickup => 'Same address as pickup';
+
+  @override
+  String get orderScheduleSection => 'Schedule';
+
+  @override
+  String get orderTurnaroundLabel => 'Turnaround';
+
+  @override
+  String orderTurnaroundExpressValue(String hours) {
+    return '$hours h · Express, due back the next day';
+  }
+
+  @override
+  String orderTurnaroundStandardValue(String hours) {
+    return '$hours h from pickup';
+  }
+
+  @override
+  String get orderDeliveryTooSoonWarning =>
+      'After item changes, the booked delivery is sooner than turnaround allows.';
+
+  @override
+  String get orderInstructionsLabel => 'Pickup instructions';
+
+  @override
+  String get orderAreaOverrideLabel => 'Booked outside the service area';
+
+  @override
+  String get orderCapacityOverrideLabel => 'Booked into a full window';
+
+  @override
+  String get orderCancelReasonLabel => 'Cancellation reason';
+
+  @override
+  String get orderItemsSection => 'Items';
+
+  @override
+  String get orderSubtotalLabel => 'Subtotal';
+
+  @override
+  String get orderDiscountLabel => 'Discount';
+
+  @override
+  String orderDiscountWithPromoLabel(String code) {
+    return 'Discount ($code)';
+  }
+
+  @override
+  String get orderTravelChargeLabel => 'Travel charge';
+
+  @override
+  String get orderTravelChargeKeptLabel => 'Travel charge (kept)';
+
+  @override
+  String get orderExpressChargeLabel => 'Express charge';
+
+  @override
+  String get orderPriceApprovalPending => 'Waiting for customer approval';
+
+  @override
+  String get orderPriceApprovalApproved => 'Price request: Approved';
+
+  @override
+  String get orderPriceApprovalDeclined => 'Price request: Declined';
+
+  @override
+  String get orderPriceApprovalExpired => 'Price request: Expired';
+
+  @override
+  String get orderCareNoteSection => 'Care note';
+
+  @override
+  String get orderCareNoteSubtitle => 'From the customer, for the workshop.';
+
+  @override
+  String get orderIntakeSection => 'Intake';
+
+  @override
+  String get orderIntakePiecesLabel => 'Pieces';
+
+  @override
+  String get orderIntakeRecordedLabel => 'Recorded';
+
+  @override
+  String orderIntakeRecordedBy(String when, String staff) {
+    return '$when by $staff';
+  }
+
+  @override
+  String get orderIntakeNoteLabel => 'Note';
+
+  @override
+  String get orderPaymentsSection => 'Payments';
+
+  @override
+  String get orderPaymentMethodLabel => 'Method';
+
+  @override
+  String get orderPaymentStatusLabel => 'Status';
+
+  @override
+  String get orderRefundsHeading => 'Refunds';
+
+  @override
+  String get orderRefundMethodBankTransfer => 'Bank transfer / UPI';
+
+  @override
+  String get orderRefundStatusPending => 'Pending';
+
+  @override
+  String get orderRefundStatusProcessed => 'Refunded';
+
+  @override
+  String get orderRefundStatusFailed => 'Failed';
+
+  @override
+  String get orderDeliveryCodeSection => 'Delivery code';
+
+  @override
+  String get orderDeliveryCodeLocked => 'Locked';
+
+  @override
+  String get orderDeliveryCodeLockedBody =>
+      '5 wrong codes were typed. Confirm with the customer before marking delivered.';
+
+  @override
+  String orderDeliveredWithoutCodeReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get orderDeliveryPhotosSection => 'Delivery photos';
+
+  @override
+  String get orderTimelineSection => 'Timeline';
+
+  @override
+  String get orderTimelineEdited => 'Order edited';
+
+  @override
+  String get orderActorCustomer => 'Customer';
+
+  @override
+  String get orderActorPartner => 'Partner';
+
+  @override
+  String get orderActorAdmin => 'Admin';
+
+  @override
+  String get orderActorAutomatic => 'Automatic';
+
+  @override
+  String get orderActionMarkPickedUp => 'Mark picked up';
+
+  @override
+  String get orderActionMarkAtWorkshop => 'Mark at workshop';
+
+  @override
+  String get orderActionMarkReady => 'Mark ready';
+
+  @override
+  String get orderActionMarkOutForDelivery => 'Mark out for delivery';
+
+  @override
+  String get orderActionMarkDelivered => 'Mark delivered';
+
+  @override
+  String orderConfirmAtWorkshopTitle(String orderNumber) {
+    return 'Mark order $orderNumber at workshop?';
+  }
+
+  @override
+  String orderConfirmReadyTitle(String orderNumber) {
+    return 'Mark order $orderNumber ready?';
+  }
+
+  @override
+  String orderConfirmOutForDeliveryTitle(String orderNumber) {
+    return 'Mark order $orderNumber out for delivery?';
+  }
+
+  @override
+  String get orderConfirmStepBody =>
+      'The customer will see the updated status immediately.';
+
+  @override
+  String get orderNextUpdateSheetTitle => 'Coming in the next update';
+
+  @override
+  String get orderPickupNextUpdateBody =>
+      'Pickup with photos comes in the next update';
+
+  @override
+  String get orderDeliveryNextUpdateBody =>
+      'Delivery with code and proof photo comes in the next update';
+
+  @override
+  String unitItemSingular(String count) {
+    return '$count item';
+  }
+
+  @override
+  String unitItemPlural(String count) {
+    return '$count items';
+  }
+
+  @override
+  String unitPairSingular(String count) {
+    return '$count pair';
+  }
+
+  @override
+  String unitPairPlural(String count) {
+    return '$count pairs';
+  }
+
+  @override
+  String unitSetSingular(String count) {
+    return '$count set';
+  }
+
+  @override
+  String unitSetPlural(String count) {
+    return '$count sets';
+  }
+
+  @override
+  String unitKg(String count) {
+    return '$count kg';
+  }
 }

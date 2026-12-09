@@ -31,17 +31,17 @@ UpdatePromotionDto _$UpdatePromotionDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdatePromotionDtoToJson(UpdatePromotionDto instance) =>
     <String, dynamic>{
-      'code': instance.code,
-      'title': instance.title,
-      'description': instance.description,
-      'discountType': instance.discountType,
-      'discountValue': instance.discountValue,
+      'code': ?instance.code,
+      'title': ?instance.title,
+      'description': ?instance.description,
+      'discountType': ?instance.discountType,
+      'discountValue': ?instance.discountValue,
       'minOrderPaise': instance.minOrderPaise,
-      'maxDiscountPaise': instance.maxDiscountPaise,
-      'perCustomerLimit': instance.perCustomerLimit,
-      'maxRedemptions': instance.maxRedemptions,
-      'validFrom': instance.validFrom?.toIso8601String(),
-      'validTo': instance.validTo?.toIso8601String(),
-      'imageUrl': instance.imageUrl,
+      'maxDiscountPaise': ?instance.maxDiscountPaise,
+      'perCustomerLimit': ?instance.perCustomerLimit,
+      'maxRedemptions': ?instance.maxRedemptions,
+      'validFrom': ?instance.validFrom?.toIso8601String(),
+      'validTo': ?instance.validTo?.toIso8601String(),
+      'imageUrl': ?instance.imageUrl,
       'isActive': instance.isActive,
     };

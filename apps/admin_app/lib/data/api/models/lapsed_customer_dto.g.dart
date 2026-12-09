@@ -20,10 +20,10 @@ LapsedCustomerDto _$LapsedCustomerDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$LapsedCustomerDtoToJson(LapsedCustomerDto instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'name': instance.name,
-      'phone': instance.phone,
+      'name': ?instance.name,
+      'phone': ?instance.phone,
       'orderCount': instance.orderCount,
       'lastOrderAt': instance.lastOrderAt.toIso8601String(),
       'lastOrderNumber': instance.lastOrderNumber,
-      'lastOrderPincode': instance.lastOrderPincode,
+      'lastOrderPincode': ?instance.lastOrderPincode,
     };

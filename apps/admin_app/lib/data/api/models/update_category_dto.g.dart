@@ -19,11 +19,11 @@ UpdateCategoryDto _$UpdateCategoryDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateCategoryDtoToJson(UpdateCategoryDto instance) =>
     <String, dynamic>{
-      'name': instance.name,
-      'slug': instance.slug,
-      'imageUrl': instance.imageUrl,
+      'name': ?instance.name,
+      'slug': ?instance.slug,
+      'imageUrl': ?instance.imageUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
-      'turnaroundHours': instance.turnaroundHours,
+      'turnaroundHours': ?instance.turnaroundHours,
       'expressAllowed': instance.expressAllowed,
     };
