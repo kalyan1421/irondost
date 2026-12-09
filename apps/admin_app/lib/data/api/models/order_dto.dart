@@ -91,10 +91,9 @@ class OrderDto {
     this.deliveryCodeLocked,
     this.duesWaivedReason,
   });
-
-  factory OrderDto.fromJson(Map<String, Object?> json) =>
-      _$OrderDtoFromJson(json);
-
+  
+  factory OrderDto.fromJson(Map<String, Object?> json) => _$OrderDtoFromJson(json);
+  
   final num? revision;
   final List<OrderAdjustmentDto>? adjustments;
   final String id;

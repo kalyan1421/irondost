@@ -13,10 +13,9 @@ class DuesSummaryDto {
     required this.count,
     required this.oldestDays,
   });
-
-  factory DuesSummaryDto.fromJson(Map<String, Object?> json) =>
-      _$DuesSummaryDtoFromJson(json);
-
+  
+  factory DuesSummaryDto.fromJson(Map<String, Object?> json) => _$DuesSummaryDtoFromJson(json);
+  
   /// All money due on delivered orders, waived ones excluded, in paise.
   final num totalDuePaise;
 

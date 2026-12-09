@@ -23,10 +23,9 @@ class RefundDto {
     required this.failureReason,
     this.createdBy,
   });
-
-  factory RefundDto.fromJson(Map<String, Object?> json) =>
-      _$RefundDtoFromJson(json);
-
+  
+  factory RefundDto.fromJson(Map<String, Object?> json) => _$RefundDtoFromJson(json);
+  
   final String id;
   final num amountPaise;
   final RefundMethod method;

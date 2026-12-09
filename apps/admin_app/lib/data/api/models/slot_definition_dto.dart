@@ -10,11 +10,13 @@ part 'slot_definition_dto.g.dart';
 
 @JsonSerializable()
 class SlotDefinitionDto {
-  const SlotDefinitionDto({required this.slot, required this.label});
-
-  factory SlotDefinitionDto.fromJson(Map<String, Object?> json) =>
-      _$SlotDefinitionDtoFromJson(json);
-
+  const SlotDefinitionDto({
+    required this.slot,
+    required this.label,
+  });
+  
+  factory SlotDefinitionDto.fromJson(Map<String, Object?> json) => _$SlotDefinitionDtoFromJson(json);
+  
   final TimeSlot slot;
   final String label;
 

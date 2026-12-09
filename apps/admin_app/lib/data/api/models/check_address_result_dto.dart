@@ -16,10 +16,9 @@ class CheckAddressResultDto {
     required this.distanceKm,
     required this.verified,
   });
-
-  factory CheckAddressResultDto.fromJson(Map<String, Object?> json) =>
-      _$CheckAddressResultDtoFromJson(json);
-
+  
+  factory CheckAddressResultDto.fromJson(Map<String, Object?> json) => _$CheckAddressResultDtoFromJson(json);
+  
   /// Whether a pickup can be booked here under the saved settings
   final bool served;
   final NotServiceableReason? reason;

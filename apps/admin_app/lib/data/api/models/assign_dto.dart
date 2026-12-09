@@ -10,11 +10,13 @@ part 'assign_dto.g.dart';
 
 @JsonSerializable()
 class AssignDto {
-  const AssignDto({required this.leg, required this.driverId});
-
-  factory AssignDto.fromJson(Map<String, Object?> json) =>
-      _$AssignDtoFromJson(json);
-
+  const AssignDto({
+    required this.leg,
+    required this.driverId,
+  });
+  
+  factory AssignDto.fromJson(Map<String, Object?> json) => _$AssignDtoFromJson(json);
+  
   final DispatchLeg leg;
   final String driverId;
 

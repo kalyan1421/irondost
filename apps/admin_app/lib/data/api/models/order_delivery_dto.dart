@@ -10,11 +10,12 @@ part 'order_delivery_dto.g.dart';
 
 @JsonSerializable()
 class OrderDeliveryDto {
-  const OrderDeliveryDto({required this.photos});
-
-  factory OrderDeliveryDto.fromJson(Map<String, Object?> json) =>
-      _$OrderDeliveryDtoFromJson(json);
-
+  const OrderDeliveryDto({
+    required this.photos,
+  });
+  
+  factory OrderDeliveryDto.fromJson(Map<String, Object?> json) => _$OrderDeliveryDtoFromJson(json);
+  
   /// Oldest first; at least one on every order a partner marked delivered since photos were required.
   final List<DeliveryPhotoDto> photos;
 

@@ -16,10 +16,9 @@ class AdminReferralPageDto {
     required this.pageSize,
     required this.total,
   });
-
-  factory AdminReferralPageDto.fromJson(Map<String, Object?> json) =>
-      _$AdminReferralPageDtoFromJson(json);
-
+  
+  factory AdminReferralPageDto.fromJson(Map<String, Object?> json) => _$AdminReferralPageDtoFromJson(json);
+  
   final List<AdminReferralDto> items;
   final num page;
   final num pageSize;

@@ -23,10 +23,9 @@ class UserDto {
     required this.createdAt,
     this.isTest,
   });
-
-  factory UserDto.fromJson(Map<String, Object?> json) =>
-      _$UserDtoFromJson(json);
-
+  
+  factory UserDto.fromJson(Map<String, Object?> json) => _$UserDtoFromJson(json);
+  
   final String id;
 
   /// The number to call: the sign-in number, or the one typed at checkout. Null until a Google customer adds one.

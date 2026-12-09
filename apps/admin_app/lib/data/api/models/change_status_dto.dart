@@ -21,10 +21,9 @@ class ChangeStatusDto {
     this.reason,
     this.photoKeys,
   });
-
-  factory ChangeStatusDto.fromJson(Map<String, Object?> json) =>
-      _$ChangeStatusDtoFromJson(json);
-
+  
+  factory ChangeStatusDto.fromJson(Map<String, Object?> json) => _$ChangeStatusDtoFromJson(json);
+  
   final OrderStatus status;
   final String? note;
 

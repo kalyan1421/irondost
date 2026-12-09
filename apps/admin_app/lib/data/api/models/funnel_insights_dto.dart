@@ -15,10 +15,9 @@ class FunnelInsightsDto {
     required this.delivered,
     required this.secondOrder,
   });
-
-  factory FunnelInsightsDto.fromJson(Map<String, Object?> json) =>
-      _$FunnelInsightsDtoFromJson(json);
-
+  
+  factory FunnelInsightsDto.fromJson(Map<String, Object?> json) => _$FunnelInsightsDtoFromJson(json);
+  
   final num signedUp;
   final num savedAddress;
   final num placedOrder;

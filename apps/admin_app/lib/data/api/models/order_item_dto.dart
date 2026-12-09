@@ -19,10 +19,9 @@ class OrderItemDto {
     required this.quantity,
     required this.lineTotalPaise,
   });
-
-  factory OrderItemDto.fromJson(Map<String, Object?> json) =>
-      _$OrderItemDtoFromJson(json);
-
+  
+  factory OrderItemDto.fromJson(Map<String, Object?> json) => _$OrderItemDtoFromJson(json);
+  
   final String id;
   final String? catalogItemId;
   final String name;

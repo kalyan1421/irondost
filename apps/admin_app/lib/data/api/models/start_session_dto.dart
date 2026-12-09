@@ -10,11 +10,12 @@ part 'start_session_dto.g.dart';
 
 @JsonSerializable()
 class StartSessionDto {
-  const StartSessionDto({required this.app});
-
-  factory StartSessionDto.fromJson(Map<String, Object?> json) =>
-      _$StartSessionDtoFromJson(json);
-
+  const StartSessionDto({
+    required this.app,
+  });
+  
+  factory StartSessionDto.fromJson(Map<String, Object?> json) => _$StartSessionDtoFromJson(json);
+  
   final ClientApp app;
 
   Map<String, Object?> toJson() => _$StartSessionDtoToJson(this);

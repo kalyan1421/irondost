@@ -31,10 +31,9 @@ class IssueDto {
     this.handledById,
     this.refundId,
   });
-
-  factory IssueDto.fromJson(Map<String, Object?> json) =>
-      _$IssueDtoFromJson(json);
-
+  
+  factory IssueDto.fromJson(Map<String, Object?> json) => _$IssueDtoFromJson(json);
+  
   final String id;
   final String orderId;
   final String orderNumber;

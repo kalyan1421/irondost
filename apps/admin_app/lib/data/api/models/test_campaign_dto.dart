@@ -22,10 +22,9 @@ class TestCampaignDto {
     this.scheduledAt,
     this.clientRequestId,
   });
-
-  factory TestCampaignDto.fromJson(Map<String, Object?> json) =>
-      _$TestCampaignDtoFromJson(json);
-
+  
+  factory TestCampaignDto.fromJson(Map<String, Object?> json) => _$TestCampaignDtoFromJson(json);
+  
   final CampaignAudience audience;
 
   /// AREA only: 6-digit PIN codes

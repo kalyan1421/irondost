@@ -22,10 +22,9 @@ class CreateAddressDto {
     this.label = 'Home',
     this.isPrimary = false,
   });
-
-  factory CreateAddressDto.fromJson(Map<String, Object?> json) =>
-      _$CreateAddressDtoFromJson(json);
-
+  
+  factory CreateAddressDto.fromJson(Map<String, Object?> json) => _$CreateAddressDtoFromJson(json);
+  
   final String label;
   final String houseNo;
   final String? building;

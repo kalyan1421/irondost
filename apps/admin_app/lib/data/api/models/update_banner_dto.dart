@@ -15,10 +15,9 @@ class UpdateBannerDto {
     this.title,
     this.linkUrl,
   });
-
-  factory UpdateBannerDto.fromJson(Map<String, Object?> json) =>
-      _$UpdateBannerDtoFromJson(json);
-
+  
+  factory UpdateBannerDto.fromJson(Map<String, Object?> json) => _$UpdateBannerDtoFromJson(json);
+  
   final String? imageUrl;
   final String? title;
 

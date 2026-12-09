@@ -17,10 +17,9 @@ class CashHandoverPageDto {
     required this.total,
     required this.pendingPaise,
   });
-
-  factory CashHandoverPageDto.fromJson(Map<String, Object?> json) =>
-      _$CashHandoverPageDtoFromJson(json);
-
+  
+  factory CashHandoverPageDto.fromJson(Map<String, Object?> json) => _$CashHandoverPageDtoFromJson(json);
+  
   final List<CashHandoverDto> items;
   final num page;
   final num pageSize;

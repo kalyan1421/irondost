@@ -8,11 +8,13 @@ part 'intake_photo_upload_dto.g.dart';
 
 @JsonSerializable()
 class IntakePhotoUploadDto {
-  const IntakePhotoUploadDto({required this.key, required this.url});
-
-  factory IntakePhotoUploadDto.fromJson(Map<String, Object?> json) =>
-      _$IntakePhotoUploadDtoFromJson(json);
-
+  const IntakePhotoUploadDto({
+    required this.key,
+    required this.url,
+  });
+  
+  factory IntakePhotoUploadDto.fromJson(Map<String, Object?> json) => _$IntakePhotoUploadDtoFromJson(json);
+  
   /// Storage key to send in photoKeys
   final String key;
 

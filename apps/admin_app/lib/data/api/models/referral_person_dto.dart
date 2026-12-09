@@ -13,10 +13,9 @@ class ReferralPersonDto {
     required this.name,
     required this.phone,
   });
-
-  factory ReferralPersonDto.fromJson(Map<String, Object?> json) =>
-      _$ReferralPersonDtoFromJson(json);
-
+  
+  factory ReferralPersonDto.fromJson(Map<String, Object?> json) => _$ReferralPersonDtoFromJson(json);
+  
   final String id;
   final String? name;
   final String? phone;

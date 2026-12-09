@@ -24,10 +24,9 @@ class OrderAddressDto {
     required this.contactName,
     required this.contactPhone,
   });
-
-  factory OrderAddressDto.fromJson(Map<String, Object?> json) =>
-      _$OrderAddressDtoFromJson(json);
-
+  
+  factory OrderAddressDto.fromJson(Map<String, Object?> json) => _$OrderAddressDtoFromJson(json);
+  
   final String label;
   final String formatted;
   final String houseNo;

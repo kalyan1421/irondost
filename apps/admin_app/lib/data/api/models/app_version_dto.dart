@@ -19,10 +19,9 @@ class AppVersionDto {
     required this.storeUrl,
     required this.message,
   });
-
-  factory AppVersionDto.fromJson(Map<String, Object?> json) =>
-      _$AppVersionDtoFromJson(json);
-
+  
+  factory AppVersionDto.fromJson(Map<String, Object?> json) => _$AppVersionDtoFromJson(json);
+  
   final ClientApp app;
   final DevicePlatform platform;
   final String minVersion;

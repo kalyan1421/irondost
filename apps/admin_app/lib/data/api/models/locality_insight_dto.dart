@@ -15,10 +15,9 @@ class LocalityInsightDto {
     required this.revenuePaise,
     required this.averageBasketPaise,
   });
-
-  factory LocalityInsightDto.fromJson(Map<String, Object?> json) =>
-      _$LocalityInsightDtoFromJson(json);
-
+  
+  factory LocalityInsightDto.fromJson(Map<String, Object?> json) => _$LocalityInsightDtoFromJson(json);
+  
   final String pincode;
   final String? area;
   final num orders;

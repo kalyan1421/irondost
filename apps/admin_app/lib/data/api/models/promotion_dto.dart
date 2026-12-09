@@ -31,10 +31,9 @@ class PromotionDto {
     required this.kind,
     required this.isPersonal,
   });
-
-  factory PromotionDto.fromJson(Map<String, Object?> json) =>
-      _$PromotionDtoFromJson(json);
-
+  
+  factory PromotionDto.fromJson(Map<String, Object?> json) => _$PromotionDtoFromJson(json);
+  
   final String id;
   final String code;
   final String title;

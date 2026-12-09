@@ -22,10 +22,9 @@ class UpdateAddressDto {
     this.label = 'Home',
     this.isPrimary = false,
   });
-
-  factory UpdateAddressDto.fromJson(Map<String, Object?> json) =>
-      _$UpdateAddressDtoFromJson(json);
-
+  
+  factory UpdateAddressDto.fromJson(Map<String, Object?> json) => _$UpdateAddressDtoFromJson(json);
+  
   final String label;
   final String? houseNo;
   final String? building;

@@ -8,11 +8,13 @@ part 'admin_login_dto.g.dart';
 
 @JsonSerializable()
 class AdminLoginDto {
-  const AdminLoginDto({required this.email, required this.password});
-
-  factory AdminLoginDto.fromJson(Map<String, Object?> json) =>
-      _$AdminLoginDtoFromJson(json);
-
+  const AdminLoginDto({
+    required this.email,
+    required this.password,
+  });
+  
+  factory AdminLoginDto.fromJson(Map<String, Object?> json) => _$AdminLoginDtoFromJson(json);
+  
   final String email;
   final String password;
 

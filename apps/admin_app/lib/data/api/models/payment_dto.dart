@@ -21,10 +21,9 @@ class PaymentDto {
     this.reference,
     this.rejectedReason,
   });
-
-  factory PaymentDto.fromJson(Map<String, Object?> json) =>
-      _$PaymentDtoFromJson(json);
-
+  
+  factory PaymentDto.fromJson(Map<String, Object?> json) => _$PaymentDtoFromJson(json);
+  
   final String id;
   final PaymentProvider provider;
   final PaymentRecordStatus status;

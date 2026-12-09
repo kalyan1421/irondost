@@ -13,10 +13,9 @@ class DeliveryRecipientDto {
     required this.name,
     required this.phone,
   });
-
-  factory DeliveryRecipientDto.fromJson(Map<String, Object?> json) =>
-      _$DeliveryRecipientDtoFromJson(json);
-
+  
+  factory DeliveryRecipientDto.fromJson(Map<String, Object?> json) => _$DeliveryRecipientDtoFromJson(json);
+  
   final String id;
   final String? name;
 

@@ -17,10 +17,9 @@ class UpdateIssueDto {
     this.compensationPaise,
     this.refundId,
   });
-
-  factory UpdateIssueDto.fromJson(Map<String, Object?> json) =>
-      _$UpdateIssueDtoFromJson(json);
-
+  
+  factory UpdateIssueDto.fromJson(Map<String, Object?> json) => _$UpdateIssueDtoFromJson(json);
+  
   final IssueStatus? status;
   final String? handledById;
   final String? resolutionNote;

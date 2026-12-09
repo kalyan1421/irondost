@@ -16,10 +16,9 @@ class IssuePageDto {
     required this.pageSize,
     required this.total,
   });
-
-  factory IssuePageDto.fromJson(Map<String, Object?> json) =>
-      _$IssuePageDtoFromJson(json);
-
+  
+  factory IssuePageDto.fromJson(Map<String, Object?> json) => _$IssuePageDtoFromJson(json);
+  
   final List<IssueDto> items;
   final num page;
   final num pageSize;

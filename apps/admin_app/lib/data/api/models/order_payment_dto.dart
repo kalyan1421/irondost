@@ -17,10 +17,9 @@ class OrderPaymentDto {
     required this.reference,
     required this.capturedAt,
   });
-
-  factory OrderPaymentDto.fromJson(Map<String, Object?> json) =>
-      _$OrderPaymentDtoFromJson(json);
-
+  
+  factory OrderPaymentDto.fromJson(Map<String, Object?> json) => _$OrderPaymentDtoFromJson(json);
+  
   final String id;
   final PaymentProvider provider;
   final num amountPaise;

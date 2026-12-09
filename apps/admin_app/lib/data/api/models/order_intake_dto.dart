@@ -18,10 +18,9 @@ class OrderIntakeDto {
     this.photoKeys,
     this.recordedBy,
   });
-
-  factory OrderIntakeDto.fromJson(Map<String, Object?> json) =>
-      _$OrderIntakeDtoFromJson(json);
-
+  
+  factory OrderIntakeDto.fromJson(Map<String, Object?> json) => _$OrderIntakeDtoFromJson(json);
+  
   final num count;
   final String? note;
 

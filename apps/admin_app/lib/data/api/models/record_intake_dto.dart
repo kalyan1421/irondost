@@ -13,10 +13,9 @@ class RecordIntakeDto {
     required this.photoKeys,
     this.note,
   });
-
-  factory RecordIntakeDto.fromJson(Map<String, Object?> json) =>
-      _$RecordIntakeDtoFromJson(json);
-
+  
+  factory RecordIntakeDto.fromJson(Map<String, Object?> json) => _$RecordIntakeDtoFromJson(json);
+  
   /// Pieces counted at pickup
   final num count;
   final String? note;

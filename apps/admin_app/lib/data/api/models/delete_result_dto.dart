@@ -8,11 +8,12 @@ part 'delete_result_dto.g.dart';
 
 @JsonSerializable()
 class DeleteResultDto {
-  const DeleteResultDto({required this.deleted});
-
-  factory DeleteResultDto.fromJson(Map<String, Object?> json) =>
-      _$DeleteResultDtoFromJson(json);
-
+  const DeleteResultDto({
+    required this.deleted,
+  });
+  
+  factory DeleteResultDto.fromJson(Map<String, Object?> json) => _$DeleteResultDtoFromJson(json);
+  
   /// false when the record was kept but deactivated because orders use it
   final bool deleted;
 

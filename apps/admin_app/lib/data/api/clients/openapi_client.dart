@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
@@ -146,7 +145,9 @@ abstract class OpenapiClient {
   Future<MeDto> usersControllerMe();
 
   @PATCH('/v1/me')
-  Future<MeDto> usersControllerUpdate({@Body() required UpdateMeDto body});
+  Future<MeDto> usersControllerUpdate({
+    @Body() required UpdateMeDto body,
+  });
 
   @DELETE('/v1/me')
   Future<void> usersControllerDeleteAccount();
@@ -282,7 +283,9 @@ abstract class OpenapiClient {
   });
 
   @DELETE('/v1/admin/banners/{id}')
-  Future<void> adminBannersControllerRemove({@Path('id') required String id});
+  Future<void> adminBannersControllerRemove({
+    @Path('id') required String id,
+  });
 
   /// Apps call this on launch: below minVersion → force update; below latestVersion → suggest update.
   @GET('/v1/app-versions')
@@ -370,7 +373,9 @@ abstract class OpenapiClient {
   });
 
   @GET('/v1/admin/orders/{id}')
-  Future<OrderDto> adminOrdersControllerGet({@Path('id') required String id});
+  Future<OrderDto> adminOrdersControllerGet({
+    @Path('id') required String id,
+  });
 
   @POST('/v1/admin/orders/quote/{customerId}')
   Future<QuoteDto> adminOrdersControllerQuote({
@@ -514,7 +519,9 @@ abstract class OpenapiClient {
   });
 
   @GET('/v1/admin/issues/{id}')
-  Future<IssueDto> adminIssuesControllerGet({@Path('id') required String id});
+  Future<IssueDto> adminIssuesControllerGet({
+    @Path('id') required String id,
+  });
 
   @PATCH('/v1/admin/issues/{id}')
   Future<IssueDto> adminIssuesControllerUpdate({
@@ -766,7 +773,9 @@ abstract class OpenapiClient {
   /// Deletes a customer's account on their request, for people who cannot open the app (the website's delete-account page.
   /// says to ask us). It does what the customer's own deletion does, including refusing while orders are in progress.
   @DELETE('/v1/admin/customers/{id}')
-  Future<void> adminControllerDeleteCustomer({@Path('id') required String id});
+  Future<void> adminControllerDeleteCustomer({
+    @Path('id') required String id,
+  });
 
   @GET('/v1/admin/customers/{id}/addresses')
   Future<List<AddressDto>> adminControllerAddressesOf({

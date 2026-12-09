@@ -28,10 +28,9 @@ class CashHandoverDto {
     required this.collections,
     this.receivedBy,
   });
-
-  factory CashHandoverDto.fromJson(Map<String, Object?> json) =>
-      _$CashHandoverDtoFromJson(json);
-
+  
+  factory CashHandoverDto.fromJson(Map<String, Object?> json) => _$CashHandoverDtoFromJson(json);
+  
   final String id;
 
   /// The partner who handed it over.

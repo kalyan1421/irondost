@@ -8,11 +8,12 @@ part 'reject_upi_dto.g.dart';
 
 @JsonSerializable()
 class RejectUpiDto {
-  const RejectUpiDto({required this.reason});
-
-  factory RejectUpiDto.fromJson(Map<String, Object?> json) =>
-      _$RejectUpiDtoFromJson(json);
-
+  const RejectUpiDto({
+    required this.reason,
+  });
+  
+  factory RejectUpiDto.fromJson(Map<String, Object?> json) => _$RejectUpiDtoFromJson(json);
+  
   final String reason;
 
   Map<String, Object?> toJson() => _$RejectUpiDtoToJson(this);

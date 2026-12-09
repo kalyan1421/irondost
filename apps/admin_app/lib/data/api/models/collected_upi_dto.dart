@@ -8,11 +8,12 @@ part 'collected_upi_dto.g.dart';
 
 @JsonSerializable()
 class CollectedUpiDto {
-  const CollectedUpiDto({this.reference});
-
-  factory CollectedUpiDto.fromJson(Map<String, Object?> json) =>
-      _$CollectedUpiDtoFromJson(json);
-
+  const CollectedUpiDto({
+    this.reference,
+  });
+  
+  factory CollectedUpiDto.fromJson(Map<String, Object?> json) => _$CollectedUpiDtoFromJson(json);
+  
   /// The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.
   final String? reference;
 

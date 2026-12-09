@@ -18,10 +18,9 @@ class LedgerPageDto {
     required this.total,
     required this.totals,
   });
-
-  factory LedgerPageDto.fromJson(Map<String, Object?> json) =>
-      _$LedgerPageDtoFromJson(json);
-
+  
+  factory LedgerPageDto.fromJson(Map<String, Object?> json) => _$LedgerPageDtoFromJson(json);
+  
   final List<LedgerEntryDto> items;
   final num page;
   final num pageSize;

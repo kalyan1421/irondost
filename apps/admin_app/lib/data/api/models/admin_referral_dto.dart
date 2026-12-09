@@ -23,10 +23,9 @@ class AdminReferralDto {
     required this.createdAt,
     required this.rewardedAt,
   });
-
-  factory AdminReferralDto.fromJson(Map<String, Object?> json) =>
-      _$AdminReferralDtoFromJson(json);
-
+  
+  factory AdminReferralDto.fromJson(Map<String, Object?> json) => _$AdminReferralDtoFromJson(json);
+  
   final String id;
   final String code;
   final ReferralStatus status;

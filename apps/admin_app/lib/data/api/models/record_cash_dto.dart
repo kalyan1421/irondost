@@ -8,11 +8,12 @@ part 'record_cash_dto.g.dart';
 
 @JsonSerializable()
 class RecordCashDto {
-  const RecordCashDto({required this.amountPaise});
-
-  factory RecordCashDto.fromJson(Map<String, Object?> json) =>
-      _$RecordCashDtoFromJson(json);
-
+  const RecordCashDto({
+    required this.amountPaise,
+  });
+  
+  factory RecordCashDto.fromJson(Map<String, Object?> json) => _$RecordCashDtoFromJson(json);
+  
   /// Amount received, in paise
   final num amountPaise;
 

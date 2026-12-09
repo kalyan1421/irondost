@@ -15,10 +15,9 @@ class PaymentMixRowDto {
     required this.count,
     required this.amountPaise,
   });
-
-  factory PaymentMixRowDto.fromJson(Map<String, Object?> json) =>
-      _$PaymentMixRowDtoFromJson(json);
-
+  
+  factory PaymentMixRowDto.fromJson(Map<String, Object?> json) => _$PaymentMixRowDtoFromJson(json);
+  
   final PaymentMixBucket bucket;
   final num count;
   final num amountPaise;

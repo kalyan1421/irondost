@@ -15,10 +15,9 @@ class UpdateDriverDto {
     this.licenseNumber,
     this.isActive,
   });
-
-  factory UpdateDriverDto.fromJson(Map<String, Object?> json) =>
-      _$UpdateDriverDtoFromJson(json);
-
+  
+  factory UpdateDriverDto.fromJson(Map<String, Object?> json) => _$UpdateDriverDtoFromJson(json);
+  
   final String? phone;
   final String? name;
   final String? vehicleNumber;

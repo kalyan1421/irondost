@@ -8,11 +8,13 @@ part 'ledger_amount_dto.g.dart';
 
 @JsonSerializable()
 class LedgerAmountDto {
-  const LedgerAmountDto({required this.count, required this.amountPaise});
-
-  factory LedgerAmountDto.fromJson(Map<String, Object?> json) =>
-      _$LedgerAmountDtoFromJson(json);
-
+  const LedgerAmountDto({
+    required this.count,
+    required this.amountPaise,
+  });
+  
+  factory LedgerAmountDto.fromJson(Map<String, Object?> json) => _$LedgerAmountDtoFromJson(json);
+  
   final num count;
 
   /// Sum in paise

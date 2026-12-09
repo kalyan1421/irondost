@@ -22,10 +22,9 @@ class AdminRatingDto {
     required this.createdAt,
     required this.updatedAt,
   });
-
-  factory AdminRatingDto.fromJson(Map<String, Object?> json) =>
-      _$AdminRatingDtoFromJson(json);
-
+  
+  factory AdminRatingDto.fromJson(Map<String, Object?> json) => _$AdminRatingDtoFromJson(json);
+  
   final String id;
   final String orderId;
   final String orderNumber;

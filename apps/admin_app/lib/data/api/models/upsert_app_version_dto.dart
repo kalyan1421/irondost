@@ -19,10 +19,9 @@ class UpsertAppVersionDto {
     this.storeUrl,
     this.message,
   });
-
-  factory UpsertAppVersionDto.fromJson(Map<String, Object?> json) =>
-      _$UpsertAppVersionDtoFromJson(json);
-
+  
+  factory UpsertAppVersionDto.fromJson(Map<String, Object?> json) => _$UpsertAppVersionDtoFromJson(json);
+  
   final ClientApp app;
   final DevicePlatform platform;
 

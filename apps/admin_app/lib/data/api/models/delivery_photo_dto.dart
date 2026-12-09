@@ -15,10 +15,9 @@ class DeliveryPhotoDto {
     required this.takenAt,
     this.takenBy,
   });
-
-  factory DeliveryPhotoDto.fromJson(Map<String, Object?> json) =>
-      _$DeliveryPhotoDtoFromJson(json);
-
+  
+  factory DeliveryPhotoDto.fromJson(Map<String, Object?> json) => _$DeliveryPhotoDtoFromJson(json);
+  
   /// Full-size URL: a short-lived signed link when photos are private.
   final String url;
   final DateTime takenAt;

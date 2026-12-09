@@ -21,10 +21,9 @@ class CreateItemDto {
     this.offerPricePaise,
     this.imageUrl,
   });
-
-  factory CreateItemDto.fromJson(Map<String, Object?> json) =>
-      _$CreateItemDtoFromJson(json);
-
+  
+  factory CreateItemDto.fromJson(Map<String, Object?> json) => _$CreateItemDtoFromJson(json);
+  
   final String categoryId;
   final String name;
   final String? description;

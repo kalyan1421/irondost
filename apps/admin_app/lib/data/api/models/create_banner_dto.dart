@@ -15,10 +15,9 @@ class CreateBannerDto {
     this.title,
     this.linkUrl,
   });
-
-  factory CreateBannerDto.fromJson(Map<String, Object?> json) =>
-      _$CreateBannerDtoFromJson(json);
-
+  
+  factory CreateBannerDto.fromJson(Map<String, Object?> json) => _$CreateBannerDtoFromJson(json);
+  
   final String imageUrl;
   final String? title;
 

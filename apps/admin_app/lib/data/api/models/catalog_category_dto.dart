@@ -22,10 +22,9 @@ class CatalogCategoryDto {
     required this.expressAllowed,
     required this.items,
   });
-
-  factory CatalogCategoryDto.fromJson(Map<String, Object?> json) =>
-      _$CatalogCategoryDtoFromJson(json);
-
+  
+  factory CatalogCategoryDto.fromJson(Map<String, Object?> json) => _$CatalogCategoryDtoFromJson(json);
+  
   final String id;
   final String name;
   final String slug;

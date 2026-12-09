@@ -13,10 +13,9 @@ class OnTimeRateDto {
     required this.onTime,
     required this.rate,
   });
-
-  factory OnTimeRateDto.fromJson(Map<String, Object?> json) =>
-      _$OnTimeRateDtoFromJson(json);
-
+  
+  factory OnTimeRateDto.fromJson(Map<String, Object?> json) => _$OnTimeRateDtoFromJson(json);
+  
   /// Legs counted (picked up / delivered in the range).
   final num total;
   final num onTime;

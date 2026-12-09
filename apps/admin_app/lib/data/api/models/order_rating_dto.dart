@@ -14,10 +14,9 @@ class OrderRatingDto {
     required this.createdAt,
     required this.updatedAt,
   });
-
-  factory OrderRatingDto.fromJson(Map<String, Object?> json) =>
-      _$OrderRatingDtoFromJson(json);
-
+  
+  factory OrderRatingDto.fromJson(Map<String, Object?> json) => _$OrderRatingDtoFromJson(json);
+  
   final num stars;
   final String? comment;
   final DateTime createdAt;

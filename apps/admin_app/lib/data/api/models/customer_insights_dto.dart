@@ -18,10 +18,9 @@ class CustomerInsightsDto {
     required this.medianDaysBetweenOrders,
     required this.lapsed,
   });
-
-  factory CustomerInsightsDto.fromJson(Map<String, Object?> json) =>
-      _$CustomerInsightsDtoFromJson(json);
-
+  
+  factory CustomerInsightsDto.fromJson(Map<String, Object?> json) => _$CustomerInsightsDtoFromJson(json);
+  
   /// Customers who signed up in the range.
   final num newCustomers;
 

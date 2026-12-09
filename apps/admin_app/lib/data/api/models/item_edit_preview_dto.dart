@@ -23,10 +23,9 @@ class ItemEditPreviewDto {
     required this.requiresApproval,
     required this.lines,
   });
-
-  factory ItemEditPreviewDto.fromJson(Map<String, Object?> json) =>
-      _$ItemEditPreviewDtoFromJson(json);
-
+  
+  factory ItemEditPreviewDto.fromJson(Map<String, Object?> json) => _$ItemEditPreviewDtoFromJson(json);
+  
   final num revision;
   final num oldTotalPaise;
   final num newTotalPaise;

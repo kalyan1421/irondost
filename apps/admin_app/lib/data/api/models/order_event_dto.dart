@@ -18,10 +18,9 @@ class OrderEventDto {
     required this.note,
     required this.createdAt,
   });
-
-  factory OrderEventDto.fromJson(Map<String, Object?> json) =>
-      _$OrderEventDtoFromJson(json);
-
+  
+  factory OrderEventDto.fromJson(Map<String, Object?> json) => _$OrderEventDtoFromJson(json);
+  
   final OrderStatus? fromStatus;
   final OrderStatus toStatus;
   final Role? actorRole;

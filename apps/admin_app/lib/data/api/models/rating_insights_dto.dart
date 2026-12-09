@@ -18,10 +18,9 @@ class RatingInsightsDto {
     required this.partners,
     required this.low,
   });
-
-  factory RatingInsightsDto.fromJson(Map<String, Object?> json) =>
-      _$RatingInsightsDtoFromJson(json);
-
+  
+  factory RatingInsightsDto.fromJson(Map<String, Object?> json) => _$RatingInsightsDtoFromJson(json);
+  
   final num count;
   final num? averageStars;
 

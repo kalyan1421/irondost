@@ -21,10 +21,9 @@ class AreaInterestOverviewDto {
     required this.pageSize,
     required this.total,
   });
-
-  factory AreaInterestOverviewDto.fromJson(Map<String, Object?> json) =>
-      _$AreaInterestOverviewDtoFromJson(json);
-
+  
+  factory AreaInterestOverviewDto.fromJson(Map<String, Object?> json) => _$AreaInterestOverviewDtoFromJson(json);
+  
   /// Requests staff have not told yet
   final num openTotal;
 

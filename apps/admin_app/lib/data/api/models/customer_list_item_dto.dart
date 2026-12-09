@@ -25,10 +25,9 @@ class CustomerListItemDto {
     required this.lastOrderAt,
     this.isTest,
   });
-
-  factory CustomerListItemDto.fromJson(Map<String, Object?> json) =>
-      _$CustomerListItemDtoFromJson(json);
-
+  
+  factory CustomerListItemDto.fromJson(Map<String, Object?> json) => _$CustomerListItemDtoFromJson(json);
+  
   final String id;
 
   /// The number to call: the sign-in number, or the one typed at checkout. Null until a Google customer adds one.

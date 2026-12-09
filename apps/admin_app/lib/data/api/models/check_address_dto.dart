@@ -8,11 +8,14 @@ part 'check_address_dto.g.dart';
 
 @JsonSerializable()
 class CheckAddressDto {
-  const CheckAddressDto({this.latitude, this.longitude, this.pincode});
-
-  factory CheckAddressDto.fromJson(Map<String, Object?> json) =>
-      _$CheckAddressDtoFromJson(json);
-
+  const CheckAddressDto({
+    this.latitude,
+    this.longitude,
+    this.pincode,
+  });
+  
+  factory CheckAddressDto.fromJson(Map<String, Object?> json) => _$CheckAddressDtoFromJson(json);
+  
   /// Send with longitude
   final num? latitude;
 

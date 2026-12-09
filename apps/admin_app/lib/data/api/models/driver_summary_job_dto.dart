@@ -17,10 +17,9 @@ class DriverSummaryJobDto {
     required this.doneAt,
     required this.cashCollectedPaise,
   });
-
-  factory DriverSummaryJobDto.fromJson(Map<String, Object?> json) =>
-      _$DriverSummaryJobDtoFromJson(json);
-
+  
+  factory DriverSummaryJobDto.fromJson(Map<String, Object?> json) => _$DriverSummaryJobDtoFromJson(json);
+  
   final String orderId;
   final String orderNumber;
   final DriverSummaryJobDtoLeg leg;

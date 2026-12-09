@@ -31,10 +31,9 @@ class DeliveryDto {
     required this.canRetry,
     required this.retryBlockedReason,
   });
-
-  factory DeliveryDto.fromJson(Map<String, Object?> json) =>
-      _$DeliveryDtoFromJson(json);
-
+  
+  factory DeliveryDto.fromJson(Map<String, Object?> json) => _$DeliveryDtoFromJson(json);
+  
   final String id;
   final PushDeliveryStatus status;
   final ClientApp app;

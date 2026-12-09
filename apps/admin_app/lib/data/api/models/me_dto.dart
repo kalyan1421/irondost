@@ -25,9 +25,9 @@ class MeDto {
     this.isTest,
     this.driver,
   });
-
+  
   factory MeDto.fromJson(Map<String, Object?> json) => _$MeDtoFromJson(json);
-
+  
   final String id;
 
   /// The number to call: the sign-in number, or the one typed at checkout. Null until a Google customer adds one.

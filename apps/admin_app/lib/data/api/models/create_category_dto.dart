@@ -17,10 +17,9 @@ class CreateCategoryDto {
     this.imageUrl,
     this.turnaroundHours,
   });
-
-  factory CreateCategoryDto.fromJson(Map<String, Object?> json) =>
-      _$CreateCategoryDtoFromJson(json);
-
+  
+  factory CreateCategoryDto.fromJson(Map<String, Object?> json) => _$CreateCategoryDtoFromJson(json);
+  
   final String name;
   final String slug;
   final String? imageUrl;

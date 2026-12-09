@@ -10,11 +10,14 @@ part 'update_staff_dto.g.dart';
 
 @JsonSerializable()
 class UpdateStaffDto {
-  const UpdateStaffDto({this.name, this.role, this.isActive});
-
-  factory UpdateStaffDto.fromJson(Map<String, Object?> json) =>
-      _$UpdateStaffDtoFromJson(json);
-
+  const UpdateStaffDto({
+    this.name,
+    this.role,
+    this.isActive,
+  });
+  
+  factory UpdateStaffDto.fromJson(Map<String, Object?> json) => _$UpdateStaffDtoFromJson(json);
+  
   final String? name;
   final UpdateStaffDtoRole? role;
   final bool? isActive;
