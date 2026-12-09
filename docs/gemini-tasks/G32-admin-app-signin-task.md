@@ -72,3 +72,6 @@ Like the customer app's `update_prompt.dart`: on start (after sign-in), read `GE
 ## Done means
 - Code + tests above, `README.md` updated (how to run dev with `--dart-define=FLAVOR=dev --dart-define=DEV_ADMIN_PHONE=+91…`, and that Firebase arrives with `flutterfire configure`).
 - Notes in `docs/gemini-tasks/G32-admin-app-signin-notes.md`: what you built, file list, anything unsure or unchecked, and anything Claude must do (e.g. platform files for push: iOS capability, Android manifest permission `POST_NOTIFICATIONS`).
+
+## Reading package source
+Dart package source (firebase_auth, socket_io_client, dio, retrofit, …) is readable at `~/.pub-cache/hosted/pub.dev/<package>-<version>/` (read-only). Read only what you need. Do not try to run any command; if something needs a command, write it in the notes for Claude.
