@@ -63,6 +63,7 @@ jobs:
               - 'pnpm-lock.yaml'
             admin_app:
               - 'apps/admin_app/**'
+              - 'packages/contracts/**'
 
   audit:
     name: Dependency audit (production, high and critical)
@@ -242,6 +243,11 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
+      - name: API client is up to date with the contract
+        run: |
+          dart run swagger_parser
+          dart run build_runner build -d
+          git diff --exit-code -- lib/data/api || { echo "::error::lib/data/api is out of date with packages/contracts/openapi.json. Run: dart run swagger_parser && dart run build_runner build -d"; exit 1; }
       - run: flutter analyze
       - run: flutter test
 

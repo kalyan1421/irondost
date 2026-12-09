@@ -1,0 +1,25 @@
+# Generates the typed API client in lib/data/api from the API's OpenAPI contract.
+# Regenerate after `pnpm openapi` in apps/api:  dart run swagger_parser && dart run build_runner build -d
+swagger_parser:
+  schema_path: ../../packages/contracts/openapi.json
+  output_directory: lib/data/api
+  language: dart
+  json_serializer: json_serializable
+  root_client: true
+  root_client_name: IronDostAdminApi
+  put_clients_in_folder: true
+  # API tags read "admin · orders"; the middle dot is not valid in Dart file or class names, so use one client.
+  merge_clients: true
+  enums_to_json: true
+  unknown_enum_value: true
+  mark_files_as_generated: true
+  include_if_null: false
+  # Staff endpoints only; partner (/v1/driver) and customer order routes stay out of the admin app.
+  include_paths:
+    - "/v1/auth/**"
+    - "/v1/me"
+    - "/v1/me/devices"
+    - "/v1/me/devices/**"
+    - "/v1/admin/**"
+    - "/v1/config"
+    - "/v1/app-versions"

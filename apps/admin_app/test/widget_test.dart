@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_admin/app/router.dart';
 import 'package:irondost_admin/app/screens/admin_screens.dart';
+import 'package:irondost_admin/data/api_client.dart';
 import 'package:irondost_admin/design/theme.dart';
 import 'package:irondost_admin/design/widgets/empty_state.dart';
 import 'package:irondost_admin/design/widgets/error_state.dart';
 import 'package:irondost_admin/design/widgets/section_header.dart';
 import 'package:irondost_admin/design/widgets/status_chip.dart';
+import 'package:irondost_admin/features/auth/auth_repository.dart';
 import 'package:irondost_admin/l10n/l10n.dart';
 import 'package:irondost_admin/main.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
@@ -25,9 +29,7 @@ void main() {
     matching: find.text(label),
   );
 
-  Future<List<String>> captureErrors(
-    Future<void> Function() action,
-  ) async {
+  Future<List<String>> captureErrors(Future<void> Function() action) async {
     final problems = <String>[];
     final previous = FlutterError.onError;
     FlutterError.onError = (details) {
@@ -41,69 +43,97 @@ void main() {
     return problems;
   }
 
-  testWidgets('opens on Today tab with IronDost Admin title and English default', (
-    tester,
-  ) async {
-    use360PxViewport(tester);
-    await tester.pumpWidget(buildAdminRoot());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'opens on Today tab with IronDost Admin title and English default',
+    (tester) async {
+      use360PxViewport(tester);
+      final auth = FakeAuthRepository.signedIn();
+      addTearDown(auth.dispose);
 
-    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(materialApp.title, 'IronDost Admin');
-    expect(materialApp.locale, englishLocale);
-
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
-    expect(find.byType(TodayScreen), findsOneWidget);
-    expect(find.byType(EmptyState), findsOneWidget);
-  });
-
-  testWidgets('every tab and More list render in English at 360 px without overflow', (
-    tester,
-  ) async {
-    use360PxViewport(tester);
-
-    final problems = await captureErrors(() async {
-      await tester.pumpWidget(buildAdminRoot());
+      await tester.pumpWidget(
+        buildAdminRoot(
+          overrides: [authRepositoryProvider.overrideWithValue(auth)],
+        ),
+      );
       await tester.pumpAndSettle();
 
-      for (final tab in AdminTab.values) {
-        final label = tab.label(en);
-        await tester.tap(navTab(label));
+      final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(materialApp.title, 'IronDost Admin');
+      expect(materialApp.locale, englishLocale);
+
+      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      expect(find.byType(TodayScreen), findsOneWidget);
+      expect(find.byType(EmptyState), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'every tab and More list render in English at 360 px without overflow',
+    (tester) async {
+      use360PxViewport(tester);
+      final auth = FakeAuthRepository.signedIn(
+        user: testAdminUser(role: Role.superAdmin),
+      );
+      addTearDown(auth.dispose);
+
+      final problems = await captureErrors(() async {
+        await tester.pumpWidget(
+          buildAdminRoot(
+            overrides: [authRepositoryProvider.overrideWithValue(auth)],
+          ),
+        );
         await tester.pumpAndSettle();
 
-        expect(
-          find.descendant(
-            of: find.byType(AppBar),
-            matching: find.text(label),
-          ),
-          findsOneWidget,
-        );
+        for (final tab in AdminTab.values) {
+          final label = tab.label(en);
+          await tester.tap(navTab(label));
+          await tester.pumpAndSettle();
 
-        if (tab == AdminTab.more) {
-          for (final section in MoreSection.values) {
-            await tester.scrollUntilVisible(
-              find.byKey(ValueKey<String>('more-${section.slug}')),
-              200,
-              scrollable: find.byType(Scrollable).first,
-            );
-            await tester.pump();
+          expect(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text(label),
+            ),
+            findsOneWidget,
+          );
+
+          if (tab == AdminTab.more) {
+            for (final section in MoreSection.values) {
+              await tester.scrollUntilVisible(
+                find.byKey(ValueKey<String>('more-${section.slug}')),
+                200,
+                scrollable: find.byType(Scrollable).first,
+              );
+              await tester.pump();
+            }
+          } else if (tab == AdminTab.me) {
+            expect(find.text('Asha Rao'), findsOneWidget);
+            expect(find.text(en.roleSuperAdmin), findsOneWidget);
+            expect(find.text(en.meSignOutButton), findsOneWidget);
+          } else {
+            expect(find.byType(EmptyState), findsOneWidget);
           }
-        } else {
-          expect(find.byType(EmptyState), findsOneWidget);
         }
-      }
-    });
+      });
 
-    expect(problems, isEmpty);
-  });
+      expect(problems, isEmpty);
+    },
+  );
 
   testWidgets('dark theme renders across tabs without overflow', (
     tester,
   ) async {
     use360PxViewport(tester);
+    final auth = FakeAuthRepository.signedIn();
+    addTearDown(auth.dispose);
 
     final problems = await captureErrors(() async {
-      await tester.pumpWidget(buildAdminRoot(themeMode: ThemeMode.dark));
+      await tester.pumpWidget(
+        buildAdminRoot(
+          themeMode: ThemeMode.dark,
+          overrides: [authRepositoryProvider.overrideWithValue(auth)],
+        ),
+      );
       await tester.pumpAndSettle();
 
       final scaffoldContext = tester.element(find.byType(TodayScreen));
@@ -140,10 +170,7 @@ void main() {
             children: [
               const SectionHeader(
                 title: 'Status preview',
-                trailing: StatusChip(
-                  label: 'Active',
-                  tone: StatusTone.success,
-                ),
+                trailing: StatusChip(label: 'Active', tone: StatusTone.success),
               ),
               Wrap(
                 spacing: 8,

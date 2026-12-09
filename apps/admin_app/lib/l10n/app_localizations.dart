@@ -112,6 +112,12 @@ abstract class AppLocalizations {
   /// **'Loading'**
   String get commonLoading;
 
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
   /// No description provided for @errorDefaultTitle.
   ///
   /// In en, this message translates to:
@@ -357,6 +363,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone verification for IronDost admins arrives with authentication setup.'**
   String get signInEmptyBody;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your IronDost staff account.'**
+  String get signInSubtitle;
+
+  /// No description provided for @signInEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signInEmailLabel;
+
+  /// No description provided for @signInEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@irondost.in'**
+  String get signInEmailHint;
+
+  /// No description provided for @signInEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address.'**
+  String get signInEmailRequired;
+
+  /// No description provided for @signInEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get signInEmailInvalid;
+
+  /// No description provided for @signInPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get signInPasswordLabel;
+
+  /// No description provided for @signInPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get signInPasswordRequired;
+
+  /// No description provided for @signInShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get signInShowPassword;
+
+  /// No description provided for @signInHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get signInHidePassword;
+
+  /// No description provided for @signInSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInSubmitButton;
+
+  /// No description provided for @signInErrorStaffOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for IronDost staff only.'**
+  String get signInErrorStaffOnly;
+
+  /// No description provided for @signInErrorFirebaseDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sign-in needs Firebase, which is not set up in this build'**
+  String get signInErrorFirebaseDisabled;
+
+  /// No description provided for @signInErrorWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get signInErrorWrongPassword;
+
+  /// No description provided for @signInErrorTooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many sign-in attempts. Wait a few minutes and try again.'**
+  String get signInErrorTooManyTries;
+
+  /// No description provided for @signInErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Check your internet connection and try again.'**
+  String get signInErrorOffline;
+
+  /// No description provided for @signInErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to respond. Try again.'**
+  String get signInErrorTimeout;
+
+  /// No description provided for @signInErrorAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This admin account has been disabled.'**
+  String get signInErrorAccountDisabled;
+
+  /// No description provided for @signInErrorNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not registered. Ask a super admin to add you.'**
+  String get signInErrorNotRegistered;
+
+  /// No description provided for @signInErrorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach IronDost right now. Try again shortly.'**
+  String get signInErrorServer;
+
+  /// No description provided for @signInDevSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev sign-in'**
+  String get signInDevSectionTitle;
+
+  /// No description provided for @signInDevSectionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Local API bypass (requires AUTH_DEV_BYPASS=true).'**
+  String get signInDevSectionBody;
+
+  /// No description provided for @signInDevPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin phone'**
+  String get signInDevPhoneLabel;
+
+  /// No description provided for @signInDevPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+91 98765 43210'**
+  String get signInDevPhoneHint;
+
+  /// No description provided for @signInDevPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an Indian mobile number.'**
+  String get signInDevPhoneRequired;
+
+  /// No description provided for @signInDevPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 10-digit Indian mobile number.'**
+  String get signInDevPhoneInvalid;
+
+  /// No description provided for @signInDevSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with dev token'**
+  String get signInDevSubmitButton;
+
+  /// No description provided for @splashRestoreFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify session'**
+  String get splashRestoreFailedTitle;
+
+  /// No description provided for @apiErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check your network and try again.'**
+  String get apiErrorOffline;
+
+  /// No description provided for @apiErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Try again.'**
+  String get apiErrorTimeout;
+
+  /// No description provided for @apiErrorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Sign in again.'**
+  String get apiErrorUnauthorized;
+
+  /// No description provided for @apiErrorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Wait a moment and try again.'**
+  String get apiErrorTooManyRequests;
+
+  /// No description provided for @apiErrorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error. Try again shortly.'**
+  String get apiErrorServer;
+
+  /// No description provided for @apiErrorRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request could not be completed.'**
+  String get apiErrorRejected;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @roleSuperAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Super admin'**
+  String get roleSuperAdmin;
+
+  /// No description provided for @meUnnamedAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'IronDost Staff'**
+  String get meUnnamedAdmin;
+
+  /// No description provided for @meVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get meVersionLabel;
+
+  /// Installed version and build flavor on the Me screen.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} ({flavor})'**
+  String meVersionFlavorValue(String version, String flavor);
+
+  /// No description provided for @meLiveUpdatesConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Live updates: connected'**
+  String get meLiveUpdatesConnected;
+
+  /// No description provided for @meLiveUpdatesDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Live updates: disconnected'**
+  String get meLiveUpdatesDisconnected;
+
+  /// No description provided for @meSignOutButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get meSignOutButton;
+
+  /// No description provided for @meSignOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get meSignOutConfirmTitle;
+
+  /// No description provided for @meSignOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to manage orders.'**
+  String get meSignOutConfirmBody;
+
+  /// Title for the order detail placeholder screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderId}'**
+  String orderDetailPlaceholderTitle(String orderId);
+
+  /// Body copy on the order detail placeholder screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full order details for {orderId} arrive in the next update.'**
+  String orderDetailPlaceholderBody(String orderId);
+
+  /// No description provided for @notificationChannelOrdersName.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get notificationChannelOrdersName;
+
+  /// No description provided for @notificationChannelOrdersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'New orders, payment alerts, and customer issues.'**
+  String get notificationChannelOrdersDescription;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update IronDost Admin'**
+  String get updateRequiredTitle;
+
+  /// Default body on the blocking update screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This build ({installedVersion}) is below the minimum supported version ({minVersion}). Update to continue.'**
+  String updateRequiredBody(String installedVersion, String minVersion);
+
+  /// No description provided for @updateBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateBannerTitle;
+
+  /// Default body on the optional update banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {latestVersion} of IronDost Admin is available.'**
+  String updateBannerBody(String latestVersion);
+
+  /// No description provided for @updateActionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateActionButton;
+
+  /// No description provided for @updateDismissTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss update notice'**
+  String get updateDismissTooltip;
 }
 
 class _AppLocalizationsDelegate
