@@ -5840,4 +5840,522 @@ describe('Laundry API (e2e)', () => {
       jobs.clear();
     });
   });
+
+  describe('admin pickup and delivery without partners', () => {
+    const adminAuth = bearer(PHONES.admin);
+    const superAdminAuth = bearer(PHONES.superAdmin);
+    const ADMIN2_PHONE = '9799900001';
+    const CUST_PHONE = '9799900002';
+    const PARTNER_PHONE = '9799900003';
+    const CUST_TOKEN = 'fcm-g31-customer-token';
+
+    let adminId: string;
+    let superAdminId: string;
+    let admin2Id: string;
+    let partnerId: string;
+    let cust: { id: string; auth: Record<string, string>; addressId: string };
+    let photoJpeg: Buffer;
+    let prevMessaging: FakeMessaging | null = null;
+    let usedAdminProofKey: string;
+
+    const admin2Auth = bearer(ADMIN2_PHONE);
+    const partnerAuth = bearer(PARTNER_PHONE);
+
+    const placeOrder = async (extra: Record<string, unknown> = {}) =>
+      (
+        await http
+          .post('/v1/orders')
+          .set(cust.auth)
+          .send({
+            items: [{ catalogItemId: shirtId, quantity: 2 }],
+            pickupDate: addDays(tomorrow, 2),
+            pickupSlot: 'MORNING',
+            deliveryDate: addDays(tomorrow, 5),
+            deliverySlot: 'EVENING',
+            pickupAddressId: cust.addressId,
+            paymentMethod: 'COD',
+            ...extra,
+          })
+          .expect(201)
+      ).body as { id: string; orderNumber: string; totalPaise: number; revision: number };
+
+    const adminView = async (id: string, as: Record<string, string> = adminAuth) => (await http.get(`/v1/admin/orders/${id}`).set(as).expect(200)).body;
+    const customerView = async (id: string) => (await http.get(`/v1/orders/${id}`).set(cust.auth).expect(200)).body;
+    const changeStatus = (id: string, body: Record<string, unknown>, as: Record<string, string> = adminAuth) =>
+      http.post(`/v1/admin/orders/${id}/status`).set(as).send(body);
+    const uploadAdminDeliveryPhoto = (as: Record<string, string> = adminAuth, file?: Buffer) =>
+      http.post('/v1/admin/uploads/delivery-photos').set(as).attach('file', file ?? photoJpeg, 'proof.jpg');
+    const uploadAdminIntakePhoto = (as: Record<string, string> = adminAuth) =>
+      http.post('/v1/admin/uploads/intake-photos').set(as).attach('file', photoJpeg, 'pickup.jpg');
+
+    const statusNotification = async (orderId: string, status: string) => {
+      const where = {
+        userId: cust.id,
+        type: 'order_status',
+        AND: [{ data: { path: ['orderId'], equals: orderId } }, { data: { path: ['status'], equals: status } }],
+      };
+      await waitFor(async () => (await prisma.notification.count({ where })) > 0);
+      return prisma.notification.findFirstOrThrow({ where });
+    };
+
+    const walkToOutForDelivery = async () => {
+      const order = await placeOrder();
+      await changeStatus(order.id, { status: 'PICKED_UP' }).expect(200);
+      await changeStatus(order.id, { status: 'PROCESSING' }).expect(200);
+      await changeStatus(order.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
+      await changeStatus(order.id, { status: 'OUT_FOR_DELIVERY' }).expect(200);
+      const code = (await adminView(order.id)).deliveryCode as string;
+      return { ...order, code };
+    };
+
+    beforeAll(async () => {
+      prevMessaging = firebase.messaging;
+      firebase.messaging = fcm;
+      photoJpeg = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#228855' } }).jpeg().toBuffer();
+
+      await prisma.businessSettings.update({
+        where: { id: 1 },
+        data: {
+          dispatchMode: 'OFFERS',
+          singlePartnerId: null,
+          pickupCapacityPerSlot: null,
+          servicePincodes: [],
+          serviceCenterLatitude: null,
+          serviceCenterLongitude: null,
+          serviceRadiusKm: null,
+        },
+      });
+      await app.get(SettingsService).getFresh();
+      await prisma.driverProfile.updateMany({ data: { isOnline: false } });
+
+      adminId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.admin}` } })).id;
+      superAdminId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.superAdmin}` } })).id;
+      const admin2 = await prisma.user.create({
+        data: { firebaseUid: `dev-91${ADMIN2_PHONE}`, phone: `+91${ADMIN2_PHONE}`, name: 'Second Admin', role: 'ADMIN' },
+      });
+      admin2Id = admin2.id;
+
+      partnerId = (await http.post('/v1/admin/drivers').set(adminAuth).send({ phone: PARTNER_PHONE, name: 'G31 Partner' }).expect(201)).body.id;
+      await prisma.user.update({ where: { id: partnerId }, data: { firebaseUid: `dev-91${PARTNER_PHONE}` } });
+      await http.put('/v1/driver/online').set(partnerAuth).send({ isOnline: true }).expect(204);
+      await http.put('/v1/driver/location').set(partnerAuth).send({ latitude: 17.4126, longitude: 78.4482 }).expect(204);
+
+      const user = await prisma.user.create({
+        data: { firebaseUid: `dev-91${CUST_PHONE}`, phone: `+91${CUST_PHONE}`, name: 'Nandini', role: 'CUSTOMER' },
+      });
+      const address = await prisma.address.create({
+        data: {
+          userId: user.id,
+          houseNo: '12-B',
+          street: 'Jubilee Road',
+          area: 'Jubilee Hills',
+          city: 'Hyderabad',
+          state: 'Telangana',
+          pincode: '500033',
+          latitude: 17.4126,
+          longitude: 78.4482,
+          isPrimary: true,
+        },
+      });
+      await prisma.device.create({
+        data: { userId: user.id, fcmToken: CUST_TOKEN, platform: 'ANDROID', app: 'CUSTOMER' },
+      });
+      cust = { id: user.id, auth: bearer(CUST_PHONE), addressId: address.id };
+    });
+
+    afterAll(async () => {
+      await prisma.driverProfile.updateMany({ where: { userId: partnerId }, data: { isOnline: false } });
+      firebase.messaging = prevMessaging;
+    });
+
+    it('lets ADMIN and SUPER_ADMIN upload delivery proof photos under their own prefix, and blocks customers and partners', async () => {
+      const up1 = await uploadAdminDeliveryPhoto(adminAuth).expect(201);
+      expect(up1.body.key).toMatch(new RegExp(`^delivery/${adminId}/[0-9a-f-]{36}\\.webp$`));
+      expect(up1.body.url).toContain(up1.body.key);
+      expect(await prisma.orderDeliveryPhoto.findUniqueOrThrow({ where: { key: up1.body.key } })).toMatchObject({
+        uploadedById: adminId,
+        orderId: null,
+      });
+
+      const upSuper = await uploadAdminDeliveryPhoto(superAdminAuth).expect(201);
+      expect(upSuper.body.key).toMatch(new RegExp(`^delivery/${superAdminId}/[0-9a-f-]{36}\\.webp$`));
+
+      const up2 = await uploadAdminDeliveryPhoto(admin2Auth).expect(201);
+      expect(up2.body.key).toMatch(new RegExp(`^delivery/${admin2Id}/[0-9a-f-]{36}\\.webp$`));
+
+      await uploadAdminDeliveryPhoto(cust.auth).expect(403);
+      await uploadAdminDeliveryPhoto(partnerAuth).expect(403);
+      expect((await http.post('/v1/admin/uploads/delivery-photos').set(adminAuth).expect(400)).body.code).toBe('FILE_REQUIRED');
+      expect((await uploadAdminDeliveryPhoto(adminAuth, Buffer.from('not-an-image')).expect(400)).body.code).toBe('INVALID_IMAGE');
+    });
+
+    it('walks the full admin flow with no partner: pickup photo, direct PICKED_UP & OUT_FOR_DELIVERY, partner-free notifications, proof photo and door UPI', async () => {
+      fcm.reset();
+      const order = await placeOrder();
+
+      // ADMIN sees direct PICKED_UP in allowedNextStatuses while PENDING.
+      const pendingView = await adminView(order.id);
+      expect(pendingView).toMatchObject({ status: 'PENDING', pickupDriver: null, deliveryDriver: null });
+      expect(pendingView.allowedNextStatuses).toEqual(expect.arrayContaining(['PICKUP_ASSIGNED', 'PICKED_UP', 'CANCELLED']));
+
+      // Run a dispatch round so a live partner offer exists, and flag dispatchFailedAt to verify direct pickup clears both.
+      await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id));
+      await jobs.run('dispatch-round', (d) => d.orderId === order.id);
+      expect(await prisma.dispatchOffer.count({ where: { orderId: order.id, status: 'PENDING' } })).toBe(1);
+      await prisma.order.update({ where: { id: order.id }, data: { dispatchFailedAt: new Date() } });
+
+      // Neither DRIVER nor CUSTOMER can invoke the admin status transition endpoint.
+      await changeStatus(order.id, { status: 'PICKED_UP' }, partnerAuth).expect(403);
+      await changeStatus(order.id, { status: 'PICKED_UP' }, cust.auth).expect(403);
+
+      // Admin uploads a pickup photo, marks PENDING -> PICKED_UP directly, and attaches the intake photo.
+      const intakeUp = (await uploadAdminIntakePhoto(adminAuth).expect(201)).body as { key: string; url: string };
+      const pickedUp = (await changeStatus(order.id, { status: 'PICKED_UP', note: 'Picked up by IronDost team' }).expect(200)).body;
+      expect(pickedUp).toMatchObject({
+        status: 'PICKED_UP',
+        pickupDriver: null,
+        deliveryDriver: null,
+        dispatchFailedAt: null,
+      });
+      expect(pickedUp.pickedUpAt).toEqual(expect.any(String));
+      expect(await prisma.dispatchOffer.count({ where: { orderId: order.id, status: 'PENDING' } })).toBe(0);
+      expect(await prisma.dispatchOffer.count({ where: { orderId: order.id, status: 'CANCELLED' } })).toBe(1);
+
+      const pickedNotif = await statusNotification(order.id, 'PICKED_UP');
+      expect(pickedNotif.title).toBe('Clothes picked up');
+      expect(pickedNotif.body).toContain('IronDost picked up your clothes');
+      expect(`${pickedNotif.title} ${pickedNotif.body}`).not.toMatch(/partner/i);
+      await waitFor(() => fcm.sent.some((p) => p.tokens.includes(CUST_TOKEN) && p.data?.status === 'PICKED_UP'));
+      const pickedPush = fcm.sent.find((p) => p.tokens.includes(CUST_TOKEN) && p.data?.status === 'PICKED_UP')!;
+      expect(pickedPush.body).toContain('IronDost picked up your clothes');
+      expect(`${pickedPush.title} ${pickedPush.body}`).not.toMatch(/partner/i);
+
+      const withIntake = (
+        await http
+          .put(`/v1/admin/orders/${order.id}/intake`)
+          .set(adminAuth)
+          .send({ count: 2, note: 'Counted at door', photoKeys: [intakeUp.key] })
+          .expect(200)
+      ).body;
+      expect(withIntake.intake).toMatchObject({ count: 2, note: 'Counted at door', photoKeys: [intakeUp.key], photoUrls: [intakeUp.url] });
+      expect((await customerView(order.id)).intake).toMatchObject({ count: 2, photoUrls: [intakeUp.url] });
+
+      // PICKED_UP -> PROCESSING -> READY_FOR_DELIVERY.
+      await changeStatus(order.id, { status: 'PROCESSING' }).expect(200);
+      const ready = (await changeStatus(order.id, { status: 'READY_FOR_DELIVERY' }).expect(200)).body;
+      expect(ready.allowedNextStatuses).toEqual(expect.arrayContaining(['DELIVERY_ASSIGNED', 'OUT_FOR_DELIVERY', 'CANCELLED']));
+
+      // Dispatch round on delivery leg creates a pending offer; direct OUT_FOR_DELIVERY by admin cancels it too.
+      await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id && d.leg === 'DELIVERY'));
+      await jobs.run('dispatch-round', (d) => d.orderId === order.id && d.leg === 'DELIVERY');
+      expect(await prisma.dispatchOffer.count({ where: { orderId: order.id, leg: 'DELIVERY', status: 'PENDING' } })).toBe(1);
+      await prisma.order.update({ where: { id: order.id }, data: { dispatchFailedAt: new Date() } });
+
+      const out = (await changeStatus(order.id, { status: 'OUT_FOR_DELIVERY' }).expect(200)).body;
+      expect(out).toMatchObject({ status: 'OUT_FOR_DELIVERY', pickupDriver: null, deliveryDriver: null, dispatchFailedAt: null });
+      expect(await prisma.dispatchOffer.count({ where: { orderId: order.id, leg: 'DELIVERY', status: 'PENDING' } })).toBe(0);
+
+      const code = out.deliveryCode as string;
+      expect(code).toMatch(/^\d{4}$/);
+      expect((await customerView(order.id)).deliveryCode).toBe(code);
+
+      const outNotif = await statusNotification(order.id, 'OUT_FOR_DELIVERY');
+      expect(outNotif.title).toBe('Out for delivery');
+      expect(outNotif.body).toContain('IronDost is on the way with your clothes');
+      expect(outNotif.body).toContain(code);
+      expect(`${outNotif.title} ${outNotif.body}`).not.toMatch(/partner/i);
+      await waitFor(() => fcm.sent.some((p) => p.tokens.includes(CUST_TOKEN) && p.data?.status === 'OUT_FOR_DELIVERY'));
+      const outPush = fcm.sent.find((p) => p.tokens.includes(CUST_TOKEN) && p.data?.status === 'OUT_FOR_DELIVERY')!;
+      expect(outPush.body).toContain('IronDost is on the way with your clothes');
+      expect(outPush.body).toContain(code);
+      expect(`${outPush.title} ${outPush.body}`).not.toMatch(/partner/i);
+
+      // OUT_FOR_DELIVERY -> DELIVERED with delivery code, admin proof photo, and door UPI.
+      const proof = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body as { key: string };
+      usedAdminProofKey = proof.key;
+      const delivered = (
+        await changeStatus(order.id, {
+          status: 'DELIVERED',
+          code,
+          photoKeys: [proof.key],
+          collectedUpi: { reference: 'UTR2026120901' },
+        }).expect(200)
+      ).body;
+
+      expect(delivered).toMatchObject({
+        status: 'DELIVERED',
+        pickupDriver: null,
+        deliveryDriver: null,
+        paidPaise: order.totalPaise,
+        amountDuePaise: 0,
+        paymentStatus: 'PAID',
+        dueState: 'NONE',
+        deliveredWithoutCodeReason: null,
+        delivery: {
+          photos: [{ url: expect.stringContaining(proof.key), takenAt: expect.any(String), takenBy: { id: adminId } }],
+        },
+        payments: [{ provider: 'UPI_SHOP', amountPaise: order.totalPaise, reference: 'UTR2026120901' }],
+      });
+      expect(
+        (await adminView(order.id)).events.filter((e: { fromStatus: string | null; toStatus: string }) => e.fromStatus !== e.toStatus).map((e: { toStatus: string }) => e.toStatus),
+      ).toEqual(['PENDING', 'PICKED_UP', 'PROCESSING', 'READY_FOR_DELIVERY', 'OUT_FOR_DELIVERY', 'DELIVERED']);
+
+      const custDelivered = await customerView(order.id);
+      expect(custDelivered).toMatchObject({
+        status: 'DELIVERED',
+        deliveryCode: null,
+        paidPaise: order.totalPaise,
+        paymentStatus: 'PAID',
+        payments: [{ provider: 'UPI_SHOP', amountPaise: order.totalPaise, reference: 'UTR2026120901' }],
+      });
+      expect(custDelivered.delivery.photos).toEqual([{ url: expect.stringContaining(proof.key), takenAt: expect.any(String) }]);
+
+      // Signed private photo links also accept admin delivery/<adminId>/<photoId>.webp keys and redirect cleanly.
+      configurePhotoLinks(
+        { STORAGE_PUBLIC_BASE_URL: 'http://localhost:4999/uploads' },
+        { apiBaseUrl: 'http://127.0.0.1:4000', secret: Buffer.from('g31-photo-signing-secret'), ttlSeconds: 600 },
+      );
+      try {
+        const signedUrl = (await customerView(order.id)).delivery.photos[0].url as string;
+        const parsed = new URL(signedUrl);
+        expect(parsed.pathname).toBe(`/v1/photos/${proof.key}`);
+        const redirect = await http.get(`${parsed.pathname}${parsed.search}`).expect(302);
+        expect(redirect.headers.location).toBe(`http://localhost:4999/uploads/${proof.key}`);
+      } finally {
+        configurePhotoLinks({ STORAGE_PUBLIC_BASE_URL: 'http://localhost:4999/uploads' }, null);
+      }
+
+      // Customer received the payment receipt notification, and the audit log captured the UPI payment and proof photo.
+      await waitFor(
+        async () =>
+          (await prisma.notification.count({
+            where: { userId: cust.id, type: 'payment_received', data: { path: ['orderId'], equals: order.id } },
+          })) === 1,
+      );
+      const auditWhere = { action: 'order.status_changed', entityId: order.id, data: { path: ['to'], equals: 'DELIVERED' } };
+      await waitFor(async () => (await prisma.auditLog.count({ where: auditWhere })) > 0);
+      const auditEntry = await prisma.auditLog.findFirstOrThrow({ where: auditWhere, orderBy: { createdAt: 'desc' } });
+      expect(auditEntry.data).toMatchObject({
+        to: 'DELIVERED',
+        upiCollectedPaise: order.totalPaise,
+        upiReference: 'UTR2026120901',
+        deliveryPhotos: 1,
+        deliveredWithCode: true,
+      });
+    });
+
+    it('walks the no-partner admin flow with cash (no proof photos) and delivered without code (reason)', async () => {
+      const order = await walkToOutForDelivery();
+      const partnerSummaryBefore = (await http.get('/v1/driver/summary').set(partnerAuth).expect(200)).body;
+
+      const reason = 'Customer took the bag at the gate; phone inside';
+      const delivered = (
+        await changeStatus(order.id, {
+          status: 'DELIVERED',
+          reason,
+          collectedCash: true,
+        }).expect(200)
+      ).body;
+
+      expect(delivered).toMatchObject({
+        status: 'DELIVERED',
+        pickupDriver: null,
+        deliveryDriver: null,
+        deliveredWithoutCodeReason: reason,
+        delivery: null,
+        paidPaise: order.totalPaise,
+        amountDuePaise: 0,
+        paymentStatus: 'PAID',
+        payments: [{ provider: 'CASH', amountPaise: order.totalPaise, reference: null }],
+      });
+      const payment = await prisma.payment.findFirstOrThrow({ where: { orderId: order.id } });
+      expect(payment).toMatchObject({ provider: 'CASH', status: 'CAPTURED', amountPaise: order.totalPaise, collectedById: adminId });
+
+      // Partner summary and partner cash handovers do not count admin-handled orders or admin-collected cash.
+      expect((await http.get('/v1/driver/summary').set(partnerAuth).expect(200)).body).toEqual(partnerSummaryBefore);
+      expect((await http.get('/v1/driver/cash').set(partnerAuth).expect(200)).body.cashWithYouPaise).toBe(0);
+    });
+
+    it('enforces photo key rules: PHOTOS_ONLY_WITH_DELIVERY, second admin key, partner key, used key, old key, unknown key and >3 keys', async () => {
+      const pendingOrder = await placeOrder();
+      const freshAdmin1 = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
+      expect((await changeStatus(pendingOrder.id, { status: 'PICKED_UP', photoKeys: [freshAdmin1] }).expect(400)).body.code).toBe(
+        'PHOTOS_ONLY_WITH_DELIVERY',
+      );
+      expect((await changeStatus(pendingOrder.id, { status: 'PICKED_UP', photoKeys: [] }).expect(400)).body.code).toBe(
+        'PHOTOS_ONLY_WITH_DELIVERY',
+      );
+      await changeStatus(pendingOrder.id, { status: 'CANCELLED', note: 'Cleanup' }).expect(200);
+
+      const order = await walkToOutForDelivery();
+      const freshAdmin2 = (await uploadAdminDeliveryPhoto(admin2Auth).expect(201)).body.key as string;
+      const partnerKey = (
+        await http.post('/v1/driver/uploads/delivery-photos').set(partnerAuth).attach('file', photoJpeg, 'door.jpg').expect(201)
+      ).body.key as string;
+      const oldAdmin1 = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
+      await prisma.orderDeliveryPhoto.update({
+        where: { key: oldAdmin1 },
+        data: { createdAt: new Date(Date.now() - 13 * 60 * 60 * 1000) },
+      });
+      const extra1 = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
+      const extra2 = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
+      const extra3 = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
+
+      // Second admin's upload cannot be claimed by first admin.
+      expect(
+        (await changeStatus(order.id, { status: 'DELIVERED', code: order.code, photoKeys: [freshAdmin2], collectedCash: true }).expect(400)).body.code,
+      ).toBe('INVALID_PHOTO');
+      // Partner's upload cannot be claimed by admin.
+      expect(
+        (await changeStatus(order.id, { status: 'DELIVERED', code: order.code, photoKeys: [partnerKey], collectedCash: true }).expect(400)).body.code,
+      ).toBe('INVALID_PHOTO');
+      // Already-used upload from an earlier delivered order.
+      expect(
+        (await changeStatus(order.id, { status: 'DELIVERED', code: order.code, photoKeys: [usedAdminProofKey], collectedCash: true }).expect(400)).body
+          .code,
+      ).toBe('INVALID_PHOTO');
+      // Upload older than 12 hours.
+      expect(
+        (await changeStatus(order.id, { status: 'DELIVERED', code: order.code, photoKeys: [oldAdmin1], collectedCash: true }).expect(400)).body.code,
+      ).toBe('INVALID_PHOTO');
+      // Unknown key.
+      expect(
+        (
+          await changeStatus(order.id, {
+            status: 'DELIVERED',
+            code: order.code,
+            photoKeys: [`delivery/${adminId}/${randomUUID()}.webp`],
+            collectedCash: true,
+          }).expect(400)
+        ).body.code,
+      ).toBe('INVALID_PHOTO');
+      // More than 3 keys rejected by DTO validation.
+      await changeStatus(order.id, {
+        status: 'DELIVERED',
+        code: order.code,
+        photoKeys: [freshAdmin1, extra1, extra2, extra3],
+        collectedCash: true,
+      }).expect(400);
+
+      // None of the rejected attempts moved the order or recorded a payment.
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('OUT_FOR_DELIVERY');
+      expect(await prisma.payment.count({ where: { orderId: order.id } })).toBe(0);
+
+      // Second admin CAN deliver using their own fresh upload.
+      const doneByAdmin2 = (
+        await changeStatus(order.id, { status: 'DELIVERED', code: order.code, photoKeys: [freshAdmin2], collectedUpi: {} }, admin2Auth).expect(200)
+      ).body;
+      expect(doneByAdmin2.delivery.photos).toEqual([
+        { url: expect.stringContaining(freshAdmin2), takenAt: expect.any(String), takenBy: { id: admin2Id, name: 'Second Admin' } },
+      ]);
+    });
+
+    it('enforces UPI rules: ONE_PAYMENT_ONLY, UPI_ONLY_WITH_DELIVERY, NOTHING_DUE, and single capture under concurrent & sequential retries', async () => {
+      const order = await walkToOutForDelivery();
+
+      expect((await changeStatus(order.id, { status: 'READY_FOR_DELIVERY', collectedUpi: {} }).expect(400)).body.code).toBe(
+        'UPI_ONLY_WITH_DELIVERY',
+      );
+      expect(
+        (
+          await changeStatus(order.id, {
+            status: 'DELIVERED',
+            code: order.code,
+            collectedCash: true,
+            collectedUpi: { reference: 'UTR_BOTH_1' },
+          }).expect(400)
+        ).body.code,
+      ).toBe('ONE_PAYMENT_ONLY');
+      await changeStatus(order.id, {
+        status: 'DELIVERED',
+        code: order.code,
+        collectedUpi: { reference: 'bad spaces!' },
+      }).expect(400);
+
+      // Concurrent retry on door UPI delivery: captured once, second call gets 409.
+      const deliverOnce = () =>
+        changeStatus(order.id, {
+          status: 'DELIVERED',
+          code: order.code,
+          collectedUpi: { reference: 'UTR_DOOR_ONCE' },
+        });
+      const [r1, r2] = await Promise.all([deliverOnce(), deliverOnce()]);
+      expect([r1.status, r2.status].sort()).toEqual([200, 409]);
+      expect((await deliverOnce().expect(409)).body.code).toBe('INVALID_TRANSITION');
+
+      const payments = await prisma.payment.findMany({ where: { orderId: order.id } });
+      expect(payments).toHaveLength(1);
+      expect(payments[0]).toMatchObject({
+        provider: 'UPI_SHOP',
+        status: 'CAPTURED',
+        amountPaise: order.totalPaise,
+        collectedById: adminId,
+      });
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paidPaise).toBe(order.totalPaise);
+
+      // Pre-paid order: collectedUpi on DELIVERED returns 409 NOTHING_DUE and leaves status unchanged; standalone /payments/upi also returns 409 NOTHING_DUE.
+      const prepaid = await walkToOutForDelivery();
+      const standalonePre = await http
+        .post(`/v1/admin/orders/${prepaid.id}/payments/upi`)
+        .set(adminAuth)
+        .send({ reference: 'UTR_BEFORE_DOOR' })
+        .expect(201);
+      expect(standalonePre.body).toMatchObject({
+        provider: 'UPI_SHOP',
+        status: 'CAPTURED',
+        amountPaise: prepaid.totalPaise,
+        reference: 'UTR_BEFORE_DOOR',
+      });
+      expect(
+        (await changeStatus(prepaid.id, { status: 'DELIVERED', code: prepaid.code, collectedUpi: {} }).expect(409)).body.code,
+      ).toBe('NOTHING_DUE');
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: prepaid.id } })).status).toBe('OUT_FOR_DELIVERY');
+      await changeStatus(prepaid.id, { status: 'DELIVERED', code: prepaid.code }).expect(200);
+      expect(await prisma.payment.count({ where: { orderId: prepaid.id } })).toBe(1);
+
+      // Standalone POST /v1/admin/orders/:id/payments/upi on an order delivered with remaining dues: role checks, partial balance, concurrent & sequential retries.
+      const withDues = await walkToOutForDelivery();
+      await http.post(`/v1/admin/orders/${withDues.id}/payments/cash`).set(adminAuth).send({ amountPaise: 1000 }).expect(204);
+      await http
+        .post(`/v1/admin/orders/${withDues.id}/deliver-with-dues`)
+        .set(adminAuth)
+        .send({ code: withDues.code, reason: 'Customer sending UPI from home' })
+        .expect(200);
+      expect((await adminView(withDues.id)).dueState).toBe('DUE_AFTER_DELIVERY');
+
+      await http.post(`/v1/admin/orders/${withDues.id}/payments/upi`).set(cust.auth).send({}).expect(403);
+      await http.post(`/v1/admin/orders/${withDues.id}/payments/upi`).set(partnerAuth).send({}).expect(403);
+      await http.post(`/v1/admin/orders/${withDues.id}/payments/upi`).set(adminAuth).send({ reference: 'no' }).expect(400);
+
+      const postStandaloneUpi = () =>
+        http.post(`/v1/admin/orders/${withDues.id}/payments/upi`).set(superAdminAuth).send({ reference: 'UTR_AFTER_DUES' });
+      const [u1, u2] = await Promise.all([postStandaloneUpi(), postStandaloneUpi()]);
+      expect([u1.status, u2.status].sort()).toEqual([201, 409]);
+      const upiWinner = u1.status === 201 ? u1 : u2;
+      const upiLoser = u1.status === 409 ? u1 : u2;
+      expect(upiWinner.body).toMatchObject({
+        provider: 'UPI_SHOP',
+        status: 'CAPTURED',
+        amountPaise: withDues.totalPaise - 1000,
+        reference: 'UTR_AFTER_DUES',
+      });
+      expect(upiLoser.body.code).toBe('NOTHING_DUE');
+      expect((await postStandaloneUpi().expect(409)).body.code).toBe('NOTHING_DUE');
+
+      const settled = await adminView(withDues.id);
+      expect(settled).toMatchObject({
+        paidPaise: withDues.totalPaise,
+        amountDuePaise: 0,
+        paymentStatus: 'PAID',
+        dueState: 'NONE',
+      });
+      expect(await prisma.payment.count({ where: { orderId: withDues.id, provider: 'UPI_SHOP' } })).toBe(1);
+      await waitFor(
+        async () =>
+          (await prisma.auditLog.count({
+            where: { action: 'payment.upi_recorded', entityId: withDues.id },
+          })) === 1,
+      );
+    });
+  });
 });

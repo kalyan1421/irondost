@@ -41,6 +41,8 @@ describe('delivery code', () => {
 
   it('is spelled out for the out-for-delivery push', () => {
     expect(deliveryCodeLine('4821')).toBe('Your delivery code is 4821. Share it with the partner at the door.');
+    expect(deliveryCodeLine('4821', false)).toBe('Your delivery code is 4821. Share it at the door.');
+    expect(deliveryCodeLine('4821', false)).not.toMatch(/partner/i);
   });
 });
 
@@ -139,5 +141,7 @@ describe('order as each viewer sees it', () => {
     expect(driverJobActive({ ...o, status: S.PROCESSING }, 'p1')).toBe(false);
     expect(driverJobActive({ status: S.DELIVERY_ASSIGNED, pickupDriverId: 'p1', deliveryDriverId: 'p2' }, 'p1')).toBe(false);
     expect(driverJobActive({ status: S.DELIVERY_ASSIGNED, pickupDriverId: 'p1', deliveryDriverId: 'p2' })).toBe(true);
+    expect(driverJobActive({ status: S.PICKED_UP, pickupDriverId: null, deliveryDriverId: null })).toBe(false);
+    expect(driverJobActive({ status: S.OUT_FOR_DELIVERY, pickupDriverId: null, deliveryDriverId: null })).toBe(false);
   });
 });

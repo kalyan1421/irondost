@@ -47,6 +47,7 @@ export function attemptsLeft(attempts: number): number {
 }
 
 /** The line added to the customer's "Out for delivery" push. */
-export function deliveryCodeLine(code: string): string {
-  return `Your delivery code is ${code}. Share it with the partner at the door.`;
+export function deliveryCodeLine(code: string, hasPartner = true): string {
+  const share = hasPartner ? 'Share it with the partner at the door.' : 'Share it at the door.';
+  return `Your delivery code is ${code}. ${share}`;
 }

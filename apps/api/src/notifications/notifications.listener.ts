@@ -21,28 +21,13 @@ import { handoverDecidedCopy } from '../cash/cash-rules.js';
 import { rupees } from '../common/money.js';
 import { ClientApp, DispatchLeg, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { deliveryCodeLine } from '../orders/delivery-code.js';
 import { partnerRescheduleCopy, staffRescheduleCopy } from '../orders/reschedule-copy.js';
 import { duesReminderCopy, paymentReceivedCopy } from './dues-copy.js';
 import { itemsChangedCopy } from './items-changed-copy.js';
+import { orderStatusCopy } from './order-status-copy.js';
 import { intakeCopy, pickupPhotosCopy, referralRewardCopy } from './release-2-2-copy.js';
 import { PushService } from './push.service.js';
 import { refundCopy, type RefundStage } from './refund-copy.js';
-
-/** Customer-facing copy for each status. Statuses not listed send nothing. */
-const CUSTOMER_COPY: Partial<Record<OrderStatus, (n: string) => { title: string; body: string }>> = {
-  [OrderStatus.PICKUP_ASSIGNED]: (n) => ({ title: 'Pickup partner assigned', body: `A partner will collect order ${n} in your pickup slot.` }),
-  [OrderStatus.PICKED_UP]: (n) => ({ title: 'Clothes picked up', body: `We have your clothes for order ${n}.` }),
-  [OrderStatus.PROCESSING]: (n) => ({ title: 'Being cleaned', body: `Order ${n} is at our workshop: washing, ironing or dry cleaning.` }),
-  // Moving an order to READY_FOR_DELIVERY is the owner's hand check (the admin button says so), so the customer is told.
-  [OrderStatus.READY_FOR_DELIVERY]: (n) => ({
-    title: 'Checked and ready',
-    body: `Order ${n} has been checked by hand and is ready. We will deliver it in your slot.`,
-  }),
-  [OrderStatus.OUT_FOR_DELIVERY]: (n) => ({ title: 'Out for delivery', body: `Order ${n} is on its way.` }),
-  [OrderStatus.DELIVERED]: (n) => ({ title: 'Delivered', body: `Order ${n} delivered. How did we do? Tap to rate.` }),
-  [OrderStatus.CANCELLED]: (n) => ({ title: 'Order cancelled', body: `Order ${n} was cancelled.` }),
-};
 
 /**
  * Turns domain events into in-app notifications (inbox rows) and pushes.
@@ -166,14 +151,24 @@ export class NotificationsListener {
   @OnEvent(Events.OrderStatusChanged, { async: true, suppressErrors: true })
   async statusChanged(e: OrderStatusChangedEvent): Promise<void> {
     try {
-      const copy = CUSTOMER_COPY[e.to];
       // An unassignment back to READY_FOR_DELIVERY is internal; don't repeat "ready" to the customer.
       const internal = e.to === OrderStatus.READY_FOR_DELIVERY && e.from !== OrderStatus.PROCESSING;
-      if (copy && !internal && e.actorRole !== Role.CUSTOMER) {
-        const { title, body } = await this.withDeliveryCode(e, copy(e.orderNumber));
-        // The delivered push opens the order with the rating card in view.
-        const link: Record<string, string> = e.to === OrderStatus.DELIVERED ? { link: `/orders/${e.orderId}?rate=1` } : {};
-        await this.inboxAndPush([e.customerId], 'order_status', title, body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
+      if (!internal && e.actorRole !== Role.CUSTOMER) {
+        // "Out for delivery" carries the customer's delivery code so even app versions without the code card can hand it over.
+        const deliveryCode =
+          e.to === OrderStatus.OUT_FOR_DELIVERY
+            ? ((await this.prisma.order.findUnique({ where: { id: e.orderId }, select: { deliveryCode: true } }))?.deliveryCode ?? null)
+            : null;
+        const copy = orderStatusCopy(e.to, e.orderNumber, {
+          hasPickupPartner: e.pickupDriverId !== null,
+          hasDeliveryPartner: e.deliveryDriverId !== null,
+          deliveryCode,
+        });
+        if (copy) {
+          // The delivered push opens the order with the rating card in view.
+          const link: Record<string, string> = e.to === OrderStatus.DELIVERED ? { link: `/orders/${e.orderId}?rate=1` } : {};
+          await this.inboxAndPush([e.customerId], 'order_status', copy.title, copy.body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
+        }
       }
       if (e.to === OrderStatus.CANCELLED) {
         const drivers = [e.pickupDriverId, e.deliveryDriverId].filter((d): d is string => d !== null);
@@ -203,16 +198,6 @@ export class NotificationsListener {
     } catch (err) {
       this.logger.error(err);
     }
-  }
-
-  /**
-   * "Out for delivery" carries the customer's delivery code, so even app versions without the code card can hand it over.
-   * Pushes are English only (no localized push copy exists yet); the app shows the code in Telugu too.
-   */
-  private async withDeliveryCode(e: OrderStatusChangedEvent, copy: { title: string; body: string }): Promise<{ title: string; body: string }> {
-    if (e.to !== OrderStatus.OUT_FOR_DELIVERY) return copy;
-    const order = await this.prisma.order.findUnique({ where: { id: e.orderId }, select: { deliveryCode: true } });
-    return order?.deliveryCode ? { ...copy, body: `${copy.body} ${deliveryCodeLine(order.deliveryCode)}` } : copy;
   }
 
   /** Staff changed the items (usually after counting the clothes): the customer is told what the total is now. */
