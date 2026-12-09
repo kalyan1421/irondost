@@ -20,7 +20,7 @@ Map<String, dynamic> _$LowRatingDtoToJson(LowRatingDto instance) =>
       'orderId': instance.orderId,
       'orderNumber': instance.orderNumber,
       'stars': instance.stars,
-      'comment': instance.comment,
-      'customerName': instance.customerName,
+      'comment': ?instance.comment,
+      'customerName': ?instance.customerName,
       'createdAt': instance.createdAt.toIso8601String(),
     };

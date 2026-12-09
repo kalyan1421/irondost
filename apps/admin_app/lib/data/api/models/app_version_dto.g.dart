@@ -22,6 +22,6 @@ Map<String, dynamic> _$AppVersionDtoToJson(AppVersionDto instance) =>
       'platform': instance.platform,
       'minVersion': instance.minVersion,
       'latestVersion': instance.latestVersion,
-      'storeUrl': instance.storeUrl,
-      'message': instance.message,
+      'storeUrl': ?instance.storeUrl,
+      'message': ?instance.message,
     };

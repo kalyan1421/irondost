@@ -25,9 +25,9 @@ OrderIntakeDto _$OrderIntakeDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$OrderIntakeDtoToJson(OrderIntakeDto instance) =>
     <String, dynamic>{
       'count': instance.count,
-      'note': instance.note,
+      'note': ?instance.note,
       'photoUrls': instance.photoUrls,
-      'photoKeys': instance.photoKeys,
+      'photoKeys': ?instance.photoKeys,
       'recordedAt': instance.recordedAt.toIso8601String(),
-      'recordedBy': instance.recordedBy,
+      'recordedBy': ?instance.recordedBy,
     };

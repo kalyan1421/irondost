@@ -23,8 +23,8 @@ Map<String, dynamic> _$PaymentDtoToJson(PaymentDto instance) =>
       'provider': instance.provider,
       'status': instance.status,
       'amountPaise': instance.amountPaise,
-      'razorpayPaymentId': instance.razorpayPaymentId,
-      'reference': instance.reference,
-      'rejectedReason': instance.rejectedReason,
+      'razorpayPaymentId': ?instance.razorpayPaymentId,
+      'reference': ?instance.reference,
+      'rejectedReason': ?instance.rejectedReason,
       'createdAt': instance.createdAt.toIso8601String(),
     };

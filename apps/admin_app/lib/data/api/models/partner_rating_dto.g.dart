@@ -17,7 +17,7 @@ PartnerRatingDto _$PartnerRatingDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$PartnerRatingDtoToJson(PartnerRatingDto instance) =>
     <String, dynamic>{
       'driverId': instance.driverId,
-      'name': instance.name,
+      'name': ?instance.name,
       'count': instance.count,
       'averageStars': instance.averageStars,
     };

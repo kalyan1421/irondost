@@ -18,6 +18,6 @@ RecordIntakeDto _$RecordIntakeDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$RecordIntakeDtoToJson(RecordIntakeDto instance) =>
     <String, dynamic>{
       'count': instance.count,
-      'note': instance.note,
+      'note': ?instance.note,
       'photoKeys': instance.photoKeys,
     };

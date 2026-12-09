@@ -27,11 +27,11 @@ ChangeStatusDto _$ChangeStatusDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ChangeStatusDtoToJson(ChangeStatusDto instance) =>
     <String, dynamic>{
       'status': instance.status,
-      'note': instance.note,
-      'collectedCash': instance.collectedCash,
-      'collectedUpi': instance.collectedUpi,
-      'keepTravelCharge': instance.keepTravelCharge,
-      'code': instance.code,
-      'reason': instance.reason,
-      'photoKeys': instance.photoKeys,
+      'note': ?instance.note,
+      'collectedCash': ?instance.collectedCash,
+      'collectedUpi': ?instance.collectedUpi,
+      'keepTravelCharge': ?instance.keepTravelCharge,
+      'code': ?instance.code,
+      'reason': ?instance.reason,
+      'photoKeys': ?instance.photoKeys,
     };

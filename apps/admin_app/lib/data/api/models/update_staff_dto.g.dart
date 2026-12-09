@@ -17,7 +17,7 @@ UpdateStaffDto _$UpdateStaffDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateStaffDtoToJson(UpdateStaffDto instance) =>
     <String, dynamic>{
-      'name': instance.name,
-      'role': instance.role,
-      'isActive': instance.isActive,
+      'name': ?instance.name,
+      'role': ?instance.role,
+      'isActive': ?instance.isActive,
     };

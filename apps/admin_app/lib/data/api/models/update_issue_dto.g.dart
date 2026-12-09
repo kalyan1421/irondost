@@ -19,9 +19,9 @@ UpdateIssueDto _$UpdateIssueDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateIssueDtoToJson(UpdateIssueDto instance) =>
     <String, dynamic>{
-      'status': instance.status,
-      'handledById': instance.handledById,
-      'resolutionNote': instance.resolutionNote,
-      'compensationPaise': instance.compensationPaise,
-      'refundId': instance.refundId,
+      'status': ?instance.status,
+      'handledById': ?instance.handledById,
+      'resolutionNote': ?instance.resolutionNote,
+      'compensationPaise': ?instance.compensationPaise,
+      'refundId': ?instance.refundId,
     };

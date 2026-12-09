@@ -250,7 +250,7 @@ void main() {
     );
 
     testWidgets(
-      'tapping a notification with orderId opens /orders/<id> placeholder screen',
+      'tapping a notification with orderId opens /orders/<id> detail screen',
       (tester) async {
         final auth = FakeAuthRepository.signedIn();
         addTearDown(auth.dispose);
@@ -259,11 +259,29 @@ void main() {
           ..currentPermission = PushPermission.denied;
         addTearDown(pushSource.close);
 
+        final adapter = FakeHttpClientAdapter((options) {
+          if (options.uri.path == '/v1/admin/dashboard') {
+            return FakeHttpClientAdapter.json(testDashboardJson());
+          }
+          if (options.uri.path == '/v1/admin/orders') {
+            return FakeHttpClientAdapter.json(
+              testOrderPageJson(const <Map<String, Object?>>[]),
+            );
+          }
+          if (options.uri.path == '/v1/admin/orders/ord-7788') {
+            return FakeHttpClientAdapter.json(
+              testOrderJson(id: 'ord-7788', orderNumber: 'ord-7788'),
+            );
+          }
+          return FakeHttpClientAdapter.json(null, statusCode: 404);
+        });
+
         await tester.pumpWidget(
           buildAdminRoot(
             overrides: [
               authRepositoryProvider.overrideWithValue(auth),
               pushSourceProvider.overrideWithValue(pushSource),
+              httpClientAdapterProvider.overrideWithValue(adapter),
             ],
           ),
         );
@@ -278,7 +296,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(OrderDetailPlaceholderScreen), findsOneWidget);
+        expect(find.byType(OrderDetailScreen), findsOneWidget);
         expect(find.textContaining('ord-7788'), findsWidgets);
       },
     );

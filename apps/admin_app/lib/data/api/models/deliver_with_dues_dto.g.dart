@@ -16,6 +16,6 @@ DeliverWithDuesDto _$DeliverWithDuesDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$DeliverWithDuesDtoToJson(DeliverWithDuesDto instance) =>
     <String, dynamic>{
       'reason': instance.reason,
-      'code': instance.code,
-      'withoutCodeReason': instance.withoutCodeReason,
+      'code': ?instance.code,
+      'withoutCodeReason': ?instance.withoutCodeReason,
     };

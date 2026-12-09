@@ -19,6 +19,6 @@ Map<String, dynamic> _$CampaignAudienceDtoToJson(
   CampaignAudienceDto instance,
 ) => <String, dynamic>{
   'audience': instance.audience,
-  'pincodes': instance.pincodes,
-  'inactiveDays': instance.inactiveDays,
+  'pincodes': ?instance.pincodes,
+  'inactiveDays': ?instance.inactiveDays,
 };

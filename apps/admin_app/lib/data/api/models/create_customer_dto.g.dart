@@ -17,5 +17,5 @@ Map<String, dynamic> _$CreateCustomerDtoToJson(CreateCustomerDto instance) =>
     <String, dynamic>{
       'phone': instance.phone,
       'name': instance.name,
-      'email': instance.email,
+      'email': ?instance.email,
     };

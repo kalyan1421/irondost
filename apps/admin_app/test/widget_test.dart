@@ -43,6 +43,20 @@ void main() {
     return problems;
   }
 
+  FakeHttpClientAdapter emptyTodayAdapter() {
+    return FakeHttpClientAdapter((options) {
+      if (options.uri.path == '/v1/admin/dashboard') {
+        return FakeHttpClientAdapter.json(testDashboardJson());
+      }
+      if (options.uri.path == '/v1/admin/orders') {
+        return FakeHttpClientAdapter.json(
+          testOrderPageJson(const <Map<String, Object?>>[]),
+        );
+      }
+      return FakeHttpClientAdapter.json(null, statusCode: 404);
+    });
+  }
+
   testWidgets(
     'opens on Today tab with IronDost Admin title and English default',
     (tester) async {
@@ -52,7 +66,10 @@ void main() {
 
       await tester.pumpWidget(
         buildAdminRoot(
-          overrides: [authRepositoryProvider.overrideWithValue(auth)],
+          overrides: [
+            authRepositoryProvider.overrideWithValue(auth),
+            httpClientAdapterProvider.overrideWithValue(emptyTodayAdapter()),
+          ],
         ),
       );
       await tester.pumpAndSettle();
@@ -79,7 +96,10 @@ void main() {
       final problems = await captureErrors(() async {
         await tester.pumpWidget(
           buildAdminRoot(
-            overrides: [authRepositoryProvider.overrideWithValue(auth)],
+            overrides: [
+              authRepositoryProvider.overrideWithValue(auth),
+              httpClientAdapterProvider.overrideWithValue(emptyTodayAdapter()),
+            ],
           ),
         );
         await tester.pumpAndSettle();
@@ -131,7 +151,10 @@ void main() {
       await tester.pumpWidget(
         buildAdminRoot(
           themeMode: ThemeMode.dark,
-          overrides: [authRepositoryProvider.overrideWithValue(auth)],
+          overrides: [
+            authRepositoryProvider.overrideWithValue(auth),
+            httpClientAdapterProvider.overrideWithValue(emptyTodayAdapter()),
+          ],
         ),
       );
       await tester.pumpAndSettle();

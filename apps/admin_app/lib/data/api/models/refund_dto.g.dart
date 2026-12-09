@@ -29,7 +29,7 @@ Map<String, dynamic> _$RefundDtoToJson(RefundDto instance) => <String, dynamic>{
   'status': instance.status,
   'note': instance.note,
   'createdAt': instance.createdAt.toIso8601String(),
-  'processedAt': instance.processedAt?.toIso8601String(),
-  'failureReason': instance.failureReason,
-  'createdBy': instance.createdBy,
+  'processedAt': ?instance.processedAt?.toIso8601String(),
+  'failureReason': ?instance.failureReason,
+  'createdBy': ?instance.createdBy,
 };

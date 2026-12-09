@@ -25,11 +25,11 @@ Map<String, dynamic> _$CreateItemDtoToJson(CreateItemDto instance) =>
     <String, dynamic>{
       'categoryId': instance.categoryId,
       'name': instance.name,
-      'description': instance.description,
+      'description': ?instance.description,
       'unit': instance.unit,
       'pricePaise': instance.pricePaise,
-      'offerPricePaise': instance.offerPricePaise,
-      'imageUrl': instance.imageUrl,
+      'offerPricePaise': ?instance.offerPricePaise,
+      'imageUrl': ?instance.imageUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
     };

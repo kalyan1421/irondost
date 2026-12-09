@@ -10,4 +10,4 @@ CollectedUpiDto _$CollectedUpiDtoFromJson(Map<String, dynamic> json) =>
     CollectedUpiDto(reference: json['reference'] as String?);
 
 Map<String, dynamic> _$CollectedUpiDtoToJson(CollectedUpiDto instance) =>
-    <String, dynamic>{'reference': instance.reference};
+    <String, dynamic>{'reference': ?instance.reference};

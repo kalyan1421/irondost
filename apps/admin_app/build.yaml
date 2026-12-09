@@ -1,0 +1,8 @@
+# Request bodies must leave out unset optional fields: the API treats a present `null`
+# (for example `code` or `reason` on a status change) as "sent" and rejects it.
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          include_if_null: false

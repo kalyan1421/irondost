@@ -20,10 +20,10 @@ DriverProfileDto _$DriverProfileDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$DriverProfileDtoToJson(DriverProfileDto instance) =>
     <String, dynamic>{
-      'vehicleNumber': instance.vehicleNumber,
-      'licenseNumber': instance.licenseNumber,
+      'vehicleNumber': ?instance.vehicleNumber,
+      'licenseNumber': ?instance.licenseNumber,
       'isOnline': instance.isOnline,
-      'latitude': instance.latitude,
-      'longitude': instance.longitude,
-      'locationUpdatedAt': instance.locationUpdatedAt?.toIso8601String(),
+      'latitude': ?instance.latitude,
+      'longitude': ?instance.longitude,
+      'locationUpdatedAt': ?instance.locationUpdatedAt?.toIso8601String(),
     };

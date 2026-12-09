@@ -17,5 +17,5 @@ Map<String, dynamic> _$OnTimeRateDtoToJson(OnTimeRateDto instance) =>
     <String, dynamic>{
       'total': instance.total,
       'onTime': instance.onTime,
-      'rate': instance.rate,
+      'rate': ?instance.rate,
     };

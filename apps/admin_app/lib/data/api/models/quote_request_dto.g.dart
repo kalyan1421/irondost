@@ -19,7 +19,7 @@ QuoteRequestDto _$QuoteRequestDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$QuoteRequestDtoToJson(QuoteRequestDto instance) =>
     <String, dynamic>{
       'items': instance.items,
-      'promoCode': instance.promoCode,
-      'referralCode': instance.referralCode,
+      'promoCode': ?instance.promoCode,
+      'referralCode': ?instance.referralCode,
       'express': instance.express,
     };

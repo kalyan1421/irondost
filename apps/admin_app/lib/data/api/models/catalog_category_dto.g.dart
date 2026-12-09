@@ -27,11 +27,11 @@ Map<String, dynamic> _$CatalogCategoryDtoToJson(CatalogCategoryDto instance) =>
       'id': instance.id,
       'name': instance.name,
       'slug': instance.slug,
-      'imageUrl': instance.imageUrl,
+      'imageUrl': ?instance.imageUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
       'turnaroundHours': instance.turnaroundHours,
-      'customTurnaroundHours': instance.customTurnaroundHours,
+      'customTurnaroundHours': ?instance.customTurnaroundHours,
       'expressAllowed': instance.expressAllowed,
       'items': instance.items,
     };

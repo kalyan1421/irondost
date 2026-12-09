@@ -18,7 +18,7 @@ LocalityInsightDto _$LocalityInsightDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$LocalityInsightDtoToJson(LocalityInsightDto instance) =>
     <String, dynamic>{
       'pincode': instance.pincode,
-      'area': instance.area,
+      'area': ?instance.area,
       'orders': instance.orders,
       'revenuePaise': instance.revenuePaise,
       'averageBasketPaise': instance.averageBasketPaise,

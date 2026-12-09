@@ -23,6 +23,6 @@ Map<String, dynamic> _$UpsertAppVersionDtoToJson(
   'platform': instance.platform,
   'minVersion': instance.minVersion,
   'latestVersion': instance.latestVersion,
-  'storeUrl': instance.storeUrl,
-  'message': instance.message,
+  'storeUrl': ?instance.storeUrl,
+  'message': ?instance.message,
 };

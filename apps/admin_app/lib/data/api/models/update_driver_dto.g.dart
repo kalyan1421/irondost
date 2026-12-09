@@ -17,9 +17,9 @@ UpdateDriverDto _$UpdateDriverDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateDriverDtoToJson(UpdateDriverDto instance) =>
     <String, dynamic>{
-      'phone': instance.phone,
-      'name': instance.name,
-      'vehicleNumber': instance.vehicleNumber,
-      'licenseNumber': instance.licenseNumber,
-      'isActive': instance.isActive,
+      'phone': ?instance.phone,
+      'name': ?instance.name,
+      'vehicleNumber': ?instance.vehicleNumber,
+      'licenseNumber': ?instance.licenseNumber,
+      'isActive': ?instance.isActive,
     };

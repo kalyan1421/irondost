@@ -36,8 +36,8 @@ Map<String, dynamic> _$AdminReferralDtoToJson(AdminReferralDto instance) =>
       'status': instance.status,
       'referrer': instance.referrer,
       'friend': instance.friend,
-      'firstOrder': instance.firstOrder,
-      'rewardCode': instance.rewardCode,
+      'firstOrder': ?instance.firstOrder,
+      'rewardCode': ?instance.rewardCode,
       'createdAt': instance.createdAt.toIso8601String(),
-      'rewardedAt': instance.rewardedAt?.toIso8601String(),
+      'rewardedAt': ?instance.rewardedAt?.toIso8601String(),
     };

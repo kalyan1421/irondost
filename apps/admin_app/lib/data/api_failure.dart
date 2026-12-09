@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 import '../l10n/l10n.dart';
@@ -78,7 +80,7 @@ class ApiFailure implements Exception {
       case DioExceptionType.transformTimeout:
         return ApiFailure(ApiFailureKind.timeout);
       case DioExceptionType.connectionError:
-        return ApiFailure(ApiFailureKind.offline);
+        return ApiFailure(_classifyConnectionFailure(error));
       case DioExceptionType.badResponse:
         final status = error.response?.statusCode ?? 0;
         final body = error.response?.data;
@@ -138,12 +140,54 @@ class ApiFailure implements Exception {
           details: parsedDetails,
         );
       case DioExceptionType.badCertificate:
+        return ApiFailure(ApiFailureKind.server);
       case DioExceptionType.cancel:
       case DioExceptionType.unknown:
         final inner = error.error;
         if (inner is ApiFailure) return inner;
-        return ApiFailure(ApiFailureKind.offline);
+        return ApiFailure(_classifyConnectionFailure(error));
     }
+  }
+
+  /// Distinguishes a server-side refusal/reset (device is online, API is down) from lack of network/DNS.
+  static ApiFailureKind _classifyConnectionFailure(DioException error) {
+    final inner = error.error;
+    if (inner is HttpException || inner is TlsException) {
+      return ApiFailureKind.server;
+    }
+    if (inner is SocketException) {
+      final code = inner.osError?.errorCode;
+      // ECONNREFUSED (Darwin 61, Linux/Android 111, Win 10061),
+      // ECONNRESET (Darwin 54, Linux/Android 104, Win 10054), EPIPE (32).
+      if (code == 61 ||
+          code == 111 ||
+          code == 10061 ||
+          code == 54 ||
+          code == 104 ||
+          code == 10054 ||
+          code == 32) {
+        return ApiFailureKind.server;
+      }
+      final detail =
+          '${inner.message} ${inner.osError?.message ?? ''} ${error.message ?? ''}'
+              .toLowerCase();
+      if (_isServerSocketText(detail)) {
+        return ApiFailureKind.server;
+      }
+      return ApiFailureKind.offline;
+    }
+    final fallbackText = '${error.message ?? ''} ${inner ?? ''}'.toLowerCase();
+    if (_isServerSocketText(fallbackText)) {
+      return ApiFailureKind.server;
+    }
+    return ApiFailureKind.offline;
+  }
+
+  static bool _isServerSocketText(String lowerText) {
+    return lowerText.contains('connection refused') ||
+        lowerText.contains('connection reset') ||
+        lowerText.contains('broken pipe') ||
+        lowerText.contains('connection closed before full header');
   }
 
   @override

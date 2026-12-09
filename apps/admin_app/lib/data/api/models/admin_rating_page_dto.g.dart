@@ -23,5 +23,5 @@ Map<String, dynamic> _$AdminRatingPageDtoToJson(AdminRatingPageDto instance) =>
       'page': instance.page,
       'pageSize': instance.pageSize,
       'total': instance.total,
-      'averageStars': instance.averageStars,
+      'averageStars': ?instance.averageStars,
     };

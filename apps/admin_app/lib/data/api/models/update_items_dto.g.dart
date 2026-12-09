@@ -17,7 +17,7 @@ UpdateItemsDto _$UpdateItemsDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateItemsDtoToJson(UpdateItemsDto instance) =>
     <String, dynamic>{
-      'expectedRevision': instance.expectedRevision,
+      'expectedRevision': ?instance.expectedRevision,
       'items': instance.items,
-      'note': instance.note,
+      'note': ?instance.note,
     };

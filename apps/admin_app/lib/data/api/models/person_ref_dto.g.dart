@@ -15,6 +15,6 @@ PersonRefDto _$PersonRefDtoFromJson(Map<String, dynamic> json) => PersonRefDto(
 Map<String, dynamic> _$PersonRefDtoToJson(PersonRefDto instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'name': instance.name,
-      'phone': instance.phone,
+      'name': ?instance.name,
+      'phone': ?instance.phone,
     };

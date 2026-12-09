@@ -7,18 +7,23 @@
   "commonRetry": "Retry",
   "commonLoading": "Loading",
   "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonFree": "Free",
+  "commonUnnamedCustomer": "Unnamed customer",
+  "commonNoNumberYet": "No number yet",
+  "commonExpress": "Express",
   "errorDefaultTitle": "Something went wrong",
   "tabToday": "Today",
   "tabOrders": "Orders",
   "tabNewOrder": "New order",
   "tabMore": "More",
   "tabMe": "Me",
-  "todayEmptyTitle": "Nothing scheduled yet",
+  "todayEmptyTitle": "Nothing scheduled today",
   "todayEmptyBody": "Pickups, workshop counts and deliveries for today will show up here.",
   "ordersEmptyTitle": "No orders yet",
-  "ordersEmptyBody": "Search, filter and update every customer order from here.",
+  "ordersEmptyBody": "This screen is on its way. Use the web admin for now.",
   "newOrderEmptyTitle": "Walk-in and phone orders",
-  "newOrderEmptyBody": "Create an order on behalf of a customer in an upcoming update.",
+  "newOrderEmptyBody": "This screen is on its way. Use the web admin for now.",
   "meEmptyTitle": "Admin account",
   "meEmptyBody": "Staff sign-in and session details will appear here once connected.",
   "environmentSectionTitle": "Environment",
@@ -44,15 +49,7 @@
   "moreAppVersions": "App versions",
   "moreAuditLog": "Audit log",
   "placeholderEmptyTitle": "Coming soon",
-  "placeholderEmptyBody": "{section} will be connected to the admin API in a follow-up task.",
-  "@placeholderEmptyBody": {
-    "description": "Body copy on a placeholder admin section screen.",
-    "placeholders": {
-      "section": {
-        "type": "String"
-      }
-    }
-  },
+  "placeholderEmptyBody": "This screen is on its way. Use the web admin for now.",
   "signInTitle": "Sign in",
   "signInEmptyTitle": "Staff sign-in",
   "signInEmptyBody": "Phone verification for IronDost admins arrives with authentication setup.",
@@ -106,6 +103,7 @@
     }
   },
   "meLiveUpdatesConnected": "Live updates: connected",
+  "meLiveUpdatesConnecting": "Live updates: connecting",
   "meLiveUpdatesDisconnected": "Live updates: disconnected",
   "meSignOutButton": "Sign out",
   "meSignOutConfirmTitle": "Sign out?",
@@ -154,5 +152,274 @@
     }
   },
   "updateActionButton": "Update",
-  "updateDismissTooltip": "Dismiss update notice"
+  "updateDismissTooltip": "Dismiss update notice",
+  "statusPending": "Awaiting pickup",
+  "statusPickupAssigned": "Pickup assigned",
+  "statusPickedUp": "Picked up",
+  "statusProcessing": "At workshop",
+  "statusReadyForDelivery": "Ready for delivery",
+  "statusDeliveryAssigned": "Delivery assigned",
+  "statusOutForDelivery": "Out for delivery",
+  "statusDelivered": "Delivered",
+  "statusCancelled": "Cancelled",
+  "paymentStatusUnpaid": "Unpaid",
+  "paymentStatusPartiallyPaid": "Part paid",
+  "paymentStatusPaid": "Paid",
+  "paymentStatusRefunded": "Refunded",
+  "paymentMethodCod": "Cash on delivery",
+  "paymentMethodOnline": "Online",
+  "paymentProviderCash": "Cash",
+  "paymentProviderRazorpay": "Razorpay",
+  "paymentProviderUpiShop": "UPI to the shop QR",
+  "dueStatePayAtDelivery": "Pay at delivery",
+  "dueStateAfterDelivery": "Due after delivery",
+  "todayNextUpTitle": "Next up",
+  "todayLegPickup": "Pickup",
+  "todayLegDelivery": "Delivery",
+  "todayNeedsAttentionTitle": "Needs attention",
+  "todayAttentionOpenIssues": "Open issues",
+  "todayAttentionPriceApproval": "Waiting for price approval",
+  "todayAttentionRefundsDue": "Refunds due",
+  "todayAttentionUndeliveredAlerts": "Undelivered alerts",
+  "todaySectionPickups": "Pickups today",
+  "todaySectionWorkshop": "At the workshop",
+  "todaySectionDeliveries": "Deliveries today",
+  "todaySectionEmpty": "None right now",
+  "orderDetailTitle": "Order",
+  "orderNotFoundTitle": "Order not found",
+  "orderNotFoundBody": "This order could not be found. It may have been removed.",
+  "orderPlacedByPhone": "Placed {when} by phone",
+  "@orderPlacedByPhone": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPlacedInApp": "Placed {when} in the app",
+  "@orderPlacedInApp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTotalLabel": "Total",
+  "orderPaidLabel": "Paid",
+  "orderDueLabel": "Due",
+  "orderRefundedLabel": "Refunded",
+  "orderRefundDueBanner": "Paid {paid} but cancelled. Refund due ({due}).",
+  "@orderRefundDueBanner": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDuesAfterDeliveryBanner": "{due} still due after delivery.",
+  "@orderDuesAfterDeliveryBanner": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDuesWaivedBanner": "Dues waived on {when}",
+  "@orderDuesWaivedBanner": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCustomerSection": "Customer",
+  "orderCustomerDeleted": "Customer account deleted",
+  "orderCallButton": "Call",
+  "orderAddressSection": "Address",
+  "orderDirectionsButton": "Directions",
+  "orderLandmarkPrefix": "Landmark: {landmark}",
+  "@orderLandmarkPrefix": {
+    "placeholders": {
+      "landmark": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSameAddressAsPickup": "Same address as pickup",
+  "orderScheduleSection": "Schedule",
+  "orderTurnaroundLabel": "Turnaround",
+  "orderTurnaroundExpressValue": "{hours} h · Express, due back the next day",
+  "@orderTurnaroundExpressValue": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTurnaroundStandardValue": "{hours} h from pickup",
+  "@orderTurnaroundStandardValue": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDeliveryTooSoonWarning": "After item changes, the booked delivery is sooner than turnaround allows.",
+  "orderInstructionsLabel": "Pickup instructions",
+  "orderAreaOverrideLabel": "Booked outside the service area",
+  "orderCapacityOverrideLabel": "Booked into a full window",
+  "orderCancelReasonLabel": "Cancellation reason",
+  "orderItemsSection": "Items",
+  "orderSubtotalLabel": "Subtotal",
+  "orderDiscountLabel": "Discount",
+  "orderDiscountWithPromoLabel": "Discount ({code})",
+  "@orderDiscountWithPromoLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTravelChargeLabel": "Travel charge",
+  "orderTravelChargeKeptLabel": "Travel charge (kept)",
+  "orderExpressChargeLabel": "Express charge",
+  "orderPriceApprovalPending": "Waiting for customer approval",
+  "orderPriceApprovalApproved": "Price request: Approved",
+  "orderPriceApprovalDeclined": "Price request: Declined",
+  "orderPriceApprovalExpired": "Price request: Expired",
+  "orderCareNoteSection": "Care note",
+  "orderCareNoteSubtitle": "From the customer, for the workshop.",
+  "orderIntakeSection": "Intake",
+  "orderIntakePiecesLabel": "Pieces",
+  "orderIntakeRecordedLabel": "Recorded",
+  "orderIntakeRecordedBy": "{when} by {staff}",
+  "@orderIntakeRecordedBy": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "staff": {
+        "type": "String"
+      }
+    }
+  },
+  "orderIntakeNoteLabel": "Note",
+  "orderPaymentsSection": "Payments",
+  "orderPaymentMethodLabel": "Method",
+  "orderPaymentStatusLabel": "Status",
+  "orderRefundsHeading": "Refunds",
+  "orderRefundMethodBankTransfer": "Bank transfer / UPI",
+  "orderRefundStatusPending": "Pending",
+  "orderRefundStatusProcessed": "Refunded",
+  "orderRefundStatusFailed": "Failed",
+  "orderDeliveryCodeSection": "Delivery code",
+  "orderDeliveryCodeLocked": "Locked",
+  "orderDeliveryCodeLockedBody": "5 wrong codes were typed. Confirm with the customer before marking delivered.",
+  "orderDeliveredWithoutCodeReason": "Reason: {reason}",
+  "@orderDeliveredWithoutCodeReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDeliveryPhotosSection": "Delivery photos",
+  "orderTimelineSection": "Timeline",
+  "orderTimelineEdited": "Order edited",
+  "orderActorCustomer": "Customer",
+  "orderActorPartner": "Partner",
+  "orderActorAdmin": "Admin",
+  "orderActorAutomatic": "Automatic",
+  "orderActionMarkPickedUp": "Mark picked up",
+  "orderActionMarkAtWorkshop": "Mark at workshop",
+  "orderActionMarkReady": "Mark ready",
+  "orderActionMarkOutForDelivery": "Mark out for delivery",
+  "orderActionMarkDelivered": "Mark delivered",
+  "orderConfirmAtWorkshopTitle": "Mark order {orderNumber} at workshop?",
+  "@orderConfirmAtWorkshopTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderConfirmReadyTitle": "Mark order {orderNumber} ready?",
+  "@orderConfirmReadyTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderConfirmOutForDeliveryTitle": "Mark order {orderNumber} out for delivery?",
+  "@orderConfirmOutForDeliveryTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderConfirmStepBody": "The customer will see the updated status immediately.",
+  "orderNextUpdateSheetTitle": "Coming in the next update",
+  "orderPickupNextUpdateBody": "Pickup with photos comes in the next update",
+  "orderDeliveryNextUpdateBody": "Delivery with code and proof photo comes in the next update",
+  "unitItemSingular": "{count} item",
+  "@unitItemSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitItemPlural": "{count} items",
+  "@unitItemPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPairSingular": "{count} pair",
+  "@unitPairSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPairPlural": "{count} pairs",
+  "@unitPairPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitSetSingular": "{count} set",
+  "@unitSetSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitSetPlural": "{count} sets",
+  "@unitSetPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitKg": "{count} kg",
+  "@unitKg": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +21,8 @@ import '../env.dart';
 import '../router.dart';
 
 export '../../features/auth/sign_in_screen.dart';
+export '../../features/order_detail/order_detail_screen.dart';
+export '../../features/today/today_screen.dart';
 
 /// Plain splash screen (`/splash`) shown while a saved session is being verified on startup.
 class SplashScreen extends ConsumerWidget {
@@ -68,25 +69,7 @@ class SplashScreen extends ConsumerWidget {
   }
 }
 
-/// Today tab (`/today`) placeholder screen.
-class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabToday)),
-      body: EmptyState(
-        icon: Icons.today_outlined,
-        title: l10n.todayEmptyTitle,
-        body: l10n.todayEmptyBody,
-      ),
-    );
-  }
-}
-
-/// Orders tab (`/orders`) placeholder screen.
+/// Orders tab (`/orders`) placeholder screen (G35).
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
@@ -99,26 +82,6 @@ class OrdersScreen extends StatelessWidget {
         icon: Icons.receipt_long_outlined,
         title: l10n.ordersEmptyTitle,
         body: l10n.ordersEmptyBody,
-      ),
-    );
-  }
-}
-
-/// Order detail placeholder (`/orders/:id`) opened when tapping an order push notification.
-class OrderDetailPlaceholderScreen extends StatelessWidget {
-  const OrderDetailPlaceholderScreen({super.key, required this.orderId});
-
-  final String orderId;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.orderDetailPlaceholderTitle(orderId))),
-      body: EmptyState(
-        icon: Icons.receipt_long_outlined,
-        title: l10n.orderDetailPlaceholderTitle(orderId),
-        body: l10n.orderDetailPlaceholderBody(orderId),
       ),
     );
   }
@@ -190,19 +153,23 @@ class MoreSectionScreen extends StatelessWidget {
     final l10n = context.l10n;
     final title = section.label(l10n);
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(titleSpacing: 0, title: Text(title)),
       body: EmptyState(
         icon: section.icon,
         title: l10n.placeholderEmptyTitle,
-        body: l10n.placeholderEmptyBody(title),
+        body: l10n.placeholderEmptyBody,
       ),
     );
   }
 }
 
-/// Me tab (`/me`): signed-in staff details, role chip, app version + flavor, debug live-updates status, and Sign out.
+/// Me tab (`/me`): signed-in staff details, role chip, app version, live-updates status dot, and Sign out.
 class MeScreen extends ConsumerWidget {
-  const MeScreen({super.key});
+  const MeScreen({super.key, this.flavor = AppEnv.flavor});
+
+  final String flavor;
+
+  bool get _isProd => flavor == 'prod';
 
   static String _initialsFor(String? name) {
     final parts = (name ?? '')
@@ -245,16 +212,33 @@ class MeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final c = context.colors;
-    final t = context.text;
     final user = ref.watch(currentAdminUserProvider);
     final packageInfo = ref.watch(packageInfoProvider).value;
-    final realtimeConnected = ref.watch(realtimeConnectedProvider);
+    final realtimeStatus = ref.watch(realtimeStatusProvider);
 
     final versionLabel = packageInfo == null
         ? '1.0.0'
         : (packageInfo.buildNumber.isEmpty
               ? packageInfo.version
               : '${packageInfo.version}+${packageInfo.buildNumber}');
+
+    final (liveIcon, liveLabel, liveDotColor) = switch (realtimeStatus) {
+      RealtimeStatus.connected => (
+        Icons.sync,
+        l10n.meLiveUpdatesConnected,
+        c.success,
+      ),
+      RealtimeStatus.connecting => (
+        Icons.sync,
+        l10n.meLiveUpdatesConnecting,
+        c.warning,
+      ),
+      RealtimeStatus.off => (
+        Icons.sync_disabled,
+        l10n.meLiveUpdatesDisconnected,
+        c.textMuted,
+      ),
+    };
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabMe)),
@@ -276,27 +260,39 @@ class MeScreen extends ConsumerWidget {
             _AdminProfileCard(user: user, initials: _initialsFor(user.name)),
           SectionHeader(
             title: l10n.environmentSectionTitle,
-            trailing: const StatusChip(
-              label: AppEnv.flavor,
-              tone: AppEnv.isProd ? StatusTone.success : StatusTone.info,
-            ),
+            trailing: _isProd
+                ? null
+                : StatusChip(
+                    label: flavor,
+                    tone: StatusTone.info,
+                  ),
           ),
           IdListGroup(
             children: [
               IdListRow(
                 icon: Icons.info_outline,
                 label: l10n.meVersionLabel,
-                value: l10n.meVersionFlavorValue(versionLabel, AppEnv.flavor),
+                value: _isProd
+                    ? versionLabel
+                    : l10n.meVersionFlavorValue(versionLabel, flavor),
                 showChevron: false,
               ),
-              if (kDebugMode)
-                IdListRow(
-                  icon: realtimeConnected ? Icons.sync : Icons.sync_disabled,
-                  label: realtimeConnected
-                      ? l10n.meLiveUpdatesConnected
-                      : l10n.meLiveUpdatesDisconnected,
-                  showChevron: false,
+              IdListRow(
+                icon: liveIcon,
+                label: liveLabel,
+                trailing: ExcludeSemantics(
+                  child: Container(
+                    key: const ValueKey<String>('me-live-updates-dot'),
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: liveDotColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
                 ),
+                showChevron: false,
+              ),
             ],
           ),
           if (user != null) ...[
@@ -314,16 +310,6 @@ class MeScreen extends ConsumerWidget {
               ],
             ),
           ],
-          const SizedBox(height: IdSpace.s2),
-          if (user != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: IdSpace.s2),
-              child: Text(
-                '${l10n.appTitle} · $versionLabel',
-                style: t.caption.copyWith(color: c.textMuted),
-                textAlign: TextAlign.center,
-              ),
-            ),
         ],
       ),
     );

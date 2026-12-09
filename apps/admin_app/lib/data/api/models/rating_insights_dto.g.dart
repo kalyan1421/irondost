@@ -24,7 +24,7 @@ RatingInsightsDto _$RatingInsightsDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$RatingInsightsDtoToJson(RatingInsightsDto instance) =>
     <String, dynamic>{
       'count': instance.count,
-      'averageStars': instance.averageStars,
+      'averageStars': ?instance.averageStars,
       'distribution': instance.distribution,
       'partners': instance.partners,
       'low': instance.low,

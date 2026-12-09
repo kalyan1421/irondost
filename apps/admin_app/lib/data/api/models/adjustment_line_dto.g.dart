@@ -18,7 +18,7 @@ AdjustmentLineDto _$AdjustmentLineDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$AdjustmentLineDtoToJson(AdjustmentLineDto instance) =>
     <String, dynamic>{
-      'catalogItemId': instance.catalogItemId,
+      'catalogItemId': ?instance.catalogItemId,
       'name': instance.name,
       'unit': instance.unit,
       'unitPricePaise': instance.unitPricePaise,

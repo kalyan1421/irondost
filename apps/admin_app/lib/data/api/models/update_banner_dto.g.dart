@@ -17,9 +17,9 @@ UpdateBannerDto _$UpdateBannerDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$UpdateBannerDtoToJson(UpdateBannerDto instance) =>
     <String, dynamic>{
-      'imageUrl': instance.imageUrl,
-      'title': instance.title,
-      'linkUrl': instance.linkUrl,
+      'imageUrl': ?instance.imageUrl,
+      'title': ?instance.title,
+      'linkUrl': ?instance.linkUrl,
       'sortOrder': instance.sortOrder,
       'isActive': instance.isActive,
     };
