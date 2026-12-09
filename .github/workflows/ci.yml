@@ -34,6 +34,7 @@ jobs:
     outputs:
       web: ${{ steps.filter.outputs.web }}
       admin: ${{ steps.filter.outputs.admin }}
+      admin_app: ${{ steps.filter.outputs.admin_app }}
       api: ${{ steps.filter.outputs.api }}
       partner: ${{ steps.filter.outputs.partner }}
     steps:
@@ -60,6 +61,8 @@ jobs:
               - 'apps/api/**'
               - 'packages/contracts/**'
               - 'pnpm-lock.yaml'
+            admin_app:
+              - 'apps/admin_app/**'
 
   audit:
     name: Dependency audit (production, high and critical)
@@ -221,6 +224,26 @@ jobs:
         with:
           name: customer-golden-failures
           path: apps/customer/test/goldens/failures/
+
+  admin-app:
+    name: Admin app (gen-l10n, analyze, tests)
+    needs: [changes]
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.admin_app == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin_app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.2
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter analyze
+      - run: flutter test
 
   web:
     name: Website (typecheck, lint, build)

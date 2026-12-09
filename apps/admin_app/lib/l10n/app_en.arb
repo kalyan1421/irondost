@@ -1,0 +1,58 @@
+{
+  "@@locale": "en",
+  "appTitle": "IronDost Admin",
+  "@appTitle": {
+    "description": "Application title."
+  },
+  "commonRetry": "Retry",
+  "commonLoading": "Loading",
+  "errorDefaultTitle": "Something went wrong",
+  "tabToday": "Today",
+  "tabOrders": "Orders",
+  "tabNewOrder": "New order",
+  "tabMore": "More",
+  "tabMe": "Me",
+  "todayEmptyTitle": "Nothing scheduled yet",
+  "todayEmptyBody": "Pickups, workshop counts and deliveries for today will show up here.",
+  "ordersEmptyTitle": "No orders yet",
+  "ordersEmptyBody": "Search, filter and update every customer order from here.",
+  "newOrderEmptyTitle": "Walk-in and phone orders",
+  "newOrderEmptyBody": "Create an order on behalf of a customer in an upcoming update.",
+  "meEmptyTitle": "Admin account",
+  "meEmptyBody": "Staff sign-in and session details will appear here once connected.",
+  "environmentSectionTitle": "Environment",
+  "environmentFlavorLabel": "Flavor",
+  "moreGroupOperations": "Operations",
+  "moreGroupStorefront": "Storefront",
+  "moreGroupMonitoring": "Reports and logs",
+  "moreGroupAdministration": "Administration",
+  "moreCustomers": "Customers",
+  "morePayments": "Payments",
+  "moreDues": "Dues",
+  "moreIssues": "Issues",
+  "moreCatalogue": "Catalogue and prices",
+  "morePromotions": "Promotions",
+  "moreBanners": "Banners",
+  "moreCampaigns": "Campaigns",
+  "moreReferrals": "Referrals",
+  "moreInsights": "Insights",
+  "moreOutsideArea": "Outside area",
+  "moreNotificationLog": "Notification log",
+  "moreSettings": "Settings",
+  "moreStaff": "Staff",
+  "moreAppVersions": "App versions",
+  "moreAuditLog": "Audit log",
+  "placeholderEmptyTitle": "Coming soon",
+  "placeholderEmptyBody": "{section} will be connected to the admin API in a follow-up task.",
+  "@placeholderEmptyBody": {
+    "description": "Body copy on a placeholder admin section screen.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "signInTitle": "Sign in",
+  "signInEmptyTitle": "Staff sign-in",
+  "signInEmptyBody": "Phone verification for IronDost admins arrives with authentication setup."
+}
