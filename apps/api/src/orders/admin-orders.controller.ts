@@ -92,8 +92,14 @@ export class AdminOrdersController {
     if (dto.status === OrderStatus.PICKUP_ASSIGNED || dto.status === OrderStatus.DELIVERY_ASSIGNED) {
       throw AppError.badRequest('USE_ASSIGN_ENDPOINT', 'Use POST /v1/admin/orders/:id/assign to assign a driver');
     }
+    if (dto.collectedCash && dto.collectedUpi) {
+      throw AppError.badRequest('ONE_PAYMENT_ONLY', 'Send either collectedCash or collectedUpi, not both');
+    }
     if (dto.collectedCash && dto.status !== OrderStatus.DELIVERED) {
       throw AppError.badRequest('CASH_ONLY_WITH_DELIVERY', 'collectedCash only applies when marking an order delivered');
+    }
+    if (dto.collectedUpi && dto.status !== OrderStatus.DELIVERED) {
+      throw AppError.badRequest('UPI_ONLY_WITH_DELIVERY', 'collectedUpi only applies when marking an order delivered');
     }
     if (dto.keepTravelCharge && dto.status !== OrderStatus.CANCELLED) {
       throw AppError.badRequest('KEEP_ONLY_WITH_CANCEL', 'keepTravelCharge only applies when cancelling an order');
@@ -102,30 +108,47 @@ export class AdminOrdersController {
     if ((dto.code !== undefined || dto.reason !== undefined) && !delivering) {
       throw AppError.badRequest('CODE_ONLY_WITH_DELIVERY', 'code and reason only apply when marking an order delivered');
     }
+    if (dto.photoKeys !== undefined && !delivering) {
+      throw AppError.badRequest('PHOTOS_ONLY_WITH_DELIVERY', 'photoKeys only apply when marking an order delivered');
+    }
     // Staff deliver with the customer's code or, when the customer cannot give it, with a reason that stays on the order.
     // Both are checked inside the delivery (after the status rules), so a delivery that is not allowed yet still says so.
     const withoutCodeReason = delivering && dto.code === undefined ? (dto.reason?.trim() ?? '') : null;
-    // Cash taken at the door is recorded in the same transaction as the delivery, as the partner app does.
+    // Cash or UPI taken at the door is recorded in the same transaction as the delivery, as the partner app does.
     let cashPaise = 0;
     let cashPaymentId: string | null = null;
+    let upiPaise = 0;
+    let upiPaymentId: string | null = null;
+    let attachedPhotos = 0;
     const order = await this.orders.transition(id, dto.status, actorFor(actor, 'ADMIN'), {
       note: withoutCodeReason ? [`Delivered without code: ${withoutCodeReason}`, dto.note?.trim()].filter(Boolean).join('. ') : dto.note,
       cancelReason: dto.status === OrderStatus.CANCELLED ? (dto.note ?? 'Cancelled by admin') : undefined,
       keepTravelCharge: dto.keepTravelCharge,
       deliveredWithoutCodeReason: withoutCodeReason ?? undefined,
       inTx:
-        dto.collectedCash || delivering
+        delivering
           ? async (tx, before) => {
               if (withoutCodeReason !== null && withoutCodeReason.length < 3) {
                 throw AppError.badRequest('REASON_REQUIRED', "Enter the customer's delivery code, or say why it is delivered without it");
               }
               // A wrong code from staff is refused but not counted: staff can always deliver with a reason instead.
-              if (delivering && dto.code !== undefined && before.deliveryCode !== dto.code) {
+              if (dto.code !== undefined && before.deliveryCode !== dto.code) {
                 throw AppError.unprocessable('DELIVERY_CODE_WRONG', 'That code is not right. Check it with the customer, or deliver without it and give a reason.', {
                   attemptsLeft: attemptsLeft(before.deliveryCodeAttempts),
                 });
               }
+              if (dto.photoKeys) {
+                attachedPhotos = await this.orders.claimDeliveryPhotosInTx(tx, id, actor.id, dto.photoKeys);
+              }
               if (dto.collectedCash) ({ amountPaise: cashPaise, paymentId: cashPaymentId } = await this.payments.recordCashInTx(tx, id, actor.id));
+              if (dto.collectedUpi) {
+                ({ amountPaise: upiPaise, paymentId: upiPaymentId } = await this.payments.recordUpiInTx(
+                  tx,
+                  id,
+                  actor.id,
+                  dto.collectedUpi.reference,
+                ));
+              }
             }
           : undefined,
     });
@@ -137,10 +160,25 @@ export class AdminOrdersController {
         ...(cashPaymentId ? { paymentId: cashPaymentId } : {}),
       } satisfies PaymentCapturedEvent);
     }
+    if (upiPaise > 0) {
+      this.events.emit(Events.PaymentCaptured, {
+        ...orderRef(order),
+        amountPaise: upiPaise,
+        provider: 'UPI_SHOP',
+        ...(upiPaymentId ? { paymentId: upiPaymentId } : {}),
+      } satisfies PaymentCapturedEvent);
+    }
     this.audit.log(actor.id, 'order.status_changed', 'order', id, {
       to: dto.status,
       note: dto.note,
       ...(cashPaise > 0 ? { cashCollectedPaise: cashPaise } : {}),
+      ...(upiPaise > 0
+        ? {
+            upiCollectedPaise: upiPaise,
+            ...(dto.collectedUpi?.reference ? { upiReference: dto.collectedUpi.reference } : {}),
+          }
+        : {}),
+      ...(attachedPhotos > 0 ? { deliveryPhotos: attachedPhotos } : {}),
       ...(order.travelChargeKept ? { travelChargeKeptPaise: order.deliveryFeePaise } : {}),
       ...(delivering ? (withoutCodeReason ? { deliveredWithoutCode: true, reason: withoutCodeReason } : { deliveredWithCode: true }) : {}),
     });

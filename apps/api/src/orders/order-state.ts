@@ -23,6 +23,8 @@ const S = OrderStatus;
  *   PENDING → PICKUP_ASSIGNED → PICKED_UP → PROCESSING → READY_FOR_DELIVERY
  *     → DELIVERY_ASSIGNED → OUT_FOR_DELIVERY → DELIVERED
  *
+ * Staff (ADMIN) may also pick up or start delivery directly without assigning a
+ * partner (PENDING → PICKED_UP, READY_FOR_DELIVERY → OUT_FOR_DELIVERY).
  * Any non-final status can be CANCELLED by an admin; customers can cancel
  * until the clothes are picked up. Assignments can be undone (driver
  * unassigned), and a failed delivery attempt goes back to READY_FOR_DELIVERY.
@@ -30,6 +32,7 @@ const S = OrderStatus;
 export const TRANSITIONS: Readonly<Record<OrderStatus, Partial<Record<OrderStatus, readonly ActorKind[]>>>> = {
   [S.PENDING]: {
     [S.PICKUP_ASSIGNED]: ['SYSTEM', 'ADMIN'],
+    [S.PICKED_UP]: ['ADMIN'],
     [S.CANCELLED]: ['CUSTOMER', 'ADMIN'],
   },
   [S.PICKUP_ASSIGNED]: {
@@ -48,6 +51,7 @@ export const TRANSITIONS: Readonly<Record<OrderStatus, Partial<Record<OrderStatu
   },
   [S.READY_FOR_DELIVERY]: {
     [S.DELIVERY_ASSIGNED]: ['SYSTEM', 'ADMIN'],
+    [S.OUT_FOR_DELIVERY]: ['ADMIN'],
     [S.CANCELLED]: ['ADMIN'],
   },
   [S.DELIVERY_ASSIGNED]: {

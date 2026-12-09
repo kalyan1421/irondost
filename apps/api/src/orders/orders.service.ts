@@ -40,6 +40,7 @@ import type { DeliverWithDuesDto } from '../dues/dues.dto.js';
 import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RecordIntakeDto, RescheduleOrderDto } from './order.dto.js';
 import { INTAKE_STATUSES } from './intake.js';
 import { attemptsLeft, newDeliveryCode } from './delivery-code.js';
+import { DELIVERY_PHOTO_MAX_AGE_MS, unusableDeliveryPhotos } from './delivery-photos.js';
 import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER } from './care-note.js';
 import { canTransition, FINAL_STATUSES, ITEMS_EDITABLE, type ActorKind } from './order-state.js';
 import { keptTravelPaise, refundDueOrderIds } from './refund-due.js';
@@ -872,6 +873,10 @@ export class OrdersService implements OnModuleInit {
         break;
       case OrderStatus.PICKED_UP:
         data.pickedUpAt = now;
+        data.dispatchFailedAt = null;
+        break;
+      case OrderStatus.OUT_FOR_DELIVERY:
+        data.dispatchFailedAt = null;
         break;
       case OrderStatus.DELIVERED:
         data.deliveredAt = now;
@@ -911,9 +916,15 @@ export class OrdersService implements OnModuleInit {
       });
       if (opts.inTx) await opts.inTx(tx, before);
 
-      // Once a leg is taken (or the order is cancelled), outstanding offers are void.
+      // Once a leg is taken (by assignment or directly by staff) or the order is cancelled, outstanding offers are void.
       let closed: { driverId: string; leg: DispatchLeg }[] = [];
-      if (to === OrderStatus.PICKUP_ASSIGNED || to === OrderStatus.DELIVERY_ASSIGNED || to === OrderStatus.CANCELLED) {
+      if (
+        to === OrderStatus.PICKUP_ASSIGNED ||
+        to === OrderStatus.PICKED_UP ||
+        to === OrderStatus.DELIVERY_ASSIGNED ||
+        to === OrderStatus.OUT_FOR_DELIVERY ||
+        to === OrderStatus.CANCELLED
+      ) {
         closed = await tx.dispatchOffer.findMany({
           where: { orderId, status: OfferStatus.PENDING },
           select: { driverId: true, leg: true },
@@ -953,6 +964,32 @@ export class OrdersService implements OnModuleInit {
       } satisfies OffersClosedEvent);
     }
     return order;
+  }
+
+  /**
+   * Claims the uploader's fresh, unused handover photos for an order inside the delivery transaction.
+   * Returns the number of distinct photos attached. 400 INVALID_PHOTO if any key is missing, another user's,
+   * already on an order, or older than DELIVERY_PHOTO_MAX_AGE_MS.
+   */
+  async claimDeliveryPhotosInTx(tx: Tx, orderId: string, uploaderId: string, photoKeys: readonly string[]): Promise<number> {
+    const keys = [...new Set(photoKeys)];
+    if (keys.length === 0) return 0;
+    const uploads = await tx.orderDeliveryPhoto.findMany({
+      where: { key: { in: keys } },
+      select: { key: true, uploadedById: true, orderId: true, createdAt: true },
+    });
+    const freshFrom = new Date(this.clock.now().getTime() - DELIVERY_PHOTO_MAX_AGE_MS);
+    if (unusableDeliveryPhotos(keys, uploads, uploaderId, freshFrom).length > 0) {
+      throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
+    }
+    const claimed = await tx.orderDeliveryPhoto.updateMany({
+      where: { key: { in: keys }, uploadedById: uploaderId, orderId: null },
+      data: { orderId },
+    });
+    if (claimed.count !== keys.length) {
+      throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
+    }
+    return keys.length;
   }
 
   // ───────────── Pay after delivery: staff overrides ─────────────

@@ -44,6 +44,18 @@ export class RecordCashDto {
   amountPaise!: number;
 }
 
+export class RecordAdminUpiDto {
+  @ApiPropertyOptional({
+    description: 'The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.',
+    example: '432198765012',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || undefined : value))
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{4,40}$/, { message: 'reference must be 4 to 40 letters, digits, - or _' })
+  reference?: string;
+}
+
 /** The most one UPI payment can be recorded for: far above any order. */
 const MAX_UPI_PAISE = 10_000_000;
 
@@ -165,6 +177,26 @@ export class AdminPaymentsController {
   ): Promise<void> {
     await this.payments.recordCash(id, dto.amountPaise, actor);
     this.audit.log(actor.id, 'payment.cash_recorded', 'order', id, dto);
+  }
+
+  /**
+   * Records a UPI payment received by staff outside the delivery flow, immediately captured for the full amount still due
+   * (409 NOTHING_DUE when nothing is due).
+   */
+  @Post('upi')
+  @HttpCode(201)
+  async recordUpi(
+    @CurrentUser() actor: User,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RecordAdminUpiDto,
+  ): Promise<PaymentDto> {
+    const payment = await this.payments.recordAdminUpi(id, actor, dto.reference);
+    this.audit.log(actor.id, 'payment.upi_recorded', 'order', id, {
+      paymentId: payment.id,
+      amountPaise: payment.amountPaise,
+      ...(dto.reference ? { reference: dto.reference } : {}),
+    });
+    return toDto(payment);
   }
 }
 

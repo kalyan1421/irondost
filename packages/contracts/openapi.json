@@ -606,6 +606,52 @@
         ]
       }
     },
+    "/v1/admin/uploads/delivery-photos": {
+      "post": {
+        "operationId": "IntakeUploadsController_uploadDeliveryPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP under this staff member's\nprefix; the same limits as partner delivery photos. Upload one at a time; send up to 3 keys as photoKeys with\nPOST /v1/admin/orders/:id/status (status DELIVERED), within 12 hours.",
+        "tags": [
+          "admin · uploads"
+        ]
+      }
+    },
     "/v1/driver/uploads/pickup-photos": {
       "post": {
         "operationId": "DriverUploadsController_uploadPickupPhoto",
@@ -3128,6 +3174,52 @@
             "bearer": []
           }
         ],
+        "tags": [
+          "admin · payments"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/payments/upi": {
+      "post": {
+        "operationId": "AdminPaymentsController_recordUpi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAdminUpiDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Records a UPI payment received by staff outside the delivery flow, immediately captured for the full amount still due\n(409 NOTHING_DUE when nothing is due).",
         "tags": [
           "admin · payments"
         ]
@@ -9906,6 +9998,16 @@
           "customerId"
         ]
       },
+      "CollectedUpiDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "description": "The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.",
+            "example": "432198765012"
+          }
+        }
+      },
       "ChangeStatusDto": {
         "type": "object",
         "properties": {
@@ -9923,6 +10025,14 @@
             "type": "boolean",
             "description": "With status DELIVERED: the partner or staff collected the balance in cash, so record it with the delivery."
           },
+          "collectedUpi": {
+            "description": "With status DELIVERED: staff received the balance by UPI at the door, so record it as captured with the delivery. Cannot be combined with collectedCash.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollectedUpiDto"
+              }
+            ]
+          },
           "keepTravelCharge": {
             "type": "boolean",
             "description": "With status CANCELLED: the partner had already travelled, so keep the travel charge. It is not refunded and the refund due is reduced by it. Without it, everything paid is refunded, the charge included."
@@ -9938,6 +10048,14 @@
             "maxLength": 300,
             "example": "Customer could not find the code; confirmed by phone",
             "description": "With status DELIVERED and no code: why the order is delivered without the code (kept on the order and in the audit log)."
+          },
+          "photoKeys": {
+            "maxItems": 3,
+            "description": "With status DELIVERED: 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last 12 hours and not on another order.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -10247,6 +10365,16 @@
         "required": [
           "amountPaise"
         ]
+      },
+      "RecordAdminUpiDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "description": "The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.",
+            "example": "432198765012"
+          }
+        }
       },
       "RejectUpiDto": {
         "type": "object",

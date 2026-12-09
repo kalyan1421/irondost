@@ -32,6 +32,17 @@ describe('order state machine', () => {
     expect(canTransition(S.PICKED_UP, S.CANCELLED, 'DRIVER')).toBe(false);
   });
 
+  it('lets an admin pick up and start delivery directly without assigning a partner', () => {
+    expect(canTransition(S.PENDING, S.PICKED_UP, 'ADMIN')).toBe(true);
+    expect(canTransition(S.READY_FOR_DELIVERY, S.OUT_FOR_DELIVERY, 'ADMIN')).toBe(true);
+    expect(nextStatuses(S.PENDING, 'ADMIN')).toContain(S.PICKED_UP);
+    expect(nextStatuses(S.READY_FOR_DELIVERY, 'ADMIN')).toContain(S.OUT_FOR_DELIVERY);
+    for (const actor of ['DRIVER', 'CUSTOMER', 'SYSTEM'] as const) {
+      expect(canTransition(S.PENDING, S.PICKED_UP, actor)).toBe(false);
+      expect(canTransition(S.READY_FOR_DELIVERY, S.OUT_FOR_DELIVERY, actor)).toBe(false);
+    }
+  });
+
   it('never leaves a final status', () => {
     for (const actor of ['CUSTOMER', 'DRIVER', 'ADMIN', 'SYSTEM'] as const) {
       expect(nextStatuses(S.DELIVERED, actor)).toEqual([]);

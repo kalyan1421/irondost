@@ -249,6 +249,69 @@ export class PaymentsService {
   // ───────────── UPI to the shop's own QR ─────────────
 
   /**
+   * Records a captured UPI_SHOP payment for whatever is still due, inside the caller's transaction
+   * (used when staff mark an order delivered with collectedUpi, and by standalone admin UPI collection).
+   * 409 NOTHING_DUE when nothing is due.
+   */
+  async recordUpiInTx(
+    tx: Tx,
+    orderId: string,
+    collectedById: string,
+    reference?: string,
+  ): Promise<{ amountPaise: number; paymentId: string }> {
+    await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+    if (!order) throw AppError.notFound('Order');
+    if (order.status === OrderStatus.CANCELLED) throw AppError.conflict('ORDER_CANCELLED', 'This order was cancelled');
+    if (order.duesWaivedAt) throw AppError.conflict('DUES_WAIVED', 'The shop waived what was due on this order');
+    await this.requireNoPendingAdjustment(orderId, tx);
+    const due = order.totalPaise - order.paidPaise;
+    if (due <= 0) throw AppError.conflict('NOTHING_DUE', 'This order is already paid');
+    const pending = await tx.payment.aggregate({
+      where: { orderId, provider: PaymentProvider.UPI_SHOP, status: PaymentRecordStatus.CREATED },
+      _sum: { amountPaise: true },
+    });
+    const pendingPaise = pending._sum.amountPaise ?? 0;
+    if (pendingPaise > 0) {
+      throw AppError.conflict('UPI_ALREADY_PENDING', 'A shop-QR payment is already waiting for the shop to confirm', {
+        pendingPaise,
+        duePaise: due,
+      });
+    }
+    const payment = await tx.payment.create({
+      data: {
+        orderId,
+        provider: PaymentProvider.UPI_SHOP,
+        status: PaymentRecordStatus.CAPTURED,
+        amountPaise: due,
+        collectedById,
+        capturedAt: this.clock.now(),
+        ...(reference ? { raw: { reference } } : {}),
+      },
+    });
+    await this.addPaid(tx, orderId, due);
+    return { amountPaise: due, paymentId: payment.id };
+  }
+
+  /** Admin records a UPI payment received outside the delivery flow, immediately captured for the full amount due. */
+  async recordAdminUpi(orderId: string, collectedBy: User, reference?: string): Promise<Payment> {
+    const { payment, order } = await this.prisma.$transaction(async (tx) => {
+      const { paymentId } = await this.recordUpiInTx(tx, orderId, collectedBy.id, reference);
+      return {
+        payment: await tx.payment.findUniqueOrThrow({ where: { id: paymentId } }),
+        order: await tx.order.findUniqueOrThrow({ where: { id: orderId } }),
+      };
+    });
+    this.events.emit(Events.PaymentCaptured, {
+      ...orderRef(order),
+      amountPaise: payment.amountPaise,
+      provider: 'UPI_SHOP',
+      paymentId: payment.id,
+    } satisfies PaymentCapturedEvent);
+    return payment;
+  }
+
+  /**
    * The delivery partner says the customer paid by UPI to the shop's QR. A pending (CREATED) UPI_SHOP payment is recorded;
    * the order's paid amount does not change until staff confirm it (confirmUpiShop). When it covers everything due, the
    * partner can finish the delivery on it. Only the order's delivery partner, while it is out for delivery or delivered.

@@ -13,7 +13,7 @@ import { APP_ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { User } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
-import { DELIVERY_PHOTO_PREFIX, DELIVERY_PHOTOS_PER_DAY } from '../orders/delivery-photos.js';
+import { DELIVERY_PHOTO_PREFIX, DELIVERY_PHOTOS_PER_DAY, deliveryPhotoPrefix } from '../orders/delivery-photos.js';
 import { INTAKE_PHOTO_PREFIX, INTAKE_PHOTOS_PER_DAY } from '../orders/intake.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { createFileStorage, FileStorage } from './file-storage.js';
@@ -112,7 +112,7 @@ export class IntakePhotoUploads {
   }
 }
 
-/** Stores the photo a delivery partner takes at the handover. Same processing and limits as pickup photos. */
+/** Stores the photo taken at the handover (by a delivery partner or an admin). Same processing and limits as pickup photos. */
 @Injectable()
 export class DeliveryPhotoUploads {
   constructor(
@@ -120,7 +120,11 @@ export class DeliveryPhotoUploads {
     private readonly prisma: PrismaService,
   ) {}
 
-  async upload(actor: User, file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
+  async upload(
+    actor: User,
+    file: Express.Multer.File | undefined,
+    prefix: string = DELIVERY_PHOTO_PREFIX,
+  ): Promise<IntakePhotoUploadDto> {
     if (!file?.buffer?.length) throw AppError.badRequest('FILE_REQUIRED', 'Choose a photo to upload');
     let image;
     try {
@@ -130,7 +134,7 @@ export class DeliveryPhotoUploads {
       throw err;
     }
     const id = randomUUID();
-    const key = `${DELIVERY_PHOTO_PREFIX}${id}.webp`;
+    const key = `${prefix}${id}.webp`;
     const day = new Date();
     day.setUTCHours(0, 0, 0, 0);
     const today = await this.prisma.orderDeliveryPhoto.count({ where: { uploadedById: actor.id, createdAt: { gte: day } } });
@@ -156,7 +160,10 @@ const PHOTO_FILE = FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTE
 @Roles(Role.ADMIN, Role.SUPER_ADMIN)
 @Controller('admin/uploads')
 export class IntakeUploadsController {
-  constructor(private readonly photos: IntakePhotoUploads) {}
+  constructor(
+    private readonly photos: IntakePhotoUploads,
+    private readonly deliveryPhotos: DeliveryPhotoUploads,
+  ) {}
 
   /**
    * A photo of the clothes at pickup (max 8 MB), cleaned and stored as WebP. Upload one at a time; attach up to 5 to an
@@ -169,6 +176,20 @@ export class IntakeUploadsController {
   @UseInterceptors(PHOTO_FILE)
   uploadIntakePhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
     return this.photos.upload(actor, file);
+  }
+
+  /**
+   * A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP under this staff member's
+   * prefix; the same limits as partner delivery photos. Upload one at a time; send up to 3 keys as photoKeys with
+   * POST /v1/admin/orders/:id/status (status DELIVERED), within 12 hours.
+   */
+  @Post('delivery-photos')
+  @HttpCode(201)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody(PHOTO_BODY)
+  @UseInterceptors(PHOTO_FILE)
+  uploadDeliveryPhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
+    return this.deliveryPhotos.upload(actor, file, deliveryPhotoPrefix(actor.id));
   }
 }
 

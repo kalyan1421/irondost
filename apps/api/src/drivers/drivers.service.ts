@@ -8,7 +8,6 @@ import { Events, type OrderUpdatedEvent, type PaymentCapturedEvent } from '../ev
 import type { User } from '../generated/prisma/client.js';
 import { OrderStatus, PaymentProvider, PaymentRecordStatus, Role } from '../generated/prisma/enums.js';
 import { attemptsLeft, deliveryCodeLocked } from '../orders/delivery-code.js';
-import { DELIVERY_PHOTO_MAX_AGE_MS, unusableDeliveryPhotos } from '../orders/delivery-photos.js';
 import type { OrderWithRelations } from '../orders/order.dto.js';
 import { actorFor, ORDER_INCLUDE, ORDER_LIST_INCLUDE, orderRef, OrdersService } from '../orders/orders.service.js';
 import { overCap } from '../cash/cash-rules.js';
@@ -226,22 +225,7 @@ export class DriversService {
           throw AppError.unprocessable('DELIVERY_CODE_WRONG', 'That code is not right.', { attemptsLeft: attemptsLeft(before.deliveryCodeAttempts) });
         }
         if (keys.length === 0) throw AppError.badRequest('DELIVERY_PHOTO_REQUIRED', 'Take a photo of the handover. No photo step? Close and reopen the partner app to update it.');
-        // The partner's own fresh uploads, not on any order. Claimed with orderId still null, so two deliveries cannot share one.
-        const uploads = await tx.orderDeliveryPhoto.findMany({
-          where: { key: { in: keys } },
-          select: { key: true, uploadedById: true, orderId: true, createdAt: true },
-        });
-        const freshFrom = new Date(this.clock.now().getTime() - DELIVERY_PHOTO_MAX_AGE_MS);
-        if (unusableDeliveryPhotos(keys, uploads, driver.id, freshFrom).length > 0) {
-          throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
-        }
-        const claimed = await tx.orderDeliveryPhoto.updateMany({
-          where: { key: { in: keys }, uploadedById: driver.id, orderId: null },
-          data: { orderId },
-        });
-        if (claimed.count !== keys.length) {
-          throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
-        }
+        await this.orders.claimDeliveryPhotosInTx(tx, orderId, driver.id, keys);
         if (collectedCash) ({ amountPaise: cashPaise, paymentId: cashPaymentId } = await this.payments.recordCashInTx(tx, orderId, driver.id));
       },
     });

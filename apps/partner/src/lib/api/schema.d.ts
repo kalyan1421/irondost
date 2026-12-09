@@ -241,6 +241,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/uploads/delivery-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP under this staff member's
+         *     prefix; the same limits as partner delivery photos. Upload one at a time; send up to 3 keys as photoKeys with
+         *     POST /v1/admin/orders/:id/status (status DELIVERED), within 12 hours.
+         */
+        post: operations["IntakeUploadsController_uploadDeliveryPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/driver/uploads/pickup-photos": {
         parameters: {
             query?: never;
@@ -1064,6 +1085,26 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminPaymentsController_recordCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/payments/upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Records a UPI payment received by staff outside the delivery flow, immediately captured for the full amount still due
+         *     (409 NOTHING_DUE when nothing is due).
+         */
+        post: operations["AdminPaymentsController_recordUpi"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3311,11 +3352,20 @@ export interface components {
              */
             capacityOverrideReason?: string;
         };
+        CollectedUpiDto: {
+            /**
+             * @description The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.
+             * @example 432198765012
+             */
+            reference?: string;
+        };
         ChangeStatusDto: {
             status: components["schemas"]["OrderStatus"];
             note?: string;
             /** @description With status DELIVERED: the partner or staff collected the balance in cash, so record it with the delivery. */
             collectedCash?: boolean;
+            /** @description With status DELIVERED: staff received the balance by UPI at the door, so record it as captured with the delivery. Cannot be combined with collectedCash. */
+            collectedUpi?: components["schemas"]["CollectedUpiDto"];
             /** @description With status CANCELLED: the partner had already travelled, so keep the travel charge. It is not refunded and the refund due is reduced by it. Without it, everything paid is refunded, the charge included. */
             keepTravelCharge?: boolean;
             /**
@@ -3328,6 +3378,8 @@ export interface components {
              * @example Customer could not find the code; confirmed by phone
              */
             reason?: string;
+            /** @description With status DELIVERED: 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last 12 hours and not on another order. */
+            photoKeys?: string[];
         };
         WaiveDuesDto: {
             /**
@@ -3422,6 +3474,13 @@ export interface components {
         RecordCashDto: {
             /** @description Amount received, in paise */
             amountPaise: number;
+        };
+        RecordAdminUpiDto: {
+            /**
+             * @description The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.
+             * @example 432198765012
+             */
+            reference?: string;
         };
         RejectUpiDto: {
             /** @example Nothing arrived in the shop account */
@@ -4784,6 +4843,32 @@ export interface operations {
         };
     };
     IntakeUploadsController_uploadIntakePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
+                };
+            };
+        };
+    };
+    IntakeUploadsController_uploadDeliveryPhoto: {
         parameters: {
             query?: never;
             header?: never;
@@ -6181,6 +6266,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminPaymentsController_recordUpi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordAdminUpiDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
             };
         };
     };
