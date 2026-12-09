@@ -12,6 +12,7 @@ import '../../design/widgets/empty_state.dart';
 import '../../design/widgets/error_state.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import '../order_actions/order_more_actions_sheet.dart';
 import 'next_step_action.dart';
 import 'order_detail_cards.dart';
 import 'order_detail_providers.dart';
@@ -48,6 +49,7 @@ class OrderDetailScreen extends ConsumerWidget {
           titleSpacing: 0,
           leading: _buildBackButton(context),
           title: Text(value.orderNumber, style: context.text.orderIdLg),
+          actions: [OrderMoreActionsButton(order: value)],
         ),
         body: RefreshIndicator(
           onRefresh: () =>

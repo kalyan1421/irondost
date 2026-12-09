@@ -276,6 +276,17 @@ export class AdminPlaceOrderDto extends OmitType(PlaceOrderDto, ['carePhotoUrls'
   ignoreDues?: boolean;
 
   @ApiPropertyOptional({
+    example: 'Pays monthly in cash',
+    description: 'Why staff booked past unpaid dues. Written to the audit log with ignoreDues; ignored when nothing is due.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  ignoreDuesReason?: string;
+
+  @ApiPropertyOptional({
     example: 'Regular customer, our partner passes that way daily',
     description:
       'Needed when the pickup or delivery address is outside the service area (ADDRESS_NOT_SERVICEABLE). Stored on the order and in the audit log. Ignored when the address is inside.',

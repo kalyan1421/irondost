@@ -3215,8 +3215,10 @@ describe('Laundry API (e2e)', () => {
         // Staff phone orders are refused too, unless they say they know, and then the audit log says so.
         const adminBody = { ...placeBody(), customerId: (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id };
         expect((await http.post('/v1/admin/orders').set(adminAuth).send(adminBody).expect(409)).body.code).toBe('DUES_OUTSTANDING');
-        const phoneOrder = await http.post('/v1/admin/orders').set(adminAuth).send({ ...adminBody, ignoreDues: true }).expect(201);
+        const phoneOrder = await http.post('/v1/admin/orders').set(adminAuth).send({ ...adminBody, ignoreDues: true, ignoreDuesReason: '  Pays monthly in cash  ' }).expect(201);
         await waitFor(async () => (await prisma.auditLog.count({ where: { action: 'order.placed_for_customer', entityId: phoneOrder.body.id, data: { path: ['ignoreDues'], equals: true } } })) === 1);
+        const placedLog = await prisma.auditLog.findFirstOrThrow({ where: { action: 'order.placed_for_customer', entityId: phoneOrder.body.id } });
+        expect(placedLog.data).toMatchObject({ ignoreDuesReason: 'Pays monthly in cash' });
         await status(phoneOrder.body.id, { status: 'CANCELLED' }).expect(200);
 
         // Admin lists.

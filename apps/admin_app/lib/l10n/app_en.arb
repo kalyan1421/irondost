@@ -21,9 +21,82 @@
   "todayEmptyTitle": "Nothing scheduled today",
   "todayEmptyBody": "Pickups, workshop counts and deliveries for today will show up here.",
   "ordersEmptyTitle": "No orders yet",
-  "ordersEmptyBody": "This screen is on its way. Use the web admin for now.",
-  "newOrderEmptyTitle": "Walk-in and phone orders",
-  "newOrderEmptyBody": "This screen is on its way. Use the web admin for now.",
+  "ordersEmptyBody": "Orders placed in the app or by phone appear here.",
+  "ordersFilteredEmptyTitle": "No orders match these filters",
+  "ordersFilteredEmptyBody": "Try a different search or clear the filters.",
+  "ordersSearchHint": "Order number, phone or name",
+  "ordersSearchClearTooltip": "Clear search",
+  "ordersTabActive": "Active",
+  "ordersTabPickups": "Pickups",
+  "ordersTabWorkshop": "At workshop",
+  "ordersTabDeliveries": "Deliveries",
+  "ordersTabDelivered": "Delivered",
+  "ordersTabCancelled": "Cancelled",
+  "ordersTabAll": "All",
+  "ordersFilterRefundDue": "Refund due",
+  "ordersFilterApprovalPending": "Price approval pending",
+  "ordersFilterBalanceDue": "Balance due",
+  "ordersFilterLateOrders": "Late orders",
+  "ordersFilterLateAll": "All timings",
+  "ordersFilterPickupOverdue": "Pickup overdue",
+  "ordersFilterReturnOverdue": "Return overdue",
+  "ordersFilterStatus": "Status",
+  "ordersFilterAllStatuses": "Any status",
+  "ordersFilterDates": "Dates",
+  "ordersDateTypeLabel": "Date type",
+  "ordersDateTypePickup": "Pickup date",
+  "ordersDateTypeDelivery": "Delivery date",
+  "ordersDateTypeCreated": "Order placed",
+  "ordersDateFromLabel": "From",
+  "ordersDateToLabel": "To",
+  "ordersDateNotSet": "Any date",
+  "ordersDateClearButton": "Clear dates",
+  "ordersDateApplyButton": "Apply",
+  "ordersClearFiltersButton": "Clear filters",
+  "ordersLoadMoreButton": "Load more orders",
+  "ordersRowPickupSchedule": "Pickup {date} · {slot}",
+  "@ordersRowPickupSchedule": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersRowDeliverySchedule": "Delivery {date} · {slot}",
+  "@ordersRowDeliverySchedule": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersRowAmountDue": "{amount} due",
+  "@ordersRowAmountDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersDateChipRange": "{type}: {range}",
+  "@ordersDateChipRange": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrderEmptyTitle": "Find or add a customer",
+  "newOrderEmptyBody": "Search by phone or name, or create a new customer to start a phone order.",
   "meEmptyTitle": "Admin account",
   "meEmptyBody": "Staff sign-in and session details will appear here once connected.",
   "environmentSectionTitle": "Environment",
@@ -679,6 +752,362 @@
   "@unitKg": {
     "placeholders": {
       "count": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMoreActionsTooltip": "More actions",
+  "orderMoreActionsTitle": "More actions",
+  "orderMoreActionsNone": "No other actions are available for this order.",
+  "orderActionMoveToStatus": "Set status: {status}",
+  "@orderActionMoveToStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "orderActionSetStatusTitle": "Move order {orderNumber} to {status}?",
+  "@orderActionSetStatusTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "orderActionSetStatusConfirm": "Update status",
+  "orderActionStatusUpdatedSnack": "Order {orderNumber} updated",
+  "@orderActionStatusUpdatedSnack": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderActionDeliverWithDues": "Deliver with dues",
+  "orderActionRecordCash": "Record cash",
+  "orderActionRecordUpi": "Record UPI",
+  "orderActionRefund": "Refund",
+  "orderActionWaiveDues": "Waive dues",
+  "orderActionCancelOrder": "Cancel order",
+  "orderCancelDialogTitle": "Cancel order {orderNumber}?",
+  "@orderCancelDialogTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancelDialogBody": "The customer is notified. This cannot be undone.",
+  "orderCancelReasonFieldLabel": "Reason",
+  "orderCancelReasonFieldHint": "e.g. Customer called to cancel",
+  "orderCancelKeepOrderButton": "Keep order",
+  "orderCancelKeepTravelTitle": "Keep travel charge ({amount})",
+  "@orderCancelKeepTravelTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancelKeepTravelOnHint": "{amount} stays with us and is left out of the refund.",
+  "@orderCancelKeepTravelOnHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancelKeepTravelOffHint": "Leave off to refund everything paid, including the {amount} travel charge.",
+  "@orderCancelKeepTravelOffHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancelledSnack": "Order {orderNumber} cancelled",
+  "@orderCancelledSnack": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRefundDialogTitle": "Refund {orderNumber}",
+  "@orderRefundDialogTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRefundDialogSubtitle": "{paid} paid · up to {refundable} can be refunded",
+  "@orderRefundDialogSubtitle": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "refundable": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRefundAmountLabel": "Amount (₹)",
+  "orderRefundAmountLimitError": "Enter an amount up to {max}.",
+  "@orderRefundAmountLimitError": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRefundOnlineLimitError": "Only {online} was paid online. Refund the rest by cash or bank transfer.",
+  "@orderRefundOnlineLimitError": {
+    "placeholders": {
+      "online": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRefundMethodHeading": "Refund by",
+  "orderRefundMethodRazorpayTitle": "Razorpay (back to card or UPI)",
+  "orderRefundMethodRazorpayHint": "Reaches the customer in 7–14 business days.",
+  "orderRefundMethodCashTitle": "Cash returned",
+  "orderRefundMethodCashHint": "You have already handed the cash back. This records it.",
+  "orderRefundMethodBankTitle": "Bank transfer / UPI sent manually",
+  "orderRefundMethodBankHint": "You have already sent the money. This records it.",
+  "orderRefundNoteLabel": "Note to the customer",
+  "orderRefundNoteHint": "e.g. Sorry we couldn't pick up your clothes. Your payment is on its way back.",
+  "orderRefundNoteHelper": "3 to 500 characters. Shown to the customer in the app and notification.",
+  "orderRefundSubmitButton": "Refund {amount}",
+  "@orderRefundSubmitButton": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRefundSuccessSnack": "Refund of {amount} recorded",
+  "@orderRefundSuccessSnack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCashDialogTitle": "Record cash payment",
+  "orderCashDialogSubtitle": "{orderNumber} · {due} due",
+  "@orderCashDialogSubtitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCashAmountLabel": "Amount received (₹)",
+  "orderCashAmountError": "Enter an amount up to {due}.",
+  "@orderCashAmountError": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCashSubmitButton": "Record cash",
+  "orderCashRecordedSnack": "Cash payment recorded",
+  "orderUpiDialogTitle": "Record UPI payment",
+  "orderUpiDialogSubtitle": "Records {due} received by UPI for {orderNumber}.",
+  "@orderUpiDialogSubtitle": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderUpiSubmitButton": "Record {due} UPI",
+  "@orderUpiSubmitButton": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "orderUpiRecordedSnack": "UPI payment recorded",
+  "orderWaiveDialogTitle": "Waive {due} on {orderNumber}?",
+  "@orderWaiveDialogTitle": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "orderWaiveDialogBody": "The customer no longer owes this money and can book again. You cannot undo it.",
+  "orderWaiveReasonLabel": "Reason for waiving",
+  "orderWaiveReasonHint": "e.g. Paid the shop by phone transfer, confirmed on call",
+  "orderWaiveSubmitButton": "Waive dues",
+  "orderWaiveSuccessSnack": "Waived {due} on {orderNumber}",
+  "@orderWaiveSuccessSnack": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrderStepCustomer": "Customer",
+  "newOrderStepAddress": "Address",
+  "newOrderStepItems": "Items",
+  "newOrderStepSlots": "Slots",
+  "newOrderStepReview": "Review",
+  "newOrderBackButton": "Back",
+  "newOrderNextButton": "Next",
+  "newOrderPlaceButton": "Place order",
+  "newOrderResetTooltip": "Start over",
+  "newOrderCustomerSearchHint": "Search by 10-digit phone or name",
+  "newOrderAddCustomerButton": "New customer",
+  "newOrderCustomerNoMatches": "No customers matched this search.",
+  "newOrderCustomerSelectedLabel": "Selected customer",
+  "newOrderCustomerChangeButton": "Change",
+  "newOrderCustomerInactiveBadge": "Inactive",
+  "newOrderCustomerInactiveWarning": "This customer account is suspended. Reactivate it before placing an order.",
+  "newCustomerDialogTitle": "New customer",
+  "newCustomerPhoneLabel": "Mobile number (+91)",
+  "newCustomerPhoneHint": "98765 43210",
+  "newCustomerPhoneInvalid": "Enter a valid 10-digit Indian mobile number.",
+  "newCustomerNameLabel": "Full name",
+  "newCustomerNameHint": "e.g. Ramesh Rao",
+  "newCustomerEmailLabel": "Email (optional)",
+  "newCustomerEmailHint": "e.g. ramesh@example.com",
+  "newCustomerSaveButton": "Create customer",
+  "newOrderAddressHeading": "Pickup and delivery address",
+  "newOrderAddAddressButton": "Add address",
+  "newOrderNoAddressesTitle": "No saved addresses yet",
+  "newOrderNoAddressesBody": "Add an address to check the service area and continue.",
+  "newOrderPrimaryBadge": "Primary",
+  "newOrderAreaChecking": "Checking service area…",
+  "newOrderAreaInside": "Inside the service area",
+  "newOrderAreaInsideWithKm": "Inside the service area ({km} km)",
+  "@newOrderAreaInsideWithKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrderAreaNeedsLocation": "This address needs map coordinates or a served PIN code before booking.",
+  "newOrderAreaOutsidePincode": "PIN code is outside the regular service area.",
+  "newOrderAreaOutsideRadius": "Outside the service radius ({km} km away).",
+  "@newOrderAreaOutsideRadius": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrderOutsideReasonLabel": "Outside-area override reason",
+  "newOrderOutsideReasonHint": "e.g. Regular customer near the boundary, approved by manager",
+  "newOrderOverrideReasonHelper": "At least 5 characters. Saved on the order and audit log.",
+  "newAddressDialogTitle": "Add address",
+  "newAddressLabelHeading": "Label",
+  "newAddressLabelHome": "Home",
+  "newAddressLabelWork": "Work",
+  "newAddressLabelOther": "Other",
+  "newAddressHouseLabel": "House / flat number",
+  "newAddressBuildingLabel": "Building / apartment (optional)",
+  "newAddressStreetLabel": "Street / road",
+  "newAddressAreaLabel": "Area / locality (optional)",
+  "newAddressLandmarkLabel": "Landmark (optional)",
+  "newAddressCityLabel": "City",
+  "newAddressStateLabel": "State",
+  "newAddressPincodeLabel": "6-digit PIN code",
+  "newAddressPincodeInvalid": "Enter a valid 6-digit PIN code.",
+  "newAddressCoordsLabel": "Map coordinates lat, lng (optional)",
+  "newAddressCoordsHint": "e.g. 17.4126, 78.4482",
+  "newAddressCoordsInvalid": "Enter latitude and longitude separated by a comma.",
+  "newAddressSaveButton": "Save address",
+  "newOrderCatalogEmpty": "No active catalogue items available.",
+  "newOrderExpressTitle": "Express turnaround",
+  "newOrderExpressSubtitle": "Faster delivery with an Express surcharge",
+  "newOrderExpressUnavailableHint": "Express is unavailable for one or more selected categories.",
+  "newOrderPromoLabel": "Promo code (optional)",
+  "newOrderPromoHint": "e.g. FIRST50",
+  "newOrderPromoNotFound": "Promo code was not found.",
+  "newOrderPromoExpired": "This promo code has expired.",
+  "newOrderPromoLimitReached": "This promo code has reached its usage limit.",
+  "newOrderPromoMinOrder": "Add {amount} more to use this promo code.",
+  "@newOrderPromoMinOrder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrderQuoteHeading": "Quote summary",
+  "newOrderQuoteUpdating": "Updating quote…",
+  "newOrderSubtotalLabel": "Items subtotal",
+  "newOrderDiscountLabel": "Discount",
+  "newOrderTravelChargeLabel": "Travel charge",
+  "newOrderFreeTravelHint": "Add {amount} more in items for free travel.",
+  "@newOrderFreeTravelHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrderExpressChargeLabel": "Express charge",
+  "newOrderTotalLabel": "Total",
+  "newOrderMinOrderHint": "Add {amount} more to reach the minimum order.",
+  "@newOrderMinOrderHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrderPickupSlotHeading": "Pickup window",
+  "newOrderDeliverySlotHeading": "Delivery window",
+  "newOrderPickPickupFirst": "Choose a pickup window to see available delivery windows.",
+  "newOrderNoSlotsAvailable": "No windows available in the next 7 days.",
+  "newOrderSlotFullBadge": "Full",
+  "newOrderAllowFullSlotTitle": "Allow full pickup window",
+  "newOrderAllowFullSlotSubtitle": "Book a full pickup window with an audit reason",
+  "newOrderCapacityReasonLabel": "Full-window override reason",
+  "newOrderCapacityReasonHint": "e.g. Urgent request approved by workshop lead",
+  "newOrderReviewCustomerHeading": "Customer & address",
+  "newOrderReviewScheduleHeading": "Schedule",
+  "newOrderPaymentHeading": "Payment method",
+  "newOrderPaymentCodTitle": "Pay on delivery (cash or UPI)",
+  "newOrderPaymentCodHint": "Collect cash or UPI when clothes are returned",
+  "newOrderPaymentOnlineTitle": "Pay online in customer app",
+  "newOrderPaymentOnlineHint": "Customer pays from their IronDost app",
+  "newOrderInstructionsLabel": "Pickup instructions (optional)",
+  "newOrderInstructionsHint": "Gate code, floor, landmark notes for pickup",
+  "newOrderCareNoteLabel": "Workshop care note (optional)",
+  "newOrderCareNoteHint": "Stains, delicate fabric, starch preference",
+  "newOrderDuesWarningTitle": "Unpaid dues on a delivered order",
+  "newOrderDuesOverrideToggle": "Book anyway with an override",
+  "newOrderDuesReasonLabel": "Reason for overriding dues",
+  "newOrderDuesReasonHint": "e.g. Customer promised to clear both bills at pickup",
+  "newOrderPlacedSnack": "Order {orderNumber} placed",
+  "@newOrderPlacedSnack": {
+    "placeholders": {
+      "orderNumber": {
         "type": "String"
       }
     }

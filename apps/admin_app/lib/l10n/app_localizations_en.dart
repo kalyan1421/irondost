@@ -66,14 +66,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ordersEmptyBody =>
-      'This screen is on its way. Use the web admin for now.';
+      'Orders placed in the app or by phone appear here.';
 
   @override
-  String get newOrderEmptyTitle => 'Walk-in and phone orders';
+  String get ordersFilteredEmptyTitle => 'No orders match these filters';
+
+  @override
+  String get ordersFilteredEmptyBody =>
+      'Try a different search or clear the filters.';
+
+  @override
+  String get ordersSearchHint => 'Order number, phone or name';
+
+  @override
+  String get ordersSearchClearTooltip => 'Clear search';
+
+  @override
+  String get ordersTabActive => 'Active';
+
+  @override
+  String get ordersTabPickups => 'Pickups';
+
+  @override
+  String get ordersTabWorkshop => 'At workshop';
+
+  @override
+  String get ordersTabDeliveries => 'Deliveries';
+
+  @override
+  String get ordersTabDelivered => 'Delivered';
+
+  @override
+  String get ordersTabCancelled => 'Cancelled';
+
+  @override
+  String get ordersTabAll => 'All';
+
+  @override
+  String get ordersFilterRefundDue => 'Refund due';
+
+  @override
+  String get ordersFilterApprovalPending => 'Price approval pending';
+
+  @override
+  String get ordersFilterBalanceDue => 'Balance due';
+
+  @override
+  String get ordersFilterLateOrders => 'Late orders';
+
+  @override
+  String get ordersFilterLateAll => 'All timings';
+
+  @override
+  String get ordersFilterPickupOverdue => 'Pickup overdue';
+
+  @override
+  String get ordersFilterReturnOverdue => 'Return overdue';
+
+  @override
+  String get ordersFilterStatus => 'Status';
+
+  @override
+  String get ordersFilterAllStatuses => 'Any status';
+
+  @override
+  String get ordersFilterDates => 'Dates';
+
+  @override
+  String get ordersDateTypeLabel => 'Date type';
+
+  @override
+  String get ordersDateTypePickup => 'Pickup date';
+
+  @override
+  String get ordersDateTypeDelivery => 'Delivery date';
+
+  @override
+  String get ordersDateTypeCreated => 'Order placed';
+
+  @override
+  String get ordersDateFromLabel => 'From';
+
+  @override
+  String get ordersDateToLabel => 'To';
+
+  @override
+  String get ordersDateNotSet => 'Any date';
+
+  @override
+  String get ordersDateClearButton => 'Clear dates';
+
+  @override
+  String get ordersDateApplyButton => 'Apply';
+
+  @override
+  String get ordersClearFiltersButton => 'Clear filters';
+
+  @override
+  String get ordersLoadMoreButton => 'Load more orders';
+
+  @override
+  String ordersRowPickupSchedule(String date, String slot) {
+    return 'Pickup $date · $slot';
+  }
+
+  @override
+  String ordersRowDeliverySchedule(String date, String slot) {
+    return 'Delivery $date · $slot';
+  }
+
+  @override
+  String ordersRowAmountDue(String amount) {
+    return '$amount due';
+  }
+
+  @override
+  String ordersDateChipRange(String type, String range) {
+    return '$type: $range';
+  }
+
+  @override
+  String get newOrderEmptyTitle => 'Find or add a customer';
 
   @override
   String get newOrderEmptyBody =>
-      'This screen is on its way. Use the web admin for now.';
+      'Search by phone or name, or create a new customer to start a phone order.';
 
   @override
   String get meEmptyTitle => 'Admin account';
@@ -1063,5 +1180,554 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String unitKg(String count) {
     return '$count kg';
+  }
+
+  @override
+  String get orderMoreActionsTooltip => 'More actions';
+
+  @override
+  String get orderMoreActionsTitle => 'More actions';
+
+  @override
+  String get orderMoreActionsNone =>
+      'No other actions are available for this order.';
+
+  @override
+  String orderActionMoveToStatus(String status) {
+    return 'Set status: $status';
+  }
+
+  @override
+  String orderActionSetStatusTitle(String orderNumber, String status) {
+    return 'Move order $orderNumber to $status?';
+  }
+
+  @override
+  String get orderActionSetStatusConfirm => 'Update status';
+
+  @override
+  String orderActionStatusUpdatedSnack(String orderNumber) {
+    return 'Order $orderNumber updated';
+  }
+
+  @override
+  String get orderActionDeliverWithDues => 'Deliver with dues';
+
+  @override
+  String get orderActionRecordCash => 'Record cash';
+
+  @override
+  String get orderActionRecordUpi => 'Record UPI';
+
+  @override
+  String get orderActionRefund => 'Refund';
+
+  @override
+  String get orderActionWaiveDues => 'Waive dues';
+
+  @override
+  String get orderActionCancelOrder => 'Cancel order';
+
+  @override
+  String orderCancelDialogTitle(String orderNumber) {
+    return 'Cancel order $orderNumber?';
+  }
+
+  @override
+  String get orderCancelDialogBody =>
+      'The customer is notified. This cannot be undone.';
+
+  @override
+  String get orderCancelReasonFieldLabel => 'Reason';
+
+  @override
+  String get orderCancelReasonFieldHint => 'e.g. Customer called to cancel';
+
+  @override
+  String get orderCancelKeepOrderButton => 'Keep order';
+
+  @override
+  String orderCancelKeepTravelTitle(String amount) {
+    return 'Keep travel charge ($amount)';
+  }
+
+  @override
+  String orderCancelKeepTravelOnHint(String amount) {
+    return '$amount stays with us and is left out of the refund.';
+  }
+
+  @override
+  String orderCancelKeepTravelOffHint(String amount) {
+    return 'Leave off to refund everything paid, including the $amount travel charge.';
+  }
+
+  @override
+  String orderCancelledSnack(String orderNumber) {
+    return 'Order $orderNumber cancelled';
+  }
+
+  @override
+  String orderRefundDialogTitle(String orderNumber) {
+    return 'Refund $orderNumber';
+  }
+
+  @override
+  String orderRefundDialogSubtitle(String paid, String refundable) {
+    return '$paid paid · up to $refundable can be refunded';
+  }
+
+  @override
+  String get orderRefundAmountLabel => 'Amount (₹)';
+
+  @override
+  String orderRefundAmountLimitError(String max) {
+    return 'Enter an amount up to $max.';
+  }
+
+  @override
+  String orderRefundOnlineLimitError(String online) {
+    return 'Only $online was paid online. Refund the rest by cash or bank transfer.';
+  }
+
+  @override
+  String get orderRefundMethodHeading => 'Refund by';
+
+  @override
+  String get orderRefundMethodRazorpayTitle => 'Razorpay (back to card or UPI)';
+
+  @override
+  String get orderRefundMethodRazorpayHint =>
+      'Reaches the customer in 7–14 business days.';
+
+  @override
+  String get orderRefundMethodCashTitle => 'Cash returned';
+
+  @override
+  String get orderRefundMethodCashHint =>
+      'You have already handed the cash back. This records it.';
+
+  @override
+  String get orderRefundMethodBankTitle => 'Bank transfer / UPI sent manually';
+
+  @override
+  String get orderRefundMethodBankHint =>
+      'You have already sent the money. This records it.';
+
+  @override
+  String get orderRefundNoteLabel => 'Note to the customer';
+
+  @override
+  String get orderRefundNoteHint =>
+      'e.g. Sorry we couldn\'t pick up your clothes. Your payment is on its way back.';
+
+  @override
+  String get orderRefundNoteHelper =>
+      '3 to 500 characters. Shown to the customer in the app and notification.';
+
+  @override
+  String orderRefundSubmitButton(String amount) {
+    return 'Refund $amount';
+  }
+
+  @override
+  String orderRefundSuccessSnack(String amount) {
+    return 'Refund of $amount recorded';
+  }
+
+  @override
+  String get orderCashDialogTitle => 'Record cash payment';
+
+  @override
+  String orderCashDialogSubtitle(String orderNumber, String due) {
+    return '$orderNumber · $due due';
+  }
+
+  @override
+  String get orderCashAmountLabel => 'Amount received (₹)';
+
+  @override
+  String orderCashAmountError(String due) {
+    return 'Enter an amount up to $due.';
+  }
+
+  @override
+  String get orderCashSubmitButton => 'Record cash';
+
+  @override
+  String get orderCashRecordedSnack => 'Cash payment recorded';
+
+  @override
+  String get orderUpiDialogTitle => 'Record UPI payment';
+
+  @override
+  String orderUpiDialogSubtitle(String due, String orderNumber) {
+    return 'Records $due received by UPI for $orderNumber.';
+  }
+
+  @override
+  String orderUpiSubmitButton(String due) {
+    return 'Record $due UPI';
+  }
+
+  @override
+  String get orderUpiRecordedSnack => 'UPI payment recorded';
+
+  @override
+  String orderWaiveDialogTitle(String due, String orderNumber) {
+    return 'Waive $due on $orderNumber?';
+  }
+
+  @override
+  String get orderWaiveDialogBody =>
+      'The customer no longer owes this money and can book again. You cannot undo it.';
+
+  @override
+  String get orderWaiveReasonLabel => 'Reason for waiving';
+
+  @override
+  String get orderWaiveReasonHint =>
+      'e.g. Paid the shop by phone transfer, confirmed on call';
+
+  @override
+  String get orderWaiveSubmitButton => 'Waive dues';
+
+  @override
+  String orderWaiveSuccessSnack(String due, String orderNumber) {
+    return 'Waived $due on $orderNumber';
+  }
+
+  @override
+  String get newOrderStepCustomer => 'Customer';
+
+  @override
+  String get newOrderStepAddress => 'Address';
+
+  @override
+  String get newOrderStepItems => 'Items';
+
+  @override
+  String get newOrderStepSlots => 'Slots';
+
+  @override
+  String get newOrderStepReview => 'Review';
+
+  @override
+  String get newOrderBackButton => 'Back';
+
+  @override
+  String get newOrderNextButton => 'Next';
+
+  @override
+  String get newOrderPlaceButton => 'Place order';
+
+  @override
+  String get newOrderResetTooltip => 'Start over';
+
+  @override
+  String get newOrderCustomerSearchHint => 'Search by 10-digit phone or name';
+
+  @override
+  String get newOrderAddCustomerButton => 'New customer';
+
+  @override
+  String get newOrderCustomerNoMatches => 'No customers matched this search.';
+
+  @override
+  String get newOrderCustomerSelectedLabel => 'Selected customer';
+
+  @override
+  String get newOrderCustomerChangeButton => 'Change';
+
+  @override
+  String get newOrderCustomerInactiveBadge => 'Inactive';
+
+  @override
+  String get newOrderCustomerInactiveWarning =>
+      'This customer account is suspended. Reactivate it before placing an order.';
+
+  @override
+  String get newCustomerDialogTitle => 'New customer';
+
+  @override
+  String get newCustomerPhoneLabel => 'Mobile number (+91)';
+
+  @override
+  String get newCustomerPhoneHint => '98765 43210';
+
+  @override
+  String get newCustomerPhoneInvalid =>
+      'Enter a valid 10-digit Indian mobile number.';
+
+  @override
+  String get newCustomerNameLabel => 'Full name';
+
+  @override
+  String get newCustomerNameHint => 'e.g. Ramesh Rao';
+
+  @override
+  String get newCustomerEmailLabel => 'Email (optional)';
+
+  @override
+  String get newCustomerEmailHint => 'e.g. ramesh@example.com';
+
+  @override
+  String get newCustomerSaveButton => 'Create customer';
+
+  @override
+  String get newOrderAddressHeading => 'Pickup and delivery address';
+
+  @override
+  String get newOrderAddAddressButton => 'Add address';
+
+  @override
+  String get newOrderNoAddressesTitle => 'No saved addresses yet';
+
+  @override
+  String get newOrderNoAddressesBody =>
+      'Add an address to check the service area and continue.';
+
+  @override
+  String get newOrderPrimaryBadge => 'Primary';
+
+  @override
+  String get newOrderAreaChecking => 'Checking service area…';
+
+  @override
+  String get newOrderAreaInside => 'Inside the service area';
+
+  @override
+  String newOrderAreaInsideWithKm(String km) {
+    return 'Inside the service area ($km km)';
+  }
+
+  @override
+  String get newOrderAreaNeedsLocation =>
+      'This address needs map coordinates or a served PIN code before booking.';
+
+  @override
+  String get newOrderAreaOutsidePincode =>
+      'PIN code is outside the regular service area.';
+
+  @override
+  String newOrderAreaOutsideRadius(String km) {
+    return 'Outside the service radius ($km km away).';
+  }
+
+  @override
+  String get newOrderOutsideReasonLabel => 'Outside-area override reason';
+
+  @override
+  String get newOrderOutsideReasonHint =>
+      'e.g. Regular customer near the boundary, approved by manager';
+
+  @override
+  String get newOrderOverrideReasonHelper =>
+      'At least 5 characters. Saved on the order and audit log.';
+
+  @override
+  String get newAddressDialogTitle => 'Add address';
+
+  @override
+  String get newAddressLabelHeading => 'Label';
+
+  @override
+  String get newAddressLabelHome => 'Home';
+
+  @override
+  String get newAddressLabelWork => 'Work';
+
+  @override
+  String get newAddressLabelOther => 'Other';
+
+  @override
+  String get newAddressHouseLabel => 'House / flat number';
+
+  @override
+  String get newAddressBuildingLabel => 'Building / apartment (optional)';
+
+  @override
+  String get newAddressStreetLabel => 'Street / road';
+
+  @override
+  String get newAddressAreaLabel => 'Area / locality (optional)';
+
+  @override
+  String get newAddressLandmarkLabel => 'Landmark (optional)';
+
+  @override
+  String get newAddressCityLabel => 'City';
+
+  @override
+  String get newAddressStateLabel => 'State';
+
+  @override
+  String get newAddressPincodeLabel => '6-digit PIN code';
+
+  @override
+  String get newAddressPincodeInvalid => 'Enter a valid 6-digit PIN code.';
+
+  @override
+  String get newAddressCoordsLabel => 'Map coordinates lat, lng (optional)';
+
+  @override
+  String get newAddressCoordsHint => 'e.g. 17.4126, 78.4482';
+
+  @override
+  String get newAddressCoordsInvalid =>
+      'Enter latitude and longitude separated by a comma.';
+
+  @override
+  String get newAddressSaveButton => 'Save address';
+
+  @override
+  String get newOrderCatalogEmpty => 'No active catalogue items available.';
+
+  @override
+  String get newOrderExpressTitle => 'Express turnaround';
+
+  @override
+  String get newOrderExpressSubtitle =>
+      'Faster delivery with an Express surcharge';
+
+  @override
+  String get newOrderExpressUnavailableHint =>
+      'Express is unavailable for one or more selected categories.';
+
+  @override
+  String get newOrderPromoLabel => 'Promo code (optional)';
+
+  @override
+  String get newOrderPromoHint => 'e.g. FIRST50';
+
+  @override
+  String get newOrderPromoNotFound => 'Promo code was not found.';
+
+  @override
+  String get newOrderPromoExpired => 'This promo code has expired.';
+
+  @override
+  String get newOrderPromoLimitReached =>
+      'This promo code has reached its usage limit.';
+
+  @override
+  String newOrderPromoMinOrder(String amount) {
+    return 'Add $amount more to use this promo code.';
+  }
+
+  @override
+  String get newOrderQuoteHeading => 'Quote summary';
+
+  @override
+  String get newOrderQuoteUpdating => 'Updating quote…';
+
+  @override
+  String get newOrderSubtotalLabel => 'Items subtotal';
+
+  @override
+  String get newOrderDiscountLabel => 'Discount';
+
+  @override
+  String get newOrderTravelChargeLabel => 'Travel charge';
+
+  @override
+  String newOrderFreeTravelHint(String amount) {
+    return 'Add $amount more in items for free travel.';
+  }
+
+  @override
+  String get newOrderExpressChargeLabel => 'Express charge';
+
+  @override
+  String get newOrderTotalLabel => 'Total';
+
+  @override
+  String newOrderMinOrderHint(String amount) {
+    return 'Add $amount more to reach the minimum order.';
+  }
+
+  @override
+  String get newOrderPickupSlotHeading => 'Pickup window';
+
+  @override
+  String get newOrderDeliverySlotHeading => 'Delivery window';
+
+  @override
+  String get newOrderPickPickupFirst =>
+      'Choose a pickup window to see available delivery windows.';
+
+  @override
+  String get newOrderNoSlotsAvailable =>
+      'No windows available in the next 7 days.';
+
+  @override
+  String get newOrderSlotFullBadge => 'Full';
+
+  @override
+  String get newOrderAllowFullSlotTitle => 'Allow full pickup window';
+
+  @override
+  String get newOrderAllowFullSlotSubtitle =>
+      'Book a full pickup window with an audit reason';
+
+  @override
+  String get newOrderCapacityReasonLabel => 'Full-window override reason';
+
+  @override
+  String get newOrderCapacityReasonHint =>
+      'e.g. Urgent request approved by workshop lead';
+
+  @override
+  String get newOrderReviewCustomerHeading => 'Customer & address';
+
+  @override
+  String get newOrderReviewScheduleHeading => 'Schedule';
+
+  @override
+  String get newOrderPaymentHeading => 'Payment method';
+
+  @override
+  String get newOrderPaymentCodTitle => 'Pay on delivery (cash or UPI)';
+
+  @override
+  String get newOrderPaymentCodHint =>
+      'Collect cash or UPI when clothes are returned';
+
+  @override
+  String get newOrderPaymentOnlineTitle => 'Pay online in customer app';
+
+  @override
+  String get newOrderPaymentOnlineHint =>
+      'Customer pays from their IronDost app';
+
+  @override
+  String get newOrderInstructionsLabel => 'Pickup instructions (optional)';
+
+  @override
+  String get newOrderInstructionsHint =>
+      'Gate code, floor, landmark notes for pickup';
+
+  @override
+  String get newOrderCareNoteLabel => 'Workshop care note (optional)';
+
+  @override
+  String get newOrderCareNoteHint =>
+      'Stains, delicate fabric, starch preference';
+
+  @override
+  String get newOrderDuesWarningTitle => 'Unpaid dues on a delivered order';
+
+  @override
+  String get newOrderDuesOverrideToggle => 'Book anyway with an override';
+
+  @override
+  String get newOrderDuesReasonLabel => 'Reason for overriding dues';
+
+  @override
+  String get newOrderDuesReasonHint =>
+      'e.g. Customer promised to clear both bills at pickup';
+
+  @override
+  String newOrderPlacedSnack(String orderNumber) {
+    return 'Order $orderNumber placed';
   }
 }

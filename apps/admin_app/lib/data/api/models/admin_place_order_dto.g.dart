@@ -25,6 +25,7 @@ AdminPlaceOrderDto _$AdminPlaceOrderDtoFromJson(Map<String, dynamic> json) =>
       instructions: json['instructions'] as String?,
       careNote: json['careNote'] as String?,
       ignoreDues: json['ignoreDues'] as bool?,
+      ignoreDuesReason: json['ignoreDuesReason'] as String?,
       outsideAreaReason: json['outsideAreaReason'] as String?,
       capacityOverrideReason: json['capacityOverrideReason'] as String?,
     );
@@ -46,6 +47,7 @@ Map<String, dynamic> _$AdminPlaceOrderDtoToJson(AdminPlaceOrderDto instance) =>
       'careNote': ?instance.careNote,
       'customerId': instance.customerId,
       'ignoreDues': ?instance.ignoreDues,
+      'ignoreDuesReason': ?instance.ignoreDuesReason,
       'outsideAreaReason': ?instance.outsideAreaReason,
       'capacityOverrideReason': ?instance.capacityOverrideReason,
     };

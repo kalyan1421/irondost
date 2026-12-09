@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
+import '../orders/orders_providers.dart';
 import '../realtime/realtime.dart';
 import '../today/today_providers.dart';
 import 'order_detail_repository.dart';
@@ -81,11 +82,13 @@ class OrderDetailNotifier extends AsyncNotifier<OrderDto> {
     return applyUpdatedOrder(updated);
   }
 
-  /// Applies an already-mutated [OrderDto] (from Pickup or Delivery), refreshes full detail, and invalidates Today.
+  /// Applies an already-mutated [OrderDto] (from Pickup, Delivery, or Order actions), refreshes full detail, and invalidates Today & Orders.
   Future<OrderDto> applyUpdatedOrder(OrderDto updated) async {
     if (ref.mounted) {
       state = AsyncData<OrderDto>(updated);
-      ref.invalidate(todayBoardProvider);
+      ref
+        ..invalidate(todayBoardProvider)
+        ..invalidate(ordersListProvider);
     }
     final repo = ref.read(orderDetailRepositoryProvider);
     OrderDto fresh = updated;

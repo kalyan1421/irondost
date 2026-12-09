@@ -256,6 +256,10 @@ GoRouter buildAdminRouter({
         path: AdminRoutes.signIn,
         builder: (_, _) => const SignInScreen(),
       ),
+      GoRoute(
+        path: '/new-order',
+        redirect: (_, _) => AdminRoutes.newOrder,
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AdminShell(shell: shell),
         branches: [
@@ -271,7 +275,9 @@ GoRouter buildAdminRouter({
             routes: [
               GoRoute(
                 path: AdminRoutes.orders,
-                builder: (_, _) => const OrdersScreen(),
+                builder: (_, state) => OrdersScreen(
+                  queryParameters: state.uri.queryParameters,
+                ),
                 routes: [
                   GoRoute(
                     path: ':id',

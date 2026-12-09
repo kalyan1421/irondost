@@ -75,7 +75,14 @@ export class AdminOrdersController {
         orderNumber: order.orderNumber,
         ...(order.areaOverrideReason ? { outsideAreaReason: order.areaOverrideReason } : {}),
         ...(order.capacityOverrideReason ? { capacityOverrideReason: order.capacityOverrideReason } : {}),
-        ...(ignoredDues ? { ignoreDues: true, oldestDueOrderNumber: ignoredDues.orderNumber, oldestDuePaise: ignoredDues.duePaise } : {}),
+        ...(ignoredDues
+          ? {
+              ignoreDues: true,
+              oldestDueOrderNumber: ignoredDues.orderNumber,
+              oldestDuePaise: ignoredDues.duePaise,
+              ...(dto.ignoreDuesReason ? { ignoreDuesReason: dto.ignoreDuesReason } : {}),
+            }
+          : {}),
       });
     }
     return toOrderDto(order, 'ADMIN');
