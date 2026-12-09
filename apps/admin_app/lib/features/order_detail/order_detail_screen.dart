@@ -164,8 +164,19 @@ class _PinnedNextStepBarState extends ConsumerState<_PinnedNextStepBar> {
 
   Future<void> _onTap(OrderNextStepSpec step) async {
     if (_submitting) return;
-    if (step.isDeferred) {
-      await showDeferredNextStepSheet(context, step);
+    final flowKind = step.flowKind;
+    if (flowKind != null) {
+      final updated = await openOrderStepFlow(
+        context,
+        flowKind: flowKind,
+        orderId: widget.orderId,
+        initialOrder: widget.order,
+      );
+      if (updated != null && mounted) {
+        await ref
+            .read(orderDetailProvider(widget.orderId).notifier)
+            .applyUpdatedOrder(updated);
+      }
       return;
     }
     final target = step.targetStatus;

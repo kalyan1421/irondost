@@ -363,9 +363,270 @@
     }
   },
   "orderConfirmStepBody": "The customer will see the updated status immediately.",
-  "orderNextUpdateSheetTitle": "Coming in the next update",
-  "orderPickupNextUpdateBody": "Pickup with photos comes in the next update",
-  "orderDeliveryNextUpdateBody": "Delivery with code and proof photo comes in the next update",
+  "photoTakeCamera": "Take photo",
+  "photoChooseLibrary": "Choose from library",
+  "photoUploading": "Uploading…",
+  "photoUploadFailed": "Couldn't upload",
+  "photoRetryTooltip": "Retry photo {number}",
+  "@photoRetryTooltip": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "photoRemoveTooltip": "Remove photo {number}",
+  "@photoRemoveTooltip": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "photoCountOfMax": "{count} of {max}",
+  "@photoCountOfMax": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "photoMaxCountNotice": "Maximum {max} photos.",
+  "@photoMaxCountNotice": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "photoTooLargeError": "Photo must be 8 MB or smaller.",
+  "photoPickFailedError": "Could not open camera or library. Check permissions and try again.",
+  "pickupScreenTitle": "Pickup · {orderNumber}",
+  "@pickupScreenTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupPhotosTitle": "Photos of the clothes",
+  "pickupPhotosHint": "Take or choose 1 to 5 photos at the door. Each photo uploads right away.",
+  "pickupPiecesTitle": "Pieces counted",
+  "pickupPiecesBookedHint": "Booked: {count}",
+  "@pickupPiecesBookedHint": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupPiecesDecreaseTooltip": "One piece fewer",
+  "pickupPiecesIncreaseTooltip": "One piece more",
+  "pickupNoteLabel": "Note (optional)",
+  "pickupNoteHint": "e.g. 1 shirt has a torn pocket",
+  "pickupItemsTitle": "Items",
+  "pickupItemsHint": "Change quantities or add items if they differ from the booking.",
+  "pickupItemsFixedHint": "These items cannot be changed here.",
+  "pickupItemDecreaseTooltip": "One less {name}",
+  "@pickupItemDecreaseTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupItemIncreaseTooltip": "One more {name}",
+  "@pickupItemIncreaseTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupItemRemoveTooltip": "Remove {name}",
+  "@pickupItemRemoveTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupAddItemButton": "Add item",
+  "pickupAddItemSheetTitle": "Add an item",
+  "pickupCatalogEmpty": "No active catalogue items available.",
+  "pickupCheckingTotal": "Checking new total…",
+  "pickupNewTotalLine": "New total: {newTotal} (was {oldTotal})",
+  "@pickupNewTotalLine": {
+    "placeholders": {
+      "newTotal": {
+        "type": "String"
+      },
+      "oldTotal": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupHigherTotalApproval": "The total goes up from {oldTotal} to {newTotal}. The customer must approve it in the app before pickup.",
+  "@pickupHigherTotalApproval": {
+    "placeholders": {
+      "oldTotal": {
+        "type": "String"
+      },
+      "newTotal": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupRequestApprovalButton": "Send for customer's OK",
+  "pickupUndoChangesButton": "Undo changes",
+  "pickupWaitingApprovalTitle": "Waiting for the customer's OK",
+  "pickupWaitingApprovalBody": "Proposed total {newTotal} (was {oldTotal}). Updates automatically once the customer decides.",
+  "@pickupWaitingApprovalBody": {
+    "placeholders": {
+      "newTotal": {
+        "type": "String"
+      },
+      "oldTotal": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupApprovalApprovedNotice": "The customer approved the new total.",
+  "pickupApprovalDeclinedNotice": "The customer kept the original items.",
+  "pickupBlockedUploading": "Wait for photos to finish uploading",
+  "pickupBlockedNoPhoto": "Add a photo of the clothes first",
+  "pickupBlockedPiecesZero": "Count at least 1 piece",
+  "pickupBlockedApproval": "Waiting for the customer's OK",
+  "pickupBlockedCheckingQuote": "Checking the new total…",
+  "pickupBlockedQuoteError": "Check the new total or undo item changes first",
+  "pickupBlockedSendApprovalFirst": "Send the higher total for the customer's OK, or undo item changes first",
+  "pickupConfirmButton": "Picked up",
+  "pickupStepFailedItems": "Could not save items: {message}",
+  "@pickupStepFailedItems": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupStepFailedIntake": "Could not save pickup count and photos: {message}",
+  "@pickupStepFailedIntake": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupStepFailedStatus": "Pickup count and photos saved, but could not mark picked up: {message}",
+  "@pickupStepFailedStatus": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupSuccessSnack": "Order {orderNumber} marked picked up",
+  "@pickupSuccessSnack": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryScreenTitle": "Deliver · {orderNumber}",
+  "@deliveryScreenTitle": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryCodeSectionTitle": "Customer's delivery code",
+  "deliveryCodeHelp": "Ask the customer for the 4-digit code in their IronDost app or SMS.",
+  "deliveryCodeLabel": "4-digit delivery code",
+  "deliveryNoCodeToggle": "Customer has no code",
+  "deliveryNoCodeReasonLabel": "Deliver without code: reason",
+  "deliveryNoCodeReasonHint": "e.g. Customer could not find the code; confirmed by phone",
+  "deliveryReasonHelper": "3 to 300 characters. It stays on the order and in the audit log.",
+  "deliveryCodeLockedTitle": "Locked",
+  "deliveryCodeLockedBody": "5 wrong codes were entered, so code entry is locked. Confirm with the customer and give a reason below to finish this delivery.",
+  "deliveryPhotosTitle": "Proof photo",
+  "deliveryPhotosHint": "Optional (up to 3). Taking a handover photo is encouraged — the customer sees it in their app.",
+  "deliveryPhotosNotSavedWithDuesHint": "Handover photos are not attached when delivering with unpaid dues.",
+  "deliveryPaymentSectionTitle": "Payment",
+  "deliveryAmountDueLabel": "Amount due",
+  "deliveryNothingDueBody": "Paid in full — nothing to collect at the door.",
+  "deliveryPayCashOption": "Collected in cash",
+  "deliveryPayCashSubtitle": "Record {amount} received in cash",
+  "@deliveryPayCashSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryPayUpiOption": "Paid by UPI",
+  "deliveryPayUpiSubtitle": "Record {amount} paid by UPI",
+  "@deliveryPayUpiSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryPayUnpaidOption": "Not paid yet",
+  "deliveryPayUnpaidSubtitle": "Deliver with {amount} still owed",
+  "@deliveryPayUnpaidSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryUpiReferenceLabel": "UPI reference (optional)",
+  "deliveryUpiReferenceHint": "e.g. 432198765012",
+  "deliveryUpiReferenceHelper": "4 to 40 letters, digits, - or _.",
+  "deliveryUpiReferenceInvalid": "Use 4 to 40 letters, digits, - or _.",
+  "deliveryDuesWarningTitle": "Deliver with {amount} due?",
+  "@deliveryDuesWarningTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryDuesWarningBody": "The order is marked delivered and the money stays owed. The customer is reminded to pay and cannot book again until it is paid or waived.",
+  "deliveryDuesReasonLabel": "Why is money still due?",
+  "deliveryDuesReasonHint": "e.g. Customer will pay at the shop on Friday",
+  "deliveryBlockedUploading": "Wait for photos to finish uploading",
+  "deliveryBlockedNeedCode": "Enter the 4-digit delivery code",
+  "deliveryBlockedNeedNoCodeReason": "Enter a reason for delivering without the code (at least 3 characters)",
+  "deliveryBlockedNeedPaymentChoice": "Choose how payment was handled at the door",
+  "deliveryBlockedNeedDuesReason": "Enter why money is still due (at least 3 characters)",
+  "deliveryConfirmButton": "Mark delivered",
+  "deliveryConfirmWithDuesButton": "Deliver with dues",
+  "deliverySuccessSnack": "Order {orderNumber} marked delivered",
+  "@deliverySuccessSnack": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "deliverySuccessWithDuesSnack": "Order {orderNumber} delivered with {amount} due",
+  "@deliverySuccessWithDuesSnack": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "unitItemSingular": "{count} item",
   "@unitItemSingular": {
     "placeholders": {

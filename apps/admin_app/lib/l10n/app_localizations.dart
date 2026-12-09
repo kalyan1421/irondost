@@ -1354,23 +1354,533 @@ abstract class AppLocalizations {
   /// **'The customer will see the updated status immediately.'**
   String get orderConfirmStepBody;
 
-  /// No description provided for @orderNextUpdateSheetTitle.
+  /// No description provided for @photoTakeCamera.
   ///
   /// In en, this message translates to:
-  /// **'Coming in the next update'**
-  String get orderNextUpdateSheetTitle;
+  /// **'Take photo'**
+  String get photoTakeCamera;
 
-  /// No description provided for @orderPickupNextUpdateBody.
+  /// No description provided for @photoChooseLibrary.
   ///
   /// In en, this message translates to:
-  /// **'Pickup with photos comes in the next update'**
-  String get orderPickupNextUpdateBody;
+  /// **'Choose from library'**
+  String get photoChooseLibrary;
 
-  /// No description provided for @orderDeliveryNextUpdateBody.
+  /// No description provided for @photoUploading.
   ///
   /// In en, this message translates to:
-  /// **'Delivery with code and proof photo comes in the next update'**
-  String get orderDeliveryNextUpdateBody;
+  /// **'Uploading…'**
+  String get photoUploading;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload'**
+  String get photoUploadFailed;
+
+  /// No description provided for @photoRetryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry photo {number}'**
+  String photoRetryTooltip(String number);
+
+  /// No description provided for @photoRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo {number}'**
+  String photoRemoveTooltip(String number);
+
+  /// No description provided for @photoCountOfMax.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max}'**
+  String photoCountOfMax(String count, String max);
+
+  /// No description provided for @photoMaxCountNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {max} photos.'**
+  String photoMaxCountNotice(String max);
+
+  /// No description provided for @photoTooLargeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo must be 8 MB or smaller.'**
+  String get photoTooLargeError;
+
+  /// No description provided for @photoPickFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open camera or library. Check permissions and try again.'**
+  String get photoPickFailedError;
+
+  /// No description provided for @pickupScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup · {orderNumber}'**
+  String pickupScreenTitle(String orderNumber);
+
+  /// No description provided for @pickupPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of the clothes'**
+  String get pickupPhotosTitle;
+
+  /// No description provided for @pickupPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take or choose 1 to 5 photos at the door. Each photo uploads right away.'**
+  String get pickupPhotosHint;
+
+  /// No description provided for @pickupPiecesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces counted'**
+  String get pickupPiecesTitle;
+
+  /// No description provided for @pickupPiecesBookedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked: {count}'**
+  String pickupPiecesBookedHint(String count);
+
+  /// No description provided for @pickupPiecesDecreaseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One piece fewer'**
+  String get pickupPiecesDecreaseTooltip;
+
+  /// No description provided for @pickupPiecesIncreaseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One piece more'**
+  String get pickupPiecesIncreaseTooltip;
+
+  /// No description provided for @pickupNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get pickupNoteLabel;
+
+  /// No description provided for @pickupNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1 shirt has a torn pocket'**
+  String get pickupNoteHint;
+
+  /// No description provided for @pickupItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get pickupItemsTitle;
+
+  /// No description provided for @pickupItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change quantities or add items if they differ from the booking.'**
+  String get pickupItemsHint;
+
+  /// No description provided for @pickupItemsFixedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These items cannot be changed here.'**
+  String get pickupItemsFixedHint;
+
+  /// No description provided for @pickupItemDecreaseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One less {name}'**
+  String pickupItemDecreaseTooltip(String name);
+
+  /// No description provided for @pickupItemIncreaseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One more {name}'**
+  String pickupItemIncreaseTooltip(String name);
+
+  /// No description provided for @pickupItemRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String pickupItemRemoveTooltip(String name);
+
+  /// No description provided for @pickupAddItemButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get pickupAddItemButton;
+
+  /// No description provided for @pickupAddItemSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an item'**
+  String get pickupAddItemSheetTitle;
+
+  /// No description provided for @pickupCatalogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active catalogue items available.'**
+  String get pickupCatalogEmpty;
+
+  /// No description provided for @pickupCheckingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking new total…'**
+  String get pickupCheckingTotal;
+
+  /// No description provided for @pickupNewTotalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'New total: {newTotal} (was {oldTotal})'**
+  String pickupNewTotalLine(String newTotal, String oldTotal);
+
+  /// No description provided for @pickupHigherTotalApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'The total goes up from {oldTotal} to {newTotal}. The customer must approve it in the app before pickup.'**
+  String pickupHigherTotalApproval(String oldTotal, String newTotal);
+
+  /// No description provided for @pickupRequestApprovalButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for customer\'s OK'**
+  String get pickupRequestApprovalButton;
+
+  /// No description provided for @pickupUndoChangesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo changes'**
+  String get pickupUndoChangesButton;
+
+  /// No description provided for @pickupWaitingApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the customer\'s OK'**
+  String get pickupWaitingApprovalTitle;
+
+  /// No description provided for @pickupWaitingApprovalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed total {newTotal} (was {oldTotal}). Updates automatically once the customer decides.'**
+  String pickupWaitingApprovalBody(String newTotal, String oldTotal);
+
+  /// No description provided for @pickupApprovalApprovedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer approved the new total.'**
+  String get pickupApprovalApprovedNotice;
+
+  /// No description provided for @pickupApprovalDeclinedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer kept the original items.'**
+  String get pickupApprovalDeclinedNotice;
+
+  /// No description provided for @pickupBlockedUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for photos to finish uploading'**
+  String get pickupBlockedUploading;
+
+  /// No description provided for @pickupBlockedNoPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of the clothes first'**
+  String get pickupBlockedNoPhoto;
+
+  /// No description provided for @pickupBlockedPiecesZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Count at least 1 piece'**
+  String get pickupBlockedPiecesZero;
+
+  /// No description provided for @pickupBlockedApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the customer\'s OK'**
+  String get pickupBlockedApproval;
+
+  /// No description provided for @pickupBlockedCheckingQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the new total…'**
+  String get pickupBlockedCheckingQuote;
+
+  /// No description provided for @pickupBlockedQuoteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the new total or undo item changes first'**
+  String get pickupBlockedQuoteError;
+
+  /// No description provided for @pickupBlockedSendApprovalFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the higher total for the customer\'s OK, or undo item changes first'**
+  String get pickupBlockedSendApprovalFirst;
+
+  /// No description provided for @pickupConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get pickupConfirmButton;
+
+  /// No description provided for @pickupStepFailedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save items: {message}'**
+  String pickupStepFailedItems(String message);
+
+  /// No description provided for @pickupStepFailedIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save pickup count and photos: {message}'**
+  String pickupStepFailedIntake(String message);
+
+  /// No description provided for @pickupStepFailedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup count and photos saved, but could not mark picked up: {message}'**
+  String pickupStepFailedStatus(String message);
+
+  /// No description provided for @pickupSuccessSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber} marked picked up'**
+  String pickupSuccessSnack(String orderNumber);
+
+  /// No description provided for @deliveryScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver · {orderNumber}'**
+  String deliveryScreenTitle(String orderNumber);
+
+  /// No description provided for @deliveryCodeSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s delivery code'**
+  String get deliveryCodeSectionTitle;
+
+  /// No description provided for @deliveryCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the customer for the 4-digit code in their IronDost app or SMS.'**
+  String get deliveryCodeHelp;
+
+  /// No description provided for @deliveryCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'4-digit delivery code'**
+  String get deliveryCodeLabel;
+
+  /// No description provided for @deliveryNoCodeToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer has no code'**
+  String get deliveryNoCodeToggle;
+
+  /// No description provided for @deliveryNoCodeReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver without code: reason'**
+  String get deliveryNoCodeReasonLabel;
+
+  /// No description provided for @deliveryNoCodeReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Customer could not find the code; confirmed by phone'**
+  String get deliveryNoCodeReasonHint;
+
+  /// No description provided for @deliveryReasonHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 300 characters. It stays on the order and in the audit log.'**
+  String get deliveryReasonHelper;
+
+  /// No description provided for @deliveryCodeLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get deliveryCodeLockedTitle;
+
+  /// No description provided for @deliveryCodeLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'5 wrong codes were entered, so code entry is locked. Confirm with the customer and give a reason below to finish this delivery.'**
+  String get deliveryCodeLockedBody;
+
+  /// No description provided for @deliveryPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof photo'**
+  String get deliveryPhotosTitle;
+
+  /// No description provided for @deliveryPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional (up to 3). Taking a handover photo is encouraged — the customer sees it in their app.'**
+  String get deliveryPhotosHint;
+
+  /// No description provided for @deliveryPhotosNotSavedWithDuesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover photos are not attached when delivering with unpaid dues.'**
+  String get deliveryPhotosNotSavedWithDuesHint;
+
+  /// No description provided for @deliveryPaymentSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get deliveryPaymentSectionTitle;
+
+  /// No description provided for @deliveryAmountDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount due'**
+  String get deliveryAmountDueLabel;
+
+  /// No description provided for @deliveryNothingDueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full — nothing to collect at the door.'**
+  String get deliveryNothingDueBody;
+
+  /// No description provided for @deliveryPayCashOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected in cash'**
+  String get deliveryPayCashOption;
+
+  /// No description provided for @deliveryPayCashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {amount} received in cash'**
+  String deliveryPayCashSubtitle(String amount);
+
+  /// No description provided for @deliveryPayUpiOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by UPI'**
+  String get deliveryPayUpiOption;
+
+  /// No description provided for @deliveryPayUpiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {amount} paid by UPI'**
+  String deliveryPayUpiSubtitle(String amount);
+
+  /// No description provided for @deliveryPayUnpaidOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid yet'**
+  String get deliveryPayUnpaidOption;
+
+  /// No description provided for @deliveryPayUnpaidSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver with {amount} still owed'**
+  String deliveryPayUnpaidSubtitle(String amount);
+
+  /// No description provided for @deliveryUpiReferenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI reference (optional)'**
+  String get deliveryUpiReferenceLabel;
+
+  /// No description provided for @deliveryUpiReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 432198765012'**
+  String get deliveryUpiReferenceHint;
+
+  /// No description provided for @deliveryUpiReferenceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'4 to 40 letters, digits, - or _.'**
+  String get deliveryUpiReferenceHelper;
+
+  /// No description provided for @deliveryUpiReferenceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 4 to 40 letters, digits, - or _.'**
+  String get deliveryUpiReferenceInvalid;
+
+  /// No description provided for @deliveryDuesWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver with {amount} due?'**
+  String deliveryDuesWarningTitle(String amount);
+
+  /// No description provided for @deliveryDuesWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is marked delivered and the money stays owed. The customer is reminded to pay and cannot book again until it is paid or waived.'**
+  String get deliveryDuesWarningBody;
+
+  /// No description provided for @deliveryDuesReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is money still due?'**
+  String get deliveryDuesReasonLabel;
+
+  /// No description provided for @deliveryDuesReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Customer will pay at the shop on Friday'**
+  String get deliveryDuesReasonHint;
+
+  /// No description provided for @deliveryBlockedUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for photos to finish uploading'**
+  String get deliveryBlockedUploading;
+
+  /// No description provided for @deliveryBlockedNeedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 4-digit delivery code'**
+  String get deliveryBlockedNeedCode;
+
+  /// No description provided for @deliveryBlockedNeedNoCodeReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason for delivering without the code (at least 3 characters)'**
+  String get deliveryBlockedNeedNoCodeReason;
+
+  /// No description provided for @deliveryBlockedNeedPaymentChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how payment was handled at the door'**
+  String get deliveryBlockedNeedPaymentChoice;
+
+  /// No description provided for @deliveryBlockedNeedDuesReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter why money is still due (at least 3 characters)'**
+  String get deliveryBlockedNeedDuesReason;
+
+  /// No description provided for @deliveryConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark delivered'**
+  String get deliveryConfirmButton;
+
+  /// No description provided for @deliveryConfirmWithDuesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver with dues'**
+  String get deliveryConfirmWithDuesButton;
+
+  /// No description provided for @deliverySuccessSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber} marked delivered'**
+  String deliverySuccessSnack(String orderNumber);
+
+  /// No description provided for @deliverySuccessWithDuesSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber} delivered with {amount} due'**
+  String deliverySuccessWithDuesSnack(String orderNumber, String amount);
 
   /// No description provided for @unitItemSingular.
   ///

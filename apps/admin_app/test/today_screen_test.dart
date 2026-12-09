@@ -422,8 +422,7 @@ void main() {
           findsOneWidget,
         );
 
-        // Tapping "Mark picked up" opens the G34 preview sheet and sends NO POST request.
-        final requestsBeforeTap = adapter.requests.length;
+        // Tapping "Mark picked up" on Next up opens the real Pickup flow (no old sheet, no POST/PUT).
         await tester.tap(
           find.descendant(
             of: nextUpCard,
@@ -431,12 +430,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(
-          find.text('Pickup with photos comes in the next update'),
-          findsOneWidget,
-        );
-        expect(adapter.requests.length, requestsBeforeTap);
-        await tester.tap(find.text(en.commonClose));
+        expect(find.text('Coming in the next update'), findsNothing);
+        expect(find.text(en.pickupPhotosTitle), findsOneWidget);
+        expect(adapter.requests.where((r) => r.method != 'GET'), isEmpty);
+        await tester.tap(find.byType(CloseButton));
         await tester.pumpAndSettle();
 
         // Needs attention strip displays counts.

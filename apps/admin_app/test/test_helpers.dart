@@ -259,6 +259,9 @@ class FakeHttpClientAdapter implements HttpClientAdapter {
       extra: Map<String, dynamic>.of(options.extra),
     );
     requests.add(snapshot);
+    if (options.data is FormData && requestStream != null) {
+      await requestStream.drain<void>();
+    }
     return await _handler(snapshot);
   }
 

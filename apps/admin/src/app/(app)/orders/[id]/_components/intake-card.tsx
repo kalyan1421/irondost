@@ -16,8 +16,8 @@ import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, uploadIntakePhoto } from "@/lib/
 import { dateTime } from "@/lib/format";
 import { mapWithLimit, shrinkPhoto } from "@/lib/image-resize";
 
-/** The count can be recorded from pickup assignment until the order is at the workshop. */
-const EDITABLE: OrderStatus[] = ["PICKUP_ASSIGNED", "PICKED_UP", "PROCESSING"];
+/** The count can be recorded from booking (staff pick up unassigned orders themselves) until the order is at the workshop. */
+const EDITABLE: OrderStatus[] = ["PENDING", "PICKUP_ASSIGNED", "PICKED_UP", "PROCESSING"];
 export const MAX_INTAKE_PHOTOS = 5;
 const MAX_COUNT = 999;
 const NOTE_MAX = 300;

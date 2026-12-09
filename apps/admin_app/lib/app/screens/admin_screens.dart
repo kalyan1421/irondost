@@ -21,7 +21,9 @@ import '../env.dart';
 import '../router.dart';
 
 export '../../features/auth/sign_in_screen.dart';
+export '../../features/delivery/delivery_screen.dart';
 export '../../features/order_detail/order_detail_screen.dart';
+export '../../features/pickup/pickup_screen.dart';
 export '../../features/today/today_screen.dart';
 
 /// Plain splash screen (`/splash`) shown while a saved session is being verified on startup.

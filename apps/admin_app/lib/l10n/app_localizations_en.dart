@@ -701,15 +701,334 @@ class AppLocalizationsEn extends AppLocalizations {
       'The customer will see the updated status immediately.';
 
   @override
-  String get orderNextUpdateSheetTitle => 'Coming in the next update';
+  String get photoTakeCamera => 'Take photo';
 
   @override
-  String get orderPickupNextUpdateBody =>
-      'Pickup with photos comes in the next update';
+  String get photoChooseLibrary => 'Choose from library';
 
   @override
-  String get orderDeliveryNextUpdateBody =>
-      'Delivery with code and proof photo comes in the next update';
+  String get photoUploading => 'Uploading…';
+
+  @override
+  String get photoUploadFailed => 'Couldn\'t upload';
+
+  @override
+  String photoRetryTooltip(String number) {
+    return 'Retry photo $number';
+  }
+
+  @override
+  String photoRemoveTooltip(String number) {
+    return 'Remove photo $number';
+  }
+
+  @override
+  String photoCountOfMax(String count, String max) {
+    return '$count of $max';
+  }
+
+  @override
+  String photoMaxCountNotice(String max) {
+    return 'Maximum $max photos.';
+  }
+
+  @override
+  String get photoTooLargeError => 'Photo must be 8 MB or smaller.';
+
+  @override
+  String get photoPickFailedError =>
+      'Could not open camera or library. Check permissions and try again.';
+
+  @override
+  String pickupScreenTitle(String orderNumber) {
+    return 'Pickup · $orderNumber';
+  }
+
+  @override
+  String get pickupPhotosTitle => 'Photos of the clothes';
+
+  @override
+  String get pickupPhotosHint =>
+      'Take or choose 1 to 5 photos at the door. Each photo uploads right away.';
+
+  @override
+  String get pickupPiecesTitle => 'Pieces counted';
+
+  @override
+  String pickupPiecesBookedHint(String count) {
+    return 'Booked: $count';
+  }
+
+  @override
+  String get pickupPiecesDecreaseTooltip => 'One piece fewer';
+
+  @override
+  String get pickupPiecesIncreaseTooltip => 'One piece more';
+
+  @override
+  String get pickupNoteLabel => 'Note (optional)';
+
+  @override
+  String get pickupNoteHint => 'e.g. 1 shirt has a torn pocket';
+
+  @override
+  String get pickupItemsTitle => 'Items';
+
+  @override
+  String get pickupItemsHint =>
+      'Change quantities or add items if they differ from the booking.';
+
+  @override
+  String get pickupItemsFixedHint => 'These items cannot be changed here.';
+
+  @override
+  String pickupItemDecreaseTooltip(String name) {
+    return 'One less $name';
+  }
+
+  @override
+  String pickupItemIncreaseTooltip(String name) {
+    return 'One more $name';
+  }
+
+  @override
+  String pickupItemRemoveTooltip(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get pickupAddItemButton => 'Add item';
+
+  @override
+  String get pickupAddItemSheetTitle => 'Add an item';
+
+  @override
+  String get pickupCatalogEmpty => 'No active catalogue items available.';
+
+  @override
+  String get pickupCheckingTotal => 'Checking new total…';
+
+  @override
+  String pickupNewTotalLine(String newTotal, String oldTotal) {
+    return 'New total: $newTotal (was $oldTotal)';
+  }
+
+  @override
+  String pickupHigherTotalApproval(String oldTotal, String newTotal) {
+    return 'The total goes up from $oldTotal to $newTotal. The customer must approve it in the app before pickup.';
+  }
+
+  @override
+  String get pickupRequestApprovalButton => 'Send for customer\'s OK';
+
+  @override
+  String get pickupUndoChangesButton => 'Undo changes';
+
+  @override
+  String get pickupWaitingApprovalTitle => 'Waiting for the customer\'s OK';
+
+  @override
+  String pickupWaitingApprovalBody(String newTotal, String oldTotal) {
+    return 'Proposed total $newTotal (was $oldTotal). Updates automatically once the customer decides.';
+  }
+
+  @override
+  String get pickupApprovalApprovedNotice =>
+      'The customer approved the new total.';
+
+  @override
+  String get pickupApprovalDeclinedNotice =>
+      'The customer kept the original items.';
+
+  @override
+  String get pickupBlockedUploading => 'Wait for photos to finish uploading';
+
+  @override
+  String get pickupBlockedNoPhoto => 'Add a photo of the clothes first';
+
+  @override
+  String get pickupBlockedPiecesZero => 'Count at least 1 piece';
+
+  @override
+  String get pickupBlockedApproval => 'Waiting for the customer\'s OK';
+
+  @override
+  String get pickupBlockedCheckingQuote => 'Checking the new total…';
+
+  @override
+  String get pickupBlockedQuoteError =>
+      'Check the new total or undo item changes first';
+
+  @override
+  String get pickupBlockedSendApprovalFirst =>
+      'Send the higher total for the customer\'s OK, or undo item changes first';
+
+  @override
+  String get pickupConfirmButton => 'Picked up';
+
+  @override
+  String pickupStepFailedItems(String message) {
+    return 'Could not save items: $message';
+  }
+
+  @override
+  String pickupStepFailedIntake(String message) {
+    return 'Could not save pickup count and photos: $message';
+  }
+
+  @override
+  String pickupStepFailedStatus(String message) {
+    return 'Pickup count and photos saved, but could not mark picked up: $message';
+  }
+
+  @override
+  String pickupSuccessSnack(String orderNumber) {
+    return 'Order $orderNumber marked picked up';
+  }
+
+  @override
+  String deliveryScreenTitle(String orderNumber) {
+    return 'Deliver · $orderNumber';
+  }
+
+  @override
+  String get deliveryCodeSectionTitle => 'Customer\'s delivery code';
+
+  @override
+  String get deliveryCodeHelp =>
+      'Ask the customer for the 4-digit code in their IronDost app or SMS.';
+
+  @override
+  String get deliveryCodeLabel => '4-digit delivery code';
+
+  @override
+  String get deliveryNoCodeToggle => 'Customer has no code';
+
+  @override
+  String get deliveryNoCodeReasonLabel => 'Deliver without code: reason';
+
+  @override
+  String get deliveryNoCodeReasonHint =>
+      'e.g. Customer could not find the code; confirmed by phone';
+
+  @override
+  String get deliveryReasonHelper =>
+      '3 to 300 characters. It stays on the order and in the audit log.';
+
+  @override
+  String get deliveryCodeLockedTitle => 'Locked';
+
+  @override
+  String get deliveryCodeLockedBody =>
+      '5 wrong codes were entered, so code entry is locked. Confirm with the customer and give a reason below to finish this delivery.';
+
+  @override
+  String get deliveryPhotosTitle => 'Proof photo';
+
+  @override
+  String get deliveryPhotosHint =>
+      'Optional (up to 3). Taking a handover photo is encouraged — the customer sees it in their app.';
+
+  @override
+  String get deliveryPhotosNotSavedWithDuesHint =>
+      'Handover photos are not attached when delivering with unpaid dues.';
+
+  @override
+  String get deliveryPaymentSectionTitle => 'Payment';
+
+  @override
+  String get deliveryAmountDueLabel => 'Amount due';
+
+  @override
+  String get deliveryNothingDueBody =>
+      'Paid in full — nothing to collect at the door.';
+
+  @override
+  String get deliveryPayCashOption => 'Collected in cash';
+
+  @override
+  String deliveryPayCashSubtitle(String amount) {
+    return 'Record $amount received in cash';
+  }
+
+  @override
+  String get deliveryPayUpiOption => 'Paid by UPI';
+
+  @override
+  String deliveryPayUpiSubtitle(String amount) {
+    return 'Record $amount paid by UPI';
+  }
+
+  @override
+  String get deliveryPayUnpaidOption => 'Not paid yet';
+
+  @override
+  String deliveryPayUnpaidSubtitle(String amount) {
+    return 'Deliver with $amount still owed';
+  }
+
+  @override
+  String get deliveryUpiReferenceLabel => 'UPI reference (optional)';
+
+  @override
+  String get deliveryUpiReferenceHint => 'e.g. 432198765012';
+
+  @override
+  String get deliveryUpiReferenceHelper => '4 to 40 letters, digits, - or _.';
+
+  @override
+  String get deliveryUpiReferenceInvalid =>
+      'Use 4 to 40 letters, digits, - or _.';
+
+  @override
+  String deliveryDuesWarningTitle(String amount) {
+    return 'Deliver with $amount due?';
+  }
+
+  @override
+  String get deliveryDuesWarningBody =>
+      'The order is marked delivered and the money stays owed. The customer is reminded to pay and cannot book again until it is paid or waived.';
+
+  @override
+  String get deliveryDuesReasonLabel => 'Why is money still due?';
+
+  @override
+  String get deliveryDuesReasonHint =>
+      'e.g. Customer will pay at the shop on Friday';
+
+  @override
+  String get deliveryBlockedUploading => 'Wait for photos to finish uploading';
+
+  @override
+  String get deliveryBlockedNeedCode => 'Enter the 4-digit delivery code';
+
+  @override
+  String get deliveryBlockedNeedNoCodeReason =>
+      'Enter a reason for delivering without the code (at least 3 characters)';
+
+  @override
+  String get deliveryBlockedNeedPaymentChoice =>
+      'Choose how payment was handled at the door';
+
+  @override
+  String get deliveryBlockedNeedDuesReason =>
+      'Enter why money is still due (at least 3 characters)';
+
+  @override
+  String get deliveryConfirmButton => 'Mark delivered';
+
+  @override
+  String get deliveryConfirmWithDuesButton => 'Deliver with dues';
+
+  @override
+  String deliverySuccessSnack(String orderNumber) {
+    return 'Order $orderNumber marked delivered';
+  }
+
+  @override
+  String deliverySuccessWithDuesSnack(String orderNumber, String amount) {
+    return 'Order $orderNumber delivered with $amount due';
+  }
 
   @override
   String unitItemSingular(String count) {

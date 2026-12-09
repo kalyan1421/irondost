@@ -4503,6 +4503,7 @@ describe('Laundry API (e2e)', () => {
         const c = await customer('Counted', { device: 'tok-counted' });
         const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(ironItem, 12))).expect(201);
         const path = `/v1/admin/orders/${placed.body.id}/intake`;
+        await prisma.order.update({ where: { id: placed.body.id }, data: { status: 'READY_FOR_DELIVERY' } });
         expect((await http.put(path).set(admin).send({ count: 14, photoKeys: [] }).expect(409)).body.code).toBe('INTAKE_NOT_ALLOWED');
         await prisma.order.update({ where: { id: placed.body.id }, data: { status: 'PICKED_UP', pickupDriverId: driver1Id } });
 
