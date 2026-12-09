@@ -245,14 +245,38 @@ void main() {
         await tester.tap(customersRow);
         await tester.pumpAndSettle();
 
+        expect(find.byType(CustomersScreen), findsOneWidget);
+        final customersAppBar = tester.widget<AppBar>(
+          find.descendant(
+            of: find.byType(CustomersScreen),
+            matching: find.byType(AppBar),
+          ),
+        );
+        expect(customersAppBar.titleSpacing, 0);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(en.tabMore),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final catalogueRow = find.byKey(
+          const ValueKey<String>('more-catalogue'),
+        );
+        await tester.ensureVisible(catalogueRow);
+        await tester.tap(catalogueRow);
+        await tester.pumpAndSettle();
+
         expect(find.byType(MoreSectionScreen), findsOneWidget);
-        final appBar = tester.widget<AppBar>(
+        final placeholderAppBar = tester.widget<AppBar>(
           find.descendant(
             of: find.byType(MoreSectionScreen),
             matching: find.byType(AppBar),
           ),
         );
-        expect(appBar.titleSpacing, 0);
+        expect(placeholderAppBar.titleSpacing, 0);
       },
     );
 

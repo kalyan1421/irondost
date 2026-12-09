@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/dismiss_keyboard.dart';
 import '../design/theme.dart';
 import '../l10n/l10n.dart';
 import 'router.dart';
@@ -27,6 +28,8 @@ class IronDostAdminApp extends ConsumerWidget {
       locale: englishLocale,
       supportedLocales: supportedAppLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) =>
+          DismissKeyboardOnTap(child: child ?? const SizedBox.shrink()),
     );
   }
 }

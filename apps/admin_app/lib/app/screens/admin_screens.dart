@@ -21,10 +21,17 @@ import '../env.dart';
 import '../router.dart';
 
 export '../../features/auth/sign_in_screen.dart';
+export '../../features/customers/customer_detail_screen.dart';
+export '../../features/customers/customers_screen.dart';
 export '../../features/delivery/delivery_screen.dart';
+export '../../features/dues/dues_screen.dart';
+export '../../features/issues/issue_detail_screen.dart';
+export '../../features/issues/issues_screen.dart';
 export '../../features/new_order/new_order_screen.dart';
 export '../../features/order_detail/order_detail_screen.dart';
 export '../../features/orders/orders_screen.dart';
+export '../../features/payments/payment_mix_screen.dart';
+export '../../features/payments/payments_screen.dart';
 export '../../features/pickup/pickup_screen.dart';
 export '../../features/today/today_screen.dart';
 

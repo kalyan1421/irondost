@@ -19,8 +19,11 @@ abstract final class AdminRoutes {
   static const String more = '/more';
   static const String me = '/me';
   static const String signIn = '/sign-in';
+  static const String paymentsMix = '$more/payments/mix';
 
   static String orderDetail(String id) => '$orders/$id';
+  static String customerDetail(String id) => '$more/customers/$id';
+  static String issueDetail(String id) => '$more/issues/$id';
 }
 
 /// The five primary bottom-navigation destinations in display order.
@@ -305,10 +308,53 @@ GoRouter buildAdminRouter({
                 builder: (_, _) => const MoreScreen(),
                 routes: [
                   for (final section in MoreSection.values)
-                    GoRoute(
-                      path: section.slug,
-                      builder: (_, _) => MoreSectionScreen(section: section),
-                    ),
+                    switch (section) {
+                      MoreSection.customers => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const CustomersScreen(),
+                        routes: [
+                          GoRoute(
+                            path: ':id',
+                            parentNavigatorKey: rootNavigatorKey,
+                            builder: (_, state) => CustomerDetailScreen(
+                              customerId: state.pathParameters['id']!,
+                            ),
+                          ),
+                        ],
+                      ),
+                      MoreSection.payments => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const PaymentsScreen(),
+                        routes: [
+                          GoRoute(
+                            path: 'mix',
+                            parentNavigatorKey: rootNavigatorKey,
+                            builder: (_, _) => const PaymentMixScreen(),
+                          ),
+                        ],
+                      ),
+                      MoreSection.dues => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const DuesScreen(),
+                      ),
+                      MoreSection.issues => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const IssuesScreen(),
+                        routes: [
+                          GoRoute(
+                            path: ':id',
+                            parentNavigatorKey: rootNavigatorKey,
+                            builder: (_, state) => IssueDetailScreen(
+                              issueId: state.pathParameters['id']!,
+                            ),
+                          ),
+                        ],
+                      ),
+                      _ => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => MoreSectionScreen(section: section),
+                      ),
+                    },
                 ],
               ),
             ],

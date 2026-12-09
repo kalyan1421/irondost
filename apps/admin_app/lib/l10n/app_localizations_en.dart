@@ -1730,4 +1730,788 @@ class AppLocalizationsEn extends AppLocalizations {
   String newOrderPlacedSnack(String orderNumber) {
     return 'Order $orderNumber placed';
   }
+
+  @override
+  String get paymentsMixButton => 'Payment mix';
+
+  @override
+  String get paymentsSearchHint => 'Order number or phone';
+
+  @override
+  String get paymentsFilterNeedsAttention => 'Needs attention';
+
+  @override
+  String get paymentsFilterType => 'Type';
+
+  @override
+  String get paymentsFilterAllTypes => 'All types';
+
+  @override
+  String get paymentsKindPayments => 'Payments';
+
+  @override
+  String get paymentsKindRefunds => 'Refunds';
+
+  @override
+  String get paymentsKindPaymentRow => 'Payment';
+
+  @override
+  String get paymentsKindRefundRow => 'Refund';
+
+  @override
+  String get paymentsFilterStatus => 'Status';
+
+  @override
+  String get paymentsFilterAllStatuses => 'All statuses';
+
+  @override
+  String get paymentsStatusPendingRefunds => 'Pending refunds';
+
+  @override
+  String get paymentsStatusFailed => 'Failed';
+
+  @override
+  String get paymentsStatusPaid => 'Paid';
+
+  @override
+  String get paymentsStatusRefunded => 'Refunded';
+
+  @override
+  String get paymentsStatusCheckoutStarted => 'Checkout started';
+
+  @override
+  String get paymentsBadgeStarted => 'Started';
+
+  @override
+  String get paymentsFilterMethod => 'Method';
+
+  @override
+  String get paymentsFilterAllMethods => 'All methods';
+
+  @override
+  String get paymentsFilterDates => 'Dates';
+
+  @override
+  String paymentsDateRangeChip(String range) {
+    return 'Dates: $range';
+  }
+
+  @override
+  String paymentsPresetLastDays(String days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get paymentsTotalCollected => 'Collected';
+
+  @override
+  String get paymentsTotalRefunded => 'Refunded';
+
+  @override
+  String get paymentsTotalRefundPending => 'Refund pending';
+
+  @override
+  String get paymentsTotalFailed => 'Failed';
+
+  @override
+  String paymentsCountPaymentSingular(String count) {
+    return '$count payment';
+  }
+
+  @override
+  String paymentsCountPaymentPlural(String count) {
+    return '$count payments';
+  }
+
+  @override
+  String paymentsCountRefundSingular(String count) {
+    return '$count refund';
+  }
+
+  @override
+  String paymentsCountRefundPlural(String count) {
+    return '$count refunds';
+  }
+
+  @override
+  String paymentsCountEntrySingular(String count) {
+    return '$count entry';
+  }
+
+  @override
+  String paymentsCountEntryPlural(String count) {
+    return '$count entries';
+  }
+
+  @override
+  String paymentsTotalsCaption(String entries) {
+    return 'Totals cover all $entries that match, not only this page.';
+  }
+
+  @override
+  String get paymentsEmptyAttentionTitle => 'Nothing needs attention';
+
+  @override
+  String get paymentsEmptyAttentionBody =>
+      'No payment or refund is pending or failed for these filters.';
+
+  @override
+  String get paymentsEmptyFilteredTitle =>
+      'No payments or refunds match these filters';
+
+  @override
+  String get paymentsEmptyFilteredBody =>
+      'Try a different search, or clear the filters.';
+
+  @override
+  String get paymentsEmptyTitle => 'No payments yet';
+
+  @override
+  String get paymentsEmptyBody =>
+      'Payments and refunds appear here as customers pay and staff refund.';
+
+  @override
+  String get paymentsLoadMoreButton => 'Load more entries';
+
+  @override
+  String get paymentMixTitle => 'Payment mix';
+
+  @override
+  String get paymentMixSubtitle =>
+      'How orders got paid over IST calendar days.';
+
+  @override
+  String paymentMixRangeSummary(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get paymentMixMoneyReceived => 'Money received';
+
+  @override
+  String paymentMixPaymentsCountSub(String payments) {
+    return '$payments, waived left out';
+  }
+
+  @override
+  String get paymentMixAvgDaysLabel => 'Average days to collect';
+
+  @override
+  String get paymentMixAvgDaysNoneSub =>
+      'No order was paid after delivery in this range';
+
+  @override
+  String get paymentMixAvgDaysSub =>
+      'From delivery to the payment that completed the order';
+
+  @override
+  String get paymentMixHowPaidTitle => 'How orders were paid';
+
+  @override
+  String get paymentMixHowPaidSubtitle =>
+      'Payments are counted on the day they were confirmed.';
+
+  @override
+  String paymentMixOrdersCountSingular(String count) {
+    return '$count order';
+  }
+
+  @override
+  String paymentMixOrdersCountPlural(String count) {
+    return '$count orders';
+  }
+
+  @override
+  String get paymentMixBucketOnlineLabel => 'Online before arrival';
+
+  @override
+  String get paymentMixBucketOnlineHint => 'Paid in the app before pickup';
+
+  @override
+  String get paymentMixBucketUpiDoorLabel => 'UPI at the door';
+
+  @override
+  String get paymentMixBucketUpiDoorHint =>
+      'Paid in the app after pickup, usually at the door';
+
+  @override
+  String get paymentMixBucketUpiShopLabel => 'UPI to the shop QR';
+
+  @override
+  String get paymentMixBucketUpiShopHint =>
+      'Paid via the shop UPI QR, confirmed by staff';
+
+  @override
+  String get paymentMixBucketCashLabel => 'Cash';
+
+  @override
+  String get paymentMixBucketCashHint =>
+      'Cash collected at delivery or at the shop';
+
+  @override
+  String get paymentMixBucketWaivedLabel => 'Waived';
+
+  @override
+  String get paymentMixBucketWaivedHint =>
+      'Money staff let go, at the amount still due';
+
+  @override
+  String get paymentMixRangeTooLongError => 'Choose at most 180 days.';
+
+  @override
+  String get paymentMixRangeOrderError =>
+      'The start date is after the end date.';
+
+  @override
+  String get upiPendingBadge => 'Waiting for you to confirm';
+
+  @override
+  String get upiRejectedBadge => 'Rejected';
+
+  @override
+  String upiRefPrefix(String reference) {
+    return 'Ref $reference';
+  }
+
+  @override
+  String upiRejectedReasonLine(String reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get upiPendingHint => 'Check the shop UPI account before confirming.';
+
+  @override
+  String get upiConfirmButton => 'Confirm UPI';
+
+  @override
+  String get upiRejectButton => 'Reject UPI';
+
+  @override
+  String upiConfirmDialogTitle(String amount, String orderNumber) {
+    return 'Confirm $amount UPI on $orderNumber?';
+  }
+
+  @override
+  String get upiConfirmDialogBody =>
+      'Only confirm after checking that the money arrived in the shop UPI account. A receipt will be sent to the customer.';
+
+  @override
+  String get upiConfirmSubmitButton => 'Confirm payment';
+
+  @override
+  String upiConfirmedSnack(String amount, String orderNumber) {
+    return 'Confirmed $amount UPI on $orderNumber';
+  }
+
+  @override
+  String upiRejectDialogTitle(String orderNumber) {
+    return 'Reject the UPI payment on $orderNumber?';
+  }
+
+  @override
+  String get upiRejectDialogBody =>
+      'Use this when the money did not arrive in the shop account. The order stays in dues.';
+
+  @override
+  String get upiRejectReasonLabel => 'Reason for rejecting';
+
+  @override
+  String get upiRejectReasonHint => 'e.g. Nothing arrived in the shop account';
+
+  @override
+  String get upiRejectSubmitButton => 'Reject payment';
+
+  @override
+  String upiRejectedSnack(String orderNumber) {
+    return 'UPI payment on $orderNumber rejected';
+  }
+
+  @override
+  String get duesSearchHint => 'Customer name or phone';
+
+  @override
+  String get duesTotalDueLabel => 'Total due';
+
+  @override
+  String get duesTotalDueSub => 'Waived orders left out';
+
+  @override
+  String get duesOrdersCountLabel => 'Orders in dues';
+
+  @override
+  String get duesOldestLabel => 'Oldest';
+
+  @override
+  String get duesOldestSub => 'Since delivery';
+
+  @override
+  String duesDaysSingular(String days) {
+    return '$days day';
+  }
+
+  @override
+  String duesDaysPlural(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get duesFilterOverdueAny => 'Overdue: any';
+
+  @override
+  String duesFilterOverdueAtLeast(String days) {
+    return 'Overdue ≥ ${days}d';
+  }
+
+  @override
+  String get duesOverdueSheetTitle => 'Overdue at least (days)';
+
+  @override
+  String get duesOverdueAnyOption => 'Any';
+
+  @override
+  String get duesFilterIncludeWaived => 'Include waived';
+
+  @override
+  String duesViewSummary(String orders, String amount) {
+    return '$orders · $amount due';
+  }
+
+  @override
+  String get duesUpiWaitingBadge => 'UPI waiting for you';
+
+  @override
+  String get duesWaivedBadge => 'Waived';
+
+  @override
+  String duesDeliveredLine(String date, String days) {
+    return 'Delivered $date · $days overdue';
+  }
+
+  @override
+  String duesRemindersLine(String r24, String r72) {
+    return '24 h: $r24 · 72 h: $r72';
+  }
+
+  @override
+  String get duesReminderSent => 'sent';
+
+  @override
+  String get duesReminderNotYet => 'not yet';
+
+  @override
+  String duesOpenOrderButton(String orderNumber) {
+    return 'Open order $orderNumber';
+  }
+
+  @override
+  String get duesEmptyTitle => 'Nothing is due';
+
+  @override
+  String get duesEmptyBody =>
+      'Every delivered order is paid. Orders delivered with money still owed show here.';
+
+  @override
+  String get duesEmptyFilteredTitle => 'No dues match';
+
+  @override
+  String get duesEmptyFilteredBody =>
+      'Try a different search or clear the filters.';
+
+  @override
+  String get duesLoadMoreButton => 'Load more dues';
+
+  @override
+  String get issuesSearchHint => 'Search order number';
+
+  @override
+  String get issuesStatusNew => 'New';
+
+  @override
+  String get issuesStatusInProgress => 'In progress';
+
+  @override
+  String get issuesStatusResolved => 'Resolved';
+
+  @override
+  String get issuesStatusRejected => 'Closed with an explanation';
+
+  @override
+  String get issuesStatusAll => 'All';
+
+  @override
+  String get issuesFilterOverdue => 'Response overdue';
+
+  @override
+  String get issuesFilterMine => 'Assigned to me';
+
+  @override
+  String get issuesCategoryLate => 'Late';
+
+  @override
+  String get issuesCategoryMissedPickup => 'Missed pickup';
+
+  @override
+  String get issuesCategoryDamaged => 'Damaged';
+
+  @override
+  String get issuesCategoryMissingItem => 'Missing item';
+
+  @override
+  String get issuesCategoryQuality => 'Quality';
+
+  @override
+  String get issuesCategoryBilling => 'Billing';
+
+  @override
+  String get issuesCategoryRider => 'Delivery visit';
+
+  @override
+  String get issuesCategoryOther => 'Other';
+
+  @override
+  String get issuesEmptyTitle => 'No reports match these filters';
+
+  @override
+  String get issuesEmptyBody =>
+      'Try another status or clear the assignment and overdue filters.';
+
+  @override
+  String get issuesLoadMoreButton => 'Load more issues';
+
+  @override
+  String issuesSeenAt(String when) {
+    return 'Seen $when';
+  }
+
+  @override
+  String issuesTargetDueAt(String when) {
+    return 'Target $when';
+  }
+
+  @override
+  String get issuesNoPublicDeadline => 'No public deadline';
+
+  @override
+  String get issueDetailTitle => 'Issue';
+
+  @override
+  String issueDetailOrderTitle(String orderNumber) {
+    return 'Issue · $orderNumber';
+  }
+
+  @override
+  String get issueNotFoundTitle => 'Issue not found';
+
+  @override
+  String get issueNotFoundBody => 'This customer report could not be found.';
+
+  @override
+  String get issueOpenOrderButton => 'Open order';
+
+  @override
+  String issueReceivedAt(String when) {
+    return 'Received $when';
+  }
+
+  @override
+  String get issueAssignedToYou => 'Assigned to you';
+
+  @override
+  String get issueAssignedToOther => 'Assigned to another staff member';
+
+  @override
+  String get issueUnassigned => 'Unassigned';
+
+  @override
+  String get issueAssignToMeButton => 'Assign to me';
+
+  @override
+  String get issueAssignedSnack => 'Assigned to you';
+
+  @override
+  String get issueConversationSection => 'Conversation';
+
+  @override
+  String get issueNoRepliesYet => 'No replies yet.';
+
+  @override
+  String get issueAuthorStaff => 'IronDost team';
+
+  @override
+  String get issueAuthorCustomer => 'Customer';
+
+  @override
+  String get issueReplyLabel => 'Reply to the customer';
+
+  @override
+  String get issueReplyHint => 'Write a reply…';
+
+  @override
+  String get issueReplySendButton => 'Send reply';
+
+  @override
+  String get issueReplySentSnack => 'Reply sent';
+
+  @override
+  String get issueConversationClosedNotice =>
+      'Conversation closed. Reopen the report below to continue.';
+
+  @override
+  String get issueStatusSection => 'Status and resolution';
+
+  @override
+  String issueRecordedResolution(String note) {
+    return 'Recorded resolution: $note';
+  }
+
+  @override
+  String issueAgreedRemedySummary(String amount) {
+    return 'Agreed remedy: $amount';
+  }
+
+  @override
+  String get issueAgreedRemedyNone => 'no payout';
+
+  @override
+  String get issueResolutionLabelRequired =>
+      'Resolution shown to the customer (required)';
+
+  @override
+  String get issueResolutionLabelOptional =>
+      'Resolution shown to the customer (when closing)';
+
+  @override
+  String get issueResolutionHint =>
+      'Explain what was checked and the agreed remedy.';
+
+  @override
+  String get issueRemedyLabel => 'Agreed remedy in rupees (optional)';
+
+  @override
+  String get issueRemedyHint => 'e.g. 50';
+
+  @override
+  String get issueRemedyRangeError => 'Enter an amount from 0 to 1,00,000.';
+
+  @override
+  String get issueRefundLinkLabel => 'Refund that pays it';
+
+  @override
+  String get issueRefundLinkNone => 'No refund linked';
+
+  @override
+  String issueRemedyTooSmallError(String refundAmount) {
+    return 'The linked refund ($refundAmount) is larger than the agreed remedy.';
+  }
+
+  @override
+  String get issueSaveStatusButton => 'Save status';
+
+  @override
+  String get issueUpdatedSnack => 'Issue updated';
+
+  @override
+  String get customersSearchHint => 'Phone number or name';
+
+  @override
+  String get customersAddButton => 'Add customer';
+
+  @override
+  String get customersEmptyTitle => 'No customers yet';
+
+  @override
+  String get customersEmptyBody =>
+      'Customers who sign up in the app or are added here for phone orders appear in this list.';
+
+  @override
+  String get customersEmptySearchTitle => 'No customers match this search';
+
+  @override
+  String get customersEmptySearchBody =>
+      'Check the number or name. If they are new, add them as a customer.';
+
+  @override
+  String get customersNoOrdersYet => 'No orders yet';
+
+  @override
+  String customersJoinedOn(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String customersLastOrderOn(String date) {
+    return 'Last order $date';
+  }
+
+  @override
+  String get customersActiveBadge => 'Active';
+
+  @override
+  String get customersTestBadge => 'Test account';
+
+  @override
+  String get customersLoadMoreButton => 'Load more customers';
+
+  @override
+  String get customerDetailTitle => 'Customer';
+
+  @override
+  String get customerNotFoundTitle => 'Customer not found';
+
+  @override
+  String get customerNotFoundBody =>
+      'This customer account could not be found.';
+
+  @override
+  String get customerProfileSection => 'Profile';
+
+  @override
+  String get customerEditProfileButton => 'Edit profile';
+
+  @override
+  String get customerDeleteAccountButton => 'Delete account';
+
+  @override
+  String get customerFieldName => 'Name';
+
+  @override
+  String get customerFieldMobile => 'Mobile';
+
+  @override
+  String get customerFieldEmail => 'Email';
+
+  @override
+  String get customerFieldSince => 'Customer since';
+
+  @override
+  String get customerFieldStatus => 'Status';
+
+  @override
+  String get customerFieldReferredBy => 'Referred by';
+
+  @override
+  String get customerNotGiven => 'Not given';
+
+  @override
+  String get customerReferredNobody => 'Nobody';
+
+  @override
+  String get customerReferralPending => 'first order not delivered yet';
+
+  @override
+  String get customerReferralQualified => 'first order delivered';
+
+  @override
+  String get customerReferralRewarded => 'referrer rewarded';
+
+  @override
+  String get customerReferralVoid => 'voided';
+
+  @override
+  String get customerStatusActiveDetail => 'Active';
+
+  @override
+  String get customerStatusInactiveDetail =>
+      'Inactive: cannot sign in or get new orders';
+
+  @override
+  String get customerTestAccountTitle => 'Test account';
+
+  @override
+  String get customerTestAccountSubtitle =>
+      'Staff and test accounts are left out of Insights. Their orders still work as normal.';
+
+  @override
+  String get customerEditDialogTitle => 'Edit profile';
+
+  @override
+  String get customerEditPhoneChangedWarning =>
+      'Changing the number signs this customer out of the app. They sign in again with an OTP sent to the new number.';
+
+  @override
+  String get customerEditEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get customerEditActiveTitle => 'Active';
+
+  @override
+  String get customerEditActiveSubtitle =>
+      'Inactive customers cannot sign in to the app, and new orders cannot be placed for them.';
+
+  @override
+  String get customerEditSaveButton => 'Save profile';
+
+  @override
+  String get customerProfileUpdatedSnack => 'Profile updated';
+
+  @override
+  String get customerDeleteConfirmTitle => 'Delete this customer\'s account?';
+
+  @override
+  String get customerDeleteConfirmBody =>
+      'Use this when the customer has asked us to delete their account and cannot do it in the app. Their name, number, email, addresses and notifications are erased and they are signed out. Past orders stay in the records without their details. This cannot be undone.';
+
+  @override
+  String get customerDeletedSnack => 'Customer account deleted';
+
+  @override
+  String get customerDuesSection => 'Dues';
+
+  @override
+  String get customerDuesNoneBody =>
+      'Nothing due — all delivered orders are paid.';
+
+  @override
+  String get customerAddressesSection => 'Addresses';
+
+  @override
+  String get customerAddressesMaxHint =>
+      'A customer can have up to 10 addresses. Delete one to add another.';
+
+  @override
+  String get customerAddressesEmptyBody => 'No saved addresses yet.';
+
+  @override
+  String get customerOutsideAreaBadge => 'Outside service area';
+
+  @override
+  String get customerEditAddressTitle => 'Edit address';
+
+  @override
+  String customerEditAddressTooltip(String label) {
+    return 'Edit $label address';
+  }
+
+  @override
+  String customerDeleteAddressTooltip(String label) {
+    return 'Delete $label address';
+  }
+
+  @override
+  String get customerAddressMakePrimaryLabel => 'Make this the primary address';
+
+  @override
+  String customerDeleteAddressTitle(String label) {
+    return 'Delete the $label address?';
+  }
+
+  @override
+  String get customerDeleteAddressBody =>
+      'Orders already placed keep their copy of this address.';
+
+  @override
+  String get customerDeleteAddressConfirm => 'Delete address';
+
+  @override
+  String get customerAddressSavedSnack => 'Address saved';
+
+  @override
+  String get customerAddressDeletedSnack => 'Address deleted';
+
+  @override
+  String get customerOrdersSection => 'Orders';
+
+  @override
+  String get customerOrdersEmptyBody => 'No orders yet.';
 }
