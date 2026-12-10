@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irondost_customer/design/theme.dart';
+import 'package:irondost_customer/design/widgets/care_note.dart';
 import 'package:irondost_customer/features/auth/welcome_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../helpers.dart';
 
 void main() {
@@ -33,4 +36,44 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Get started'), findsOneWidget, reason: 'the button stays pinned below the scrolling content');
   });
+
+  testWidgets('the pickup-times row shows a clock, not a shirt', (tester) async {
+    await tester.pumpWidget(themed(const WelcomeScreen()));
+    await tester.scrollUntilVisible(find.text('Choose your pickup and delivery times.'), 200, scrollable: find.byType(Scrollable).first);
+    final row = find.ancestor(of: find.text('Choose your pickup and delivery times.'), matching: find.byType(CareNote));
+    expect(find.descendant(of: row, matching: find.byIcon(LucideIcons.clock)), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byIcon(LucideIcons.shirt)), findsNothing);
+  });
+
+  testWidgets('a care note still shows the shirt when no icon is given', (tester) async {
+    await tester.pumpWidget(themed(const Scaffold(body: CareNote(title: 'Title', body: 'Body'))));
+    expect(find.byIcon(LucideIcons.shirt), findsOneWidget);
+  });
+
+  testWidgets('the terms line shows once, next to the buttons, not in the scrolling content', (tester) async {
+    await tester.pumpWidget(themed(const WelcomeScreen()));
+    const agree = 'By continuing, you agree to our';
+    expect(find.textContaining(agree, findRichText: true), findsOneWidget);
+    expect(find.text('Terms of service'), findsOneWidget);
+    expect(find.descendant(of: find.byType(Scrollable), matching: find.textContaining(agree, findRichText: true)), findsNothing);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the scrolling content fades into the page just above the buttons (${brightness.name})', (tester) async {
+      await tester.pumpWidget(themed(const WelcomeScreen(), brightness: brightness));
+      final ground = Theme.of(tester.element(find.byType(WelcomeScreen))).extension<IdColors>()!.surface;
+      final fade = find.byKey(const ValueKey('welcome-fade'));
+      expect(fade, findsOneWidget);
+      final gradient = (tester.widget<DecoratedBox>(find.descendant(of: fade, matching: find.byType(DecoratedBox))).decoration as BoxDecoration).gradient! as LinearGradient;
+      expect(gradient.colors.first.a, 0, reason: 'starts see-through');
+      expect(gradient.colors.last, ground, reason: 'ends in the page colour');
+      // It sits on the bottom edge of the scrolling area, right on top of the button area.
+      final list = tester.getRect(find.byType(ListView));
+      final rect = tester.getRect(fade);
+      expect(rect.bottom, list.bottom);
+      expect(rect.width, list.width);
+      expect(rect.height, greaterThan(0));
+      expect(find.ancestor(of: fade, matching: find.byType(IgnorePointer)), findsWidgets, reason: 'taps go through to the content');
+    });
+  }
 }

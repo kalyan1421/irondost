@@ -1539,7 +1539,7 @@ class _SignOff extends StatelessWidget {
   }
 }
 
-/// The IronDost mark in a white circle: the Home header's leading avatar.
+/// The IronDost mark in a surface-coloured circle: the Home header's leading avatar.
 class _BrandAvatar extends StatelessWidget {
   const _BrandAvatar();
 
@@ -1562,10 +1562,16 @@ class _BrandAvatar extends StatelessWidget {
             ),
           ],
         ),
-        child: Image.asset('assets/brand/irondost-mark.png'),
+        // The mark is mostly white: on the dark header it glares, so dark mode draws it a little softer.
+        child: Opacity(
+          opacity: context.isDark ? _darkMarkOpacity : 1,
+          child: Image.asset('assets/brand/irondost-mark.png'),
+        ),
       ),
     );
   }
+
+  static const _darkMarkOpacity = 0.9;
 }
 
 /// The 3D render for a Home service tile, falling back to the flat [ServiceArt] picture when there is none. Two
