@@ -216,5 +216,32 @@ describe('AuthService.startSession', () => {
     const { service } = sessionSetup({});
     expect(await codeOf(service.startSession({ uid: 'x', phone: null }, ClientApp.CUSTOMER))).toBe('NOT_REGISTERED');
   });
+
+  it('refuses a DRIVER user signing in to the PARTNER app with WRONG_APP', async () => {
+    const driver = customer({
+      id: '55555555-5555-5555-5555-555555555555',
+      firebaseUid: 'driver-uid',
+      phone: '+919000000099',
+      role: Role.DRIVER,
+    });
+    const linked = sessionSetup({ byUid: driver });
+    expect(await codeOf(linked.service.startSession({ uid: 'driver-uid', phone: '+919000000099' }, ClientApp.PARTNER))).toBe(
+      'WRONG_APP',
+    );
+    expect(linked.update).not.toHaveBeenCalled();
+
+    const unlinked = sessionSetup({ byPhone: { ...driver, firebaseUid: null } });
+    expect(await codeOf(unlinked.service.startSession({ uid: 'new-uid', phone: '+919000000099' }, ClientApp.PARTNER))).toBe(
+      'WRONG_APP',
+    );
+    expect(unlinked.update).not.toHaveBeenCalled();
+
+    expect(await codeOf(linked.service.startSession({ uid: 'driver-uid', phone: '+919000000099' }, ClientApp.CUSTOMER))).toBe(
+      'WRONG_APP',
+    );
+    expect(await codeOf(linked.service.startSession({ uid: 'driver-uid', phone: '+919000000099' }, ClientApp.ADMIN))).toBe(
+      'WRONG_APP',
+    );
+  });
 });
 

@@ -11,7 +11,7 @@ import { AdminService } from '../src/admin/admin.service.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
-import { addDays, istDate, slotEnd, slotStart, toDbDate } from '../src/common/time.js';
+import { addDays, istDate, slotEnd, toDbDate } from '../src/common/time.js';
 import { TimeSlot } from '../src/generated/prisma/enums.js';
 import { configurePhotoLinks, photoUrl } from '../src/uploads/photo-links.js';
 import { JobScheduler } from '../src/jobs/job-scheduler.js';
@@ -86,8 +86,13 @@ describe('Laundry API (e2e)', () => {
     http = request(app.getHttpServer());
 
     await prisma.user.create({ data: { phone: `+91${PHONES.superAdmin}`, name: 'Owner', role: 'SUPER_ADMIN' } });
+    // Historical DRIVER rows stay in PostgreSQL as history even though the partner app and endpoints are retired.
+    const d1 = await prisma.user.create({ data: { phone: `+91${PHONES.driver1}`, name: 'Ravi', role: 'DRIVER' } });
+    const d2 = await prisma.user.create({ data: { phone: `+91${PHONES.driver2}`, name: 'Suresh', role: 'DRIVER' } });
+    driver1Id = d1.id;
+    driver2Id = d2.id;
     // The suite books many orders into the same windows; the capacity rules have their own section below, which sets a cap.
-    await prisma.businessSettings.update({ where: { id: 1 }, data: { dispatchBatchSize: 3, pickupCapacityPerSlot: null } });
+    await prisma.businessSettings.update({ where: { id: 1 }, data: { pickupCapacityPerSlot: null } });
   });
 
   afterAll(async () => {
@@ -104,8 +109,8 @@ describe('Laundry API (e2e)', () => {
   const session = (phone: string, appName: 'CUSTOMER' | 'PARTNER' | 'ADMIN') =>
     http.post('/v1/auth/session').set(bearer(phone)).send({ app: appName });
 
-  /** Places an order for the main customer and runs its first dispatch round. */
-  async function placeAndDispatch(items: { catalogItemId: string; quantity: number }[]) {
+  /** Places an order for the main customer. */
+  async function placeForCustomer(items: { catalogItemId: string; quantity: number }[]) {
     const res = await http
       .post('/v1/orders')
       .set(bearer(PHONES.customer))
@@ -119,11 +124,8 @@ describe('Laundry API (e2e)', () => {
         paymentMethod: 'COD',
       })
       .expect(201);
-    const orderId = res.body.id as string;
-    await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === orderId));
     // Order emails are switched on in settings, but the suite has no Resend key or sender, so none is queued.
     expect(jobs.has('order-email')).toBe(false);
-    await jobs.run('dispatch-round', (d) => d.orderId === orderId);
     return res.body;
   }
 
@@ -134,25 +136,52 @@ describe('Laundry API (e2e)', () => {
     return res.body.deliveryCode as string;
   }
 
-  /** A photo of the clothes on the order, as its pickup partner saves one in the partner app before Picked up. */
-  async function photographed(orderId: string): Promise<void> {
-    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
-    await prisma.orderIntakePhoto.create({ data: { orderId, uploadedById: order.pickupDriverId!, key: `intake/${randomUUID()}.webp` } });
-  }
+  describe('partner side retired', () => {
+    beforeAll(async () => {
+      await session(PHONES.superAdmin, 'ADMIN').expect(200);
+    });
 
-  /** A handover photo the partner just took at the door (a fresh upload of theirs), as the partner app sends with Delivered. */
-  async function handoverPhoto(driverId: string): Promise<string> {
-    const key = `delivery/${randomUUID()}.webp`;
-    await prisma.orderDeliveryPhoto.create({ data: { uploadedById: driverId, key } });
-    return key;
-  }
+    it('returns 404 for removed partner, driver and cash-handover routes', async () => {
+      await http.get('/v1/driver/tasks').expect(404);
+      await http.get('/v1/driver/tasks').set(bearer(PHONES.superAdmin)).expect(404);
+      await http.post('/v1/driver/uploads/pickup-photos').set(bearer(PHONES.superAdmin)).expect(404);
+      await http.post('/v1/driver/uploads/delivery-photos').set(bearer(PHONES.superAdmin)).expect(404);
+      await http.post(`/v1/driver/orders/${randomUUID()}/payments/upi-shop`).set(bearer(PHONES.superAdmin)).expect(404);
+      await http.get('/v1/admin/drivers').set(bearer(PHONES.superAdmin)).expect(404);
+      await http.get('/v1/admin/cash-handovers').set(bearer(PHONES.superAdmin)).expect(404);
+    });
 
-  async function offerFor(phone: string, orderId: string): Promise<string> {
-    const res = await http.get('/v1/driver/offers').set(bearer(phone)).expect(200);
-    const offer = res.body.find((o: { orderId: string }) => o.orderId === orderId);
-    expect(offer).toBeDefined();
-    return offer.offerId as string;
-  }
+    it('rejects dispatch settings updates with 400 and omits retired fields from settings responses', async () => {
+      await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ dispatchMode: 'AUTO' }).expect(400);
+      await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ dispatchMode: 'OFFERS' }).expect(400);
+      const settings = (await http.get('/v1/admin/settings').set(bearer(PHONES.superAdmin)).expect(200)).body;
+      for (const retired of [
+        'dispatchMode',
+        'singlePartnerId',
+        'dispatchLeadMinutes',
+        'dispatchBatchSize',
+        'offerTimeoutSeconds',
+        'dispatchRetryMinutes',
+        'driverMaxActiveLegs',
+        'driverLocationMaxAgeMinutes',
+        'cashSoftCapPaise',
+      ]) {
+        expect(settings).not.toHaveProperty(retired);
+      }
+    });
+
+    it('refuses a DRIVER user starting a PARTNER session with WRONG_APP', async () => {
+      const res = await session(PHONES.driver1, 'PARTNER').expect(403);
+      expect(res.body.code).toBe('WRONG_APP');
+    });
+
+    it('does not allow retired partner web origins in CORS by default', async () => {
+      for (const origin of ['https://partner.irondost.in', 'https://irondost-partner.web.app', 'http://localhost:3003']) {
+        const res = await http.get('/v1/health').set('Origin', origin);
+        expect(res.headers['access-control-allow-origin']).toBeUndefined();
+      }
+    });
+  });
 
   describe('sign-in', () => {
     it('requires a token and a session', async () => {
@@ -164,14 +193,15 @@ describe('Laundry API (e2e)', () => {
     it('creates customers on first sign-in but not staff', async () => {
       const res = await session(PHONES.customer, 'CUSTOMER').expect(200);
       expect(res.body).toMatchObject({ phone: `+91${PHONES.customer}`, phoneVerified: true, role: 'CUSTOMER', isProfileComplete: false });
-      const denied = await session(PHONES.driver1, 'PARTNER').expect(403);
+      const denied = await session(PHONES.admin, 'ADMIN').expect(403);
       expect(denied.body.code).toBe('NOT_REGISTERED');
     });
 
     it('keeps each role in its own app', async () => {
       const res = await session(PHONES.customer, 'ADMIN').expect(403);
       expect(res.body.code).toBe('WRONG_APP');
-      await session(PHONES.superAdmin, 'ADMIN').expect(200);
+      const partner = await session(PHONES.customer, 'PARTNER').expect(403);
+      expect(partner.body.code).toBe('WRONG_APP');
     });
 
     it('blocks customers from admin routes', async () => {
@@ -230,34 +260,13 @@ describe('Laundry API (e2e)', () => {
       expect((await shirt()).pricePaise).toBe(before.pricePaise);
     });
 
-    it('adds staff and delivery partners who can then sign in', async () => {
+    it('adds staff who can then sign in', async () => {
       await http
         .post('/v1/admin/staff')
         .set(bearer(PHONES.superAdmin))
         .send({ phone: PHONES.admin, name: 'Ops', role: 'ADMIN' })
         .expect(201);
       await session(PHONES.admin, 'ADMIN').expect(200);
-      const d1 = await http
-        .post('/v1/admin/drivers')
-        .set(bearer(PHONES.admin))
-        .send({ phone: PHONES.driver1, name: 'Ravi', vehicleNumber: 'TS09AB1234' })
-        .expect(201);
-      const d2 = await http
-        .post('/v1/admin/drivers')
-        .set(bearer(PHONES.admin))
-        .send({ phone: `+91 ${PHONES.driver2}`, name: 'Suresh' })
-        .expect(201);
-      driver1Id = d1.body.id;
-      driver2Id = d2.body.id;
-      expect(d2.body.phone).toBe(`+91${PHONES.driver2}`);
-
-      for (const phone of [PHONES.driver1, PHONES.driver2]) {
-        await session(phone, 'PARTNER').expect(200);
-        await http.put('/v1/driver/online').set(bearer(phone)).send({ isOnline: true }).expect(204);
-      }
-      // Driver 1 is closer to the customer than driver 2.
-      await http.put('/v1/driver/location').set(bearer(PHONES.driver1)).send({ latitude: 17.41, longitude: 78.45 }).expect(204);
-      await http.put('/v1/driver/location').set(bearer(PHONES.driver2)).send({ latitude: 17.5, longitude: 78.6 }).expect(204);
     });
 
     it('only lets super admins change settings', async () => {
@@ -379,7 +388,7 @@ describe('Laundry API (e2e)', () => {
       expect(rushed.body.code).toBe('DELIVERY_TOO_SOON');
     });
 
-    it('places an order and offers it to the nearest drivers', async () => {
+    it('places an order without queueing partner dispatch', async () => {
       const res = await http
         .post('/v1/orders')
         .set(bearer(PHONES.customer))
@@ -402,78 +411,20 @@ describe('Laundry API (e2e)', () => {
       expect(res.body).toMatchObject({ status: 'PENDING', totalPaise: 9000, amountDuePaise: 9000, paymentStatus: 'UNPAID' });
       expect(res.body.orderNumber).toMatch(/^TS\d{6}$/);
       expect(res.body.pickupAddress).toMatchObject({ contactName: 'Priya', area: 'Banjara Hills' });
-
-      await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order1Id));
-      await jobs.run('dispatch-round', (d) => d.orderId === order1Id);
-
-      const offers = await http.get('/v1/driver/offers').set(bearer(PHONES.driver1)).expect(200);
-      expect(offers.body).toHaveLength(1);
-      expect(offers.body[0]).toMatchObject({ orderId: order1Id, leg: 'PICKUP', area: 'Banjara Hills, Hyderabad', itemCount: 5 });
-      expect(offers.body[0].distanceKm).toBeLessThan(1);
-      // Offers show the area only, never the customer's phone or full address.
-      expect(JSON.stringify(offers.body[0])).not.toContain(PHONES.customer);
-      expect(jobs.has('dispatch-expire', (d) => d.orderId === order1Id)).toBe(true);
-    });
-
-    it('assigns the pickup to the driver who accepts', async () => {
-      const offer2 = await offerFor(PHONES.driver2, order1Id);
-      await http.post(`/v1/driver/offers/${offer2}/reject`).set(bearer(PHONES.driver2)).expect(204);
-      const offer1 = await offerFor(PHONES.driver1, order1Id);
-      const res = await http.post(`/v1/driver/offers/${offer1}/accept`).set(bearer(PHONES.driver1)).expect(200);
-      expect(res.body).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriver: { id: driver1Id } });
-
-      const again = await http.post(`/v1/driver/offers/${offer2}/accept`).set(bearer(PHONES.driver2)).expect(409);
-      expect(again.body.code).toBe('OFFER_CLOSED');
-
-      const tasks = await http.get('/v1/driver/tasks').set(bearer(PHONES.driver1)).expect(200);
-      expect(tasks.body.map((o: { id: string }) => o.id)).toContain(order1Id);
-      await http.get(`/v1/driver/orders/${order1Id}`).set(bearer(PHONES.driver2)).expect(404);
-    });
-
-    it('lets exactly one driver win when two accept at once', async () => {
-      const order = await placeAndDispatch([{ catalogItemId: shirtId, quantity: 2 }]);
-      const [o1, o2] = await Promise.all([offerFor(PHONES.driver1, order.id), offerFor(PHONES.driver2, order.id)]);
-      const results = await Promise.all([
-        http.post(`/v1/driver/offers/${o1}/accept`).set(bearer(PHONES.driver1)),
-        http.post(`/v1/driver/offers/${o2}/accept`).set(bearer(PHONES.driver2)),
-      ]);
-      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-      const loser = results.find((r) => r.status === 409)!;
-      expect(['OFFER_TAKEN', 'OFFER_CLOSED']).toContain(loser.body.code);
-    });
-
-    it('does not leave an order stuck when every driver declines', async () => {
-      const order = await placeAndDispatch([{ catalogItemId: shirtId, quantity: 1 }]);
-      for (const phone of [PHONES.driver1, PHONES.driver2]) {
-        const id = await offerFor(phone, order.id);
-        await http.post(`/v1/driver/offers/${id}/reject`).set(bearer(phone)).expect(204);
-      }
-      // The last rejection starts the next round at once; nobody is left, so admins are alerted.
-      const flagged = await http.get('/v1/admin/orders?dispatchFailed=true').set(bearer(PHONES.admin)).expect(200);
-      expect(flagged.body.items.map((o: { id: string }) => o.id)).toContain(order.id);
-      expect(jobs.has('dispatch-round', (d) => d.orderId === order.id)).toBe(true); // retry queued
-      await waitFor(async () =>
-        (await prisma.notification.count({ where: { type: 'dispatch_failed', data: { path: ['orderId'], equals: order.id } } })) > 0,
-      );
-
-      const assigned = await http
-        .post(`/v1/admin/orders/${order.id}/assign`)
-        .set(bearer(PHONES.admin))
-        .send({ leg: 'PICKUP', driverId: driver2Id })
-        .expect(200);
-      expect(assigned.body).toMatchObject({ status: 'PICKUP_ASSIGNED', dispatchFailedAt: null, pickupDriver: { id: driver2Id } });
+      expect(jobs.has('dispatch-round')).toBe(false);
+      expect(jobs.has('order-email')).toBe(false);
 
       const dash = await dashboard().set(bearer(PHONES.admin)).expect(200);
-      expect(dash.body.needsAttention).toBe(0);
-      expect(dash.body.driversOnline).toBe(2);
+      expect(dash.body).not.toHaveProperty('needsAttention');
+      expect(dash.body).not.toHaveProperty('driversOnline');
     });
   });
 
   describe('order lifecycle', () => {
     it('recounts items at pickup and reprices', async () => {
       const res = await http
-        .put(`/v1/driver/orders/${order1Id}/items`)
-        .set(bearer(PHONES.driver1))
+        .put(`/v1/admin/orders/${order1Id}/items`)
+        .set(bearer(PHONES.admin))
         .send({ items: [{ catalogItemId: shirtId, quantity: 5 }, { catalogItemId: sareeId, quantity: 1 }], note: '1 extra shirt' })
         .expect(200);
       const request = res.body.adjustments.find((a: { status: string }) => a.status === 'PENDING_CUSTOMER');
@@ -484,9 +435,7 @@ describe('Laundry API (e2e)', () => {
     });
 
     it('moves through pickup and the workshop', async () => {
-      await photographed(order1Id);
-      await http.post(`/v1/driver/orders/${order1Id}/picked-up`).set(bearer(PHONES.driver2)).expect(403);
-      await http.post(`/v1/driver/orders/${order1Id}/picked-up`).set(bearer(PHONES.driver1)).expect(200);
+      await http.post(`/v1/admin/orders/${order1Id}/status`).set(bearer(PHONES.admin)).send({ status: 'PICKED_UP' }).expect(200);
 
       const cancel = await http.post(`/v1/orders/${order1Id}/cancel`).set(bearer(PHONES.customer)).send({}).expect(409);
       expect(cancel.body.code).toBe('INVALID_TRANSITION');
@@ -495,39 +444,25 @@ describe('Laundry API (e2e)', () => {
       expect(skip.body.code).toBe('INVALID_TRANSITION');
 
       await http.post(`/v1/admin/orders/${order1Id}/status`).set(bearer(PHONES.admin)).send({ status: 'PROCESSING' }).expect(200);
-      jobs.clear();
       const ready = await http.post(`/v1/admin/orders/${order1Id}/status`).set(bearer(PHONES.admin)).send({ status: 'READY_FOR_DELIVERY' }).expect(200);
-      expect(ready.body.allowedNextStatuses).toEqual(expect.arrayContaining(['DELIVERY_ASSIGNED', 'CANCELLED']));
+      expect(ready.body.allowedNextStatuses).toEqual(expect.arrayContaining(['OUT_FOR_DELIVERY', 'CANCELLED']));
     });
 
-    it('dispatches the delivery leg and collects cash on delivery', async () => {
-      await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order1Id && d.leg === 'DELIVERY'));
-      await jobs.run('dispatch-round', (d) => d.orderId === order1Id);
-
-      // Driver 2 holds one pickup; driver 1 holds two. Both can still take more.
-      const offer = await offerFor(PHONES.driver2, order1Id);
-      const accepted = await http.post(`/v1/driver/offers/${offer}/accept`).set(bearer(PHONES.driver2)).expect(200);
-      expect(accepted.body).toMatchObject({ status: 'DELIVERY_ASSIGNED', deliveryDriver: { id: driver2Id } });
-
-      await http.post(`/v1/driver/orders/${order1Id}/out-for-delivery`).set(bearer(PHONES.driver2)).expect(200);
+    it('delivers the order with a proof photo and collects cash on delivery', async () => {
+      await http.post(`/v1/admin/orders/${order1Id}/status`).set(bearer(PHONES.admin)).send({ status: 'OUT_FOR_DELIVERY' }).expect(200);
       const code = await deliveryCodeOf(order1Id);
-      const noCode = await http.post(`/v1/driver/orders/${order1Id}/delivered`).set(bearer(PHONES.driver2)).send({}).expect(400);
-      expect(JSON.stringify(noCode.body.message)).toContain('code must be exactly 4 digits');
-      const due = await http.post(`/v1/driver/orders/${order1Id}/delivered`).set(bearer(PHONES.driver2)).send({ code }).expect(400);
-      expect(due.body).toMatchObject({ code: 'PAYMENT_DUE', details: { amountDuePaise: 10350 } });
-      // A photo of the handover is required too; nothing is recorded without it.
-      const noPhoto = await http.post(`/v1/driver/orders/${order1Id}/delivered`).set(bearer(PHONES.driver2)).send({ code, collectedCash: true }).expect(400);
-      expect(noPhoto.body).toMatchObject({ code: 'DELIVERY_PHOTO_REQUIRED', message: 'Take a photo of the handover. No photo step? Close and reopen the partner app to update it.' });
-      expect(await prisma.payment.count({ where: { orderId: order1Id, provider: 'CASH' } })).toBe(0);
+      const image = await sharp({ create: { width: 30, height: 20, channels: 3, background: '#226644' } }).jpeg().toBuffer();
+      const up = await http.post('/v1/admin/uploads/delivery-photos').set(bearer(PHONES.admin)).attach('file', image, 'handover.jpg').expect(201);
 
-      const photo = await handoverPhoto(driver2Id);
       const done = await http
-        .post(`/v1/driver/orders/${order1Id}/delivered`)
-        .set(bearer(PHONES.driver2))
-        .send({ code, collectedCash: true, photoKeys: [photo] })
+        .post(`/v1/admin/orders/${order1Id}/status`)
+        .set(bearer(PHONES.admin))
+        .send({ status: 'DELIVERED', code, collectedCash: true, photoKeys: [up.body.key] })
         .expect(200);
       expect(done.body).toMatchObject({ status: 'DELIVERED', paymentStatus: 'PAID', paidPaise: 10350, amountDuePaise: 0 });
-      expect(done.body.delivery.photos).toEqual([{ url: expect.stringContaining(photo), takenAt: expect.any(String) }]);
+      expect(done.body.delivery.photos).toEqual([
+        { url: expect.stringContaining(up.body.key), takenAt: expect.any(String), takenBy: { id: expect.any(String), name: 'Ops' } },
+      ]);
       const seen = await http.get(`/v1/orders/${order1Id}`).set(bearer(PHONES.customer)).expect(200);
       expect(seen.body.delivery.photos).toHaveLength(1);
     });
@@ -536,13 +471,11 @@ describe('Laundry API (e2e)', () => {
       const res = await http.get(`/v1/orders/${order1Id}`).set(bearer(PHONES.customer)).expect(200);
       expect(res.body.events.map((e: { toStatus: string }) => e.toStatus)).toEqual([
         'PENDING',
-        'PICKUP_ASSIGNED',
-        'PICKUP_ASSIGNED', // proposed count, accepted bill unchanged
-        'PICKUP_ASSIGNED', // customer approved the proposed bill
+        'PENDING', // proposed count, accepted bill unchanged
+        'PENDING', // customer approved the proposed bill
         'PICKED_UP',
         'PROCESSING',
         'READY_FOR_DELIVERY',
-        'DELIVERY_ASSIGNED',
         'OUT_FOR_DELIVERY',
         'DELIVERED',
       ]);
@@ -560,64 +493,12 @@ describe('Laundry API (e2e)', () => {
     });
   });
 
-  describe('dispatch safety net', () => {
-    const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
-    async function lostOrder(createdAt: Date) {
-      const customerId = (await prisma.user.findUniqueOrThrow({ where: { phone: `+91${PHONES.customer}` } })).id;
-      const address = { label: 'Home', formatted: 'Banjara Hills, Hyderabad', houseNo: '1', street: 'Road 1', city: 'Hyderabad', state: 'Telangana', pincode: '500034' };
-      // Saved straight to the database: no order-created event, so no round was ever queued (as after a crash).
-      return prisma.order.create({
-        data: {
-          orderNumber: `TSSW${randomUUID().slice(0, 8)}`, customerId, status: 'PENDING', createdAt,
-          pickupDate: toDbDate(tomorrow), pickupSlot: 'MORNING', deliveryDate: toDbDate(dayAfter), deliverySlot: 'EVENING',
-          pickupAddress: address, deliveryAddress: address, subtotalPaise: 1500, totalPaise: 1500, paymentMethod: 'COD',
-        },
-      });
-    }
-    const roundsFor = (orderId: string) => jobs.queued.filter((j) => j.queue === 'dispatch-round' && (j.data as { orderId: string }).orderId === orderId);
-
-    it('runs every minute and queues a pickup round for a pending order that never got one, once', async () => {
-      expect(jobs.crons.get('dispatch-sweep')).toBe('* * * * *');
-      const lost = await lostOrder(minutesAgo(3));
-      const fresh = await lostOrder(minutesAgo(1));
-      const queued = await lostOrder(minutesAgo(3));
-      await jobs.schedule('dispatch-round', { orderId: queued.id, leg: 'PICKUP', window: `${tomorrow}|MORNING` });
-
-      await jobs.tick('dispatch-sweep');
-      expect(roundsFor(lost.id)).toEqual([expect.objectContaining({ data: { orderId: lost.id, leg: 'PICKUP', window: `${tomorrow}|MORNING` } })]);
-      expect(roundsFor(fresh.id)).toEqual([]);
-      expect(roundsFor(queued.id)).toHaveLength(1);
-
-      // Idempotent: the next tick finds the job and adds nothing.
-      await jobs.tick('dispatch-sweep');
-      expect(roundsFor(lost.id)).toHaveLength(1);
-
-      // The round then runs as usual: offers go out, or the order is flagged for staff.
-      await jobs.run('dispatch-round', (d) => d.orderId === lost.id);
-      const after = await prisma.order.findUniqueOrThrow({ where: { id: lost.id }, include: { offers: true } });
-      expect(after.offers.length > 0 || after.dispatchFailedAt !== null).toBe(true);
-      // While its offers are live, or its retry is queued, the sweep leaves it alone.
-      const jobsFor = (orderId: string) => jobs.queued.filter((j) => (j.data as { orderId: string }).orderId === orderId).length;
-      const before = jobsFor(lost.id);
-      expect(before).toBeGreaterThan(0);
-      await jobs.tick('dispatch-sweep');
-      expect(jobsFor(lost.id)).toBe(before);
-
-      for (const o of [lost, fresh, queued]) {
-        await prisma.dispatchOffer.deleteMany({ where: { orderId: o.id } });
-        await prisma.order.update({ where: { id: o.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
-        await jobs.run('dispatch-round', (d) => d.orderId === o.id);
-        await jobs.run('dispatch-expire', (d) => d.orderId === o.id);
-      }
-    });
-  });
-
   describe('online payments', () => {
     let orderId: string;
     let total: number;
 
     it('creates a Razorpay order for the amount due and verifies the signature', async () => {
-      const order = await placeAndDispatch([{ catalogItemId: sareeId, quantity: 2 }]);
+      const order = await placeForCustomer([{ catalogItemId: sareeId, quantity: 2 }]);
       orderId = order.id;
       total = order.totalPaise;
       const checkout = await http.post(`/v1/orders/${orderId}/payments/razorpay`).set(bearer(PHONES.customer)).expect(201);
@@ -1556,8 +1437,6 @@ describe('Laundry API (e2e)', () => {
     const A = { pickupDate: addDays(tomorrow, 2), pickupSlot: 'NOON', deliveryDate: addDays(tomorrow, 3), deliverySlot: 'MORNING' };
     const B = { pickupDate: addDays(tomorrow, 3), pickupSlot: 'MORNING', deliveryDate: addDays(tomorrow, 4), deliverySlot: 'EVENING' };
     const C = { pickupDate: addDays(tomorrow, 4), pickupSlot: 'EVENING', deliveryDate: addDays(tomorrow, 6), deliverySlot: 'NOON' };
-    const windowOf = (w: { pickupDate: string; pickupSlot: string }) => `${w.pickupDate}|${w.pickupSlot}`;
-    const BOOKED = windowOf({ pickupDate: tomorrow, pickupSlot: 'MORNING' });
     const items = () => [{ catalogItemId: shirtId, quantity: 2 }];
 
     const book = async () =>
@@ -1575,15 +1454,11 @@ describe('Laundry API (e2e)', () => {
     };
     const mine = async (id: string) => (await http.get(`/v1/orders/${id}`).set(bearer(PHONES.customer)).expect(200)).body;
     const staffView = async (id: string) => (await http.get(`/v1/admin/orders/${id}`).set(bearer(PHONES.admin)).expect(200)).body;
-    const queuedFor = (id: string, window?: string) => jobs.queued.filter((j) => j.queue === 'dispatch-round' && (j.data as { orderId: string; window?: string }).orderId === id && (window === undefined || (j.data as { window?: string }).window === window));
-    const assign = (id: string, driverId: string) =>
-      http.post(`/v1/admin/orders/${id}/assign`).set(bearer(PHONES.admin)).send({ leg: 'PICKUP', driverId }).expect(200);
     const cleanUp = (...ids: string[]) =>
       Promise.all(ids.map((id) => http.post(`/v1/admin/orders/${id}/status`).set(bearer(PHONES.admin)).send({ status: 'CANCELLED', note: 'test over' }).expect(200)));
 
     it('moves the times, keeps the prices, and tells staff', async () => {
       const placed = await book();
-      await waitFor(() => queuedFor(placed.id, BOOKED).length === 1);
 
       const res = await move(placed.id, A, 'resched-first-0001').expect(200);
       expect(res.body).toMatchObject({
@@ -1618,94 +1493,6 @@ describe('Laundry API (e2e)', () => {
       await cleanUp(placed.id);
     });
 
-    it('queues dispatch for the new window, and the old window\'s jobs offer nothing', async () => {
-      const placed = await placeAndDispatch(items());
-      const oldOffer = await offerFor(PHONES.driver1, placed.id);
-
-      await move(placed.id, A).expect(200);
-      // Offers made for the old time are void: no partner can accept one and land on the new time.
-      const stale = await http.post(`/v1/driver/offers/${oldOffer}/accept`).set(bearer(PHONES.driver1)).expect(409);
-      expect(stale.body.code).toBe('OFFER_CLOSED');
-      expect((await http.get('/v1/driver/offers').set(bearer(PHONES.driver2)).expect(200)).body.some((o: { orderId: string }) => o.orderId === placed.id)).toBe(false);
-
-      // A fresh job for the new window, due the lead time before it starts (not at once: it is days away).
-      await waitFor(() => queuedFor(placed.id, windowOf(A)).length === 1);
-      const settings = await prisma.businessSettings.findUniqueOrThrow({ where: { id: 1 } });
-      expect(queuedFor(placed.id, windowOf(A))[0].startAfter).toEqual(new Date(slotStart(A.pickupDate, TimeSlot.NOON).getTime() - settings.dispatchLeadMinutes * 60_000));
-
-      // The round-1 expiry job and anything else made for the old window do nothing...
-      await jobs.run('dispatch-expire', (d) => d.orderId === placed.id);
-      expect((await http.get('/v1/driver/offers').set(bearer(PHONES.driver2)).expect(200)).body.some((o: { orderId: string }) => o.orderId === placed.id)).toBe(false);
-      expect(await prisma.dispatchOffer.count({ where: { orderId: placed.id, round: 2 } })).toBe(0);
-
-      // ...and the new window's job offers the order, to the same drivers (what they were offered before does not count).
-      await jobs.run('dispatch-round', (d) => d.orderId === placed.id && d.window === windowOf(A));
-      const offers = await http.get('/v1/driver/offers').set(bearer(PHONES.driver2)).expect(200);
-      expect(offers.body.find((o: { orderId: string }) => o.orderId === placed.id)).toMatchObject({ leg: 'PICKUP', date: A.pickupDate, slot: 'NOON', slotLabel: '11:00–16:00' });
-      expect((await staffView(placed.id)).dispatchFailedAt).toBeNull();
-      await cleanUp(placed.id);
-    });
-
-    it('releases the partner who accepted, puts the order back to PENDING, and offers the new window', async () => {
-      // A partner takes it from an offer, as they do: both partners were offered it a moment ago.
-      const placed = await placeAndDispatch(items());
-      const offer = await offerFor(PHONES.driver1, placed.id);
-      await http.post(`/v1/driver/offers/${offer}/accept`).set(bearer(PHONES.driver1)).expect(200);
-      expect((await http.get('/v1/driver/tasks').set(bearer(PHONES.driver1)).expect(200)).body.map((o: { id: string }) => o.id)).toContain(placed.id);
-      await prisma.order.update({ where: { id: placed.id }, data: { dispatchFailedAt: new Date() } });
-      jobs.clear();
-
-      const res = await move(placed.id, B, 'resched-assigned-001').expect(200);
-      expect(res.body).toMatchObject({ status: 'PENDING', pickupDriver: null, pickupDate: B.pickupDate, pickupSlot: 'MORNING', rescheduleCount: 1, dispatchFailedAt: null });
-      const staff = await staffView(placed.id);
-      expect(staff.events.at(-1)).toMatchObject({ fromStatus: 'PICKUP_ASSIGNED', toStatus: 'PENDING', actorRole: 'CUSTOMER' });
-      expect(staff.pickupDriver).toBeNull();
-
-      // The partner no longer has it, and is told why.
-      expect((await http.get('/v1/driver/tasks').set(bearer(PHONES.driver1)).expect(200)).body.map((o: { id: string }) => o.id)).not.toContain(placed.id);
-      await http.get(`/v1/driver/orders/${placed.id}`).set(bearer(PHONES.driver1)).expect(404);
-      await waitFor(async () => (await prisma.notification.count({ where: { userId: driver1Id, type: 'task_removed', data: { path: ['orderId'], equals: placed.id } } })) === 1);
-      const told = await prisma.notification.findFirstOrThrow({ where: { userId: driver1Id, type: 'task_removed', data: { path: ['orderId'], equals: placed.id } } });
-      expect(told).toMatchObject({ title: 'Pickup time changed' });
-      expect(told.body).toContain(placed.orderNumber);
-      // The staff alert is written by its own async listener, so wait for it too rather than racing it.
-      await waitFor(async () => (await prisma.notification.count({ where: { type: 'order_rescheduled', data: { path: ['orderId'], equals: placed.id } } })) > 0);
-      const alert = await prisma.notification.findFirstOrThrow({ where: { type: 'order_rescheduled', data: { path: ['orderId'], equals: placed.id } } });
-      expect(alert.body).toContain('The assigned partner was released');
-
-      // Dispatch reads the new dates: one job for the new window only (the order was not unassigned "now").
-      await waitFor(() => queuedFor(placed.id).length === 1);
-      expect(queuedFor(placed.id)[0].data).toMatchObject({ window: windowOf(B), leg: 'PICKUP' });
-      await jobs.run('dispatch-round', (d) => d.orderId === placed.id);
-      const offered = await http.get('/v1/driver/offers').set(bearer(PHONES.driver2)).expect(200);
-      expect(offered.body.find((o: { orderId: string }) => o.orderId === placed.id)).toMatchObject({ date: B.pickupDate, slot: 'MORNING' });
-      // Being offered it a moment ago for the old time does not rule a partner out for the new one, the released partner included.
-      expect(await prisma.dispatchOffer.count({ where: { orderId: placed.id, round: 2, driverId: { in: [driver1Id, driver2Id] } } })).toBe(2);
-      await cleanUp(placed.id);
-    });
-
-    it('can be assigned again after it moved', async () => {
-      const placed = await book();
-      await assign(placed.id, driver1Id);
-      await move(placed.id, C).expect(200);
-      await assign(placed.id, driver2Id);
-      const taken = await mine(placed.id);
-      expect(taken).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriver: { id: driver2Id }, pickupDate: C.pickupDate, rescheduleCount: 1 });
-      await cleanUp(placed.id);
-    });
-
-    it('keeps the partner when only the delivery time moves', async () => {
-      const placed = await book();
-      await assign(placed.id, driver1Id);
-      jobs.clear();
-      const res = await move(placed.id, { pickupDate: tomorrow, pickupSlot: 'MORNING', deliveryDate: addDays(dayAfter, 1), deliverySlot: 'NOON' }).expect(200);
-      expect(res.body).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriver: { id: driver1Id }, deliveryDate: addDays(dayAfter, 1), deliverySlot: 'NOON', rescheduleCount: 1 });
-      expect((await staffView(placed.id)).events.at(-1).note).toMatch(/^Rescheduled by customer: delivery /);
-      await new Promise((r) => setTimeout(r, 100));
-      expect(queuedFor(placed.id)).toHaveLength(0);
-      await cleanUp(placed.id);
-    });
-
     it('allows two changes and then refuses, leaving the order as it was', async () => {
       const placed = await book();
       expect((await move(placed.id, A).expect(200)).body).toMatchObject({ rescheduleCount: 1, reschedulesRemaining: 1, canReschedule: true });
@@ -1728,9 +1515,7 @@ describe('Laundry API (e2e)', () => {
 
     it('is closed once the clothes are picked up, and for finished orders', async () => {
       const pickedUp = await book();
-      await assign(pickedUp.id, driver1Id);
-      await photographed(pickedUp.id);
-      await http.post(`/v1/driver/orders/${pickedUp.id}/picked-up`).set(bearer(PHONES.driver1)).expect(200);
+      await http.post(`/v1/admin/orders/${pickedUp.id}/status`).set(bearer(PHONES.admin)).send({ status: 'PICKED_UP' }).expect(200);
       const late = await move(pickedUp.id, A).expect(409);
       expect(late.body.code).toBe('RESCHEDULE_NOT_ALLOWED');
       expect(await mine(pickedUp.id)).toMatchObject({ status: 'PICKED_UP', pickupDate: tomorrow, rescheduleCount: 0, canReschedule: false });
@@ -2730,7 +2515,7 @@ describe('Laundry API (e2e)', () => {
 
     /** Places an order and waits for its three alerts to be written down (one customer, two admins). */
     async function placeAndRecord(order: 'a' | 'b' | 'c') {
-      const placed = await placeAndDispatch(sarees());
+      const placed = await placeForCustomer(sarees());
       await waitFor(async () => (await prisma.pushDelivery.count({ where: { orderId: placed.id } })) >= 3);
       const all = await prisma.pushDelivery.findMany({ where: { orderId: placed.id } });
       rows[order] = {
@@ -2751,7 +2536,7 @@ describe('Laundry API (e2e)', () => {
     });
 
     it('records nothing while push is not set up, so local development shows no false failures', async () => {
-      const order = await placeAndDispatch(sarees());
+      const order = await placeForCustomer(sarees());
       await waitFor(async () => (await prisma.notification.count({ where: { type: 'new_order', data: { path: ['orderId'], equals: order.id } } })) === 2);
       await new Promise((r) => setTimeout(r, 150));
       expect(await prisma.pushDelivery.count()).toBe(0);
@@ -2984,10 +2769,8 @@ describe('Laundry API (e2e)', () => {
 
     it('is for admins and super admins only', async () => {
       const target = rows.c.ops!;
-      for (const phone of [PHONES.customer, PHONES.driver1]) {
-        expect((await list(phone).expect(403)).body.code).toBe('FORBIDDEN_ROLE');
-        await followedUp(target.id, phone).expect(403);
-      }
+      expect((await list(PHONES.customer).expect(403)).body.code).toBe('FORBIDDEN_ROLE');
+      await followedUp(target.id, PHONES.customer).expect(403);
       await retry(target.id, PHONES.customer).expect(403);
       await http.get(base).expect(401);
       await http.post(`${base}/${target.id}/handled`).expect(401);
@@ -3124,21 +2907,18 @@ describe('Laundry API (e2e)', () => {
   describe('staff-run delivery, refunds due and the audit log', () => {
     const orderPath = (id: string) => `/v1/admin/orders/${id}`;
     const status = (id: string, body: Record<string, unknown>) => http.post(`${orderPath(id)}/status`).set(bearer(PHONES.admin)).send(body);
-    const assign = (id: string, leg: 'PICKUP' | 'DELIVERY') =>
-      http.post(`${orderPath(id)}/assign`).set(bearer(PHONES.admin)).send({ leg, driverId: driver1Id }).expect(200);
 
-    /** What staff do when nobody uses the partner app: every step from the admin. */
+    /** Every pickup and delivery step run directly by staff. */
     async function walkToOutForDelivery(id: string) {
-      await assign(id, 'PICKUP');
-      for (const next of ['PICKED_UP', 'PROCESSING', 'READY_FOR_DELIVERY']) await status(id, { status: next }).expect(200);
-      await assign(id, 'DELIVERY');
-      await status(id, { status: 'OUT_FOR_DELIVERY' }).expect(200);
+      for (const next of ['PICKED_UP', 'PROCESSING', 'READY_FOR_DELIVERY', 'OUT_FOR_DELIVERY']) {
+        await status(id, { status: next }).expect(200);
+      }
     }
 
     const sarees = () => [{ catalogItemId: sareeId, quantity: 1 }];
 
     it('records the cash with the delivery when staff say it was collected', async () => {
-      const order = await placeAndDispatch(sarees());
+      const order = await placeForCustomer(sarees());
       await walkToOutForDelivery(order.id);
 
       const wrongStatus = await status(order.id, { status: 'READY_FOR_DELIVERY', collectedCash: true }).expect(400);
@@ -3155,7 +2935,7 @@ describe('Laundry API (e2e)', () => {
     });
 
     it('still lets staff deliver first and take the payment afterwards', async () => {
-      const order = await placeAndDispatch(sarees());
+      const order = await placeForCustomer(sarees());
       await walkToOutForDelivery(order.id);
       const done = await status(order.id, { status: 'DELIVERED', reason: 'Customer paid later; code not to hand' }).expect(200);
       expect(done.body).toMatchObject({ status: 'DELIVERED', paymentStatus: 'UNPAID', amountDuePaise: 4000, dueState: 'DUE_AFTER_DELIVERY' });
@@ -3184,7 +2964,7 @@ describe('Laundry API (e2e)', () => {
 
       /** Delivered by staff with the money still due: the order is in dues. */
       async function deliveredWithDues() {
-        const order = await placeAndDispatch(sarees());
+        const order = await placeForCustomer(sarees());
         await walkToOutForDelivery(order.id);
         const code = await deliveryCodeOf(order.id);
         const res = await http
@@ -3245,7 +3025,7 @@ describe('Laundry API (e2e)', () => {
 
         // Waiving needs a reason, works once, and frees the customer.
         await http.post(`${orderPath(order.id)}/dues/waive`).set(adminAuth).send({ reason: '' }).expect(400);
-        await http.post(`${orderPath(order.id)}/dues/waive`).set(bearer(PHONES.driver1)).send({ reason: 'Not allowed' }).expect(403);
+        await http.post(`${orderPath(order.id)}/dues/waive`).set(customerAuth).send({ reason: 'Not allowed' }).expect(403);
         const waived = await http.post(`${orderPath(order.id)}/dues/waive`).set(adminAuth).send({ reason: 'Regular customer, settled by phone' }).expect(200);
         expect(waived.body).toMatchObject({ dueState: 'NONE', duesWaivedReason: 'Regular customer, settled by phone', duesWaivedAt: expect.any(String) });
         expect((await http.post(`${orderPath(order.id)}/dues/waive`).set(adminAuth).send({ reason: 'Twice' }).expect(409)).body.code).toBe('NOT_IN_DUES');
@@ -3264,33 +3044,31 @@ describe('Laundry API (e2e)', () => {
         expect(mix.body.buckets.find((b: { bucket: string }) => b.bucket === 'WAIVED')).toMatchObject({ count: 1, amountPaise: 4000 });
       });
 
-      it('takes a shop-QR UPI payment from the partner, pending until staff confirm it, with one receipt', async () => {
+      it('lets staff confirm a pending shop-QR UPI payment with one receipt', async () => {
         const { order } = await deliveredWithDues();
-        await prisma.order.update({ where: { id: order.id }, data: { deliveryDriverId: driver1Id } });
-        const partner = bearer(PHONES.driver1);
-        const upi = (amountPaise: number, extra: Record<string, unknown> = {}) =>
-          http.post(`/v1/driver/orders/${order.id}/payments/upi-shop`).set(partner).send({ amountPaise, ...extra });
-
-        await upi(0).expect(400);
-        await upi(4001).expect(400);
-        await http.post(`/v1/driver/orders/${order.id}/payments/upi-shop`).set(bearer(PHONES.driver2)).send({ amountPaise: 4000 }).expect(404);
-        const recorded = await upi(4000, { reference: 'UTR123456789' }).expect(201);
-        expect(recorded.body).toMatchObject({ provider: 'UPI_SHOP', status: 'CREATED', amountPaise: 4000, reference: 'UTR123456789' });
-        expect((await upi(4000).expect(409)).body.code).toBe('UPI_ALREADY_PENDING');
-        // Nothing is paid yet.
+        const recorded = await prisma.payment.create({
+          data: {
+            orderId: order.id,
+            provider: 'UPI_SHOP',
+            status: 'CREATED',
+            amountPaise: 4000,
+            collectedById: driver1Id,
+            raw: { reference: 'UTR123456789' },
+          },
+        });
         expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ paidPaise: 0, paymentStatus: 'UNPAID' });
         const pending = await http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333' }).expect(200);
-        expect(pending.body.items).toEqual([expect.objectContaining({ orderId: order.id, pendingUpi: true, pendingUpiPaymentId: recorded.body.id })]);
+        expect(pending.body.items).toEqual([expect.objectContaining({ orderId: order.id, pendingUpi: true, pendingUpiPaymentId: recorded.id })]);
         // (Still within the first day, and a payment is on its way: nothing to remind.)
         expect(await app.get(DuesService).sendReminders()).toBe(0);
 
-        await http.post(`/v1/admin/payments/${recorded.body.id}/confirm-upi`).set(partner).expect(403);
-        const confirmed = await http.post(`/v1/admin/payments/${recorded.body.id}/confirm-upi`).set(adminAuth).expect(200);
-        expect(confirmed.body).toMatchObject({ status: 'CAPTURED', provider: 'UPI_SHOP' });
+        await http.post(`/v1/admin/payments/${recorded.id}/confirm-upi`).set(customerAuth).expect(403);
+        const confirmed = await http.post(`/v1/admin/payments/${recorded.id}/confirm-upi`).set(adminAuth).expect(200);
+        expect(confirmed.body).toMatchObject({ status: 'CAPTURED', provider: 'UPI_SHOP', reference: 'UTR123456789' });
         expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ paidPaise: 4000, paymentStatus: 'PAID' });
         expect((await http.get('/v1/me/dues').set(customerAuth).expect(200)).body.totalDuePaise).toBe(0);
-        expect((await http.post(`/v1/admin/payments/${recorded.body.id}/confirm-upi`).set(adminAuth).expect(409)).body.code).toBe('ALREADY_DECIDED');
-        expect((await http.post(`/v1/admin/payments/${recorded.body.id}/reject-upi`).set(adminAuth).send({ reason: 'Too late' }).expect(409)).body.code).toBe('ALREADY_DECIDED');
+        expect((await http.post(`/v1/admin/payments/${recorded.id}/confirm-upi`).set(adminAuth).expect(409)).body.code).toBe('ALREADY_DECIDED');
+        expect((await http.post(`/v1/admin/payments/${recorded.id}/reject-upi`).set(adminAuth).send({ reason: 'Too late' }).expect(409)).body.code).toBe('ALREADY_DECIDED');
         await waitFor(async () => (await prisma.notification.count({ where: { type: 'payment_received', data: { path: ['orderId'], equals: order.id } } })) === 1);
         await new Promise((r) => setTimeout(r, 100));
         expect(await prisma.notification.count({ where: { type: 'payment_received', data: { path: ['orderId'], equals: order.id } } })).toBe(1);
@@ -3304,57 +3082,31 @@ describe('Laundry API (e2e)', () => {
 
       it('sends a rejected shop-QR payment back to dues, with the reason on the payment', async () => {
         const { order } = await deliveredWithDues();
-        await prisma.order.update({ where: { id: order.id }, data: { deliveryDriverId: driver1Id } });
-        const recorded = await http.post(`/v1/driver/orders/${order.id}/payments/upi-shop`).set(bearer(PHONES.driver1)).send({ amountPaise: 4000 }).expect(201);
-        await http.post(`/v1/admin/payments/${recorded.body.id}/reject-upi`).set(adminAuth).send({}).expect(400);
-        const rejected = await http.post(`/v1/admin/payments/${recorded.body.id}/reject-upi`).set(adminAuth).send({ reason: 'Nothing in the shop account' }).expect(200);
+        const recorded = await prisma.payment.create({
+          data: {
+            orderId: order.id,
+            provider: 'UPI_SHOP',
+            status: 'CREATED',
+            amountPaise: 4000,
+            collectedById: driver1Id,
+          },
+        });
+        await http.post(`/v1/admin/payments/${recorded.id}/reject-upi`).set(adminAuth).send({}).expect(400);
+        const rejected = await http.post(`/v1/admin/payments/${recorded.id}/reject-upi`).set(adminAuth).send({ reason: 'Nothing in the shop account' }).expect(200);
         expect(rejected.body).toMatchObject({ status: 'FAILED', rejectedReason: 'Nothing in the shop account' });
         expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ paidPaise: 0 });
         const dues = await http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333' }).expect(200);
         expect(dues.body.items).toEqual([expect.objectContaining({ orderId: order.id, pendingUpi: false, pendingUpiPaymentId: null })]);
-        // The partner may try again with a payment that does arrive; here staff just take the cash to clear it.
         await http.post(`${orderPath(order.id)}/payments/cash`).set(adminAuth).send({ amountPaise: 4000 }).expect(204);
         expect((await http.get('/v1/admin/dues').set(adminAuth).query({ customer: '9333333333' }).expect(200)).body.items).toEqual([]);
-      });
-
-      it('flags a partner holding more cash than the soft cap, and records how a handover was given', async () => {
-        const partner = bearer(PHONES.driver2);
-        const settings = await http.get('/v1/admin/settings').set(bearer(PHONES.superAdmin)).expect(200);
-        expect(settings.body.cashSoftCapPaise).toBe(500000);
-        expect((await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: -1 }).expect(400)).body).toBeDefined();
-        await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: 5000 }).expect(200);
-        const base = ((await http.get('/v1/driver/cash').set(partner).expect(200)).body as { cashWithYouPaise: number }).cashWithYouPaise;
-        const held = base + 6000;
-        const anOrder = await placeAndDispatch(sarees());
-        await prisma.payment.create({
-          data: { orderId: anOrder.id, provider: 'CASH', status: 'CAPTURED', amountPaise: 6000, collectedById: driver2Id, capturedAt: new Date() },
-        });
-        try {
-          const mine = await http.get('/v1/driver/cash').set(partner).expect(200);
-          expect(mine.body).toMatchObject({ cashWithYouPaise: held, softCapPaise: 5000, overCap: true });
-          const list = await http.get('/v1/admin/drivers').set(adminAuth).expect(200);
-          expect(list.body.find((d: { id: string }) => d.id === driver2Id)).toMatchObject({ cashHeldPaise: held, overCap: true });
-          await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: 0 }).expect(200);
-          expect((await http.get('/v1/driver/cash').set(partner).expect(200)).body).toMatchObject({ softCapPaise: 0, overCap: false });
-
-          await http.post('/v1/driver/cash/handovers').set(partner).send({ amountPaise: held, method: 'BITCOIN' }).expect(400);
-          const handed = await http.post('/v1/driver/cash/handovers').set(partner).send({ amountPaise: held, method: 'UPI' }).expect(201);
-          expect(handed.body.method).toBe('UPI');
-          const received = await http.post(`/v1/admin/cash-handovers/${handed.body.id}/receive`).set(adminAuth).send({ receivedAmountPaise: held }).expect(200);
-          expect(received.body).toMatchObject({ status: 'RECEIVED', method: 'UPI' });
-          expect((await http.get('/v1/admin/drivers').set(adminAuth).expect(200)).body.find((d: { id: string }) => d.id === driver2Id).cashHeldPaise).toBe(0);
-        } finally {
-          await http.patch('/v1/admin/settings').set(bearer(PHONES.superAdmin)).send({ cashSoftCapPaise: 500000 }).expect(200);
-          await status(anOrder.id, { status: 'CANCELLED' }).expect(200);
-        }
       });
     });
 
     it('lists orders that owe the customer money, and counts them on the dashboard', async () => {
-      const paid = await placeAndDispatch(sarees());
+      const paid = await placeForCustomer(sarees());
       await http.post(`${orderPath(paid.id)}/payments/cash`).set(bearer(PHONES.admin)).send({ amountPaise: 4000 }).expect(204);
       await status(paid.id, { status: 'CANCELLED', note: 'Customer called' }).expect(200);
-      const unpaid = await placeAndDispatch(sarees());
+      const unpaid = await placeForCustomer(sarees());
       await status(unpaid.id, { status: 'CANCELLED' }).expect(200);
 
       const due = await http.get('/v1/admin/orders').set(bearer(PHONES.admin)).query({ refundDue: 'true' }).expect(200);
@@ -3367,7 +3119,7 @@ describe('Laundry API (e2e)', () => {
     });
 
     it('tells the customer the new total when staff change the items, and staff when money must go back', async () => {
-      const order = await placeAndDispatch([{ catalogItemId: sareeId, quantity: 2 }]); // 8000
+      const order = await placeForCustomer([{ catalogItemId: sareeId, quantity: 2 }]); // 8000
       await http.post(`${orderPath(order.id)}/payments/cash`).set(bearer(PHONES.admin)).send({ amountPaise: 8000 }).expect(204);
       await http.put(`${orderPath(order.id)}/items`).set(bearer(PHONES.admin)).send({ items: sarees() }).expect(200); // 4000
 
@@ -3381,7 +3133,7 @@ describe('Laundry API (e2e)', () => {
     });
 
     it('shows super admins who changed what, newest first, and nobody else', async () => {
-      const order = await placeAndDispatch(sarees());
+      const order = await placeForCustomer(sarees());
       await status(order.id, { status: 'CANCELLED', note: 'Audit me' }).expect(200);
       await waitFor(async () => {
         const res = await http.get('/v1/admin/audit').set(bearer(PHONES.superAdmin)).query({ entity: 'order', entityId: order.id });
@@ -3831,7 +3583,7 @@ describe('Laundry API (e2e)', () => {
       expect((await place({ careNote: 'Starch' }, 'care-retry-plain-1').expect(409)).body.code).toBe('IDEMPOTENCY_KEY_REUSED');
     });
 
-    it('shows the note and the photos to the customer, to staff and to the assigned partner only', async () => {
+    it('shows the note and the photos to the customer and to staff only', async () => {
       driverPhotos = [await photo(), await photo()];
       const placed = await place({ careNote: 'Embroidered kurta: handle with care', carePhotoUrls: driverPhotos }).expect(201);
       driverOrderId = placed.body.id;
@@ -3841,15 +3593,8 @@ describe('Laundry API (e2e)', () => {
       const adminList = await http.get('/v1/admin/orders').set(bearer(PHONES.admin)).query({ search: placed.body.orderNumber }).expect(200);
       expect(adminList.body.items[0]).toMatchObject(expected);
 
-      // Nobody else sees it: another customer, and a partner who does not hold the order.
+      // Nobody else sees it.
       await http.get(`/v1/orders/${driverOrderId}`).set(bearer(PHONES.otherCustomer)).expect(404);
-      await http.get(`/v1/driver/orders/${driverOrderId}`).set(bearer(PHONES.driver1)).expect(404);
-
-      await http.post(`/v1/admin/orders/${driverOrderId}/assign`).set(bearer(PHONES.admin)).send({ leg: 'PICKUP', driverId: driver1Id }).expect(200);
-      expect((await http.get(`/v1/driver/orders/${driverOrderId}`).set(bearer(PHONES.driver1)).expect(200)).body).toMatchObject(expected);
-      const tasks = await http.get('/v1/driver/tasks').set(bearer(PHONES.driver1)).expect(200);
-      expect(tasks.body.find((o: { id: string }) => o.id === driverOrderId)).toMatchObject(expected);
-      await http.get(`/v1/driver/orders/${driverOrderId}`).set(bearer(PHONES.driver2)).expect(404);
     });
 
     it('keeps the note and photos when the order is cancelled', async () => {
@@ -3920,9 +3665,8 @@ describe('Laundry API (e2e)', () => {
       expect((await http.get(`/v1/admin/orders/${orderId}`).set(bearer(PHONES.admin)).expect(200)).body.carePhotoUrls[0]).toContain('/v1/photos/');
     });
 
-    it('gives no link to another customer or a partner who does not hold the order, and refuses forged or old links', async () => {
+    it('gives no link to another customer, and refuses forged or old links', async () => {
       await http.get(`/v1/orders/${orderId}`).set(bearer(PHONES.otherCustomer)).expect(404);
-      await http.get(`/v1/driver/orders/${orderId}`).set(bearer(PHONES.driver2)).expect(404);
 
       const { exp, sig } = link(photoUrl(careKey));
       // The bare path, a signature for another photo, a changed expiry and a made-up signature.
@@ -3938,17 +3682,16 @@ describe('Laundry API (e2e)', () => {
       await http.get(`/v1/photos/care/${customerId}/..%2F..%2Fbanner.webp?exp=${exp}&sig=${sig}`).expect(404);
     });
 
-    it('signs pickup photos for the assigned partner, staff and the customer', async () => {
-      await http.post(`/v1/admin/orders/${orderId}/assign`).set(bearer(PHONES.admin)).send({ leg: 'PICKUP', driverId: driver1Id }).expect(200);
+    it('signs pickup photos for staff and the customer', async () => {
+      await http.post(`/v1/admin/orders/${orderId}/status`).set(bearer(PHONES.admin)).send({ status: 'PICKED_UP' }).expect(200);
       const image = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#335577' } }).jpeg().toBuffer();
-      const up = await http.post('/v1/driver/uploads/pickup-photos').set(bearer(PHONES.driver1)).attach('file', image, 'door.jpg').expect(201);
+      const up = await http.post('/v1/admin/uploads/intake-photos').set(bearer(PHONES.admin)).attach('file', image, 'door.jpg').expect(201);
       expect(link(up.body.url).key).toBe(up.body.key);
-      const saved = await http.put(`/v1/driver/orders/${orderId}/pickup-photos`).set(bearer(PHONES.driver1)).send({ photoKeys: [up.body.key] }).expect(200);
+      const saved = await http.put(`/v1/admin/orders/${orderId}/intake`).set(bearer(PHONES.admin)).send({ count: 1, photoKeys: [up.body.key] }).expect(200);
       expect(link(saved.body.intake.photoUrls[0]).key).toBe(up.body.key);
       await http.get(link(saved.body.intake.photoUrls[0]).path).expect(302);
       const seen = await http.get(`/v1/orders/${orderId}`).set(customer).expect(200);
       expect(link(seen.body.intake.photoUrls[0]).key).toBe(up.body.key);
-      await http.get(`/v1/driver/orders/${orderId}`).set(bearer(PHONES.driver2)).expect(404);
       await http.post(`/v1/admin/orders/${orderId}/status`).set(bearer(PHONES.admin)).send({ status: 'CANCELLED', note: 'Test finished' }).expect(200);
     });
 
@@ -4696,734 +4439,8 @@ describe('Laundry API (e2e)', () => {
     });
   });
 
-  describe('delivery partner web app: dispatch modes, workshop drop-off, delivery code, day summary', () => {
-    const superAdmin = bearer(PHONES.superAdmin);
+  describe('edge cases: refunds, price requests and the last pickup place', () => {
     const admin = bearer(PHONES.admin);
-    const P3 = '9777700003';
-    const P4 = '9777700004';
-    let p3Id: string;
-    let p4Id: string;
-    let itemId: string;
-    let shopper: { id: string; auth: Record<string, string>; addressId: string; phone: string };
-
-    const settings = (body: Record<string, unknown>, as = superAdmin) => http.patch('/v1/admin/settings').set(as).send(body);
-    const place = async (quantity = 1) =>
-      (
-        await http
-          .post('/v1/orders')
-          .set(shopper.auth)
-          .send({
-            items: [{ catalogItemId: itemId, quantity }],
-            pickupDate: tomorrow,
-            pickupSlot: 'MORNING',
-            deliveryDate: addDays(tomorrow, 4),
-            deliverySlot: 'EVENING',
-            pickupAddressId: shopper.addressId,
-            paymentMethod: 'COD',
-          })
-          .expect(201)
-      ).body as { id: string; orderNumber: string; deliveryCode: string | null; totalPaise: number };
-    const staffView = async (id: string) => (await http.get(`/v1/admin/orders/${id}`).set(admin).expect(200)).body;
-    const statusOf = async (id: string) => (await prisma.order.findUniqueOrThrow({ where: { id } })).status;
-    const staffStatus = (id: string, body: Record<string, unknown>) => http.post(`/v1/admin/orders/${id}/status`).set(admin).send(body);
-    const assign = (id: string, leg: 'PICKUP' | 'DELIVERY', driverId: string) =>
-      http.post(`/v1/admin/orders/${id}/assign`).set(admin).send({ leg, driverId }).expect(200);
-    const driver = (phone: string) => ({
-      order: (id: string) => http.get(`/v1/driver/orders/${id}`).set(bearer(phone)),
-      /** Picked up, with the photo the partner app requires first. */
-      pickedUp: async (id: string) => {
-        await photographed(id);
-        return http.post(`/v1/driver/orders/${id}/picked-up`).set(bearer(phone)).expect(200);
-      },
-      atWorkshop: (id: string) => http.post(`/v1/driver/orders/${id}/at-workshop`).set(bearer(phone)),
-      outForDelivery: (id: string) => http.post(`/v1/driver/orders/${id}/out-for-delivery`).set(bearer(phone)),
-      delivered: (id: string, body: Record<string, unknown>) => http.post(`/v1/driver/orders/${id}/delivered`).set(bearer(phone)).send(body),
-      tasks: (scope: 'active' | 'history') => http.get('/v1/driver/tasks').query({ scope }).set(bearer(phone)),
-    });
-    const notified = (userId: string, type: string, orderId: string) =>
-      prisma.notification.findFirst({ where: { userId, type, data: { path: ['orderId'], equals: orderId } }, orderBy: { createdAt: 'desc' } });
-    /** The customer's status message for this order and status, once the listener has written it. */
-    const customerTold = async (orderId: string, status: string) => {
-      const where = { userId: shopper.id, type: 'order_status', AND: [{ data: { path: ['orderId'], equals: orderId } }, { data: { path: ['status'], equals: status } }] };
-      await waitFor(async () => (await prisma.notification.count({ where })) > 0);
-      return prisma.notification.findFirstOrThrow({ where });
-    };
-
-    // Order A: one-partner mode, P4 picks up, staff finish it after 5 wrong codes. Order B: P4 picks up and delivers with the
-    // right code and cash. Order C: staff assign P3, who drops it at the workshop.
-    let orderA: { id: string; orderNumber: string };
-    let orderB: { id: string; orderNumber: string; totalPaise: number };
-    let orderC: { id: string; orderNumber: string };
-
-    beforeAll(async () => {
-      await prisma.businessSettings.update({
-        where: { id: 1 },
-        data: { minOrderPaise: 0, deliveryFeePaise: 0, minTurnaroundHours: 20, servicePincodes: [], serviceCenterLatitude: null, serviceCenterLongitude: null, serviceRadiusKm: null, pickupCapacityPerSlot: null },
-      });
-      await app.get(SettingsService).getFresh();
-      const cat = await http.post('/v1/admin/catalog/categories').set(superAdmin).send({ name: 'Partner app', slug: 'partner-app' }).expect(201);
-      itemId = (await http.post('/v1/admin/catalog/items').set(superAdmin).send({ categoryId: cat.body.id, name: 'Kurta', pricePaise: 6000 }).expect(201)).body.id;
-      p3Id = (await http.post('/v1/admin/drivers').set(admin).send({ phone: P3, name: 'Kiran' }).expect(201)).body.id;
-      p4Id = (await http.post('/v1/admin/drivers').set(admin).send({ phone: P4, name: 'Lakshmi' }).expect(201)).body.id;
-      // Signed in as the partner app would (POST /v1/auth/session links the number; its rate limit is used up by now).
-      for (const [id, phone] of [[p3Id, P3], [p4Id, P4]]) await prisma.user.update({ where: { id }, data: { firebaseUid: `dev-91${phone}` } });
-      const user = await prisma.user.create({ data: { firebaseUid: 'dev-919777700010', phone: '+919777700010', name: 'Meena', role: 'CUSTOMER' } });
-      const address = await prisma.address.create({
-        data: { userId: user.id, houseNo: '7-1-22', street: 'Lake Road', area: 'Ameerpet', landmark: 'Opp. temple', city: 'Hyderabad', state: 'Telangana', pincode: '500016', latitude: 17.437, longitude: 78.448, isPrimary: true },
-      });
-      shopper = { id: user.id, auth: bearer('9777700010'), addressId: address.id, phone: user.phone! };
-    });
-
-    afterAll(async () => {
-      await settings({ dispatchMode: 'OFFERS', singlePartnerId: null }).expect(200);
-    });
-
-    it('lets CORS calls come from the partner site, and not from elsewhere', async () => {
-      const ok = await http.get('/v1/health').set('Origin', 'https://partner.irondost.in');
-      expect(ok.headers['access-control-allow-origin']).toBe('https://partner.irondost.in');
-      const firebaseHosting = await http.get('/v1/health').set('Origin', 'https://irondost-partner.web.app');
-      expect(firebaseHosting.headers['access-control-allow-origin']).toBe('https://irondost-partner.web.app');
-      const local = await http.options('/v1/driver/tasks').set('Origin', 'http://localhost:3003').set('Access-Control-Request-Method', 'GET');
-      expect(local.headers['access-control-allow-origin']).toBe('http://localhost:3003');
-      const other = await http.get('/v1/health').set('Origin', 'https://elsewhere.example');
-      expect(other.headers['access-control-allow-origin']).toBeUndefined();
-    });
-
-    describe('dispatch modes', () => {
-      it('starts on offers, and refuses one-partner mode without an active partner', async () => {
-        expect((await http.get('/v1/admin/settings').set(admin).expect(200)).body).toMatchObject({ dispatchMode: 'OFFERS', singlePartnerId: null });
-        await settings({ dispatchMode: 'MANUAL' }, admin).expect(403);
-        expect((await settings({ dispatchMode: 'SINGLE_PARTNER' }).expect(400)).body.code).toBe('SINGLE_PARTNER_REQUIRED');
-        expect((await settings({ dispatchMode: 'SINGLE_PARTNER', singlePartnerId: shopper.id }).expect(400)).body.code).toBe('NOT_A_PARTNER');
-        expect((await settings({ dispatchMode: 'SINGLE_PARTNER', singlePartnerId: randomUUID() }).expect(400)).body.code).toBe('NOT_A_PARTNER');
-        expect((await settings({ singlePartnerId: shopper.id }).expect(400)).body.code).toBe('NOT_A_PARTNER');
-        await settings({ dispatchMode: 'NEARBY' }).expect(400);
-        expect((await http.get('/v1/admin/settings').set(admin).expect(200)).body).toMatchObject({ dispatchMode: 'OFFERS', singlePartnerId: null });
-      });
-
-      it('OFFERS: offers the pickup to online partners, as before', async () => {
-        await http.put('/v1/driver/online').set(bearer(P3)).send({ isOnline: true }).expect(204);
-        await http.put('/v1/driver/location').set(bearer(P3)).send({ latitude: 17.437, longitude: 78.448 }).expect(204);
-        const order = await place();
-        await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id));
-        await jobs.run('dispatch-round', (d) => d.orderId === order.id);
-        const offers = await http.get('/v1/driver/offers').set(bearer(P3)).expect(200);
-        expect(offers.body.find((o: { orderId: string }) => o.orderId === order.id)).toMatchObject({ leg: 'PICKUP', area: 'Ameerpet, Hyderabad' });
-        await staffStatus(order.id, { status: 'CANCELLED', note: 'Test over' }).expect(200);
-        await http.put('/v1/driver/online').set(bearer(P3)).send({ isOnline: false }).expect(204);
-      });
-
-      it('MANUAL: sends no offers, flags the order for staff, and staff assign it', async () => {
-        await http.put('/v1/driver/online').set(bearer(P3)).send({ isOnline: true }).expect(204);
-        expect((await settings({ dispatchMode: 'MANUAL' }).expect(200)).body).toMatchObject({ dispatchMode: 'MANUAL' });
-        const order = await place();
-        await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id));
-        await jobs.run('dispatch-round', (d) => d.orderId === order.id);
-        expect(await prisma.dispatchOffer.count({ where: { orderId: order.id } })).toBe(0);
-        expect((await staffView(order.id)).dispatchFailedAt).not.toBeNull();
-        await waitFor(async () => (await prisma.notification.count({ where: { type: 'dispatch_failed', data: { path: ['orderId'], equals: order.id } } })) > 0);
-        expect((await http.get('/v1/driver/offers').set(bearer(P3)).expect(200)).body.some((o: { orderId: string }) => o.orderId === order.id)).toBe(false);
-
-        const assigned = await assign(order.id, 'PICKUP', p3Id);
-        expect(assigned.body).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriver: { id: p3Id }, dispatchFailedAt: null });
-        await waitFor(async () => (await notified(p3Id, 'task_assigned', order.id)) !== null);
-        await http.put('/v1/driver/online').set(bearer(P3)).send({ isOnline: false }).expect(204);
-        orderC = order;
-      });
-
-      it('SINGLE_PARTNER: gives a new pickup straight to the partner, as a staff assignment would', async () => {
-        expect((await settings({ dispatchMode: 'SINGLE_PARTNER', singlePartnerId: p4Id }).expect(200)).body).toMatchObject({ dispatchMode: 'SINGLE_PARTNER', singlePartnerId: p4Id });
-        jobs.clear();
-        const order = await place();
-        await waitFor(async () => (await statusOf(order.id)) === 'PICKUP_ASSIGNED');
-        const staff = await staffView(order.id);
-        expect(staff).toMatchObject({ pickupDriver: { id: p4Id }, dispatchFailedAt: null });
-        expect(staff.events.at(-1)).toMatchObject({ fromStatus: 'PENDING', toStatus: 'PICKUP_ASSIGNED', actorRole: null });
-        expect(staff.events.at(-1).note).toContain('one-partner dispatch');
-        expect(jobs.has('dispatch-round', (d) => d.orderId === order.id)).toBe(false);
-        expect(await prisma.dispatchOffer.count({ where: { orderId: order.id } })).toBe(0);
-        // The same pushes as a staff assignment: the partner is told, and so is the customer.
-        await waitFor(async () => (await notified(p4Id, 'task_assigned', order.id)) !== null);
-        expect(await customerTold(order.id, 'PICKUP_ASSIGNED')).toMatchObject({ title: 'Pickup partner assigned' });
-        orderA = order;
-      });
-
-      it('SINGLE_PARTNER: gives the pickup back to the partner when the customer moves it', async () => {
-        const moved = await http
-          .post(`/v1/orders/${orderA.id}/reschedule`)
-          .set(shopper.auth)
-          .send({ pickupDate: tomorrow, pickupSlot: 'EVENING', deliveryDate: addDays(tomorrow, 4), deliverySlot: 'EVENING' })
-          .expect(200);
-        expect(moved.body).toMatchObject({ status: 'PENDING', pickupSlot: 'EVENING' });
-        await waitFor(async () => (await statusOf(orderA.id)) === 'PICKUP_ASSIGNED');
-        expect((await staffView(orderA.id)).pickupDriver).toMatchObject({ id: p4Id });
-      });
-
-      it('SINGLE_PARTNER: gives the delivery to the partner once it is ready, and leaves a leg staff unassign to staff', async () => {
-        await driver(P4).pickedUp(orderA.id);
-        await driver(P4).atWorkshop(orderA.id).expect(200);
-        await staffStatus(orderA.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
-        await waitFor(async () => (await statusOf(orderA.id)) === 'DELIVERY_ASSIGNED');
-        expect((await staffView(orderA.id)).deliveryDriver).toMatchObject({ id: p4Id });
-        await waitFor(async () => (await notified(p4Id, 'task_assigned', orderA.id)) !== null);
-
-        // Staff take it off the partner: it waits for staff, flagged, and is not given straight back.
-        jobs.clear();
-        await http.post(`/v1/admin/orders/${orderA.id}/unassign`).set(admin).send({ leg: 'DELIVERY' }).expect(200);
-        await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === orderA.id));
-        await jobs.run('dispatch-round', (d) => d.orderId === orderA.id);
-        expect(await statusOf(orderA.id)).toBe('READY_FOR_DELIVERY');
-        expect((await staffView(orderA.id)).dispatchFailedAt).not.toBeNull();
-        expect(await prisma.dispatchOffer.count({ where: { orderId: orderA.id } })).toBe(0);
-        await assign(orderA.id, 'DELIVERY', p4Id);
-      });
-
-      it('falls back to staff assignment, with the no-partner alert, when the chosen partner is turned off', async () => {
-        await http.patch(`/v1/admin/drivers/${p4Id}`).set(admin).send({ isActive: false }).expect(200);
-        jobs.clear();
-        const order = await place();
-        await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id));
-        await jobs.run('dispatch-round', (d) => d.orderId === order.id);
-        expect(await statusOf(order.id)).toBe('PENDING');
-        expect((await staffView(order.id)).dispatchFailedAt).not.toBeNull();
-        await waitFor(async () => (await prisma.notification.count({ where: { type: 'dispatch_failed', data: { path: ['orderId'], equals: order.id } } })) > 0);
-        // An inactive partner cannot be chosen again either.
-        expect((await settings({ singlePartnerId: p4Id }).expect(400)).body.code).toBe('NOT_A_PARTNER');
-        await http.patch(`/v1/admin/drivers/${p4Id}`).set(admin).send({ isActive: true }).expect(200);
-        await staffStatus(order.id, { status: 'CANCELLED', note: 'Test over' }).expect(200);
-      });
-    });
-
-    describe('dropped at the workshop', () => {
-      it('is only for the pickup partner, once the clothes are picked up', async () => {
-        const c = orderC.id;
-        expect((await driver(P3).atWorkshop(c).expect(409)).body.code).toBe('NOT_ALLOWED');
-        await driver(P3).pickedUp(c);
-        expect((await driver(P4).atWorkshop(c).expect(409)).body.code).toBe('NOT_ALLOWED');
-        await driver(P3).atWorkshop(randomUUID()).expect(404);
-
-        // Still on the partner's list, with what they need to find the customer, until they drop it off.
-        const active = await driver(P3).tasks('active').expect(200);
-        expect(active.body.find((o: { id: string }) => o.id === c)).toMatchObject({
-          status: 'PICKED_UP',
-          allowedNextStatuses: ['PROCESSING'],
-          customer: { name: 'Meena', phone: shopper.phone },
-          pickupAddress: { houseNo: '7-1-22', landmark: 'Opp. temple', latitude: 17.437, longitude: 78.448 },
-          deliveryCode: null,
-          deliveryCodeLocked: false,
-        });
-      });
-
-      it('moves the order to the workshop with the same history and customer message as staff', async () => {
-        const c = orderC.id;
-        const res = await driver(P3).atWorkshop(c).expect(200);
-        expect(res.body).toMatchObject({ id: c, status: 'PROCESSING', allowedNextStatuses: [] });
-        const staff = await staffView(c);
-        expect(staff.events.at(-1)).toMatchObject({ fromStatus: 'PICKED_UP', toStatus: 'PROCESSING', actorRole: 'DRIVER' });
-        expect(await customerTold(c, 'PROCESSING')).toMatchObject({ title: 'Being cleaned' });
-        expect((await driver(P3).atWorkshop(c).expect(409)).body.code).toBe('NOT_ALLOWED');
-        expect((await staffStatus(c, { status: 'PROCESSING' }).expect(409)).body.code).toBe('INVALID_TRANSITION');
-      });
-
-      it("leaves a finished job in the partner's history without the customer's name, phone or door", async () => {
-        const c = orderC.id;
-        expect((await driver(P3).tasks('active').expect(200)).body.some((o: { id: string }) => o.id === c)).toBe(false);
-        const history = (await driver(P3).tasks('history').expect(200)).body.find((o: { id: string }) => o.id === c);
-        expect(history).toMatchObject({ customer: { name: null, phone: null }, pickupAddress: { houseNo: '', contactPhone: '', latitude: null, area: 'Ameerpet', pincode: '500016' } });
-        expect((await driver(P3).order(c).expect(200)).body.customer).toMatchObject({ name: null, phone: null });
-        await staffStatus(c, { status: 'CANCELLED', note: 'Test over' }).expect(200);
-      });
-    });
-
-    describe('delivery code', () => {
-      it('is set when the order is placed, kept in the database as 4 digits, and shown only to staff before it is ready', async () => {
-        const staff = await staffView(orderA.id);
-        expect(staff.deliveryCode).toMatch(/^\d{4}$/);
-        expect(staff.deliveryCodeLocked).toBe(false);
-        expect((await http.get(`/v1/orders/${orderA.id}`).set(shopper.auth).expect(200)).body.deliveryCode).toBe(staff.deliveryCode);
-        const placed = await place();
-        expect(placed.deliveryCode).toBeNull(); // the customer's own view while PENDING
-        orderB = placed;
-        expect((await staffView(orderB.id)).deliveryCode).toMatch(/^\d{4}$/);
-        await expect(prisma.order.update({ where: { id: orderB.id }, data: { deliveryCode: '12a4' } })).rejects.toThrow();
-        await expect(prisma.order.update({ where: { id: orderB.id }, data: { deliveryCodeAttempts: -1 } })).rejects.toThrow();
-      });
-
-      it("goes to the customer, never the partner, on the way back, and in the 'Out for delivery' push", async () => {
-        const code = (await staffView(orderA.id)).deliveryCode as string;
-        await driver(P4).outForDelivery(orderA.id).expect(200);
-        expect((await http.get(`/v1/orders/${orderA.id}`).set(shopper.auth).expect(200)).body.deliveryCode).toBe(code);
-        const partnerView = (await driver(P4).order(orderA.id).expect(200)).body;
-        expect(partnerView).toMatchObject({ deliveryCode: null, deliveryCodeLocked: false, customer: { phone: shopper.phone } });
-        const push = await customerTold(orderA.id, 'OUT_FOR_DELIVERY');
-        expect(push).toMatchObject({ title: 'Out for delivery' });
-        expect(push.body).toBe(`Order ${orderA.orderNumber} is on its way. Your delivery code is ${code}. Share it with the partner at the door.`);
-      });
-
-      it('refuses a wrong code with the tries left, and locks after five', async () => {
-        const code = (await staffView(orderA.id)).deliveryCode as string;
-        const wrong = code === '0000' ? '1111' : '0000';
-        await driver(P4).delivered(orderA.id, { code: '12', collectedCash: true }).expect(400);
-        await driver(P4).delivered(orderA.id, { collectedCash: true }).expect(400);
-        for (const left of [4, 3, 2, 1, 0]) {
-          const res = await driver(P4).delivered(orderA.id, { code: wrong, collectedCash: true }).expect(422);
-          expect(res.body).toMatchObject({ code: 'DELIVERY_CODE_WRONG', details: { attemptsLeft: left } });
-        }
-        // Locked: even the right code is refused now.
-        expect((await driver(P4).delivered(orderA.id, { code, collectedCash: true }).expect(423)).body.code).toBe('DELIVERY_CODE_LOCKED');
-        expect((await driver(P4).delivered(orderA.id, { code: wrong, collectedCash: true }).expect(423)).body.code).toBe('DELIVERY_CODE_LOCKED');
-        expect((await driver(P4).order(orderA.id).expect(200)).body).toMatchObject({ status: 'OUT_FOR_DELIVERY', deliveryCodeLocked: true, deliveryCode: null });
-        expect(await staffView(orderA.id)).toMatchObject({ deliveryCodeLocked: true, deliveryCode: code });
-        expect(await prisma.payment.count({ where: { orderId: orderA.id } })).toBe(0);
-        // Another partner's wrong code does not count against this order.
-        await driver(P3).delivered(orderA.id, { code: wrong }).expect(404);
-        expect((await prisma.order.findUniqueOrThrow({ where: { id: orderA.id } })).deliveryCodeAttempts).toBe(5);
-      });
-
-      it('lets staff finish a locked delivery without the code, with a reason that is kept', async () => {
-        const noReason = await staffStatus(orderA.id, { status: 'DELIVERED', collectedCash: true }).expect(400);
-        expect(noReason.body.code).toBe('REASON_REQUIRED');
-        expect((await staffStatus(orderA.id, { status: 'DELIVERED', reason: '   ' }).expect(400)).body.code).toBe('REASON_REQUIRED');
-        await staffStatus(orderA.id, { status: 'DELIVERED', reason: 'ok' }).expect(400);
-        const code = (await staffView(orderA.id)).deliveryCode as string;
-        const wrong = await staffStatus(orderA.id, { status: 'DELIVERED', code: code === '9999' ? '8888' : '9999' }).expect(422);
-        expect(wrong.body.code).toBe('DELIVERY_CODE_WRONG');
-        expect((await staffStatus(orderA.id, { status: 'READY_FOR_DELIVERY', reason: 'Failed attempt' }).expect(400)).body.code).toBe('CODE_ONLY_WITH_DELIVERY');
-        expect(await statusOf(orderA.id)).toBe('OUT_FOR_DELIVERY');
-
-        const reason = 'Customer phone was off; neighbour took the bag';
-        const done = await staffStatus(orderA.id, { status: 'DELIVERED', reason, collectedCash: true }).expect(200);
-        expect(done.body).toMatchObject({ status: 'DELIVERED', deliveredWithoutCodeReason: reason, paymentStatus: 'PAID' });
-        expect((await staffView(orderA.id)).events.at(-1)).toMatchObject({ toStatus: 'DELIVERED', actorRole: 'ADMIN', note: `Delivered without code: ${reason}` });
-        // The audit entry is written by its own listener, and earlier status changes of this order are logged too: wait
-        // for the DELIVERED entry itself, not just any entry.
-        const delivered = { action: 'order.status_changed', entityId: orderA.id, data: { path: ['to'], equals: 'DELIVERED' } };
-        await waitFor(async () => (await prisma.auditLog.count({ where: delivered })) > 0);
-        const log = await prisma.auditLog.findFirstOrThrow({ where: delivered, orderBy: { createdAt: 'desc' } });
-        expect(log.data).toMatchObject({ to: 'DELIVERED', deliveredWithoutCode: true, reason });
-        // Delivered: the customer no longer sees the code.
-        expect((await http.get(`/v1/orders/${orderA.id}`).set(shopper.auth).expect(200)).body.deliveryCode).toBeNull();
-      });
-
-      it('marks delivered with the right code, and records the cash against the partner', async () => {
-        await waitFor(async () => (await statusOf(orderB.id)) === 'PICKUP_ASSIGNED');
-        await driver(P4).pickedUp(orderB.id);
-        await driver(P4).atWorkshop(orderB.id).expect(200);
-        expect((await http.get(`/v1/orders/${orderB.id}`).set(shopper.auth).expect(200)).body.deliveryCode).toBeNull();
-        await staffStatus(orderB.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
-        await waitFor(async () => (await statusOf(orderB.id)) === 'DELIVERY_ASSIGNED');
-        const code = (await staffView(orderB.id)).deliveryCode as string;
-        expect((await http.get(`/v1/orders/${orderB.id}`).set(shopper.auth).expect(200)).body.deliveryCode).toBe(code);
-        // Not out for delivery yet: refused by the status rules, and no try is counted.
-        expect((await driver(P4).delivered(orderB.id, { code: code === '0000' ? '1111' : '0000', collectedCash: true }).expect(409)).body.code).toBe('INVALID_TRANSITION');
-        await driver(P4).outForDelivery(orderB.id).expect(200);
-        const wrong = await driver(P4).delivered(orderB.id, { code: code === '0000' ? '1111' : '0000', collectedCash: true }).expect(422);
-        expect(wrong.body.details).toEqual({ attemptsLeft: 4 });
-        const due = await driver(P4).delivered(orderB.id, { code }).expect(400);
-        expect(due.body).toMatchObject({ code: 'PAYMENT_DUE', details: { amountDuePaise: 6000 } });
-
-        const done = await driver(P4).delivered(orderB.id, { code, collectedCash: true, photoKeys: [await handoverPhoto(p4Id)] }).expect(200);
-        expect(done.body).toMatchObject({ status: 'DELIVERED', amountDuePaise: 0, deliveryCode: null, deliveryCodeLocked: false });
-        expect(done.body).not.toHaveProperty('deliveredWithoutCodeReason');
-        expect((await staffView(orderB.id)).deliveredWithoutCodeReason).toBeNull();
-        const cash = await prisma.payment.findFirstOrThrow({ where: { orderId: orderB.id } });
-        expect(cash).toMatchObject({ provider: 'CASH', amountPaise: 6000, collectedById: p4Id });
-      });
-    });
-
-    describe("a partner's day", () => {
-      it('counts pickups and deliveries this partner marked today, and the cash they collected', async () => {
-        const res = await http.get('/v1/driver/summary').set(bearer(P4)).expect(200);
-        expect(res.body).toEqual({
-          date: istDate(new Date()),
-          pickupsDone: 2,
-          deliveriesDone: 1,
-          cashCollectedPaise: 6000,
-          jobs: [
-            { orderId: orderA.id, orderNumber: orderA.orderNumber, leg: 'PICKUP', doneAt: expect.any(String), cashCollectedPaise: 0 },
-            { orderId: orderB.id, orderNumber: orderB.orderNumber, leg: 'PICKUP', doneAt: expect.any(String), cashCollectedPaise: 0 },
-            { orderId: orderB.id, orderNumber: orderB.orderNumber, leg: 'DELIVERY', doneAt: expect.any(String), cashCollectedPaise: 6000 },
-          ],
-        });
-        expect(new Date(res.body.jobs[2].doneAt).getTime()).toBeGreaterThanOrEqual(new Date(res.body.jobs[0].doneAt).getTime());
-        // The same for staff, by partner and date.
-        const twin = await http.get(`/v1/admin/drivers/${p4Id}/summary`).query({ date: istDate(new Date()) }).set(admin).expect(200);
-        expect(twin.body).toEqual(res.body);
-        expect((await http.get(`/v1/admin/drivers/${p3Id}/summary`).set(admin).expect(200)).body).toMatchObject({ pickupsDone: 1, deliveriesDone: 0, cashCollectedPaise: 0 });
-      });
-
-      it('reads another IST day, and refuses bad dates, non-partners and other roles', async () => {
-        const yesterday = addDays(istDate(new Date()), -1);
-        expect((await http.get('/v1/driver/summary').query({ date: yesterday }).set(bearer(P4)).expect(200)).body).toEqual({
-          date: yesterday,
-          pickupsDone: 0,
-          deliveriesDone: 0,
-          cashCollectedPaise: 0,
-          jobs: [],
-        });
-        await http.get('/v1/driver/summary').query({ date: '30-11-2026' }).set(bearer(P4)).expect(400);
-        expect((await http.get('/v1/driver/summary').query({ date: '2026-02-30' }).set(bearer(P4)).expect(400)).body.code).toBe('INVALID_DATE');
-        await http.get(`/v1/admin/drivers/${shopper.id}/summary`).set(admin).expect(404);
-        await http.get('/v1/driver/summary').set(shopper.auth).expect(403);
-        await http.get(`/v1/admin/drivers/${p4Id}/summary`).set(bearer(P4)).expect(403);
-      });
-    });
-
-    it("filters staff's order list by partner, on either leg", async () => {
-      // Order D: P3 picks up, P4 delivers.
-      const d = await place();
-      await waitFor(async () => (await statusOf(d.id)) === 'PICKUP_ASSIGNED');
-      await assign(d.id, 'PICKUP', p3Id);
-      const list = async (driverId: string) =>
-        ((await http.get('/v1/admin/orders').query({ driverId, pageSize: 100 }).set(admin).expect(200)).body.items as { id: string }[]).map((o) => o.id);
-      expect(await list(p3Id)).toEqual(expect.arrayContaining([d.id, orderC.id]));
-      expect(await list(p3Id)).not.toContain(orderB.id);
-      await driver(P3).pickedUp(d.id);
-      await driver(P3).atWorkshop(d.id).expect(200);
-      await staffStatus(d.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
-      await waitFor(async () => (await statusOf(d.id)) === 'DELIVERY_ASSIGNED');
-      const forP4 = await list(p4Id);
-      expect(forP4).toEqual(expect.arrayContaining([orderA.id, orderB.id, d.id]));
-      expect(forP4).not.toContain(orderC.id);
-      await http.get('/v1/admin/orders').query({ driverId: 'nobody' }).set(admin).expect(400);
-    });
-
-    it("lists the partner's jobs to do (both legs, until drop-off) and the ones finished or cancelled", async () => {
-      await settings({ dispatchMode: 'MANUAL' }).expect(200);
-      const toWorkshop = async (id: string, phone: string, partnerId: string) => {
-        await assign(id, 'PICKUP', partnerId);
-        await driver(phone).pickedUp(id);
-        await driver(phone).atWorkshop(id).expect(200);
-        await staffStatus(id, { status: 'READY_FOR_DELIVERY' }).expect(200);
-      };
-      const pickupAssigned = await place();
-      await assign(pickupAssigned.id, 'PICKUP', p3Id);
-      const pickedUp = await place();
-      await assign(pickedUp.id, 'PICKUP', p3Id);
-      await driver(P3).pickedUp(pickedUp.id);
-      const deliveryAssigned = await place();
-      await toWorkshop(deliveryAssigned.id, P4, p4Id);
-      await assign(deliveryAssigned.id, 'DELIVERY', p3Id);
-      const outForDelivery = await place();
-      await toWorkshop(outForDelivery.id, P4, p4Id);
-      await assign(outForDelivery.id, 'DELIVERY', p3Id);
-      await driver(P3).outForDelivery(outForDelivery.id).expect(200);
-      const cancelledDelivery = await place();
-      await toWorkshop(cancelledDelivery.id, P4, p4Id);
-      await assign(cancelledDelivery.id, 'DELIVERY', p3Id);
-      await staffStatus(cancelledDelivery.id, { status: 'CANCELLED', note: 'Customer away' }).expect(200);
-
-      const ids = (body: { id: string; status: string }[]) => body.map((o) => o.id).sort();
-      const active = (await driver(P3).tasks('active').expect(200)).body;
-      expect(ids(active)).toEqual([pickupAssigned.id, pickedUp.id, deliveryAssigned.id, outForDelivery.id].sort());
-      expect(Object.fromEntries(active.map((o: { id: string; status: string }) => [o.id, o.status]))).toEqual({
-        [pickupAssigned.id]: 'PICKUP_ASSIGNED',
-        [pickedUp.id]: 'PICKED_UP',
-        [deliveryAssigned.id]: 'DELIVERY_ASSIGNED',
-        [outForDelivery.id]: 'OUT_FOR_DELIVERY',
-      });
-      const history = ids((await driver(P3).tasks('history').expect(200)).body);
-      // Order C (picked up, dropped off, later cancelled) and the delivery that was cancelled.
-      expect(history).toEqual(expect.arrayContaining([orderC.id, cancelledDelivery.id]));
-      for (const id of [pickupAssigned.id, pickedUp.id, deliveryAssigned.id, outForDelivery.id]) expect(history).not.toContain(id);
-      // P4 picked these three up and dropped them off: finished pickups, in P4's history and not in their active list.
-      const p4Active = ids((await driver(P4).tasks('active').expect(200)).body);
-      const p4History = ids((await driver(P4).tasks('history').expect(200)).body);
-      for (const id of [deliveryAssigned.id, outForDelivery.id, cancelledDelivery.id]) {
-        expect(p4Active).not.toContain(id);
-        expect(p4History).toContain(id);
-      }
-    });
-
-    describe('pickup photos and item changes at the door', () => {
-      let image: Buffer;
-      const upload = (as: Record<string, string>, file = image) =>
-        http.post('/v1/driver/uploads/pickup-photos').set(as).attach('file', file, 'clothes.jpg');
-      const savePhotos = (id: string, body: Record<string, unknown>, phone = P3) =>
-        http.put(`/v1/driver/orders/${id}/pickup-photos`).set(bearer(phone)).send(body);
-      const changeItems = (id: string, quantity: number, revision: number) =>
-        http.put(`/v1/driver/orders/${id}/items`).set(bearer(P3)).send({ items: [{ catalogItemId: itemId, quantity }], expectedRevision: revision });
-      const pickUp = (id: string, phone = P3) => http.post(`/v1/driver/orders/${id}/picked-up`).set(bearer(phone));
-      const assignedToP3 = async (quantity = 1) => {
-        await settings({ dispatchMode: 'MANUAL' }).expect(200);
-        const order = await place(quantity);
-        await assign(order.id, 'PICKUP', p3Id);
-        return order;
-      };
-
-      beforeAll(async () => {
-        image = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#3366aa' } }).jpeg().toBuffer();
-      });
-
-      it('lets a partner upload photos, as staff do, and nobody else on the partner route', async () => {
-        const up = await upload(bearer(P3)).expect(201);
-        expect(up.body.key).toMatch(/^intake\/[0-9a-f-]{36}\.webp$/);
-        expect(up.body.url).toContain(up.body.key);
-        expect(await prisma.orderIntakePhoto.findUniqueOrThrow({ where: { key: up.body.key } })).toMatchObject({ uploadedById: p3Id, orderId: null });
-        await upload(shopper.auth).expect(403);
-        await upload(admin).expect(403);
-        expect((await upload(bearer(P3), Buffer.from('nope')).expect(400)).body.code).toBe('INVALID_IMAGE');
-      });
-
-      it('needs a photo before Picked up, records it as the intake, and closes photos once picked up', async () => {
-        const order = await assignedToP3(2);
-        expect((await pickUp(order.id).expect(409)).body.code).toBe('PICKUP_PHOTOS_REQUIRED');
-        expect((await pickUp(order.id).expect(409)).body.message).toBe('Add at least one photo of the clothes before marking picked up. No photo step? Close and reopen the partner app to update it.');
-
-        const first = (await upload(bearer(P3)).expect(201)).body;
-        const second = (await upload(bearer(P3)).expect(201)).body;
-        await savePhotos(order.id, { photoKeys: [] }).expect(400);
-        await savePhotos(order.id, { photoKeys: ['a', 'b', 'c', 'd', 'e', 'f'] }).expect(400);
-        // Another partner cannot see or photograph this order.
-        await savePhotos(order.id, { photoKeys: [first.key] }, P4).expect(404);
-        const saved = await savePhotos(order.id, { photoKeys: [first.key, second.key], note: ' 1 torn pocket ' }).expect(200);
-        expect(saved.body.intake).toMatchObject({ count: 2, note: '1 torn pocket', photoUrls: [first.url, second.url], photoKeys: [first.key, second.key] });
-        expect(saved.body.intake.recordedBy).toBeUndefined();
-        // Removing a photo saves the rest; the customer and staff see the same photos.
-        const kept = await savePhotos(order.id, { photoKeys: [second.key] }).expect(200);
-        expect(kept.body.intake).toMatchObject({ photoUrls: [second.url], note: null });
-        expect((await http.get(`/v1/orders/${order.id}`).set(shopper.auth).expect(200)).body.intake).toMatchObject({ count: 2, photoUrls: [second.url] });
-        expect((await staffView(order.id)).intake).toMatchObject({ count: 2, photoKeys: [second.key], recordedBy: { name: 'Kiran' } });
-
-        expect((await pickUp(order.id, P4).expect(403)).body.code).toBe('NOT_YOUR_ORDER');
-        const picked = await pickUp(order.id).expect(200);
-        expect(picked.body.status).toBe('PICKED_UP');
-        const late = await savePhotos(order.id, { photoKeys: [first.key] }).expect(409);
-        expect(late.body).toMatchObject({ code: 'PHOTOS_LOCKED', message: 'Photos can only be added at pickup' });
-      });
-
-      it('keeps Picked up waiting while the customer decides a higher total', async () => {
-        const order = await assignedToP3(1);
-        const photo = (await upload(bearer(P3)).expect(201)).body;
-        await savePhotos(order.id, { photoKeys: [photo.key] }).expect(200);
-        const revision = (await driver(P3).order(order.id).expect(200)).body.revision as number;
-        const raised = await changeItems(order.id, 3, revision).expect(200);
-        const request = raised.body.adjustments.find((a: { status: string }) => a.status === 'PENDING_CUSTOMER');
-        expect(request).toMatchObject({ oldTotalPaise: 6000, newTotalPaise: 18000 });
-        expect(request.expiresAt).toBeDefined();
-        expect(raised.body.totalPaise).toBe(6000);
-        // The partner's order view carries the waiting request.
-        const seen = (await driver(P3).order(order.id).expect(200)).body;
-        expect(seen.adjustments[0]).toMatchObject({ id: request.id, status: 'PENDING_CUSTOMER', newTotalPaise: 18000 });
-        expect((await pickUp(order.id).expect(409)).body.code).toBe('APPROVAL_PENDING');
-
-        await http.post(`/v1/orders/${order.id}/adjustments/${request.id}/approve`).set(shopper.auth).expect(200);
-        const picked = await pickUp(order.id).expect(200);
-        expect(picked.body).toMatchObject({ status: 'PICKED_UP', totalPaise: 18000 });
-      });
-
-      it('applies a lower total at once', async () => {
-        const order = await assignedToP3(3);
-        const revision = (await driver(P3).order(order.id).expect(200)).body.revision as number;
-        const quote = await http.post(`/v1/driver/orders/${order.id}/items/quote`).set(bearer(P3))
-          .send({ items: [{ catalogItemId: itemId, quantity: 2 }], expectedRevision: revision }).expect(200);
-        expect(quote.body).toMatchObject({ oldTotalPaise: 18000, newTotalPaise: 12000, requiresApproval: false });
-        await http.post(`/v1/driver/orders/${order.id}/items/quote`).set(bearer(P4))
-          .send({ items: [{ catalogItemId: itemId, quantity: 2 }] }).expect(404);
-        const lowered = await changeItems(order.id, 2, revision).expect(200);
-        expect(lowered.body.totalPaise).toBe(12000);
-        expect(lowered.body.items[0].quantity).toBe(2);
-        expect(lowered.body.adjustments.filter((a: { status: string }) => a.status === 'PENDING_CUSTOMER')).toHaveLength(0);
-        const photo = (await upload(bearer(P3)).expect(201)).body;
-        const saved = await savePhotos(order.id, { photoKeys: [photo.key] }).expect(200);
-        expect(saved.body.intake.count).toBe(2);
-        await pickUp(order.id).expect(200);
-      });
-    });
-    describe('handover photo, cash handover and day route', () => {
-      let image: Buffer;
-      const uploadDelivery = (as: Record<string, string>, file?: Buffer) =>
-        http.post('/v1/driver/uploads/delivery-photos').set(as).attach('file', file ?? image, 'door.jpg');
-      const cashOf = async (phone: string) => (await http.get('/v1/driver/cash').set(bearer(phone)).expect(200)).body;
-      const handOver = (phone: string, amountPaise: number) => http.post('/v1/driver/cash/handovers').set(bearer(phone)).send({ amountPaise });
-      const receive = (id: string, body: Record<string, unknown>, as = admin) => http.post(`/v1/admin/cash-handovers/${id}/receive`).set(as).send(body);
-      const handovers = (query: Record<string, string> = {}) => http.get('/v1/admin/cash-handovers').query(query).set(admin).expect(200);
-      /** An order P4 picked up and staff made ready, now out for delivery with the given partner. */
-      const outForDeliveryWith = async (phone: string, partnerId: string) => {
-        await settings({ dispatchMode: 'MANUAL' }).expect(200);
-        const order = await place();
-        await assign(order.id, 'PICKUP', p4Id);
-        await driver(P4).pickedUp(order.id);
-        await driver(P4).atWorkshop(order.id).expect(200);
-        await staffStatus(order.id, { status: 'READY_FOR_DELIVERY' }).expect(200);
-        await assign(order.id, 'DELIVERY', partnerId);
-        await driver(phone).outForDelivery(order.id).expect(200);
-        return { ...order, code: (await staffView(order.id)).deliveryCode as string };
-      };
-      let p3Handover: { id: string; amountPaise: number };
-      let p4Handover: { id: string; amountPaise: number };
-
-      beforeAll(async () => {
-        image = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#33aa66' } }).jpeg().toBuffer();
-      });
-
-      it('takes handover photos from partners only', async () => {
-        const up = await uploadDelivery(bearer(P3)).expect(201);
-        expect(up.body.key).toMatch(/^delivery\/[0-9a-f-]{36}\.webp$/);
-        expect(await prisma.orderDeliveryPhoto.findUniqueOrThrow({ where: { key: up.body.key } })).toMatchObject({ uploadedById: p3Id, orderId: null });
-        await uploadDelivery(shopper.auth).expect(403);
-        await uploadDelivery(admin).expect(403);
-        expect((await uploadDelivery(bearer(P3), Buffer.from('nope')).expect(400)).body.code).toBe('INVALID_IMAGE');
-      });
-
-      it("needs the partner's own fresh photo to mark delivered, and shows it to the customer, staff and that partner", async () => {
-        const order = await outForDeliveryWith(P3, p3Id);
-        const deliver = (photoKeys?: string[]) => driver(P3).delivered(order.id, { code: order.code, collectedCash: true, ...(photoKeys ? { photoKeys } : {}) });
-        const mine = (await uploadDelivery(bearer(P3)).expect(201)).body.key as string;
-        const theirs = (await uploadDelivery(bearer(P4)).expect(201)).body.key as string;
-        const stale = await handoverPhoto(p3Id);
-        await prisma.orderDeliveryPhoto.update({ where: { key: stale }, data: { createdAt: new Date(Date.now() - 13 * 60 * 60 * 1000) } });
-
-        expect((await deliver().expect(400)).body.code).toBe('DELIVERY_PHOTO_REQUIRED');
-        expect((await deliver([]).expect(400)).body.code).toBe('DELIVERY_PHOTO_REQUIRED');
-        expect((await deliver([theirs]).expect(400)).body.code).toBe('INVALID_PHOTO');
-        expect((await deliver([stale]).expect(400)).body.code).toBe('INVALID_PHOTO');
-        expect((await deliver([mine, `delivery/${randomUUID()}.webp`]).expect(400)).body.code).toBe('INVALID_PHOTO');
-        await deliver([mine, mine, mine, mine].map((k, i) => `${k}${i}`)).expect(400);
-        expect(await statusOf(order.id)).toBe('OUT_FOR_DELIVERY');
-        expect(await prisma.payment.count({ where: { orderId: order.id } })).toBe(0);
-
-        const done = await deliver([mine]).expect(200);
-        expect(done.body).toMatchObject({ status: 'DELIVERED', delivery: { photos: [{ url: expect.stringContaining(mine), takenAt: expect.any(String) }] } });
-        expect(done.body.delivery.photos[0].takenBy).toBeUndefined();
-        const seen = (await http.get(`/v1/orders/${order.id}`).set(shopper.auth).expect(200)).body;
-        expect(seen.delivery.photos).toEqual([{ url: expect.stringContaining(mine), takenAt: expect.any(String) }]);
-        expect((await staffView(order.id)).delivery.photos[0]).toMatchObject({ takenBy: { id: p3Id, name: 'Kiran' } });
-        // The pickup partner (P4) does not see the customer's door at delivery.
-        expect((await driver(P4).order(order.id).expect(200)).body.delivery).toBeNull();
-        // Customer and staff lists stay light: no photos on list rows.
-        expect((await http.get('/v1/orders').set(shopper.auth).expect(200)).body.items[0]).not.toHaveProperty('delivery');
-
-        // A photo on one delivery cannot prove another.
-        const second = await outForDeliveryWith(P3, p3Id);
-        const reused = await driver(P3).delivered(second.id, { code: second.code, collectedCash: true, photoKeys: [mine] }).expect(400);
-        expect(reused.body.code).toBe('INVALID_PHOTO');
-        await driver(P3).delivered(second.id, { code: second.code, collectedCash: true, photoKeys: [(await uploadDelivery(bearer(P3)).expect(201)).body.key] }).expect(200);
-      });
-
-      it('hands over all the cash a partner holds, once, and only theirs', async () => {
-        const before = await cashOf(P3);
-        expect(before).toMatchObject({ cashWithYouPaise: 12000, pending: [], lastDecided: null });
-        expect(before.collections).toHaveLength(2);
-        expect(before.collections.every((c: { amountPaise: number }) => c.amountPaise === 6000)).toBe(true);
-        const p3Payments = before.collections.map((c: { paymentId: string }) => c.paymentId);
-        const p4Before = await cashOf(P4);
-        expect(p4Before.cashWithYouPaise).toBeGreaterThan(0);
-        for (const id of p3Payments) expect(p4Before.collections.map((c: { paymentId: string }) => c.paymentId)).not.toContain(id);
-
-        expect((await handOver(P3, 11000).expect(409)).body).toMatchObject({ code: 'CASH_CHANGED', details: { cashWithYouPaise: 12000 } });
-        const created = (await handOver(P3, 12000).expect(201)).body;
-        expect(created).toMatchObject({
-          status: 'PENDING', amountPaise: 12000, businessDate: istDate(new Date()), receivedAmountPaise: null, receivedAt: null, driver: { id: p3Id, name: 'Kiran' },
-        });
-        expect(created.collections.map((c: { paymentId: string }) => c.paymentId).sort()).toEqual([...p3Payments].sort());
-        expect(created.receivedBy).toBeUndefined();
-        p3Handover = created;
-        expect((await handOver(P3, 12000).expect(409)).body.code).toBe('NOTHING_TO_HAND_OVER');
-        expect(await cashOf(P3)).toMatchObject({ cashWithYouPaise: 0, collections: [], pending: [{ id: created.id, amountPaise: 12000 }] });
-        expect(await prisma.payment.count({ where: { cashHandoverId: created.id } })).toBe(2);
-
-        // Two taps at once (two phones): one handover gets the cash, the other is refused.
-        const both = await Promise.all([handOver(P4, p4Before.cashWithYouPaise), handOver(P4, p4Before.cashWithYouPaise)]);
-        expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
-        p4Handover = both.find((r) => r.status === 201)!.body;
-        expect(await prisma.cashHandover.count({ where: { driverId: p4Id } })).toBe(1);
-        expect(await prisma.payment.count({ where: { collectedById: p4Id, provider: 'CASH', cashHandoverId: null } })).toBe(0);
-
-        await http.get('/v1/driver/cash').set(admin).expect(403);
-        await http.get('/v1/driver/cash').set(shopper.auth).expect(403);
-        await waitFor(async () => (await prisma.auditLog.count({ where: { action: 'cash_handover.created', actorId: { in: [p3Id, p4Id] } } })) === 2);
-      });
-
-      it('lets staff mark it received, or disputed with both figures, and tells the partner', async () => {
-        const all = (await handovers()).body;
-        expect(all.items[0].status).toBe('PENDING');
-        expect(all.pendingPaise).toBeGreaterThanOrEqual(12000 + p4Handover.amountPaise);
-        const p3Only = (await handovers({ driverId: p3Id })).body;
-        expect(p3Only).toMatchObject({ total: 1, items: [{ id: p3Handover.id, collections: [{ orderNumber: expect.any(String) }, { orderNumber: expect.any(String) }] }] });
-        await http.get('/v1/admin/cash-handovers').set(bearer(P3)).expect(403);
-        await receive(p3Handover.id, { receivedAmountPaise: 12000 }, bearer(P3)).expect(403);
-        await receive(p3Handover.id, { receivedAmountPaise: -1 }).expect(400);
-        await receive(randomUUID(), { receivedAmountPaise: 1 }).expect(404);
-
-        const received = (await receive(p3Handover.id, { receivedAmountPaise: 12000, note: ' Counted at the counter ' }).expect(200)).body;
-        expect(received).toMatchObject({ status: 'RECEIVED', receivedAmountPaise: 12000, note: 'Counted at the counter', receivedBy: { name: expect.any(String) }, receivedAt: expect.any(String) });
-        expect((await receive(p3Handover.id, { receivedAmountPaise: 12000 }).expect(409)).body.code).toBe('ALREADY_DECIDED');
-        await waitFor(async () => Boolean(await prisma.notification.findFirst({ where: { userId: p3Id, type: 'cash_handover', title: 'Cash received' } })));
-        expect(await cashOf(P3)).toMatchObject({ pending: [], lastDecided: { id: p3Handover.id, status: 'RECEIVED' } });
-
-        const short = p4Handover.amountPaise - 500;
-        const disputed = (await receive(p4Handover.id, { receivedAmountPaise: short, note: '₹5 short' }).expect(200)).body;
-        expect(disputed).toMatchObject({ status: 'DISPUTED', amountPaise: p4Handover.amountPaise, receivedAmountPaise: short });
-        await waitFor(async () => Boolean(await prisma.notification.findFirst({ where: { userId: p4Id, type: 'cash_handover', title: 'Cash handover: please check' } })));
-        expect((await cashOf(P4)).lastDecided).toMatchObject({ status: 'DISPUTED', amountPaise: p4Handover.amountPaise, receivedAmountPaise: short });
-
-        const today = istDate(new Date());
-        const decided = (await handovers({ status: 'DECIDED', from: today, to: today })).body.items.map((h: { id: string }) => h.id);
-        expect(decided).toEqual(expect.arrayContaining([p3Handover.id, p4Handover.id]));
-        expect((await handovers({ status: 'PENDING' })).body.items.map((h: { id: string }) => h.id)).not.toContain(p3Handover.id);
-        expect((await handovers({ status: 'DISPUTED', driverId: p4Id })).body.total).toBe(1);
-        expect((await handovers({ from: addDays(today, 1) })).body.total).toBe(0);
-        expect((await http.get('/v1/admin/cash-handovers').query({ from: '2026-02-30' }).set(admin).expect(400)).body.code).toBe('INVALID_DATE');
-        await waitFor(async () => (await prisma.auditLog.count({ where: { entityId: { in: [p3Handover.id, p4Handover.id] }, action: { in: ['cash_handover.received', 'cash_handover.disputed'] } } })) === 2);
-      });
-
-      it('orders the day route by window and nearest stop, with stops without a pin and finished stops last', async () => {
-        await settings({ dispatchMode: 'MANUAL' }).expect(200);
-        const day = addDays(tomorrow, 12);
-        const km = (n: number) => 17.4 + n * 0.009;
-        const pickup = async (data: Record<string, unknown>) => {
-          const o = await place();
-          await assign(o.id, 'PICKUP', p3Id);
-          await prisma.order.update({ where: { id: o.id }, data: { pickupDate: toDbDate(day), pickupLongitude: 78.45, ...data } });
-          return o.id;
-        };
-        const farMorning = await pickup({ pickupSlot: 'MORNING', pickupLatitude: km(5) });
-        const nearMorning = await pickup({ pickupSlot: 'MORNING', pickupLatitude: km(1) });
-        const noPin = await pickup({ pickupSlot: 'MORNING', pickupLatitude: null, pickupLongitude: null });
-        const done = await pickup({ pickupSlot: 'EVENING', pickupLatitude: km(1), status: 'PICKED_UP' });
-        const noonDelivery = (await place()).id;
-        await prisma.order.update({
-          where: { id: noonDelivery },
-          data: { status: 'DELIVERY_ASSIGNED', deliveryDriverId: p3Id, deliveryDate: toDbDate(day), deliverySlot: 'NOON', deliveryLatitude: km(2), deliveryLongitude: 78.45 },
-        });
-        await http.put('/v1/driver/location').set(bearer(P3)).send({ latitude: 17.4, longitude: 78.45 }).expect(204);
-
-        const route = (await http.get('/v1/driver/route').query({ date: day }).set(bearer(P3)).expect(200)).body;
-        expect(route).toMatchObject({ date: day, origin: 'PARTNER' });
-        expect(route.stops.map((s: { orderId: string }) => s.orderId)).toEqual([nearMorning, farMorning, noonDelivery, noPin, done]);
-        expect(route.stops.map((s: { sequence: number | null }) => s.sequence)).toEqual([1, 2, 3, 4, null]);
-        expect(route.stops[2]).toMatchObject({ kind: 'DELIVERY', slot: 'NOON', status: 'DELIVERY_ASSIGNED', done: false, latitude: km(2) });
-        expect(route.stops[0]).toMatchObject({ kind: 'PICKUP', slot: 'MORNING', slotLabel: expect.any(String), area: 'Ameerpet, Hyderabad', done: false });
-        expect(route.stops[3]).toMatchObject({ latitude: null, longitude: null });
-        expect(route.stops[3].address).toContain('Lake Road');
-        // A finished stop keeps the area only.
-        expect(route.stops[4]).toMatchObject({ done: true, address: 'Ameerpet, Hyderabad', latitude: null, longitude: null });
-
-        // An old location is not used; with no hub set either, each window starts from the earliest booked.
-        await prisma.driverProfile.update({ where: { userId: p3Id }, data: { locationUpdatedAt: new Date(Date.now() - 13 * 60 * 60 * 1000) } });
-        const stale = (await http.get('/v1/driver/route').query({ date: day }).set(bearer(P3)).expect(200)).body;
-        expect(stale.origin).toBeNull();
-        expect(stale.stops.map((s: { orderId: string }) => s.orderId)).toEqual([farMorning, nearMorning, noonDelivery, noPin, done]);
-
-        const theirs = (await http.get('/v1/driver/route').query({ date: day }).set(bearer(P4)).expect(200)).body;
-        expect(theirs.stops).toEqual([]);
-        expect((await http.get('/v1/driver/route').set(bearer(P3)).expect(200)).body.date).toBe(istDate(new Date()));
-        expect((await http.get('/v1/driver/route').query({ date: '2026-02-30' }).set(bearer(P3)).expect(400)).body.code).toBe('INVALID_DATE');
-        await http.get('/v1/driver/route').query({ date: '30-11-2026' }).set(bearer(P3)).expect(400);
-        await http.get('/v1/driver/route').set(shopper.auth).expect(403);
-      });
-    });
-
-  });
-
-  describe('edge cases: offers, refunds, price requests and the last pickup place', () => {
-    // Runs last, with its own customers and partners. Every other partner is taken offline so offers go to these two only.
-    const admin = bearer(PHONES.admin);
-    const P5 = '9888800005';
-    const P6 = '9888800006';
-    let p5Id: string;
-    let p6Id: string;
     let buyer: { id: string; auth: Record<string, string>; addressId: string };
     let rival: { id: string; auth: Record<string, string>; addressId: string };
 
@@ -5457,142 +4474,9 @@ describe('Laundry API (e2e)', () => {
     };
 
     beforeAll(async () => {
-      await setSettings({ dispatchMode: 'OFFERS', singlePartnerId: null, pickupCapacityPerSlot: null, servicePincodes: [], serviceCenterLatitude: null, serviceCenterLongitude: null, serviceRadiusKm: null });
-      await prisma.driverProfile.updateMany({ data: { isOnline: false } });
-      p5Id = (await http.post('/v1/admin/drivers').set(admin).send({ phone: P5, name: 'Anil' }).expect(201)).body.id;
-      p6Id = (await http.post('/v1/admin/drivers').set(admin).send({ phone: P6, name: 'Bhavani' }).expect(201)).body.id;
-      // Signed in as the partner app would (the session endpoint's rate limit is used up by now).
-      for (const [id, phone] of [[p5Id, P5], [p6Id, P6]]) {
-        await prisma.user.update({ where: { id }, data: { firebaseUid: `dev-91${phone}` } });
-        await http.put('/v1/driver/online').set(bearer(phone)).send({ isOnline: true }).expect(204);
-      }
-      await http.put('/v1/driver/location').set(bearer(P5)).send({ latitude: 17.413, longitude: 78.449 }).expect(204);
-      await http.put('/v1/driver/location').set(bearer(P6)).send({ latitude: 17.42, longitude: 78.45 }).expect(204);
+      await setSettings({ pickupCapacityPerSlot: null, servicePincodes: [], serviceCenterLatitude: null, serviceCenterLongitude: null, serviceRadiusKm: null });
       buyer = await shopperFor('9888800001', 'Edge Buyer');
       rival = await shopperFor('9888800002', 'Edge Rival');
-    });
-
-    describe('offers', () => {
-      /** Places an order for the buyer, runs its first round and returns each partner's offer. */
-      async function offered() {
-        const order = await placeBy(buyer);
-        await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id));
-        await jobs.run('dispatch-round', (d) => d.orderId === order.id);
-        const [o5, o6] = await Promise.all([offerFor(P5, order.id), offerFor(P6, order.id)]);
-        return { order, o5, o6 };
-      }
-      const accept = (phone: string, offerId: string) => http.post(`/v1/driver/offers/${offerId}/accept`).set(bearer(phone));
-      const decline = (phone: string, offerId: string) => http.post(`/v1/driver/offers/${offerId}/reject`).set(bearer(phone));
-      const offerRow = (id: string) => prisma.dispatchOffer.findUniqueOrThrow({ where: { id } });
-
-      it('refuses to accept or decline an offer whose time ran out, and leaves the order waiting', async () => {
-        const { order, o5 } = await offered();
-        await prisma.dispatchOffer.update({ where: { id: o5 }, data: { expiresAt: new Date(Date.now() - 1000) } });
-        expect((await accept(P5, o5).expect(409)).body.code).toBe('OFFER_EXPIRED');
-        expect((await decline(P5, o5).expect(409)).body.code).toBe('OFFER_EXPIRED');
-        // An expired offer is no longer listed for the partner.
-        const listed = (await http.get('/v1/driver/offers').set(bearer(P5)).expect(200)).body as { offerId: string }[];
-        expect(listed.map((o) => o.offerId)).not.toContain(o5);
-        expect((await offerRow(o5)).status).toBe('PENDING');
-        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PENDING', pickupDriverId: null });
-      });
-
-      it('closes the other offers once one partner accepts', async () => {
-        const { order, o5, o6 } = await offered();
-        expect((await accept(P5, o5).expect(200)).body).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriver: { id: p5Id } });
-        expect((await accept(P6, o6).expect(409)).body.code).toBe('OFFER_CLOSED');
-        expect((await decline(P6, o6).expect(409)).body.code).toBe('OFFER_CLOSED');
-        expect((await offerRow(o6)).status).toBe('CANCELLED');
-        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).pickupDriverId).toBe(p5Id);
-        // Accepting your own offer twice is refused too, and changes nothing.
-        expect((await accept(P5, o5).expect(409)).body.code).toBe('OFFER_CLOSED');
-      });
-
-      it('gives the order to exactly one of two partners who accept at the same moment', async () => {
-        for (let i = 0; i < 3; i++) {
-          const { order, o5, o6 } = await offered();
-          const results = await Promise.all([accept(P5, o5), accept(P6, o6)]);
-          expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
-          const winner = results.find((r) => r.status === 200)!;
-          const loser = results.find((r) => r.status === 409)!;
-          expect(['OFFER_TAKEN', 'OFFER_CLOSED']).toContain(loser.body.code);
-          const row = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
-          expect(row).toMatchObject({ status: 'PICKUP_ASSIGNED', pickupDriverId: winner.body.pickupDriver.id });
-          const statuses = (await prisma.dispatchOffer.findMany({ where: { orderId: order.id } })).map((o) => o.status).sort();
-          expect(statuses).toEqual(['ACCEPTED', 'CANCELLED']);
-          expect(await prisma.orderEvent.count({ where: { orderId: order.id, toStatus: 'PICKUP_ASSIGNED' } })).toBe(1);
-          // Free both partners for the next go.
-          await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test race done' }).expect(200);
-        }
-      });
-
-      it('lets a partner decline once, keeps the order for the others, and skips them next round', async () => {
-        const { order, o5, o6 } = await offered();
-        await decline(P5, o5).expect(204);
-        expect((await offerRow(o5)).status).toBe('REJECTED');
-        expect((await decline(P5, o5).expect(409)).body.code).toBe('OFFER_CLOSED');
-        expect((await accept(P5, o5).expect(409)).body.code).toBe('OFFER_CLOSED');
-        // Somebody else's offer is not theirs to answer.
-        await decline(P5, o6).expect(404);
-        await accept(P5, o6).expect(404);
-        // P6 still holds an open offer, so no new round started.
-        expect(await prisma.dispatchOffer.count({ where: { orderId: order.id } })).toBe(2);
-        expect((await offerRow(o6)).status).toBe('PENDING');
-        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('PENDING');
-
-        // P6 lets it time out: the next round skips P5, who said no, and nobody is left.
-        await prisma.dispatchOffer.update({ where: { id: o6 }, data: { expiresAt: new Date(Date.now() - 1000) } });
-        await jobs.run('dispatch-expire', (d) => d.orderId === order.id);
-        expect((await offerRow(o6)).status).toBe('EXPIRED');
-        const offers = await prisma.dispatchOffer.findMany({ where: { orderId: order.id } });
-        expect(offers).toHaveLength(2);
-        expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).dispatchFailedAt).not.toBeNull();
-        await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
-      });
-
-      it('refuses an accept from a partner already at the most pickups and deliveries at once', async () => {
-        await setSettings({ driverMaxActiveLegs: 1 });
-        try {
-          // P5 holds no job when the offer is made (earlier tests left one), then staff give them one by hand.
-          for (const held of await prisma.order.findMany({ where: { pickupDriverId: p5Id, status: 'PICKUP_ASSIGNED' } })) {
-            await http.post(`/v1/admin/orders/${held.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Free P5' }).expect(200);
-          }
-          const { order, o5 } = await offered();
-          const other = await placeBy(rival);
-          await http.post(`/v1/admin/orders/${other.id}/assign`).set(admin).send({ leg: 'PICKUP', driverId: p5Id }).expect(200);
-
-          const refused = await accept(P5, o5).expect(409);
-          expect(refused.body.code).toBe('TOO_MANY_ACTIVE');
-          expect((await offerRow(o5)).status).toBe('PENDING');
-          expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PENDING', pickupDriverId: null });
-          // Declining is still allowed.
-          await decline(P5, o5).expect(204);
-          await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
-          await http.post(`/v1/admin/orders/${other.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
-        } finally {
-          await setSettings({ driverMaxActiveLegs: 3 });
-        }
-      });
-
-      it('refuses a staff assignment to anyone but an active partner', async () => {
-        const order = await placeBy(buyer);
-        const assign = (driverId: string) => http.post(`/v1/admin/orders/${order.id}/assign`).set(admin).send({ leg: 'PICKUP', driverId });
-        const admins = await prisma.user.findFirstOrThrow({ where: { role: 'ADMIN' } });
-        for (const id of [randomUUID(), buyer.id, admins.id]) {
-          const res = await assign(id).expect(400);
-          expect(res.body.code).toBe('INVALID_DRIVER');
-        }
-        await prisma.user.update({ where: { id: p6Id }, data: { isActive: false } });
-        try {
-          expect((await assign(p6Id).expect(400)).body.code).toBe('INVALID_DRIVER');
-        } finally {
-          await prisma.user.update({ where: { id: p6Id }, data: { isActive: true } });
-        }
-        expect(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).toMatchObject({ status: 'PENDING', pickupDriverId: null });
-        // A driver id that is not a UUID is refused before the service runs.
-        await assign('not-a-uuid').expect(400);
-        await http.post(`/v1/admin/orders/${order.id}/status`).set(admin).send({ status: 'CANCELLED', note: 'Test done' }).expect(200);
-      });
     });
 
     describe('refunds', () => {
@@ -5919,8 +4803,6 @@ describe('Laundry API (e2e)', () => {
       await prisma.businessSettings.update({
         where: { id: 1 },
         data: {
-          dispatchMode: 'OFFERS',
-          singlePartnerId: null,
           pickupCapacityPerSlot: null,
           servicePincodes: [],
           serviceCenterLatitude: null,
@@ -5929,7 +4811,6 @@ describe('Laundry API (e2e)', () => {
         },
       });
       await app.get(SettingsService).getFresh();
-      await prisma.driverProfile.updateMany({ data: { isOnline: false } });
 
       adminId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.admin}` } })).id;
       superAdminId = (await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.superAdmin}` } })).id;
@@ -5938,10 +4819,10 @@ describe('Laundry API (e2e)', () => {
       });
       admin2Id = admin2.id;
 
-      partnerId = (await http.post('/v1/admin/drivers').set(adminAuth).send({ phone: PARTNER_PHONE, name: 'G31 Partner' }).expect(201)).body.id;
-      await prisma.user.update({ where: { id: partnerId }, data: { firebaseUid: `dev-91${PARTNER_PHONE}` } });
-      await http.put('/v1/driver/online').set(partnerAuth).send({ isOnline: true }).expect(204);
-      await http.put('/v1/driver/location').set(partnerAuth).send({ latitude: 17.4126, longitude: 78.4482 }).expect(204);
+      const partner = await prisma.user.create({
+        data: { firebaseUid: `dev-91${PARTNER_PHONE}`, phone: `+91${PARTNER_PHONE}`, name: 'G31 Partner', role: 'DRIVER' },
+      });
+      partnerId = partner.id;
 
       const user = await prisma.user.create({
         data: { firebaseUid: `dev-91${CUST_PHONE}`, phone: `+91${CUST_PHONE}`, name: 'Nandini', role: 'CUSTOMER' },
@@ -5967,7 +4848,6 @@ describe('Laundry API (e2e)', () => {
     });
 
     afterAll(async () => {
-      await prisma.driverProfile.updateMany({ where: { userId: partnerId }, data: { isOnline: false } });
       firebase.messaging = prevMessaging;
     });
 
@@ -6001,10 +4881,10 @@ describe('Laundry API (e2e)', () => {
       expect(pendingView).toMatchObject({ status: 'PENDING', pickupDriver: null, deliveryDriver: null });
       expect(pendingView.allowedNextStatuses).toEqual(expect.arrayContaining(['PICKUP_ASSIGNED', 'PICKED_UP', 'CANCELLED']));
 
-      // Run a dispatch round so a live partner offer exists, and flag dispatchFailedAt to verify direct pickup clears both.
-      await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id));
-      await jobs.run('dispatch-round', (d) => d.orderId === order.id);
-      expect(await prisma.dispatchOffer.count({ where: { orderId: order.id, status: 'PENDING' } })).toBe(1);
+      // Seed a historical pending offer and dispatchFailedAt to verify direct pickup clears both.
+      await prisma.dispatchOffer.create({
+        data: { orderId: order.id, driverId: partnerId, leg: 'PICKUP', round: 1, expiresAt: new Date(Date.now() + 60_000) },
+      });
       await prisma.order.update({ where: { id: order.id }, data: { dispatchFailedAt: new Date() } });
 
       // Neither DRIVER nor CUSTOMER can invoke the admin status transition endpoint.
@@ -6048,10 +4928,10 @@ describe('Laundry API (e2e)', () => {
       const ready = (await changeStatus(order.id, { status: 'READY_FOR_DELIVERY' }).expect(200)).body;
       expect(ready.allowedNextStatuses).toEqual(expect.arrayContaining(['DELIVERY_ASSIGNED', 'OUT_FOR_DELIVERY', 'CANCELLED']));
 
-      // Dispatch round on delivery leg creates a pending offer; direct OUT_FOR_DELIVERY by admin cancels it too.
-      await waitFor(() => jobs.has('dispatch-round', (d) => d.orderId === order.id && d.leg === 'DELIVERY'));
-      await jobs.run('dispatch-round', (d) => d.orderId === order.id && d.leg === 'DELIVERY');
-      expect(await prisma.dispatchOffer.count({ where: { orderId: order.id, leg: 'DELIVERY', status: 'PENDING' } })).toBe(1);
+      // Seed a historical pending delivery offer; direct OUT_FOR_DELIVERY by admin cancels it and clears dispatchFailedAt.
+      await prisma.dispatchOffer.create({
+        data: { orderId: order.id, driverId: partnerId, leg: 'DELIVERY', round: 1, expiresAt: new Date(Date.now() + 60_000) },
+      });
       await prisma.order.update({ where: { id: order.id }, data: { dispatchFailedAt: new Date() } });
 
       const out = (await changeStatus(order.id, { status: 'OUT_FOR_DELIVERY' }).expect(200)).body;
@@ -6149,7 +5029,12 @@ describe('Laundry API (e2e)', () => {
 
     it('walks the no-partner admin flow with cash (no proof photos) and delivered without code (reason)', async () => {
       const order = await walkToOutForDelivery();
-      const partnerSummaryBefore = (await http.get('/v1/driver/summary').set(partnerAuth).expect(200)).body;
+      const wrong = order.code === '0000' ? '9999' : '0000';
+      expect((await changeStatus(order.id, { status: 'DELIVERED', collectedCash: true }).expect(400)).body.code).toBe('REASON_REQUIRED');
+      expect((await changeStatus(order.id, { status: 'DELIVERED', code: wrong, collectedCash: true }).expect(422)).body.code).toBe('DELIVERY_CODE_WRONG');
+      expect((await changeStatus(order.id, { status: 'CANCELLED', code: order.code }).expect(400)).body.code).toBe('CODE_ONLY_WITH_DELIVERY');
+      await expect(prisma.order.update({ where: { id: order.id }, data: { deliveryCode: '12a4' } })).rejects.toThrow();
+      await expect(prisma.order.update({ where: { id: order.id }, data: { deliveryCodeAttempts: 101 } })).rejects.toThrow();
 
       const reason = 'Customer took the bag at the gate; phone inside';
       const delivered = (
@@ -6173,10 +5058,6 @@ describe('Laundry API (e2e)', () => {
       });
       const payment = await prisma.payment.findFirstOrThrow({ where: { orderId: order.id } });
       expect(payment).toMatchObject({ provider: 'CASH', status: 'CAPTURED', amountPaise: order.totalPaise, collectedById: adminId });
-
-      // Partner summary and partner cash handovers do not count admin-handled orders or admin-collected cash.
-      expect((await http.get('/v1/driver/summary').set(partnerAuth).expect(200)).body).toEqual(partnerSummaryBefore);
-      expect((await http.get('/v1/driver/cash').set(partnerAuth).expect(200)).body.cashWithYouPaise).toBe(0);
     });
 
     it('enforces photo key rules: PHOTOS_ONLY_WITH_DELIVERY, second admin key, partner key, used key, old key, unknown key and >3 keys', async () => {
@@ -6192,9 +5073,8 @@ describe('Laundry API (e2e)', () => {
 
       const order = await walkToOutForDelivery();
       const freshAdmin2 = (await uploadAdminDeliveryPhoto(admin2Auth).expect(201)).body.key as string;
-      const partnerKey = (
-        await http.post('/v1/driver/uploads/delivery-photos').set(partnerAuth).attach('file', photoJpeg, 'door.jpg').expect(201)
-      ).body.key as string;
+      const partnerKey = `delivery/${randomUUID()}.webp`;
+      await prisma.orderDeliveryPhoto.create({ data: { uploadedById: partnerId, key: partnerKey } });
       const oldAdmin1 = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
       await prisma.orderDeliveryPhoto.update({
         where: { key: oldAdmin1 },

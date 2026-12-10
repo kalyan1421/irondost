@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowRight, Plus, Undo2 } from "lucide-react";
+import { ArrowRight, Plus, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { EmptyState, ErrorState, PageBody, PageHeader } from "@/components/page";
 import { StatusBadge } from "@/components/status";
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, unwrap } from "@/lib/api/client";
 import type { Dashboard } from "@/lib/api/types";
-import { calendarDate, istToday, relativeTime, rupees } from "@/lib/format";
+import { calendarDate, istToday, rupees } from "@/lib/format";
 import { ORDER_STATUSES } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 
@@ -19,15 +19,6 @@ export default function DashboardPage() {
     queryKey: ["dashboard"],
     queryFn: () => unwrap(api.GET("/v1/admin/dashboard")),
     refetchInterval: 60_000,
-  });
-  const attention = useQuery({
-    queryKey: ["orders", { dispatchFailed: true, pageSize: 5 }],
-    queryFn: () =>
-      unwrap(
-        api.GET("/v1/admin/orders", {
-          params: { query: { dispatchFailed: true, pageSize: 5, status: ["PENDING", "READY_FOR_DELIVERY"] } },
-        }),
-      ),
   });
 
   return (
@@ -47,8 +38,8 @@ export default function DashboardPage() {
         {dashboard.isError ? (
           <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
         ) : !dashboard.data ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            {Array.from({ length: 5 }, (_, i) => (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
               <Skeleton key={i} className="h-24" />
             ))}
           </div>
@@ -69,39 +60,6 @@ export default function DashboardPage() {
                 </Link>
               </Button>
             </CardHeader>
-          </Card>
-        ) : null}
-
-        {attention.isError ? <ErrorState error={attention.error} onRetry={() => void attention.refetch()} /> : attention.isPending ? <Skeleton className="h-24" /> : null}
-        {attention.data && attention.data.total > 0 ? (
-          <Card className="border-amber-300/70 bg-amber-50/60 dark:border-amber-400/30 dark:bg-amber-400/5">
-            <CardHeader className="flex-row items-center gap-2 space-y-0">
-              <AlertTriangle className="size-4 text-amber-600 dark:text-amber-300" />
-              <CardTitle className="text-base">No partner found for {attention.data.total} order{attention.data.total === 1 ? "" : "s"}</CardTitle>
-              <Button asChild variant="ghost" size="sm" className="ml-auto">
-                <Link href="/orders?attention=1">
-                  View all <ArrowRight />
-                </Link>
-              </Button>
-            </CardHeader>
-            <CardContent className="grid gap-1.5">
-              {attention.data.items.map((o) => (
-                <Link
-                  key={o.id}
-                  href={`/orders/${o.id}`}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-1.5 text-sm hover:bg-amber-100/70 dark:hover:bg-amber-400/10"
-                >
-                  <span className="font-mono font-medium">{o.orderNumber}</span>
-                  <StatusBadge status={o.status} />
-                  <span className="text-muted-foreground">
-                    {o.status === "PENDING" ? `Pickup ${calendarDate(o.pickupDate)}, ${o.pickupSlotLabel}` : `Delivery ${calendarDate(o.deliveryDate)}, ${o.deliverySlotLabel}`}
-                  </span>
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    flagged {o.dispatchFailedAt ? relativeTime(o.dispatchFailedAt) : ""}
-                  </span>
-                </Link>
-              ))}
-            </CardContent>
           </Card>
         ) : null}
 
@@ -135,11 +93,10 @@ function Kpis({ d }: { d: Dashboard }) {
     { label: "Orders placed today", value: d.ordersToday, href: `/orders?tab=all&createdFrom=${istToday()}&createdTo=${istToday()}` },
     { label: "Pickups today", value: d.pickupsToday, href: `/orders?tab=all&from=${istToday()}&to=${istToday()}&excludeCancelled=1` },
     { label: "Deliveries today", value: d.deliveriesToday, href: `/orders?tab=all&deliveryFrom=${istToday()}&deliveryTo=${istToday()}&excludeCancelled=1` },
-    { label: "Partners online", value: d.driversOnline, href: "/drivers?filter=online" },
     { label: "Collected today", value: rupees(d.collectedTodayPaise), sub: `${rupees(d.collectedLast7DaysPaise)} in 7 days` },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items.map((k) => {
         const body = (
           <>

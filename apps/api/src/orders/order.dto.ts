@@ -212,33 +212,6 @@ export class RecordIntakeDto {
   photoKeys!: string[];
 }
 
-/**
- * The pickup partner's photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos).
- * Saving again replaces the photos and note. They are recorded as the order's intake, with the booked pieces as the count.
- */
-export class PickupPhotosDto {
-  @ApiProperty({
-    type: [String],
-    minItems: 1,
-    maxItems: INTAKE_PHOTOS_PER_ORDER,
-    description: 'Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos.',
-  })
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(INTAKE_PHOTOS_PER_ORDER)
-  @ArrayUnique()
-  @IsString({ each: true })
-  @MaxLength(200, { each: true })
-  photoKeys!: string[];
-
-  @ApiPropertyOptional({ maxLength: INTAKE_NOTE_MAX, example: '1 shirt has a torn pocket' })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @MaxCodePoints(INTAKE_NOTE_MAX)
-  note?: string;
-}
-
 export class OrderDeliverySlotsQuery {
   @ApiProperty({ example: '2026-10-05', description: 'The (new) pickup date the delivery must follow' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
@@ -491,16 +464,6 @@ export class AdminOrdersQuery extends PageQueryDto {
   @IsOptional()
   @IsUUID()
   customerId?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID()
-  driverId?: string;
-
-  @ApiPropertyOptional({ description: 'Only orders where automatic dispatch found no driver' })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => value === 'true' || value === true)
-  dispatchFailed?: boolean;
 
   @ApiPropertyOptional({ description: 'Only orders where the customer is owed money back (cancelled after paying, or overpaid)' })
   @IsOptional()

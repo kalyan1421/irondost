@@ -9,7 +9,6 @@ import { api, unwrap } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { dateTime } from "@/lib/format";
 import { CheckAddressCard } from "./_components/check-address-card";
-import { DispatchCard } from "./_components/dispatch-card";
 import { OrderEmailsCard } from "./_components/order-emails-card";
 import { SettingsForm } from "./_components/settings-form";
 
@@ -23,8 +22,8 @@ export default function SettingsPage() {
         title="Business settings"
         description={
           settings.data
-            ? `Pricing, booking and dispatch rules. Last updated ${dateTime(settings.data.updatedAt)}.`
-            : "Pricing, booking and dispatch rules."
+            ? `Pricing, booking and service area rules. Last updated ${dateTime(settings.data.updatedAt)}.`
+            : "Pricing, booking and service area rules."
         }
       />
       <PageBody>
@@ -44,7 +43,6 @@ export default function SettingsPage() {
           </div>
         ) : (
           <>
-            <DispatchCard key={`${settings.data.dispatchMode}:${settings.data.singlePartnerId}`} settings={settings.data} canEdit={isSuperAdmin} />
             <SettingsForm settings={settings.data} canEdit={isSuperAdmin} />
             <OrderEmailsCard
               key={`${settings.data.orderEmailEnabled}:${settings.data.orderEmailRecipients.join(",")}:${settings.data.orderEmailSubject}`}

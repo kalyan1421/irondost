@@ -26,11 +26,10 @@ const OUTCOME_LABEL: Record<(typeof OUTCOMES)[number], string> = {
   PARTIAL: "Reached some phones",
   SENT: "Delivered (for checking)",
 };
-const APPS = ["all", "CUSTOMER", "PARTNER", "ADMIN"] as const;
+const APPS = ["all", "CUSTOMER", "ADMIN"] as const;
 const APP_FILTER_LABEL: Record<(typeof APPS)[number], string> = {
   all: "All apps",
   CUSTOMER: "Customer app",
-  PARTNER: "Partner app",
   ADMIN: "Staff app",
 };
 const FOLLOW_UPS: readonly FollowUp[] = ["OPEN", "DONE", "ALL"];

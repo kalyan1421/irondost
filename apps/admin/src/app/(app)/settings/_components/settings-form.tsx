@@ -68,17 +68,10 @@ const schema = z.object({
   maxAdvanceDays: whole(1),
   minTurnaroundHours: whole(1),
   pickupCapacityPerSlot: optionalNumber(/^\d+$/, 1, 1000, "Enter 1 to 1000, or leave empty for no limit."),
-  dispatchLeadMinutes: whole(0),
-  dispatchBatchSize: whole(1),
-  offerTimeoutSeconds: whole(5),
-  dispatchRetryMinutes: whole(1),
-  driverMaxActiveLegs: whole(1),
-  driverLocationMaxAgeMinutes: whole(1),
   expressEnabled: z.boolean(),
   expressTurnaroundHours: whole(1).refine((v) => Number(v) <= 168, "Enter 1 to 168 hours."),
   expressSurchargePercent: whole(0).refine((v) => Number(v) <= 300, "Enter 0 to 300 percent."),
   expressMinFeePaise: money,
-  cashSoftCapPaise: money,
   supportPhone: z
     .string()
     .trim()
@@ -113,12 +106,6 @@ const WHOLE_KEYS = [
   "bookingCutoffMinutes",
   "maxAdvanceDays",
   "minTurnaroundHours",
-  "dispatchLeadMinutes",
-  "dispatchBatchSize",
-  "offerTimeoutSeconds",
-  "dispatchRetryMinutes",
-  "driverMaxActiveLegs",
-  "driverLocationMaxAgeMinutes",
   "expressTurnaroundHours",
   "expressSurchargePercent",
 ] as const satisfies readonly Key[];
@@ -134,17 +121,10 @@ function toValues(s: BusinessSettings): Values {
     bookingCutoffMinutes: "",
     maxAdvanceDays: "",
     minTurnaroundHours: "",
-    dispatchLeadMinutes: "",
-    dispatchBatchSize: "",
-    offerTimeoutSeconds: "",
-    dispatchRetryMinutes: "",
-    driverMaxActiveLegs: "",
-    driverLocationMaxAgeMinutes: "",
     expressEnabled: s.expressEnabled,
     expressTurnaroundHours: "",
     expressSurchargePercent: "",
     expressMinFeePaise: paiseToInput(s.expressMinFeePaise),
-    cashSoftCapPaise: paiseToInput(s.cashSoftCapPaise),
     supportPhone: s.supportPhone ?? "",
     supportEmail: s.supportEmail ?? "",
     serviceCenterLatitude: s.serviceCenterLatitude?.toString() ?? "",
@@ -159,7 +139,7 @@ function toValues(s: BusinessSettings): Values {
 /** Only what differs from the saved settings, converted to API units. */
 function toPatch(v: Values, s: BusinessSettings): SettingsPatch {
   const patch: SettingsPatch = {};
-  for (const key of ["minOrderPaise", "deliveryFeePaise", "expressMinFeePaise", "cashSoftCapPaise"] as const) {
+  for (const key of ["minOrderPaise", "deliveryFeePaise", "expressMinFeePaise"] as const) {
     const paise = toPaise(v[key]);
     if (paise !== null && paise !== s[key]) patch[key] = paise;
   }
@@ -259,7 +239,7 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
         suffix: "pickups",
         inputMode: "numeric",
         placeholder: "No limit",
-        hint: "How many orders still waiting for pickup (new, or with a partner assigned) one window can hold. A full window shows as Full to customers. Staff phone orders can still book into it with a reason. Leave empty for no limit.",
+        hint: "How many orders still waiting for pickup one window can hold. A full window shows as Full to customers. Staff phone orders can still book into it with a reason. Leave empty for no limit.",
       },
     ],
   },
@@ -288,20 +268,6 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
         prefix: "₹",
         inputMode: "decimal",
         hint: "An Express order never pays less than this as its Express charge. Default ₹30.",
-      },
-    ],
-  },
-  {
-    title: "Cash held by partners",
-    description:
-      "Partners keep the cash they collect until they hand it in at the shop. When one holds more than the cap, the partner app warns them and the partner list flags them. Nothing is blocked.",
-    fields: [
-      {
-        name: "cashSoftCapPaise",
-        label: "Cash a partner may hold",
-        prefix: "₹",
-        inputMode: "decimal",
-        hint: "Use 0 to turn the warning off. Exactly at the cap is not over it.",
       },
     ],
   },
@@ -338,54 +304,6 @@ const SECTIONS: { title: string; description: string; fields: FieldDef[] }[] = [
         inputMode: "text",
         placeholder: "Every PIN code",
         hint: "Only these PIN codes can book. Separate them with commas. Leave empty to allow every PIN code.",
-      },
-    ],
-  },
-  {
-    title: "Dispatch",
-    description: "How pickups and deliveries are offered to delivery partners.",
-    fields: [
-      {
-        name: "dispatchLeadMinutes",
-        label: "Start looking for a partner",
-        suffix: "min before slot",
-        inputMode: "numeric",
-        hint: "Partners start getting the offer this many minutes before the pickup or delivery slot begins.",
-      },
-      {
-        name: "dispatchBatchSize",
-        label: "Partners offered per round",
-        suffix: "partners",
-        inputMode: "numeric",
-        hint: "This many of the nearest available partners get each offer at once. The first to accept gets the task.",
-      },
-      {
-        name: "offerTimeoutSeconds",
-        label: "Time to accept",
-        suffix: "seconds",
-        inputMode: "numeric",
-        hint: "How long partners have to accept before the offer moves on. At least 5 seconds.",
-      },
-      {
-        name: "dispatchRetryMinutes",
-        label: "Retry every",
-        suffix: "min",
-        inputMode: "numeric",
-        hint: "When no partner is available, look again after this long, until the slot ends.",
-      },
-      {
-        name: "driverMaxActiveLegs",
-        label: "Max active tasks per partner",
-        suffix: "tasks",
-        inputMode: "numeric",
-        hint: "Partners already holding this many pickups and deliveries get no new offers.",
-      },
-      {
-        name: "driverLocationMaxAgeMinutes",
-        label: "Ignore partners whose location is older than",
-        suffix: "min",
-        inputMode: "numeric",
-        hint: "Online partners whose app has not sent a location for this long are not offered tasks.",
       },
     ],
   },

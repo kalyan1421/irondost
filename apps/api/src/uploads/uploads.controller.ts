@@ -193,45 +193,8 @@ export class IntakeUploadsController {
   }
 }
 
-@ApiTags('driver')
-@ApiBearerAuth()
-@Roles(Role.DRIVER)
-@Controller('driver/uploads')
-export class DriverUploadsController {
-  constructor(
-    private readonly photos: IntakePhotoUploads,
-    private readonly deliveryPhotos: DeliveryPhotoUploads,
-  ) {}
-
-  /**
-   * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
-   * photos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.
-   */
-  @Post('pickup-photos')
-  @HttpCode(201)
-  @ApiConsumes('multipart/form-data')
-  @ApiBody(PHOTO_BODY)
-  @UseInterceptors(PHOTO_FILE)
-  uploadPickupPhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
-    return this.photos.upload(actor, file);
-  }
-
-  /**
-   * A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as pickup
-   * photos. Upload one at a time; send 1 to 3 keys as photoKeys with POST /v1/driver/orders/:id/delivered, within 12 hours.
-   */
-  @Post('delivery-photos')
-  @HttpCode(201)
-  @ApiConsumes('multipart/form-data')
-  @ApiBody(PHOTO_BODY)
-  @UseInterceptors(PHOTO_FILE)
-  uploadDeliveryPhoto(@CurrentUser() actor: User, @UploadedFile() file: Express.Multer.File | undefined): Promise<IntakePhotoUploadDto> {
-    return this.deliveryPhotos.upload(actor, file);
-  }
-}
-
 @Module({
-  controllers: [UploadsController, IntakeUploadsController, DriverUploadsController, CustomerUploadsController, PhotosController],
+  controllers: [UploadsController, IntakeUploadsController, CustomerUploadsController, PhotosController],
   exports: [FileStorage],
   providers: [IntakePhotoUploads, DeliveryPhotoUploads, { provide: FileStorage, inject: [APP_ENV], useFactory: (env: Env) => createFileStorage(env) }],
 })

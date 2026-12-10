@@ -5,8 +5,6 @@ import type { Server, Socket } from 'socket.io';
 import { TokenVerifier } from '../auth/token-verifier.js';
 import {
   Events,
-  type OffersClosedEvent,
-  type OffersCreatedEvent,
   type OrderCreatedEvent,
   type OrderRef,
   type OrderRescheduledEvent,
@@ -32,8 +30,7 @@ const userRoom = (id: string) => `user:${id}`;
  * Server → client events:
  *   order.updated   { orderId, orderNumber, status?, reason }
  *                   reason: created | status_changed | items_changed | payment_changed | details_changed | refund_changed
- *   offer.created   { offerId, orderId, orderNumber, leg, expiresAt }
- *   offer.closed    { orderId, leg }
+ *   issue.updated   { orderId, issueId }
  */
 @WebSocketGateway({ path: '/v1/realtime', cors: { origin: true, credentials: true } })
 export class RealtimeGateway implements OnGatewayConnection {
@@ -52,7 +49,7 @@ export class RealtimeGateway implements OnGatewayConnection {
       if (typeof token !== 'string' || !token) throw new Error('missing token');
       const identity = await this.verifier.verify(token);
       const user = await this.prisma.user.findUnique({ where: { firebaseUid: identity.uid } });
-      if (!user || !user.isActive || user.deletedAt) throw new Error('unknown or disabled user');
+      if (!user || !user.isActive || user.deletedAt || user.role === Role.DRIVER) throw new Error('unknown or disabled user');
       await socket.join(userRoom(user.id));
       if (user.role === Role.ADMIN || user.role === Role.SUPER_ADMIN) await socket.join(ADMIN_ROOM);
     } catch (err) {
@@ -63,10 +60,7 @@ export class RealtimeGateway implements OnGatewayConnection {
   }
 
   private toOrderParties(ref: OrderRef, payload: object): void {
-    const rooms = [ADMIN_ROOM, userRoom(ref.customerId)];
-    if (ref.pickupDriverId) rooms.push(userRoom(ref.pickupDriverId));
-    if (ref.deliveryDriverId) rooms.push(userRoom(ref.deliveryDriverId));
-    this.server?.to(rooms).emit('order.updated', payload);
+    this.server?.to([ADMIN_ROOM, userRoom(ref.customerId)]).emit('order.updated', payload);
   }
 
   @OnEvent(Events.IssueChanged)
@@ -81,10 +75,7 @@ export class RealtimeGateway implements OnGatewayConnection {
 
   @OnEvent(Events.OrderStatusChanged)
   onStatus(e: OrderStatusChangedEvent): void {
-    const payload = { orderId: e.orderId, orderNumber: e.orderNumber, status: e.to, reason: 'status_changed' };
-    this.toOrderParties(e, payload);
-    // A driver who was just unassigned also needs to drop the task.
-    if (e.removedDriverId) this.server?.to(userRoom(e.removedDriverId)).emit('order.updated', payload);
+    this.toOrderParties(e, { orderId: e.orderId, orderNumber: e.orderNumber, status: e.to, reason: 'status_changed' });
   }
 
   @OnEvent(Events.OrderUpdated)
@@ -92,12 +83,9 @@ export class RealtimeGateway implements OnGatewayConnection {
     this.toOrderParties(e, { orderId: e.orderId, orderNumber: e.orderNumber, reason: e.reason });
   }
 
-  /** The customer moved the pickup or delivery time; a partner who held the pickup also needs to drop the task. */
   @OnEvent(Events.OrderRescheduled)
   onRescheduled(e: OrderRescheduledEvent): void {
-    const payload = { orderId: e.orderId, orderNumber: e.orderNumber, status: e.to, reason: 'details_changed' };
-    this.toOrderParties(e, payload);
-    if (e.removedDriverId) this.server?.to(userRoom(e.removedDriverId)).emit('order.updated', payload);
+    this.toOrderParties(e, { orderId: e.orderId, orderNumber: e.orderNumber, status: e.to, reason: 'details_changed' });
   }
 
   @OnEvent(Events.PaymentCaptured)
@@ -110,24 +98,5 @@ export class RealtimeGateway implements OnGatewayConnection {
   @OnEvent(Events.RefundFailed)
   onRefund(e: RefundCreatedEvent | RefundProcessedEvent | RefundFailedEvent): void {
     this.toOrderParties(e, { orderId: e.orderId, orderNumber: e.orderNumber, reason: 'refund_changed' });
-  }
-
-  @OnEvent(Events.OffersCreated)
-  onOffers(e: OffersCreatedEvent): void {
-    for (const o of e.offers) {
-      this.server?.to(userRoom(o.driverId)).emit('offer.created', {
-        offerId: o.offerId,
-        orderId: e.orderId,
-        orderNumber: e.orderNumber,
-        leg: e.leg,
-        expiresAt: o.expiresAt,
-      });
-    }
-  }
-
-  @OnEvent(Events.OffersClosed)
-  onOffersClosed(e: OffersClosedEvent): void {
-    if (e.driverIds.length === 0) return;
-    this.server?.to(e.driverIds.map(userRoom)).emit('offer.closed', { orderId: e.orderId, leg: e.leg });
   }
 }

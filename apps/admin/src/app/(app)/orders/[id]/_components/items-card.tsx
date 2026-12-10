@@ -80,7 +80,7 @@ export function ItemsCard({ order }: { order: Order }) {
               <SummaryRow label={`Discount${order.promoCode ? ` (${order.promoCode})` : ""}`} value={`− ${rupees(order.discountPaise)}`} />
             ) : null}
             <SummaryRow
-              label={order.travelChargeKept && order.deliveryFeePaise > 0 ? "Travel charge (kept: partner had already travelled)" : "Travel charge"}
+              label={order.travelChargeKept && order.deliveryFeePaise > 0 ? "Travel charge (kept: team had already travelled)" : "Travel charge"}
               value={travelCharge(order.deliveryFeePaise)}
             />
             {order.isExpress ? <SummaryRow label="Express charge" value={rupees(order.expressFeePaise)} /> : null}

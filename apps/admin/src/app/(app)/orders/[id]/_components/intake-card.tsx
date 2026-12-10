@@ -68,7 +68,7 @@ export function IntakeCard({ order }: { order: Order }) {
         <CardDescription>
           {showForm
             ? "Count the pieces and take photos at the door. The customer sees the count and photos in the app."
-            : "What the partner counted at the door. The customer sees this in the app."}
+            : "Counted at the door. The customer sees this in the app."}
         </CardDescription>
         {editable && intake && !editing ? (
           <CardAction>

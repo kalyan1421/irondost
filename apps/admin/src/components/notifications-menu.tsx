@@ -15,7 +15,7 @@ import { relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
- * What the API sends staff: a new order, "no partner found", "refund needed", "refund failed". Without this the only
+ * What the API sends staff: new orders, customer reports, "refund needed", "refund failed". Without this the only
  * alert was a toast while a tab happened to be open.
  */
 export function NotificationsMenu() {
@@ -55,7 +55,7 @@ export function NotificationsMenu() {
         <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
           <SheetHeader>
             <SheetTitle>Alerts</SheetTitle>
-            <SheetDescription>New orders, orders with no partner, and refunds that need you.</SheetDescription>
+            <SheetDescription>New orders, customer reports, and refunds that need you.</SheetDescription>
           </SheetHeader>
           <div className="flex items-center justify-between px-4 pb-2 text-sm text-muted-foreground">
             <span role="status">{inbox.isError ? "Alerts could not refresh" : !inbox.data ? "Loading alerts…" : unread > 0 ? `${unread} unread` : "All caught up"}</span>

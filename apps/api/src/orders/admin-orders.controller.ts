@@ -88,7 +88,7 @@ export class AdminOrdersController {
     return toOrderDto(order, 'ADMIN');
   }
 
-  /** Move an order along its lifecycle. Driver assignment uses the assign endpoint instead. */
+  /** Move an order along its lifecycle. */
   @Post(':id/status')
   @HttpCode(200)
   async changeStatus(
@@ -97,7 +97,7 @@ export class AdminOrdersController {
     @Body() dto: ChangeStatusDto,
   ): Promise<OrderDto> {
     if (dto.status === OrderStatus.PICKUP_ASSIGNED || dto.status === OrderStatus.DELIVERY_ASSIGNED) {
-      throw AppError.badRequest('USE_ASSIGN_ENDPOINT', 'Use POST /v1/admin/orders/:id/assign to assign a driver');
+      throw AppError.badRequest('USE_ASSIGN_ENDPOINT', 'Partner assignment is retired; move the order directly to PICKED_UP or OUT_FOR_DELIVERY');
     }
     if (dto.collectedCash && dto.collectedUpi) {
       throw AppError.badRequest('ONE_PAYMENT_ONLY', 'Send either collectedCash or collectedUpi, not both');

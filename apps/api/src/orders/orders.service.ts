@@ -16,7 +16,6 @@ import { APP_ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import {
   Events,
-  type OffersClosedEvent,
   type OrderCreatedEvent,
   type OrderRef,
   type OrderRescheduledEvent,
@@ -26,7 +25,7 @@ import {
   type IntakeRecordedEvent,
 } from '../events.js';
 import { Prisma, type Address, type BusinessSettings, type Order, type User } from '../generated/prisma/client.js';
-import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, PromotionKind, ReferralStatus, Role, type TimeSlot } from '../generated/prisma/enums.js';
+import { OfferStatus, OrderSource, OrderStatus, PaymentMethod, PromotionKind, ReferralStatus, Role, type TimeSlot } from '../generated/prisma/enums.js';
 import { ReferralsService, type ReferralCheck, type ReferralMatch } from '../referrals/referrals.service.js';
 import type { ReferralError } from '../referrals/referral-codes.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
@@ -709,19 +708,15 @@ export class OrdersService implements OnModuleInit {
         },
       });
 
-      // Offers still open were made for the old window: a partner must not accept one and land on the new time.
-      let closed: { driverId: string; leg: DispatchLeg }[] = [];
+      // Any historical open offers for the old pickup window are cancelled.
       if (movesPickup) {
-        closed = await tx.dispatchOffer.findMany({ where: { orderId, status: OfferStatus.PENDING }, select: { driverId: true, leg: true } });
-        if (closed.length) {
-          await tx.dispatchOffer.updateMany({ where: { orderId, status: OfferStatus.PENDING }, data: { status: OfferStatus.CANCELLED, respondedAt: now } });
-        }
+        await tx.dispatchOffer.updateMany({ where: { orderId, status: OfferStatus.PENDING }, data: { status: OfferStatus.CANCELLED, respondedAt: now } });
       }
       const updated = await tx.order.findUniqueOrThrow({
         where: { id: orderId },
         include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } },
       });
-      return { order: updated, replayed: false as const, previous, next, before: order, to, movesPickup, closed };
+      return { order: updated, replayed: false as const, previous, next, before: order, to, movesPickup };
     });
 
     if (done.replayed) return { order: done.order, replayed: true, previous: done.previous, next: done.next };
@@ -736,13 +731,6 @@ export class OrdersService implements OnModuleInit {
       deliveryChanged: deliveryChanged(done.previous, done.next),
       removedDriverId: done.to === OrderStatus.PENDING && done.before.status === OrderStatus.PICKUP_ASSIGNED ? done.before.pickupDriverId : null,
     } satisfies OrderRescheduledEvent);
-    if (done.closed.length) {
-      this.events.emit(Events.OffersClosed, {
-        orderId,
-        leg: done.closed[0].leg,
-        driverIds: done.closed.map((c) => c.driverId),
-      } satisfies OffersClosedEvent);
-    }
     return { order: done.order, replayed: false, previous: done.previous, next: done.next };
   }
 
@@ -782,8 +770,6 @@ export class OrdersService implements OnModuleInit {
       } } : {}),
       ...(q.status?.length ? { status: { in: q.status } } : {}),
       ...(q.customerId ? { customerId: q.customerId } : {}),
-      ...(q.driverId ? { OR: [{ pickupDriverId: q.driverId }, { deliveryDriverId: q.driverId }] } : {}),
-      ...(q.dispatchFailed ? { dispatchFailedAt: { not: null } } : {}),
       ...(q.express ? { isExpress: true } : {}),
       ...(q.pickupFrom || q.pickupTo
         ? {
@@ -892,7 +878,7 @@ export class OrdersService implements OnModuleInit {
         break;
     }
 
-    const { order, closed } = await this.prisma.$transaction(async (tx) => {
+    const order = await this.prisma.$transaction(async (tx) => {
       const res = await tx.order.updateMany({ where, data });
       if (res.count === 0) {
         throw AppError.conflict('ORDER_CHANGED', 'The order was just updated by someone else. Refresh and try again.');
@@ -916,8 +902,7 @@ export class OrdersService implements OnModuleInit {
       });
       if (opts.inTx) await opts.inTx(tx, before);
 
-      // Once a leg is taken (by assignment or directly by staff) or the order is cancelled, outstanding offers are void.
-      let closed: { driverId: string; leg: DispatchLeg }[] = [];
+      // Cancel any historical pending dispatch offers once the leg is handled or the order is cancelled.
       if (
         to === OrderStatus.PICKUP_ASSIGNED ||
         to === OrderStatus.PICKED_UP ||
@@ -925,19 +910,12 @@ export class OrdersService implements OnModuleInit {
         to === OrderStatus.OUT_FOR_DELIVERY ||
         to === OrderStatus.CANCELLED
       ) {
-        closed = await tx.dispatchOffer.findMany({
+        await tx.dispatchOffer.updateMany({
           where: { orderId, status: OfferStatus.PENDING },
-          select: { driverId: true, leg: true },
+          data: { status: OfferStatus.CANCELLED, respondedAt: now },
         });
-        if (closed.length) {
-          await tx.dispatchOffer.updateMany({
-            where: { orderId, status: OfferStatus.PENDING },
-            data: { status: OfferStatus.CANCELLED, respondedAt: now },
-          });
-        }
       }
-      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
-      return { order, closed };
+      return tx.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
     });
 
     this.events.emit(Events.OrderStatusChanged, {
@@ -956,13 +934,6 @@ export class OrdersService implements OnModuleInit {
       refundedPaise: order.refundedPaise,
       keptPaise: keptTravelPaise(order),
     } satisfies OrderStatusChangedEvent);
-    if (closed.length) {
-      this.events.emit(Events.OffersClosed, {
-        orderId,
-        leg: closed[0].leg,
-        driverIds: closed.map((c) => c.driverId),
-      } satisfies OffersClosedEvent);
-    }
     return order;
   }
 
@@ -1117,7 +1088,7 @@ export class OrdersService implements OnModuleInit {
       const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } } });
       return { order, first: before.intakeAt === null };
     });
-    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, byPartner: actor.role === Role.DRIVER, first } satisfies IntakeRecordedEvent);
+    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, first } satisfies IntakeRecordedEvent);
     this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
     return order;
   }

@@ -2,7 +2,7 @@
 
 > Marketing (plans, creatives, reels, SEO, GBP) lives in the client folder `../../IronDost/`, not in this repo.
 
-IronDost is a doorstep ironing and laundry service: customers book a pickup, a delivery partner collects the clothes, the workshop processes them, and a partner delivers them back.
+IronDost is a doorstep ironing and laundry service: customers book a pickup, our team collects the clothes using the IronDost Admin app, the workshop processes them, and our team delivers them back.
 
 This repository replaces the previous Firebase-based apps with a new stack. The brand name and order prefix are configured in the API with `APP_NAME=IronDost` and `ORDER_NUMBER_PREFIX=ID`.
 
@@ -10,15 +10,15 @@ This repository replaces the previous Firebase-based apps with a new stack. The 
 |---|---|---|
 | `apps/api` | NestJS 12, Prisma 7, PostgreSQL | Built and tested |
 | `apps/admin` | Next.js 16 | Built: all screens, image uploads (see `apps/admin/README.md`) |
+| `apps/admin_app` | Flutter | IronDost Admin phone app: pickups, intake, workshop, deliveries, dues, settings |
 | `apps/web` (marketing site) | Next.js 16, static pages | Built: home, support, policies, delete-account (see `apps/web/README.md`) |
 | `apps/customer` | Flutter | Built through Phase 6 (release preparation; see `docs/customer-app-release.md`) |
-| `apps/partner` (partner.irondost.in) | Next.js 16, static export, installable web app | Built: sign-in, Today, offers, order steps, Done, Me, Telugu (see `apps/partner/README.md`) |
 | `packages/contracts` | OpenAPI document exported from the API | Generated |
 | `packages/legal` | Policy text shared by the website and the customer app | Needs business review |
 
 ## Architecture
 
-- **One API, one database.** All business rules run on the server: pricing, order numbers, slot rules, the order status flow, driver dispatch and payments. Apps never write to the database directly.
+- **One API, one database.** All business rules run on the server: pricing, order numbers, slot rules, the order status flow and payments. Apps never write to the database directly.
 - **Firebase is kept for two things only:** phone-OTP sign-in and push delivery (FCM, which also reaches iPhones through APNs). The API verifies Firebase ID tokens. There is no Firestore, Cloud Functions or Firebase Storage.
 - **Background jobs** use [pg-boss](https://github.com/timgit/pg-boss), which stores jobs in the same PostgreSQL database, so there is no Redis to run.
 - **Realtime** uses Socket.IO at `/v1/realtime`. The API also sends FCM pushes for when the app is in the background.
@@ -32,22 +32,11 @@ This repository replaces the previous Firebase-based apps with a new stack. The 
 ### Order flow
 
 ```
-PENDING → PICKUP_ASSIGNED → PICKED_UP → PROCESSING → READY_FOR_DELIVERY
-        → DELIVERY_ASSIGNED → OUT_FOR_DELIVERY → DELIVERED
+PENDING → PICKED_UP → PROCESSING → READY_FOR_DELIVERY
+        → OUT_FOR_DELIVERY → DELIVERED
 ```
 
-Any open order can be `CANCELLED` by an admin. Customers can cancel until pickup. The full table of allowed moves, and who may make them, is in `apps/api/src/orders/order-state.ts`.
-
-### Dispatch
-
-Each leg (pickup or delivery) is offered to the nearest available partners at the same time. That is 3 partners by default, and a partner counts as available when they are online, sent a location in the last 15 minutes and have spare capacity.
-
-- **Winning an offer.** The first partner to accept gets the leg; the database settles any race.
-- **Declines and timeouts.** If everyone declines, or the 20-second timeout passes, the next round starts with other partners.
-- **Nobody available.** The order is flagged for admins, who get a push, and dispatch retries every 5 minutes until the slot ends. Admins can assign or reassign at any time.
-- **Timing.** Dispatch starts 60 minutes before the pickup slot.
-
-Every one of these numbers is a row in `business_settings` that admins can edit.
+Any open order can be `CANCELLED` by an admin. Customers can cancel until pickup. Pickups and deliveries are done by staff in the IronDost Admin app (`apps/admin_app`). Historical `PICKUP_ASSIGNED` and `DELIVERY_ASSIGNED` rows stay in the database. The full table of allowed moves, and who may make them, is in `apps/api/src/orders/order-state.ts`.
 
 ## Getting started
 
@@ -74,10 +63,10 @@ curl -X POST localhost:4000/v1/auth/session \
   -d '{"app":"ADMIN"}'
 ```
 
-Every app calls `POST /v1/auth/session` right after OTP sign-in, with `app` set to `CUSTOMER`, `PARTNER` or `ADMIN`:
+Every app calls `POST /v1/auth/session` right after sign-in, with `app` set to `CUSTOMER` or `ADMIN`:
 
 - **Customers** are created on their first sign-in.
-- **Partners and admins** must first be added by an admin, matched by phone number.
+- **Admins** must first be added by a super admin.
 
 ## Tests
 

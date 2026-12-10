@@ -225,7 +225,7 @@ export default function LoginPage() {
             Every pickup, press and delivery, in one place.
           </p>
           <p className="mt-3 text-sm text-sidebar-foreground/70">
-            Orders, partners, prices and payments for the IronDost team.
+            Orders, customers, prices and payments for the IronDost team.
           </p>
         </div>
         <p className="text-xs text-sidebar-foreground/50">Staff access only. Activity is logged.</p>
