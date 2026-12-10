@@ -17,6 +17,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/id_button.dart';
+import '../../design/widgets/id_sheet.dart';
 import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/item_photo.dart';
 import '../../design/widgets/service_art.dart';
@@ -221,33 +222,65 @@ class _Spaced extends StatelessWidget {
 
 String? _area(AddressDto a) => a.area ?? a.street;
 
+/// One compact amber banner for a saved address we don't serve yet: what is wrong, and the two ways out. "Tell me when
+/// you're here" and its consent text open in a sheet, so the services stay near the top of Home.
 class _OutOfArea extends StatelessWidget {
   const _OutOfArea(this.address);
   final AddressDto address;
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        context.l10n.homeScreenNotInAreaYet(address.area ?? address.city),
-        style: context.text.title.copyWith(color: context.colors.warning),
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.text;
+    final place = address.area ?? address.city;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(IdSpace.s4, IdSpace.s3, IdSpace.s2, IdSpace.s1),
+      decoration: BoxDecoration(color: c.warningSoft, borderRadius: BorderRadius.circular(IdRadius.md)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(LucideIcons.mapPinOff, size: IdSize.iconMd, color: c.warning),
+              ),
+              const SizedBox(width: IdSpace.s3),
+              Expanded(
+                child: Text(context.l10n.homeScreenNotInAreaYet(place), style: t.body.copyWith(fontWeight: FontWeight.w600)),
+              ),
+            ],
+          ),
+          // The two links sit a clear gap apart, so they never read as one sentence.
+          Wrap(
+            spacing: IdSpace.s5,
+            children: [
+              IdButton.text(
+                label: context.l10n.homeScreenChangeAddress,
+                onPressed: () => showAddressPicker(context),
+              ),
+              IdButton.text(
+                label: context.l10n.tellMeCardTellMe,
+                onPressed: () => showIdSheet<void>(
+                  context,
+                  builder: (_) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(context.l10n.homeScreenNotInAreaYet(place), style: t.title),
+                      const SizedBox(height: IdSpace.s4),
+                      TellMeWhenHere(addressId: address.id, place: place),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      const SizedBox(height: IdSpace.s1),
-      Text(
-        context.l10n.homeScreenChooseAnotherAddress,
-        style: context.text.body,
-      ),
-      IdButton.text(
-        label: context.l10n.homeScreenChangeAddress,
-        onPressed: () => showAddressPicker(context),
-      ),
-      const SizedBox(height: IdSpace.s2),
-      TellMeWhenHere(
-        addressId: address.id,
-        place: address.area ?? address.city,
-      ),
-    ],
-  );
+    );
+  }
 }
 
 /// The order under way. With [first] it is the card at the top of Home, shown only when there is an order; without it,
@@ -1274,6 +1307,9 @@ class _PromiseCard extends ConsumerWidget {
     final c = context.colors;
     final t = context.text;
     final l = context.l10n;
+    // Booking from an address we don't serve only leads to a dead end; the banner at the top says what to do instead.
+    final address = ref.watch(selectedAddressProvider);
+    final canBook = address == null || address.serviceable;
     const onDark =
         Colors.white; // token-ignore: on royal-deeper, the same in both themes
     Widget stop(int n, IconData icon, String label) => Expanded(
@@ -1286,7 +1322,7 @@ class _PromiseCard extends ConsumerWidget {
             decoration: BoxDecoration(
               color: c.royalDeeper,
               shape: BoxShape.circle,
-              border: Border.all(color: c.sun, width: 2),
+              border: Border.all(color: onDark.withValues(alpha: 0.6), width: 2),
             ),
             child: Text(
               '$n',
@@ -1326,7 +1362,7 @@ class _PromiseCard extends ConsumerWidget {
             Text(
               l.homeScreenDoorstepLaundry,
               style: t.titleLg.copyWith(
-                color: c.sun,
+                color: onDark,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1414,10 +1450,11 @@ class _PromiseCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-                Semantics(
+                if (canBook) Semantics(
                   button: true,
                   child: Material(
-                    color: c.sun,
+                    // White on the deep royal card, so yellow stays for warnings and nothing else.
+                    color: onDark,
                     borderRadius: BorderRadius.circular(IdRadius.full),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(

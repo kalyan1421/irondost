@@ -295,6 +295,19 @@ void main() {
   );
 
   testWidgets(
+    'an online order paid in part says what was paid, not "Not paid yet"',
+    (tester) async {
+      await pump(
+        tester,
+        testOrder(method: PaymentMethod.online, pickupDate: today, paidPaise: 4800),
+      );
+      expect(find.text('Pay ₹200'), findsOneWidget);
+      expect(find.text('₹48 paid. You can also pay the rest after delivery (cash or UPI).'), findsOneWidget);
+      expect(find.textContaining('Not paid yet'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'delivered: who and when, the summary, and a way to book the same again',
     (tester) async {
       await pump(

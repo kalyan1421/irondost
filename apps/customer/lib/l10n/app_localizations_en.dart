@@ -519,6 +519,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneScreenSubtitle => 'We\'ll send a 6-digit code to verify it.';
 
   @override
+  String get phoneScreenFromBasketSubtitle =>
+      'Sign in to book your pickup. Your basket is saved.';
+
+  @override
   String get phoneScreenHelp => 'We call this number if needed.';
 
   @override
@@ -1631,10 +1635,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeScreenChooseAnotherAddress =>
-      'Choose another address to book a pickup.';
-
-  @override
   String get homeScreenChangeAddress => 'Change address';
 
   @override
@@ -2551,6 +2551,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get orderDetailDueSwitchToCash =>
       'Not paid yet. You can also pay after delivery (cash or UPI).';
+
+  @override
+  String orderDetailDuePartPaid(String paid) {
+    return '$paid paid. You can also pay the rest after delivery (cash or UPI).';
+  }
 
   @override
   String orderDetailDuePayDriver(String name) {

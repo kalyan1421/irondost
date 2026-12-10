@@ -197,8 +197,10 @@ ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
         borderSide: BorderSide(color: color, width: width),
       );
 
-  // Light screens sit on a soft sky ground so white cards read as cards; dark keeps the plain surface.
-  final page = c.page;
+  // Light screens sit on a soft sky ground so white cards read as cards. Dark pages use the same plain background as
+  // the tab screens (their backdrop), so a pushed screen (Help, Offers, addresses) is not a lighter shade than the tab
+  // it came from, and its cards still stand out from the page.
+  final page = dark ? c.bg : c.page;
 
   return ThemeData(
     useMaterial3: true,

@@ -25,7 +25,12 @@ List<TimelineStep> buildTimeline(OrderDto o, {String? today, DateTime? clock}) {
   DateTime? when(OrderStatus s) => o.events?.where((e) => e.toStatus == s).map((e) => e.createdAt).firstOrNull;
   String time(DateTime t) => istDateTimeLabel(t);
 
-  ProgressState state(int n) => n < step || step == 5 ? ProgressState.done : (n == step ? ProgressState.current : ProgressState.future);
+  // Checked and ready means the cleaning is finished: show that step done, so it never reads "Cleaning" under a
+  // "Checked and ready" header.
+  final cleaned = o.status == OrderStatus.readyForDelivery;
+  ProgressState state(int n) => n < step || step == 5 || (cleaned && n == 3)
+      ? ProgressState.done
+      : (n == step ? ProgressState.current : ProgressState.future);
 
   final partner = (o.status == OrderStatus.outForDelivery ? o.deliveryDriver : null)?.name?.split(' ').first;
   final outAt = when(OrderStatus.outForDelivery);

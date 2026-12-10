@@ -472,12 +472,37 @@ String partnerCaption(OrderDto o) => switch (o.status) {
 };
 
 /// Delivered with money still owed: the customer pays online now, or at the door when the partner comes by.
+/// The pinned Pay bar for screens that show money owed on [order] (the bill): the same button Order detail shows, or
+/// null when nothing can be paid now.
+Widget? orderPayFooter(BuildContext context, OrderDto order) {
+  if (pickupMissed(order) || order.amountDuePaise <= 0) return null;
+  if (_dueAfterDelivery(order)) {
+    return _Footer(actions: [
+      IdButton(
+        label: context.l10n.orderDetailPay(rupees(order.amountDuePaise)),
+        expand: true,
+        onPressed: () => payDueOrder(context, order.id, order: order),
+      ),
+    ]);
+  }
+  if (!canPayNow(order)) return null;
+  final amount = rupees(order.amountDuePaise);
+  return _Footer(actions: [
+    IdButton(
+      label: order.paymentMethod == PaymentMethod.online ? context.l10n.orderDetailPay(amount) : context.l10n.orderDetailPayOnline(amount),
+      expand: true,
+      onPressed: () => showPayDueSheet(context, order),
+    ),
+  ]);
+}
+
 bool _dueAfterDelivery(OrderDto o) => o.dueState == DueState.dueAfterDelivery && o.amountDuePaise > 0 && o.status != OrderStatus.cancelled;
 
 /// Under the Pay button: the other way to settle what is owed. The amount is on the button.
 String dueCaption(OrderDto o) {
   if (o.paymentMethod == PaymentMethod.online) {
-    return appStrings.orderDetailDueSwitchToCash;
+    // Part paid already (cash at pickup, say): "Not paid yet" would be wrong.
+    return o.paidPaise > 0 ? appStrings.orderDetailDuePartPaid(rupees(o.paidPaise)) : appStrings.orderDetailDueSwitchToCash;
   }
   final delivering =
       o.status == OrderStatus.deliveryAssigned ||
@@ -1110,7 +1135,12 @@ class _BillRow extends StatelessWidget {
                     style: t.title,
                   ),
                   Text(
-                    paid ? paidHow(order) : itemsSummary(order),
+                    paid
+                        ? paidHow(order)
+                        // Part paid: say what is paid and what is left, so "Pay ₹60" under a ₹100 total adds up.
+                        : order.paidPaise > 0 && order.amountDuePaise > 0
+                            ? '${context.l10n.paymentReceiptScreenAmountPaid(rupees(order.paidPaise))} · ${context.l10n.orderDetailAmountDue(rupees(order.amountDuePaise))}' // l10n-ignore: two existing strings joined
+                            : itemsSummary(order),
                     style: t.caption.copyWith(color: c.textMuted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

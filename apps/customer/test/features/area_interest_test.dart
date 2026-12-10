@@ -367,16 +367,21 @@ void main() {
       expect(find.text('We’re not in Banjara Hills yet'), findsOneWidget);
       expect(find.text('Change address'), findsOneWidget);
       expect(find.text("Tell me when you're here"), findsOneWidget);
+      // The consent stays off Home, in the sheet the banner opens, so the services stay near the top.
+      expect(find.textContaining('We\'ll use the number you signed in with'), findsNothing);
+      await tester.tap(find.text("Tell me when you're here"));
+      await tester.pumpAndSettle();
       expect(find.textContaining('We\'ll use the number you signed in with, +91\u00A098765\u00A043210'), findsOneWidget);
     });
 
-    testWidgets('one tap asks about the selected saved address and Home then says thanks', (tester) async {
+    testWidgets('one tap in the sheet asks about the selected saved address and then says thanks', (tester) async {
       await pump(tester);
       await tester.tap(find.text("Tell me when you're here"));
       await tester.pumpAndSettle();
+      await tester.tap(find.text("Tell me when you're here").last);
+      await tester.pumpAndSettle();
       expect(interest.registered, ['a1']);
       expect(find.text("Thanks. We'll get in touch when we start picking up from Banjara Hills."), findsOneWidget);
-      expect(find.text("Tell me when you're here"), findsNothing);
     });
 
     testWidgets('offers nothing when the address is served', (tester) async {

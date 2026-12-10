@@ -53,30 +53,34 @@ class ItemRow extends ConsumerWidget {
       children: [
         Text(item.name, style: t.title),
         const SizedBox(height: IdSpace.s1),
-        Text.rich(
-          TextSpan(
-            text: rupees(item.effectivePricePaise),
-            style: t.label,
-            children: [
-              // The old price in words, not a thin strike: "₹15 · was ₹20" stays readable at caption size.
-              if (hasOffer)
-                TextSpan(
-                  text: context.l10n.itemRowWas(rupees(item.pricePaise)),
-                  style: t.caption.copyWith(color: c.textMuted),
-                ),
-            ],
+        // "₹25 per piece" on one line: one less line per row, so more items fit on screen.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: IdSpace.s1,
+          children: [
+            Text.rich(
+              TextSpan(
+                text: rupees(item.effectivePricePaise),
+                style: t.label,
+                children: [
+                  // The old price in words, not a thin strike: "₹15 · was ₹20" stays readable at caption size.
+                  if (hasOffer)
+                    TextSpan(
+                      text: context.l10n.itemRowWas(rupees(item.pricePaise)),
+                      style: t.caption.copyWith(color: c.textMuted),
+                    ),
+                ],
+              ),
+              semanticsLabel: '${hasOffer ? context.l10n.itemRowWasSemantics(rupees(item.effectivePricePaise), rupees(item.pricePaise)) : rupees(item.effectivePricePaise)}, ${unitLabel(item.unit)}', // l10n-ignore: joins two existing strings
+            ),
+            ExcludeSemantics(child: Text(unitLabel(item.unit), style: t.caption.copyWith(color: c.textMuted))),
+          ],
+        ),
+        if (categoryName != null)
+          Text(
+            categoryName!,
+            style: t.caption.copyWith(color: c.textMuted),
           ),
-          semanticsLabel: hasOffer
-              ? context.l10n.itemRowWasSemantics(
-                  rupees(item.effectivePricePaise),
-                  rupees(item.pricePaise),
-                )
-              : rupees(item.effectivePricePaise),
-        ),
-        Text(
-          [unitLabel(item.unit), ?categoryName].join(' · '),
-          style: t.caption.copyWith(color: c.textMuted),
-        ),
       ],
     );
     final stepper = ItemStepper(
