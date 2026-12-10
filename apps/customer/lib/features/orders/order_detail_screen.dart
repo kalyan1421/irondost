@@ -124,7 +124,7 @@ class OrderDetailScreen extends ConsumerWidget {
           if (!beforePickup && order.status != OrderStatus.cancelled)
             IdListRow(icon: LucideIcons.circleAlert, label: l10n.orderDetailReportProblem, onTap: () => context.push(Routes.report(order.id))),
           if (!beforePickup)
-            IdListRow(icon: LucideIcons.flag, label: l10n.orderDetailReports, onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
+            IdListRow(icon: LucideIcons.messagesSquare, label: l10n.orderDetailReports, onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
         ]),
     ];
 
