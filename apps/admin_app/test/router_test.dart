@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:irondost_admin/app/router.dart';
 import 'package:irondost_admin/app/screens/admin_screens.dart';
 import 'package:irondost_admin/data/api_client.dart';
-import 'package:irondost_admin/design/widgets/empty_state.dart';
 import 'package:irondost_admin/features/auth/auth_repository.dart';
 import 'package:irondost_admin/l10n/l10n.dart';
 import 'package:irondost_admin/main.dart';
@@ -205,9 +204,20 @@ void main() {
             expect(find.byType(CampaignsScreen), findsOneWidget);
           case MoreSection.referrals:
             expect(find.byType(ReferralsScreen), findsOneWidget);
-          default:
-            expect(find.byType(MoreSectionScreen), findsOneWidget);
-            expect(find.byType(EmptyState), findsOneWidget);
+          case MoreSection.insights:
+            expect(find.byType(InsightsScreen), findsOneWidget);
+          case MoreSection.outsideArea:
+            expect(find.byType(OutsideAreaScreen), findsOneWidget);
+          case MoreSection.notificationLog:
+            expect(find.byType(NotificationLogScreen), findsOneWidget);
+          case MoreSection.settings:
+            expect(find.byType(SettingsScreen), findsOneWidget);
+          case MoreSection.staff:
+            expect(find.byType(StaffScreen), findsOneWidget);
+          case MoreSection.appVersions:
+            expect(find.byType(AppVersionsScreen), findsOneWidget);
+          case MoreSection.auditLog:
+            expect(find.byType(AuditScreen), findsOneWidget);
         }
         expect(
           find.descendant(of: find.byType(AppBar), matching: find.text(label)),

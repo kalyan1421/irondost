@@ -159,24 +159,14 @@ void main() {
     });
 
     testWidgets(
-      '3. More sub-pages show unified coming-soon copy and never display "API" or "task"',
+      '3. MoreSectionScreen keeps unified coming-soon copy without "API" or "task" and /more/settings opens SettingsScreen',
       (tester) async {
-        final auth = FakeAuthRepository.signedIn();
-        addTearDown(auth.dispose);
-
-        final router = buildAdminRouter(
-          initialLocation: MoreSection.settings.path,
-          auth: auth,
-        );
-        addTearDown(router.dispose);
-
         await tester.pumpWidget(
-          buildAdminRoot(
-            overrides: [
-              authRepositoryProvider.overrideWithValue(auth),
-              routerProvider.overrideWithValue(router),
-              httpClientAdapterProvider.overrideWithValue(_emptyAdminAdapter()),
-            ],
+          MaterialApp(
+            theme: buildTheme(Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const MoreSectionScreen(section: MoreSection.settings),
           ),
         );
         await tester.pumpAndSettle();
@@ -203,6 +193,28 @@ void main() {
             reason: 'Visible copy "$value" must not contain "task"',
           );
         }
+
+        final auth = FakeAuthRepository.signedIn();
+        addTearDown(auth.dispose);
+
+        final router = buildAdminRouter(
+          initialLocation: MoreSection.settings.path,
+          auth: auth,
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(
+          buildAdminRoot(
+            overrides: [
+              authRepositoryProvider.overrideWithValue(auth),
+              routerProvider.overrideWithValue(router),
+              httpClientAdapterProvider.overrideWithValue(_emptyAdminAdapter()),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SettingsScreen), findsOneWidget);
       },
     );
 
@@ -289,14 +301,14 @@ void main() {
         await tester.tap(insightsRow);
         await tester.pumpAndSettle();
 
-        expect(find.byType(MoreSectionScreen), findsOneWidget);
-        final placeholderAppBar = tester.widget<AppBar>(
+        expect(find.byType(InsightsScreen), findsOneWidget);
+        final insightsAppBar = tester.widget<AppBar>(
           find.descendant(
-            of: find.byType(MoreSectionScreen),
+            of: find.byType(InsightsScreen),
             matching: find.byType(AppBar),
           ),
         );
-        expect(placeholderAppBar.titleSpacing, 0);
+        expect(insightsAppBar.titleSpacing, 0);
       },
     );
 

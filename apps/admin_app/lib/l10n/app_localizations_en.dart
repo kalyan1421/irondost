@@ -3714,4 +3714,1356 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get referralsLoadMoreButton => 'Load more referrals';
+
+  @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonDiscard => 'Discard';
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String get commonNoName => 'No name';
+
+  @override
+  String commonCallTooltip(String who) {
+    return 'Call $who';
+  }
+
+  @override
+  String get insightsSubtitle =>
+      'Repeat customers, on-time pickups and deliveries, localities and ratings. Dates are IST; test accounts and cancelled orders are left out.';
+
+  @override
+  String insightsPresetLastDays(String days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String insightsGeneratedStatus(String from, String to, String generatedAt) {
+    return '$from to $to · worked out $generatedAt';
+  }
+
+  @override
+  String get insightsRangeOrderError => 'The start date is after the end date.';
+
+  @override
+  String get insightsRangeTooLongError => 'Choose at most 180 days.';
+
+  @override
+  String get insightsNewCustomersLabel => 'New customers';
+
+  @override
+  String get insightsNewCustomersSub => 'Signed up in the range';
+
+  @override
+  String get insightsActiveCustomersLabel => 'Active customers';
+
+  @override
+  String insightsActiveCustomersSub(String count) {
+    return '$count ordered 2 or more times';
+  }
+
+  @override
+  String get insightsRepeatRateLabel => 'Repeat rate';
+
+  @override
+  String insightsMedianDaysSub(String days) {
+    return 'Median $days days between orders';
+  }
+
+  @override
+  String get insightsTooFewRepeatSub => 'Too few repeat orders yet';
+
+  @override
+  String get insightsPickupsOnTimeLabel => 'Pickups on time';
+
+  @override
+  String get insightsDeliveriesOnTimeLabel => 'Deliveries on time';
+
+  @override
+  String get insightsNoLegs => 'No legs';
+
+  @override
+  String insightsOnTimeCountOfTotal(String onTime, String total) {
+    return '$onTime of $total';
+  }
+
+  @override
+  String get insightsAverageRatingLabel => 'Average rating';
+
+  @override
+  String get insightsNoRatingsYet => 'No ratings yet';
+
+  @override
+  String insightsRatingCountSingular(String count) {
+    return '$count rating';
+  }
+
+  @override
+  String insightsRatingCountPlural(String count) {
+    return '$count ratings';
+  }
+
+  @override
+  String get insightsOrdersInRangeLabel => 'Orders in range';
+
+  @override
+  String get insightsRevenueInRangeLabel => 'Revenue in range';
+
+  @override
+  String get insightsFunnelTitle => 'Sign-up funnel';
+
+  @override
+  String get insightsFunnelSubtitle =>
+      'Customers who signed up in the range, and how far they have got since.';
+
+  @override
+  String get insightsFunnelEmpty => 'Nobody signed up in this range.';
+
+  @override
+  String get insightsFunnelSignedUp => 'Signed up';
+
+  @override
+  String get insightsFunnelSavedAddress => 'Saved an address';
+
+  @override
+  String get insightsFunnelPlacedOrder => 'Placed an order';
+
+  @override
+  String get insightsFunnelDelivered => 'Order delivered';
+
+  @override
+  String get insightsFunnelSecondOrder => 'Ordered again';
+
+  @override
+  String insightsFunnelOfPrevious(String percent) {
+    return '$percent of previous';
+  }
+
+  @override
+  String get insightsOnTimeTitle => 'On-time performance';
+
+  @override
+  String get insightsOnTimeSubtitle =>
+      'Picked up or delivered before the booked window ended.';
+
+  @override
+  String get insightsRatingsTitle => 'Ratings';
+
+  @override
+  String get insightsRatingsSubtitle =>
+      'Stars customers gave delivered orders in the range.';
+
+  @override
+  String get insightsRatingsEmpty => 'No ratings in this range.';
+
+  @override
+  String get insightsLowRatingsTitle => 'Low ratings';
+
+  @override
+  String get insightsLowRatingsSubtitle =>
+      'The last 20 ratings of 3★ or fewer. Open the order to follow up.';
+
+  @override
+  String get insightsLowRatingsEmptyTitle => 'No low ratings';
+
+  @override
+  String get insightsLowRatingsEmptyBody =>
+      'Ratings of 3 stars or fewer appear here.';
+
+  @override
+  String get insightsLowRatingNoComment => 'left no comment';
+
+  @override
+  String get insightsLocalitiesTitle => 'Localities';
+
+  @override
+  String get insightsLocalitiesSubtitle =>
+      'By pickup PIN code, busiest first. Cancelled orders are left out.';
+
+  @override
+  String get insightsLocalitiesEmpty => 'No orders in this range.';
+
+  @override
+  String get insightsLocalityUnnamed => 'Area not named';
+
+  @override
+  String insightsLocalityAverageBasket(String amount) {
+    return 'Avg $amount';
+  }
+
+  @override
+  String get insightsLapsedHeading => 'Customers who have not ordered lately';
+
+  @override
+  String get insightsLapsedBand30 => '30–59 days';
+
+  @override
+  String get insightsLapsedBand60 => '60–89 days';
+
+  @override
+  String get insightsLapsedBand90 => '90+ days';
+
+  @override
+  String get insightsLapsedSinceLastOrder => 'since last order';
+
+  @override
+  String get insightsLapsedCardTitle => 'Lapsed customers';
+
+  @override
+  String get insightsLapsedCardSubtitle =>
+      'Last order at least this long ago, as of today. Longest ago first. Test accounts are left out.';
+
+  @override
+  String get insightsLapsedTab30 => '30+ days';
+
+  @override
+  String get insightsLapsedTab60 => '60+ days';
+
+  @override
+  String get insightsLapsedTab90 => '90+ days';
+
+  @override
+  String get insightsLapsedEmptyTitle => 'Nobody here';
+
+  @override
+  String insightsLapsedEmptyBody(String days) {
+    return 'No customer’s last order was $days or more days ago.';
+  }
+
+  @override
+  String get insightsLapsedLoadMore => 'Load more lapsed customers';
+
+  @override
+  String get outsideAreaSubtitle =>
+      'Customers who asked to be told when IronDost reaches them. When you start serving a place, call them and mark them as told.';
+
+  @override
+  String outsideAreaWaitingSingular(String count) {
+    return 'Waiting now: $count customer';
+  }
+
+  @override
+  String outsideAreaWaitingPlural(String count) {
+    return 'Waiting now: $count customers';
+  }
+
+  @override
+  String get outsideAreaBandUnder6Label => 'Under 6 km';
+
+  @override
+  String get outsideAreaBandUnder6Hint =>
+      'Inside 6 km but on a PIN code we do not serve';
+
+  @override
+  String get outsideAreaBand6To8Label => '6–8 km';
+
+  @override
+  String get outsideAreaBand6To8Hint => 'Just past the edge';
+
+  @override
+  String get outsideAreaBand8To10Label => '8–10 km';
+
+  @override
+  String get outsideAreaBand8To10Hint => 'A little further out';
+
+  @override
+  String get outsideAreaBand10PlusLabel => '10+ km';
+
+  @override
+  String get outsideAreaBand10PlusHint => 'Well outside';
+
+  @override
+  String get outsideAreaBandUnknownLabel => 'No map pin';
+
+  @override
+  String get outsideAreaBandUnknownHint => 'The address has no map position';
+
+  @override
+  String get outsideAreaByPinHeading => 'By PIN code and place';
+
+  @override
+  String get outsideAreaEmptyWaitingTitle => 'Nobody is waiting';
+
+  @override
+  String get outsideAreaEmptyWaitingBody =>
+      'When a customer outside the area taps “Tell me when you’re here”, they appear here, grouped by PIN code and place.';
+
+  @override
+  String outsideAreaGroupWaitingCount(String count) {
+    return '$count waiting';
+  }
+
+  @override
+  String outsideAreaNearestKm(String km) {
+    return 'nearest $km km';
+  }
+
+  @override
+  String outsideAreaDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String outsideAreaPinLine(String pincode) {
+    return 'PIN $pincode';
+  }
+
+  @override
+  String get outsideAreaRequestsHeading => 'Requests, newest first';
+
+  @override
+  String get outsideAreaStatusOpen => 'Waiting to be told';
+
+  @override
+  String get outsideAreaStatusTold => 'Told';
+
+  @override
+  String get outsideAreaStatusAll => 'Both';
+
+  @override
+  String get outsideAreaNoOpenRequests => 'No open requests.';
+
+  @override
+  String get outsideAreaEmptyToldTitle => 'Nobody has been told yet';
+
+  @override
+  String get outsideAreaEmptyToldBody =>
+      'Customers you mark as told stay here as a record.';
+
+  @override
+  String get outsideAreaEmptyAllTitle => 'No requests yet';
+
+  @override
+  String get outsideAreaEmptyAllBody =>
+      'Requests appear here when a customer outside the area asks to be told.';
+
+  @override
+  String outsideAreaAskedAt(String when) {
+    return 'Asked $when';
+  }
+
+  @override
+  String outsideAreaToldAt(String when) {
+    return 'Told $when';
+  }
+
+  @override
+  String get outsideAreaMarkToldButton => 'Mark as told';
+
+  @override
+  String get outsideAreaConfirmToldTitle => 'Mark as told?';
+
+  @override
+  String outsideAreaConfirmToldBody(String who, String locality) {
+    return 'Use this once you have let $who know that IronDost now picks up from $locality. The request leaves the waiting list, and they can ask again later.';
+  }
+
+  @override
+  String outsideAreaMarkedToldSnack(String who) {
+    return 'Marked $who as told';
+  }
+
+  @override
+  String get outsideAreaThisCustomer => 'this customer';
+
+  @override
+  String get outsideAreaLoadMore => 'Load more requests';
+
+  @override
+  String get notifLogSubtitle =>
+      'Order updates and staff alerts that did not reach someone’s phone. Retry them, or call the person and mark it followed up.';
+
+  @override
+  String get notifLogSearchHint => 'Search order number';
+
+  @override
+  String get notifLogFilterOutcome => 'Outcome';
+
+  @override
+  String get notifLogFilterApp => 'App';
+
+  @override
+  String get notifLogFilterFollowUp => 'Follow-up';
+
+  @override
+  String get notifLogFilterWhen => 'When';
+
+  @override
+  String get notifLogOutcomeProblems => 'Anything not delivered';
+
+  @override
+  String get notifLogOutcomeNoDevice => 'No phone registered';
+
+  @override
+  String get notifLogOutcomeFailed => 'Not delivered';
+
+  @override
+  String get notifLogOutcomePartial => 'Reached some phones';
+
+  @override
+  String get notifLogOutcomeSent => 'Delivered (for checking)';
+
+  @override
+  String get notifLogStatusDeliveredBadge => 'Delivered';
+
+  @override
+  String get notifLogAppAll => 'All apps';
+
+  @override
+  String get notifLogAppCustomer => 'Customer app';
+
+  @override
+  String get notifLogAppAdmin => 'Staff app';
+
+  @override
+  String get notifLogAppOther => 'Other app';
+
+  @override
+  String get notifLogFollowUpOpen => 'Not followed up yet';
+
+  @override
+  String get notifLogFollowUpDone => 'Followed up';
+
+  @override
+  String get notifLogFollowUpAll => 'Both';
+
+  @override
+  String get notifLogPeriod14 => 'Last 14 days';
+
+  @override
+  String get notifLogPeriod30 => 'Last 30 days';
+
+  @override
+  String get notifLogPeriodAll => 'Any time';
+
+  @override
+  String get notifLogEmptyFilteredTitle => 'No alerts match these filters';
+
+  @override
+  String get notifLogEmptyFilteredBody =>
+      'Try another outcome, a longer period, or clear the filters.';
+
+  @override
+  String get notifLogEmptyTitle => 'Every alert has reached its person';
+
+  @override
+  String get notifLogEmptyBody =>
+      'When an order update or staff alert cannot be delivered to someone’s phone, it appears here so you can retry it or call them.';
+
+  @override
+  String notifLogOrderLink(String orderNumber) {
+    return 'Order $orderNumber';
+  }
+
+  @override
+  String notifLogPhonesRefusedSingular(String failed, String total) {
+    return '$failed of $total phone refused it';
+  }
+
+  @override
+  String notifLogPhonesRefusedPlural(String failed, String total) {
+    return '$failed of $total phones refused it';
+  }
+
+  @override
+  String notifLogHandledByLine(String staff, String when) {
+    return 'Followed up by $staff · $when';
+  }
+
+  @override
+  String notifLogHandledLine(String when) {
+    return 'Followed up · $when';
+  }
+
+  @override
+  String get notifLogRetryButton => 'Retry';
+
+  @override
+  String get notifLogMarkHandledButton => 'Mark followed up';
+
+  @override
+  String get notifLogRetryConfirmTitle => 'Send this alert again?';
+
+  @override
+  String notifLogRetryConfirmBody(String title, String who, String app) {
+    return '“$title” will be sent to $who on the $app one more time. The result is recorded here.';
+  }
+
+  @override
+  String notifLogRetryConfirmBodyPartial(String title, String who, String app) {
+    return '“$title” will be sent to $who on the $app one more time. Phones that already received it may show it twice. The result is recorded here.';
+  }
+
+  @override
+  String get notifLogRetryConfirmAction => 'Send again';
+
+  @override
+  String get notifLogHandledConfirmTitle => 'Mark as followed up?';
+
+  @override
+  String notifLogHandledConfirmBody(String who) {
+    return 'Use this once you have called $who or sorted it out another way. It leaves the open list and the dashboard count.';
+  }
+
+  @override
+  String get notifLogHandledConfirmAction => 'Mark followed up';
+
+  @override
+  String get notifLogThisPerson => 'this person';
+
+  @override
+  String notifLogRetryDeliveredSnack(String who) {
+    return 'Delivered to $who';
+  }
+
+  @override
+  String notifLogRetryStillFailedSnack(String reason) {
+    return 'Still not delivered: $reason';
+  }
+
+  @override
+  String get notifLogMarkedHandledSnack => 'Marked as followed up';
+
+  @override
+  String get notifLogLoadMore => 'Load more alerts';
+
+  @override
+  String get notifKindOrderPlaced => 'Order placed';
+
+  @override
+  String get notifKindOrderStatus => 'Order update';
+
+  @override
+  String get notifKindOrderUpdated => 'Bill changed';
+
+  @override
+  String get notifKindOrderCancelled => 'Order cancelled';
+
+  @override
+  String get notifKindNewOrder => 'New order';
+
+  @override
+  String get notifKindPaymentReceived => 'Payment';
+
+  @override
+  String get notifKindRefund => 'Refund';
+
+  @override
+  String get notifKindRefundNeeded => 'Refund needed';
+
+  @override
+  String get notifKindPriceApproval => 'Price approval';
+
+  @override
+  String get notifKindIssueUpdate => 'Customer report';
+
+  @override
+  String get notifKindOrderRescheduled => 'Pickup changed';
+
+  @override
+  String get notifKindFallback => 'Alert';
+
+  @override
+  String get settingsSubtitle =>
+      'Pricing, scheduling, service area and order email rules.';
+
+  @override
+  String settingsLastUpdatedLine(String when) {
+    return 'Last updated $when';
+  }
+
+  @override
+  String get settingsReadOnlyBanner =>
+      'Only super admins can change these settings. You can see the current values here.';
+
+  @override
+  String get settingsSectionApprovalsTitle => 'Price approvals and support';
+
+  @override
+  String get settingsSectionApprovalsDesc =>
+      'Only promise response times the team can staff.';
+
+  @override
+  String get settingsAdjustmentExpiryLabel =>
+      'Price approval expires after (hours)';
+
+  @override
+  String get settingsAdjustmentExpiryHelper =>
+      'Default 12 hours. Allowed: 1–168 hours.';
+
+  @override
+  String get settingsIssueResponseLabel =>
+      'Public first response target (hours)';
+
+  @override
+  String get settingsIssueResponseHint => 'Off';
+
+  @override
+  String get settingsIssueResponseHelper =>
+      'Leave empty until support staffing is confirmed. Allowed: 1–168 hours.';
+
+  @override
+  String get settingsSectionPricingTitle => 'Pricing';
+
+  @override
+  String get settingsSectionPricingDesc =>
+      'What customers pay on top of their items. Existing orders keep the prices they were booked with.';
+
+  @override
+  String get settingsMinOrderLabel => 'Minimum order (₹)';
+
+  @override
+  String get settingsMinOrderHelper =>
+      'Customers cannot place an order whose items add up to less than this. Use 0 for no minimum.';
+
+  @override
+  String get settingsDeliveryFeeLabel => 'Travel charge (₹)';
+
+  @override
+  String get settingsDeliveryFeeHelper =>
+      'Flat charge added to orders under the free-travel amount. Use 0 to never charge it.';
+
+  @override
+  String get settingsFreeDeliveryLabel =>
+      'Free travel from (₹, before coupons)';
+
+  @override
+  String get settingsFreeDeliveryHint => 'Never free';
+
+  @override
+  String get settingsFreeDeliveryHelper =>
+      'Orders reaching this items total pay no travel charge. Leave empty to always charge it.';
+
+  @override
+  String get settingsSectionSchedulingTitle => 'Scheduling';
+
+  @override
+  String get settingsSectionSchedulingDesc =>
+      'Which pickup and delivery slots customers can choose.';
+
+  @override
+  String get settingsBookingCutoffLabel =>
+      'Booking cutoff (minutes before slot ends)';
+
+  @override
+  String get settingsBookingCutoffHelper =>
+      'A pickup slot stays open for booking until this many minutes before it ends.';
+
+  @override
+  String get settingsMaxAdvanceLabel => 'Book ahead up to (days)';
+
+  @override
+  String get settingsMaxAdvanceHelper =>
+      'How many days ahead customers can schedule a pickup or delivery.';
+
+  @override
+  String get settingsMinTurnaroundLabel =>
+      'Time between pickup and delivery (hours)';
+
+  @override
+  String get settingsMinTurnaroundHelper =>
+      'The earliest delivery slot starts at least this many hours after the pickup slot starts.';
+
+  @override
+  String get settingsPickupCapacityLabel => 'Pickups per time window';
+
+  @override
+  String get settingsPickupCapacityHint => 'No limit';
+
+  @override
+  String get settingsPickupCapacityHelper =>
+      'How many orders waiting for pickup one window can hold (1–1000). Leave empty for no limit.';
+
+  @override
+  String get settingsSectionExpressTitle => 'Express';
+
+  @override
+  String get settingsSectionExpressDesc =>
+      'Next-day orders for an extra charge on Express-allowed categories.';
+
+  @override
+  String get settingsExpressEnabledTitle => 'Offer Express';
+
+  @override
+  String get settingsExpressEnabledSubtitle =>
+      'Shows an Express switch on the schedule step for baskets that allow it.';
+
+  @override
+  String get settingsExpressTurnaroundLabel => 'Express delivery after (hours)';
+
+  @override
+  String get settingsExpressTurnaroundHelper =>
+      'Default 24. Allowed: 1–168 hours.';
+
+  @override
+  String get settingsExpressSurchargeLabel => 'Express charge (% of items)';
+
+  @override
+  String get settingsExpressSurchargeHelper =>
+      'Added as a percent of items subtotal before coupons (0–300%).';
+
+  @override
+  String get settingsExpressMinFeeLabel => 'Smallest Express charge (₹)';
+
+  @override
+  String get settingsExpressMinFeeHelper =>
+      'An Express order never pays less than this as its Express charge.';
+
+  @override
+  String get settingsSectionServiceAreaTitle => 'Service area';
+
+  @override
+  String get settingsSectionServiceAreaDesc =>
+      'Where customers can book pickups. Test the edge with Check an address below.';
+
+  @override
+  String get settingsHubLatLabel => 'Hub latitude';
+
+  @override
+  String get settingsHubLatHint => '17.4126';
+
+  @override
+  String get settingsHubLatHelper =>
+      'Set hub latitude, longitude, and radius together, or leave all three empty.';
+
+  @override
+  String get settingsHubLngLabel => 'Hub longitude';
+
+  @override
+  String get settingsHubLngHint => '78.4482';
+
+  @override
+  String get settingsRadiusKmLabel => 'Serve within (km of hub)';
+
+  @override
+  String get settingsRadiusKmHint => 'No limit';
+
+  @override
+  String get settingsRadiusKmHelper =>
+      '0.5 to 100 km, with at most one decimal.';
+
+  @override
+  String get settingsServicePincodesLabel => 'Served PIN codes';
+
+  @override
+  String get settingsServicePincodesHint => 'Every PIN code';
+
+  @override
+  String get settingsServicePincodesHelper =>
+      'Separate 6-digit PIN codes with commas, or leave empty to allow every PIN code.';
+
+  @override
+  String get settingsSectionSupportTitle => 'Support contact';
+
+  @override
+  String get settingsSectionSupportDesc =>
+      'How customers reach IronDost for help.';
+
+  @override
+  String get settingsSupportPhoneLabel => 'Support phone';
+
+  @override
+  String get settingsSupportPhoneHint => '+91 98765 43210';
+
+  @override
+  String get settingsSupportEmailLabel => 'Support email';
+
+  @override
+  String get settingsSupportEmailHint => 'help@irondost.in';
+
+  @override
+  String get settingsSectionEmailsTitle => 'Order emails';
+
+  @override
+  String get settingsSectionEmailsDesc =>
+      'Email the team as soon as a customer places an order.';
+
+  @override
+  String get settingsEmailsUnconfiguredWarning =>
+      'Emails won’t send until the Resend key and sender are set on the server.';
+
+  @override
+  String get settingsOrderEmailEnabledTitle => 'Send order emails';
+
+  @override
+  String get settingsOrderEmailEnabledSubtitle =>
+      'One email per new order, to every address below.';
+
+  @override
+  String get settingsOrderEmailRecipientsLabel => 'Recipients (one per line)';
+
+  @override
+  String get settingsOrderEmailRecipientsHint => 'orders@irondost.in';
+
+  @override
+  String get settingsOrderEmailRecipientsHelper =>
+      'One email address per line, up to 10.';
+
+  @override
+  String get settingsOrderEmailSubjectLabel => 'Email subject';
+
+  @override
+  String settingsOrderEmailSubjectHelper(String tokens) {
+    return 'You can use $tokens. Up to 120 characters.';
+  }
+
+  @override
+  String get settingsErrorMoney =>
+      'Enter an amount in rupees, like 40 or 49.50 (up to ₹1,00,000).';
+
+  @override
+  String get settingsErrorWholeMin0 => 'Enter a whole number, 0 to 10,000.';
+
+  @override
+  String get settingsErrorWholeMin1 => 'Enter a whole number, 1 to 10,000.';
+
+  @override
+  String get settingsErrorHours1To168 => 'Enter 1 to 168 hours.';
+
+  @override
+  String get settingsErrorOptionalHours1To168 =>
+      'Enter 1 to 168 hours, or leave empty.';
+
+  @override
+  String get settingsErrorCapacity =>
+      'Enter 1 to 1000, or leave empty for no limit.';
+
+  @override
+  String get settingsErrorPercent0To300 => 'Enter 0 to 300 percent.';
+
+  @override
+  String get settingsErrorLatitude =>
+      'Enter a latitude from -90 to 90, like 17.4126.';
+
+  @override
+  String get settingsErrorLongitude =>
+      'Enter a longitude from -180 to 180, like 78.4482.';
+
+  @override
+  String get settingsErrorRadius =>
+      'Enter 0.5 to 100 km, with at most one decimal.';
+
+  @override
+  String get settingsErrorRadiusGroup =>
+      'Fill in the hub location and radius together, or leave all three empty.';
+
+  @override
+  String get settingsErrorPincodes =>
+      'Separate 6-digit PIN codes with commas, like 500033, 500034.';
+
+  @override
+  String get settingsErrorSupportPhone =>
+      'Enter a phone number under 20 characters, like +91 98765 43210.';
+
+  @override
+  String get settingsErrorSupportEmail => 'Enter a valid email address.';
+
+  @override
+  String get settingsErrorEmailTooMany => 'Add up to 10 email addresses.';
+
+  @override
+  String get settingsErrorEmailInvalid =>
+      'Every recipient must be a valid email address.';
+
+  @override
+  String get settingsErrorEmailRequired =>
+      'Add at least one address, or turn order emails off.';
+
+  @override
+  String get settingsErrorEmailSubject =>
+      'Enter a subject of 1 to 120 characters.';
+
+  @override
+  String get settingsUnsavedHint => 'You have unsaved changes.';
+
+  @override
+  String get settingsSaveChangesButton => 'Save changes';
+
+  @override
+  String get settingsDiscardChangesButton => 'Discard';
+
+  @override
+  String get settingsConfirmTitle => 'Apply business settings changes?';
+
+  @override
+  String get settingsConfirmWarning =>
+      'These changes take effect immediately for new customer bookings.';
+
+  @override
+  String settingsConfirmChangeRow(String before, String after) {
+    return '$before → $after';
+  }
+
+  @override
+  String get settingsConfirmAckLabel => 'I checked every change listed above';
+
+  @override
+  String get settingsConfirmApplyButton => 'Save settings';
+
+  @override
+  String get settingsValueOff => 'Off';
+
+  @override
+  String get settingsValueNeverFree => 'Never free';
+
+  @override
+  String get settingsValueNoLimit => 'No limit';
+
+  @override
+  String get settingsValueEveryPincode => 'Every PIN code';
+
+  @override
+  String get settingsValueNotSet => 'Not set';
+
+  @override
+  String get settingsValueOn => 'On';
+
+  @override
+  String get settingsSavedSnack => 'Settings saved';
+
+  @override
+  String get settingsCheckAddressTitle => 'Check an address';
+
+  @override
+  String get settingsCheckAddressDesc =>
+      'See whether a place is served under the last saved settings. Save any edits above first.';
+
+  @override
+  String settingsCheckSavedSummary(String radius, String pins) {
+    return 'Saved settings: $radius, $pins.';
+  }
+
+  @override
+  String settingsCheckRadiusWithin(String km) {
+    return 'within $km km of the centre';
+  }
+
+  @override
+  String get settingsCheckNoDistanceLimit => 'no distance limit';
+
+  @override
+  String settingsCheckPinsSingular(String count) {
+    return '$count served PIN code';
+  }
+
+  @override
+  String settingsCheckPinsPlural(String count) {
+    return '$count served PIN codes';
+  }
+
+  @override
+  String get settingsCheckEveryPin => 'every PIN code';
+
+  @override
+  String get settingsCheckLatLabel => 'Latitude';
+
+  @override
+  String get settingsCheckLatHelper =>
+      'You can paste “lat, lng” from Google Maps here.';
+
+  @override
+  String get settingsCheckLngLabel => 'Longitude';
+
+  @override
+  String get settingsCheckPinLabel => '6-digit PIN code';
+
+  @override
+  String get settingsCheckButton => 'Check address';
+
+  @override
+  String get settingsCheckFormError =>
+      'Type a map position, a PIN code, or both.';
+
+  @override
+  String get settingsCheckPinError => 'Enter a 6-digit PIN code.';
+
+  @override
+  String get settingsCheckVerdictOutsideRadiusTitle => 'Not served: too far';
+
+  @override
+  String get settingsCheckVerdictOutsidePinTitle =>
+      'Not served: PIN code not on the list';
+
+  @override
+  String get settingsCheckVerdictUnverifiedTitle => 'Nothing to check against';
+
+  @override
+  String get settingsCheckVerdictUnverifiedBody =>
+      'No limit applies to what you typed, so it counts as served. A phone order still needs a map pin or a PIN code on the served list.';
+
+  @override
+  String get settingsCheckVerdictServedTitle => 'Served';
+
+  @override
+  String get settingsCheckVerdictServedPinTitle => 'Served by PIN code';
+
+  @override
+  String get settingsCheckVerdictServedPinBody =>
+      'This PIN code is on the served list.';
+
+  @override
+  String get settingsCheckVerdictServedPinAddCoords =>
+      'This PIN code is on the served list. Add a map position to check the distance as well.';
+
+  @override
+  String settingsCheckDistanceFromCentre(String km) {
+    return '$km km from the centre';
+  }
+
+  @override
+  String settingsCheckPastLimit(String distance, String radius) {
+    return '$distance, past the $radius km limit.';
+  }
+
+  @override
+  String settingsCheckInsideLimit(String distance, String radius) {
+    return '$distance, inside the $radius km limit.';
+  }
+
+  @override
+  String settingsCheckPinNotServedBody(String pincode) {
+    return 'PIN code $pincode is not one of the served PIN codes.';
+  }
+
+  @override
+  String settingsCheckPinNotServedWithDistance(
+    String pincode,
+    String distance,
+  ) {
+    return 'PIN code $pincode is not one of the served PIN codes. The place itself is $distance.';
+  }
+
+  @override
+  String get staffSubtitle =>
+      'Admins run day-to-day operations. Super admins also manage staff, business settings and app versions.';
+
+  @override
+  String get staffSuperAdminOnlyTitle => 'Only super admins can manage staff';
+
+  @override
+  String get staffSuperAdminOnlyBody =>
+      'Ask a super admin if someone needs to be added, removed or given a different role.';
+
+  @override
+  String get staffAddButton => 'Add staff member';
+
+  @override
+  String get staffEditButton => 'Edit';
+
+  @override
+  String get staffEmptyTitle => 'No staff yet';
+
+  @override
+  String get staffEmptyBody => 'Add the people who run IronDost day to day.';
+
+  @override
+  String get staffUnnamed => 'Unnamed';
+
+  @override
+  String get staffYouBadge => 'You';
+
+  @override
+  String get staffActiveBadge => 'Active';
+
+  @override
+  String get staffInactiveBadge => 'Inactive';
+
+  @override
+  String staffJoinedOn(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String get staffNewTitle => 'Add staff member';
+
+  @override
+  String staffEditTitle(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get staffNewSubtitle =>
+      'They sign in with a one-time code (OTP) sent to this mobile number.';
+
+  @override
+  String get staffMobileLabel => 'Mobile number (+91)';
+
+  @override
+  String get staffMobileHint => '98765 43210';
+
+  @override
+  String get staffMobileError =>
+      'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.';
+
+  @override
+  String get staffNameLabel => 'Name';
+
+  @override
+  String get staffNameHint => 'e.g. Priya Sharma';
+
+  @override
+  String get staffNameError => 'Enter their name (at least 2 characters).';
+
+  @override
+  String get staffRoleHeading => 'Role';
+
+  @override
+  String get staffActiveTitle => 'Account active';
+
+  @override
+  String get staffActiveSubtitle =>
+      'Inactive staff cannot sign in to IronDost Admin.';
+
+  @override
+  String get staffSelfLockNotice =>
+      'You cannot change your own role or deactivate yourself. Ask another super admin to do it.';
+
+  @override
+  String staffDeactivateWarning(String who) {
+    return 'Deactivating signs $who out straight away. They cannot use IronDost Admin until reactivated.';
+  }
+
+  @override
+  String get staffSaveAddButton => 'Add staff member';
+
+  @override
+  String get staffSaveDeactivateButton => 'Save and deactivate';
+
+  @override
+  String get staffSaveChangesButton => 'Save changes';
+
+  @override
+  String staffConfirmAddTitle(String name, String role) {
+    return 'Add $name as $role?';
+  }
+
+  @override
+  String staffConfirmAddBody(String phone) {
+    return '$phone will be able to sign in to IronDost Admin right away.';
+  }
+
+  @override
+  String staffConfirmEditTitle(String name) {
+    return 'Save changes for $name?';
+  }
+
+  @override
+  String get staffConfirmEditBody =>
+      'Role and access updates take effect on their very next request.';
+
+  @override
+  String get staffAddedSnack => 'Staff member added';
+
+  @override
+  String get staffUpdatedSnack => 'Staff member updated';
+
+  @override
+  String get appVersionsSubtitle =>
+      'Devices below the minimum version must update before they can use the app. Below the latest, an optional update is offered.';
+
+  @override
+  String get appVersionsSuperAdminOnlyTitle =>
+      'Only super admins can set app versions';
+
+  @override
+  String get appVersionsSuperAdminOnlyBody =>
+      'This controls when older builds of the apps are prompted or forced to update.';
+
+  @override
+  String get appVersionsAppCustomer => 'Customer app';
+
+  @override
+  String get appVersionsAppAdmin => 'Admin app';
+
+  @override
+  String get appVersionsPlatformIos => 'iPhone (App Store)';
+
+  @override
+  String get appVersionsPlatformAndroid => 'Android (Google Play)';
+
+  @override
+  String get appVersionsNotSetNotice =>
+      'Nothing is set yet, so no one is asked to update.';
+
+  @override
+  String get appVersionsMinLabel => 'Minimum version';
+
+  @override
+  String get appVersionsLatestLabel => 'Latest version';
+
+  @override
+  String get appVersionsVersionHint => '1.0.0';
+
+  @override
+  String get appVersionsStoreUrlLabel => 'Store link (optional)';
+
+  @override
+  String get appVersionsStoreUrlHintIos => 'https://apps.apple.com/…';
+
+  @override
+  String get appVersionsStoreUrlHintAndroid => 'https://play.google.com/…';
+
+  @override
+  String get appVersionsMessageLabel => 'Update message (optional)';
+
+  @override
+  String get appVersionsMessageHint => 'Shown on the update screen';
+
+  @override
+  String get appVersionsErrorSemver =>
+      'Versions must look like 2.0.0 (three numbers).';
+
+  @override
+  String get appVersionsErrorMinAboveLatest =>
+      'Minimum version cannot be higher than the latest version.';
+
+  @override
+  String get appVersionsErrorStoreUrl =>
+      'The store link must start with https://';
+
+  @override
+  String get appVersionsErrorMessageTooLong =>
+      'Keep the message to 300 characters or fewer.';
+
+  @override
+  String appVersionsConfirmTitle(String app, String platform) {
+    return 'Update $app on $platform?';
+  }
+
+  @override
+  String appVersionsConfirmWarning(
+    String app,
+    String platform,
+    String minVersion,
+  ) {
+    return 'Every person on $app ($platform) below $minVersion will be locked out until they install the update from the store.';
+  }
+
+  @override
+  String appVersionsConfirmSummary(String minVersion, String latestVersion) {
+    return 'Minimum: $minVersion · Latest: $latestVersion';
+  }
+
+  @override
+  String appVersionsConfirmAckLabel(String minVersion) {
+    return 'Version $minVersion is already published in the store';
+  }
+
+  @override
+  String get appVersionsConfirmSaveButton => 'Save version rules';
+
+  @override
+  String get appVersionsSavedSnack =>
+      'Saved. Apps read this on their next launch.';
+
+  @override
+  String get auditSubtitle =>
+      'Who changed what in IronDost Admin, newest first.';
+
+  @override
+  String get auditSuperAdminOnlyTitle =>
+      'Only super admins can see the audit log';
+
+  @override
+  String get auditSuperAdminOnlyBody =>
+      'Ask a super admin if you need to know who changed an order, a price or a setting.';
+
+  @override
+  String get auditFiltersButton => 'Filters';
+
+  @override
+  String auditFiltersActiveCount(String count) {
+    return 'Filters ($count)';
+  }
+
+  @override
+  String get auditFilterSheetTitle => 'Filter audit log';
+
+  @override
+  String get auditFilterEntityLabel => 'Record type';
+
+  @override
+  String get auditFilterEntityHint => 'order, issue, user…';
+
+  @override
+  String get auditFilterEntityIdLabel => 'Record ID';
+
+  @override
+  String get auditFilterEntityIdHint => 'Exact ID';
+
+  @override
+  String get auditFilterActorIdLabel => 'Staff ID';
+
+  @override
+  String get auditFilterActorIdHint => 'Exact staff ID';
+
+  @override
+  String get auditFilterActionLabel => 'Action';
+
+  @override
+  String get auditFilterActionHint => 'order.items_updated…';
+
+  @override
+  String get auditFilterFromLabel => 'From date (IST)';
+
+  @override
+  String get auditFilterToLabel => 'To date (IST)';
+
+  @override
+  String get auditFilterAnyDate => 'Any date';
+
+  @override
+  String get auditFilterApplyButton => 'Apply filters';
+
+  @override
+  String get auditEmptyTitle => 'No changes match these filters';
+
+  @override
+  String get auditEmptyBody => 'Clear the filters to see all recorded changes.';
+
+  @override
+  String get auditActorSystem => 'System';
+
+  @override
+  String get auditDetailTitle => 'Audit entry';
+
+  @override
+  String get auditDetailWhenLabel => 'When';
+
+  @override
+  String get auditDetailWhoLabel => 'Who';
+
+  @override
+  String get auditDetailStaffIdLabel => 'Staff ID';
+
+  @override
+  String get auditDetailActionLabel => 'Action code';
+
+  @override
+  String get auditDetailRecordLabel => 'Record';
+
+  @override
+  String get auditDetailRecordIdLabel => 'Record ID';
+
+  @override
+  String get auditDetailChangesHeading => 'Recorded payload';
+
+  @override
+  String get auditDetailNoData => 'No additional details';
+
+  @override
+  String get auditOpenOrderButton => 'Open order';
+
+  @override
+  String get auditOpenIssueButton => 'Open issue';
+
+  @override
+  String get auditLoadMore => 'Load more entries';
 }

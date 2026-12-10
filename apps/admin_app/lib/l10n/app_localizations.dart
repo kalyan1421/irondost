@@ -6484,6 +6484,2308 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load more referrals'**
   String get referralsLoadMoreButton;
+
+  /// No description provided for @commonRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get commonRefresh;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get commonDiscard;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
+
+  /// No description provided for @commonNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'No name'**
+  String get commonNoName;
+
+  /// No description provided for @commonCallTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {who}'**
+  String commonCallTooltip(String who);
+
+  /// No description provided for @insightsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat customers, on-time pickups and deliveries, localities and ratings. Dates are IST; test accounts and cancelled orders are left out.'**
+  String get insightsSubtitle;
+
+  /// No description provided for @insightsPresetLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String insightsPresetLastDays(String days);
+
+  /// No description provided for @insightsGeneratedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to} · worked out {generatedAt}'**
+  String insightsGeneratedStatus(String from, String to, String generatedAt);
+
+  /// No description provided for @insightsRangeOrderError.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date is after the end date.'**
+  String get insightsRangeOrderError;
+
+  /// No description provided for @insightsRangeTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at most 180 days.'**
+  String get insightsRangeTooLongError;
+
+  /// No description provided for @insightsNewCustomersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New customers'**
+  String get insightsNewCustomersLabel;
+
+  /// No description provided for @insightsNewCustomersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up in the range'**
+  String get insightsNewCustomersSub;
+
+  /// No description provided for @insightsActiveCustomersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active customers'**
+  String get insightsActiveCustomersLabel;
+
+  /// No description provided for @insightsActiveCustomersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ordered 2 or more times'**
+  String insightsActiveCustomersSub(String count);
+
+  /// No description provided for @insightsRepeatRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat rate'**
+  String get insightsRepeatRateLabel;
+
+  /// No description provided for @insightsMedianDaysSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Median {days} days between orders'**
+  String insightsMedianDaysSub(String days);
+
+  /// No description provided for @insightsTooFewRepeatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Too few repeat orders yet'**
+  String get insightsTooFewRepeatSub;
+
+  /// No description provided for @insightsPickupsOnTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups on time'**
+  String get insightsPickupsOnTimeLabel;
+
+  /// No description provided for @insightsDeliveriesOnTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries on time'**
+  String get insightsDeliveriesOnTimeLabel;
+
+  /// No description provided for @insightsNoLegs.
+  ///
+  /// In en, this message translates to:
+  /// **'No legs'**
+  String get insightsNoLegs;
+
+  /// No description provided for @insightsOnTimeCountOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{onTime} of {total}'**
+  String insightsOnTimeCountOfTotal(String onTime, String total);
+
+  /// No description provided for @insightsAverageRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Average rating'**
+  String get insightsAverageRatingLabel;
+
+  /// No description provided for @insightsNoRatingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get insightsNoRatingsYet;
+
+  /// No description provided for @insightsRatingCountSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rating'**
+  String insightsRatingCountSingular(String count);
+
+  /// No description provided for @insightsRatingCountPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ratings'**
+  String insightsRatingCountPlural(String count);
+
+  /// No description provided for @insightsOrdersInRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders in range'**
+  String get insightsOrdersInRangeLabel;
+
+  /// No description provided for @insightsRevenueInRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue in range'**
+  String get insightsRevenueInRangeLabel;
+
+  /// No description provided for @insightsFunnelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-up funnel'**
+  String get insightsFunnelTitle;
+
+  /// No description provided for @insightsFunnelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who signed up in the range, and how far they have got since.'**
+  String get insightsFunnelSubtitle;
+
+  /// No description provided for @insightsFunnelEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody signed up in this range.'**
+  String get insightsFunnelEmpty;
+
+  /// No description provided for @insightsFunnelSignedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up'**
+  String get insightsFunnelSignedUp;
+
+  /// No description provided for @insightsFunnelSavedAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved an address'**
+  String get insightsFunnelSavedAddress;
+
+  /// No description provided for @insightsFunnelPlacedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed an order'**
+  String get insightsFunnelPlacedOrder;
+
+  /// No description provided for @insightsFunnelDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Order delivered'**
+  String get insightsFunnelDelivered;
+
+  /// No description provided for @insightsFunnelSecondOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered again'**
+  String get insightsFunnelSecondOrder;
+
+  /// No description provided for @insightsFunnelOfPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of previous'**
+  String insightsFunnelOfPrevious(String percent);
+
+  /// No description provided for @insightsOnTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-time performance'**
+  String get insightsOnTimeTitle;
+
+  /// No description provided for @insightsOnTimeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up or delivered before the booked window ended.'**
+  String get insightsOnTimeSubtitle;
+
+  /// No description provided for @insightsRatingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get insightsRatingsTitle;
+
+  /// No description provided for @insightsRatingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars customers gave delivered orders in the range.'**
+  String get insightsRatingsSubtitle;
+
+  /// No description provided for @insightsRatingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings in this range.'**
+  String get insightsRatingsEmpty;
+
+  /// No description provided for @insightsLowRatingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low ratings'**
+  String get insightsLowRatingsTitle;
+
+  /// No description provided for @insightsLowRatingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 20 ratings of 3★ or fewer. Open the order to follow up.'**
+  String get insightsLowRatingsSubtitle;
+
+  /// No description provided for @insightsLowRatingsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No low ratings'**
+  String get insightsLowRatingsEmptyTitle;
+
+  /// No description provided for @insightsLowRatingsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings of 3 stars or fewer appear here.'**
+  String get insightsLowRatingsEmptyBody;
+
+  /// No description provided for @insightsLowRatingNoComment.
+  ///
+  /// In en, this message translates to:
+  /// **'left no comment'**
+  String get insightsLowRatingNoComment;
+
+  /// No description provided for @insightsLocalitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Localities'**
+  String get insightsLocalitiesTitle;
+
+  /// No description provided for @insightsLocalitiesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'By pickup PIN code, busiest first. Cancelled orders are left out.'**
+  String get insightsLocalitiesSubtitle;
+
+  /// No description provided for @insightsLocalitiesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders in this range.'**
+  String get insightsLocalitiesEmpty;
+
+  /// No description provided for @insightsLocalityUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Area not named'**
+  String get insightsLocalityUnnamed;
+
+  /// No description provided for @insightsLocalityAverageBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {amount}'**
+  String insightsLocalityAverageBasket(String amount);
+
+  /// No description provided for @insightsLapsedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who have not ordered lately'**
+  String get insightsLapsedHeading;
+
+  /// No description provided for @insightsLapsedBand30.
+  ///
+  /// In en, this message translates to:
+  /// **'30–59 days'**
+  String get insightsLapsedBand30;
+
+  /// No description provided for @insightsLapsedBand60.
+  ///
+  /// In en, this message translates to:
+  /// **'60–89 days'**
+  String get insightsLapsedBand60;
+
+  /// No description provided for @insightsLapsedBand90.
+  ///
+  /// In en, this message translates to:
+  /// **'90+ days'**
+  String get insightsLapsedBand90;
+
+  /// No description provided for @insightsLapsedSinceLastOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'since last order'**
+  String get insightsLapsedSinceLastOrder;
+
+  /// No description provided for @insightsLapsedCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lapsed customers'**
+  String get insightsLapsedCardTitle;
+
+  /// No description provided for @insightsLapsedCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last order at least this long ago, as of today. Longest ago first. Test accounts are left out.'**
+  String get insightsLapsedCardSubtitle;
+
+  /// No description provided for @insightsLapsedTab30.
+  ///
+  /// In en, this message translates to:
+  /// **'30+ days'**
+  String get insightsLapsedTab30;
+
+  /// No description provided for @insightsLapsedTab60.
+  ///
+  /// In en, this message translates to:
+  /// **'60+ days'**
+  String get insightsLapsedTab60;
+
+  /// No description provided for @insightsLapsedTab90.
+  ///
+  /// In en, this message translates to:
+  /// **'90+ days'**
+  String get insightsLapsedTab90;
+
+  /// No description provided for @insightsLapsedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody here'**
+  String get insightsLapsedEmptyTitle;
+
+  /// No description provided for @insightsLapsedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer’s last order was {days} or more days ago.'**
+  String insightsLapsedEmptyBody(String days);
+
+  /// No description provided for @insightsLapsedLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more lapsed customers'**
+  String get insightsLapsedLoadMore;
+
+  /// No description provided for @outsideAreaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who asked to be told when IronDost reaches them. When you start serving a place, call them and mark them as told.'**
+  String get outsideAreaSubtitle;
+
+  /// No description provided for @outsideAreaWaitingSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting now: {count} customer'**
+  String outsideAreaWaitingSingular(String count);
+
+  /// No description provided for @outsideAreaWaitingPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting now: {count} customers'**
+  String outsideAreaWaitingPlural(String count);
+
+  /// No description provided for @outsideAreaBandUnder6Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 6 km'**
+  String get outsideAreaBandUnder6Label;
+
+  /// No description provided for @outsideAreaBandUnder6Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside 6 km but on a PIN code we do not serve'**
+  String get outsideAreaBandUnder6Hint;
+
+  /// No description provided for @outsideAreaBand6To8Label.
+  ///
+  /// In en, this message translates to:
+  /// **'6–8 km'**
+  String get outsideAreaBand6To8Label;
+
+  /// No description provided for @outsideAreaBand6To8Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Just past the edge'**
+  String get outsideAreaBand6To8Hint;
+
+  /// No description provided for @outsideAreaBand8To10Label.
+  ///
+  /// In en, this message translates to:
+  /// **'8–10 km'**
+  String get outsideAreaBand8To10Label;
+
+  /// No description provided for @outsideAreaBand8To10Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'A little further out'**
+  String get outsideAreaBand8To10Hint;
+
+  /// No description provided for @outsideAreaBand10PlusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'10+ km'**
+  String get outsideAreaBand10PlusLabel;
+
+  /// No description provided for @outsideAreaBand10PlusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Well outside'**
+  String get outsideAreaBand10PlusHint;
+
+  /// No description provided for @outsideAreaBandUnknownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No map pin'**
+  String get outsideAreaBandUnknownLabel;
+
+  /// No description provided for @outsideAreaBandUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The address has no map position'**
+  String get outsideAreaBandUnknownHint;
+
+  /// No description provided for @outsideAreaByPinHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'By PIN code and place'**
+  String get outsideAreaByPinHeading;
+
+  /// No description provided for @outsideAreaEmptyWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is waiting'**
+  String get outsideAreaEmptyWaitingTitle;
+
+  /// No description provided for @outsideAreaEmptyWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a customer outside the area taps “Tell me when you’re here”, they appear here, grouped by PIN code and place.'**
+  String get outsideAreaEmptyWaitingBody;
+
+  /// No description provided for @outsideAreaGroupWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String outsideAreaGroupWaitingCount(String count);
+
+  /// No description provided for @outsideAreaNearestKm.
+  ///
+  /// In en, this message translates to:
+  /// **'nearest {km} km'**
+  String outsideAreaNearestKm(String km);
+
+  /// No description provided for @outsideAreaDistanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String outsideAreaDistanceKm(String km);
+
+  /// No description provided for @outsideAreaPinLine.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN {pincode}'**
+  String outsideAreaPinLine(String pincode);
+
+  /// No description provided for @outsideAreaRequestsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests, newest first'**
+  String get outsideAreaRequestsHeading;
+
+  /// No description provided for @outsideAreaStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be told'**
+  String get outsideAreaStatusOpen;
+
+  /// No description provided for @outsideAreaStatusTold.
+  ///
+  /// In en, this message translates to:
+  /// **'Told'**
+  String get outsideAreaStatusTold;
+
+  /// No description provided for @outsideAreaStatusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get outsideAreaStatusAll;
+
+  /// No description provided for @outsideAreaNoOpenRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No open requests.'**
+  String get outsideAreaNoOpenRequests;
+
+  /// No description provided for @outsideAreaEmptyToldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has been told yet'**
+  String get outsideAreaEmptyToldTitle;
+
+  /// No description provided for @outsideAreaEmptyToldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers you mark as told stay here as a record.'**
+  String get outsideAreaEmptyToldBody;
+
+  /// No description provided for @outsideAreaEmptyAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get outsideAreaEmptyAllTitle;
+
+  /// No description provided for @outsideAreaEmptyAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests appear here when a customer outside the area asks to be told.'**
+  String get outsideAreaEmptyAllBody;
+
+  /// No description provided for @outsideAreaAskedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked {when}'**
+  String outsideAreaAskedAt(String when);
+
+  /// No description provided for @outsideAreaToldAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Told {when}'**
+  String outsideAreaToldAt(String when);
+
+  /// No description provided for @outsideAreaMarkToldButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as told'**
+  String get outsideAreaMarkToldButton;
+
+  /// No description provided for @outsideAreaConfirmToldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as told?'**
+  String get outsideAreaConfirmToldTitle;
+
+  /// No description provided for @outsideAreaConfirmToldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this once you have let {who} know that IronDost now picks up from {locality}. The request leaves the waiting list, and they can ask again later.'**
+  String outsideAreaConfirmToldBody(String who, String locality);
+
+  /// No description provided for @outsideAreaMarkedToldSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {who} as told'**
+  String outsideAreaMarkedToldSnack(String who);
+
+  /// No description provided for @outsideAreaThisCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'this customer'**
+  String get outsideAreaThisCustomer;
+
+  /// No description provided for @outsideAreaLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more requests'**
+  String get outsideAreaLoadMore;
+
+  /// No description provided for @notifLogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updates and staff alerts that did not reach someone’s phone. Retry them, or call the person and mark it followed up.'**
+  String get notifLogSubtitle;
+
+  /// No description provided for @notifLogSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search order number'**
+  String get notifLogSearchHint;
+
+  /// No description provided for @notifLogFilterOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get notifLogFilterOutcome;
+
+  /// No description provided for @notifLogFilterApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get notifLogFilterApp;
+
+  /// No description provided for @notifLogFilterFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get notifLogFilterFollowUp;
+
+  /// No description provided for @notifLogFilterWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get notifLogFilterWhen;
+
+  /// No description provided for @notifLogOutcomeProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything not delivered'**
+  String get notifLogOutcomeProblems;
+
+  /// No description provided for @notifLogOutcomeNoDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone registered'**
+  String get notifLogOutcomeNoDevice;
+
+  /// No description provided for @notifLogOutcomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not delivered'**
+  String get notifLogOutcomeFailed;
+
+  /// No description provided for @notifLogOutcomePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached some phones'**
+  String get notifLogOutcomePartial;
+
+  /// No description provided for @notifLogOutcomeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered (for checking)'**
+  String get notifLogOutcomeSent;
+
+  /// No description provided for @notifLogStatusDeliveredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get notifLogStatusDeliveredBadge;
+
+  /// No description provided for @notifLogAppAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All apps'**
+  String get notifLogAppAll;
+
+  /// No description provided for @notifLogAppCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer app'**
+  String get notifLogAppCustomer;
+
+  /// No description provided for @notifLogAppAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff app'**
+  String get notifLogAppAdmin;
+
+  /// No description provided for @notifLogAppOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other app'**
+  String get notifLogAppOther;
+
+  /// No description provided for @notifLogFollowUpOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not followed up yet'**
+  String get notifLogFollowUpOpen;
+
+  /// No description provided for @notifLogFollowUpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed up'**
+  String get notifLogFollowUpDone;
+
+  /// No description provided for @notifLogFollowUpAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get notifLogFollowUpAll;
+
+  /// No description provided for @notifLogPeriod14.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 14 days'**
+  String get notifLogPeriod14;
+
+  /// No description provided for @notifLogPeriod30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get notifLogPeriod30;
+
+  /// No description provided for @notifLogPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get notifLogPeriodAll;
+
+  /// No description provided for @notifLogEmptyFilteredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts match these filters'**
+  String get notifLogEmptyFilteredTitle;
+
+  /// No description provided for @notifLogEmptyFilteredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another outcome, a longer period, or clear the filters.'**
+  String get notifLogEmptyFilteredBody;
+
+  /// No description provided for @notifLogEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every alert has reached its person'**
+  String get notifLogEmptyTitle;
+
+  /// No description provided for @notifLogEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When an order update or staff alert cannot be delivered to someone’s phone, it appears here so you can retry it or call them.'**
+  String get notifLogEmptyBody;
+
+  /// No description provided for @notifLogOrderLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderNumber}'**
+  String notifLogOrderLink(String orderNumber);
+
+  /// No description provided for @notifLogPhonesRefusedSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{failed} of {total} phone refused it'**
+  String notifLogPhonesRefusedSingular(String failed, String total);
+
+  /// No description provided for @notifLogPhonesRefusedPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{failed} of {total} phones refused it'**
+  String notifLogPhonesRefusedPlural(String failed, String total);
+
+  /// No description provided for @notifLogHandledByLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed up by {staff} · {when}'**
+  String notifLogHandledByLine(String staff, String when);
+
+  /// No description provided for @notifLogHandledLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed up · {when}'**
+  String notifLogHandledLine(String when);
+
+  /// No description provided for @notifLogRetryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get notifLogRetryButton;
+
+  /// No description provided for @notifLogMarkHandledButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark followed up'**
+  String get notifLogMarkHandledButton;
+
+  /// No description provided for @notifLogRetryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this alert again?'**
+  String get notifLogRetryConfirmTitle;
+
+  /// No description provided for @notifLogRetryConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” will be sent to {who} on the {app} one more time. The result is recorded here.'**
+  String notifLogRetryConfirmBody(String title, String who, String app);
+
+  /// No description provided for @notifLogRetryConfirmBodyPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” will be sent to {who} on the {app} one more time. Phones that already received it may show it twice. The result is recorded here.'**
+  String notifLogRetryConfirmBodyPartial(String title, String who, String app);
+
+  /// No description provided for @notifLogRetryConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get notifLogRetryConfirmAction;
+
+  /// No description provided for @notifLogHandledConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as followed up?'**
+  String get notifLogHandledConfirmTitle;
+
+  /// No description provided for @notifLogHandledConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this once you have called {who} or sorted it out another way. It leaves the open list and the dashboard count.'**
+  String notifLogHandledConfirmBody(String who);
+
+  /// No description provided for @notifLogHandledConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark followed up'**
+  String get notifLogHandledConfirmAction;
+
+  /// No description provided for @notifLogThisPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'this person'**
+  String get notifLogThisPerson;
+
+  /// No description provided for @notifLogRetryDeliveredSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered to {who}'**
+  String notifLogRetryDeliveredSnack(String who);
+
+  /// No description provided for @notifLogRetryStillFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not delivered: {reason}'**
+  String notifLogRetryStillFailedSnack(String reason);
+
+  /// No description provided for @notifLogMarkedHandledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as followed up'**
+  String get notifLogMarkedHandledSnack;
+
+  /// No description provided for @notifLogLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more alerts'**
+  String get notifLogLoadMore;
+
+  /// No description provided for @notifKindOrderPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed'**
+  String get notifKindOrderPlaced;
+
+  /// No description provided for @notifKindOrderStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Order update'**
+  String get notifKindOrderStatus;
+
+  /// No description provided for @notifKindOrderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill changed'**
+  String get notifKindOrderUpdated;
+
+  /// No description provided for @notifKindOrderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled'**
+  String get notifKindOrderCancelled;
+
+  /// No description provided for @notifKindNewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'New order'**
+  String get notifKindNewOrder;
+
+  /// No description provided for @notifKindPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get notifKindPaymentReceived;
+
+  /// No description provided for @notifKindRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get notifKindRefund;
+
+  /// No description provided for @notifKindRefundNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund needed'**
+  String get notifKindRefundNeeded;
+
+  /// No description provided for @notifKindPriceApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Price approval'**
+  String get notifKindPriceApproval;
+
+  /// No description provided for @notifKindIssueUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer report'**
+  String get notifKindIssueUpdate;
+
+  /// No description provided for @notifKindOrderRescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup changed'**
+  String get notifKindOrderRescheduled;
+
+  /// No description provided for @notifKindFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert'**
+  String get notifKindFallback;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing, scheduling, service area and order email rules.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsLastUpdatedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {when}'**
+  String settingsLastUpdatedLine(String when);
+
+  /// No description provided for @settingsReadOnlyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only super admins can change these settings. You can see the current values here.'**
+  String get settingsReadOnlyBanner;
+
+  /// No description provided for @settingsSectionApprovalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price approvals and support'**
+  String get settingsSectionApprovalsTitle;
+
+  /// No description provided for @settingsSectionApprovalsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only promise response times the team can staff.'**
+  String get settingsSectionApprovalsDesc;
+
+  /// No description provided for @settingsAdjustmentExpiryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price approval expires after (hours)'**
+  String get settingsAdjustmentExpiryLabel;
+
+  /// No description provided for @settingsAdjustmentExpiryHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Default 12 hours. Allowed: 1–168 hours.'**
+  String get settingsAdjustmentExpiryHelper;
+
+  /// No description provided for @settingsIssueResponseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Public first response target (hours)'**
+  String get settingsIssueResponseLabel;
+
+  /// No description provided for @settingsIssueResponseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsIssueResponseHint;
+
+  /// No description provided for @settingsIssueResponseHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty until support staffing is confirmed. Allowed: 1–168 hours.'**
+  String get settingsIssueResponseHelper;
+
+  /// No description provided for @settingsSectionPricingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing'**
+  String get settingsSectionPricingTitle;
+
+  /// No description provided for @settingsSectionPricingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers pay on top of their items. Existing orders keep the prices they were booked with.'**
+  String get settingsSectionPricingDesc;
+
+  /// No description provided for @settingsMinOrderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum order (₹)'**
+  String get settingsMinOrderLabel;
+
+  /// No description provided for @settingsMinOrderHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers cannot place an order whose items add up to less than this. Use 0 for no minimum.'**
+  String get settingsMinOrderHelper;
+
+  /// No description provided for @settingsDeliveryFeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel charge (₹)'**
+  String get settingsDeliveryFeeLabel;
+
+  /// No description provided for @settingsDeliveryFeeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat charge added to orders under the free-travel amount. Use 0 to never charge it.'**
+  String get settingsDeliveryFeeHelper;
+
+  /// No description provided for @settingsFreeDeliveryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free travel from (₹, before coupons)'**
+  String get settingsFreeDeliveryLabel;
+
+  /// No description provided for @settingsFreeDeliveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Never free'**
+  String get settingsFreeDeliveryHint;
+
+  /// No description provided for @settingsFreeDeliveryHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders reaching this items total pay no travel charge. Leave empty to always charge it.'**
+  String get settingsFreeDeliveryHelper;
+
+  /// No description provided for @settingsSectionSchedulingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling'**
+  String get settingsSectionSchedulingTitle;
+
+  /// No description provided for @settingsSectionSchedulingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Which pickup and delivery slots customers can choose.'**
+  String get settingsSectionSchedulingDesc;
+
+  /// No description provided for @settingsBookingCutoffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking cutoff (minutes before slot ends)'**
+  String get settingsBookingCutoffLabel;
+
+  /// No description provided for @settingsBookingCutoffHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'A pickup slot stays open for booking until this many minutes before it ends.'**
+  String get settingsBookingCutoffHelper;
+
+  /// No description provided for @settingsMaxAdvanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Book ahead up to (days)'**
+  String get settingsMaxAdvanceLabel;
+
+  /// No description provided for @settingsMaxAdvanceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days ahead customers can schedule a pickup or delivery.'**
+  String get settingsMaxAdvanceHelper;
+
+  /// No description provided for @settingsMinTurnaroundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time between pickup and delivery (hours)'**
+  String get settingsMinTurnaroundLabel;
+
+  /// No description provided for @settingsMinTurnaroundHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The earliest delivery slot starts at least this many hours after the pickup slot starts.'**
+  String get settingsMinTurnaroundHelper;
+
+  /// No description provided for @settingsPickupCapacityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickups per time window'**
+  String get settingsPickupCapacityLabel;
+
+  /// No description provided for @settingsPickupCapacityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settingsPickupCapacityHint;
+
+  /// No description provided for @settingsPickupCapacityHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'How many orders waiting for pickup one window can hold (1–1000). Leave empty for no limit.'**
+  String get settingsPickupCapacityHelper;
+
+  /// No description provided for @settingsSectionExpressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Express'**
+  String get settingsSectionExpressTitle;
+
+  /// No description provided for @settingsSectionExpressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Next-day orders for an extra charge on Express-allowed categories.'**
+  String get settingsSectionExpressDesc;
+
+  /// No description provided for @settingsExpressEnabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer Express'**
+  String get settingsExpressEnabledTitle;
+
+  /// No description provided for @settingsExpressEnabledSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows an Express switch on the schedule step for baskets that allow it.'**
+  String get settingsExpressEnabledSubtitle;
+
+  /// No description provided for @settingsExpressTurnaroundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Express delivery after (hours)'**
+  String get settingsExpressTurnaroundLabel;
+
+  /// No description provided for @settingsExpressTurnaroundHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Default 24. Allowed: 1–168 hours.'**
+  String get settingsExpressTurnaroundHelper;
+
+  /// No description provided for @settingsExpressSurchargeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Express charge (% of items)'**
+  String get settingsExpressSurchargeLabel;
+
+  /// No description provided for @settingsExpressSurchargeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Added as a percent of items subtotal before coupons (0–300%).'**
+  String get settingsExpressSurchargeHelper;
+
+  /// No description provided for @settingsExpressMinFeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest Express charge (₹)'**
+  String get settingsExpressMinFeeLabel;
+
+  /// No description provided for @settingsExpressMinFeeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'An Express order never pays less than this as its Express charge.'**
+  String get settingsExpressMinFeeHelper;
+
+  /// No description provided for @settingsSectionServiceAreaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service area'**
+  String get settingsSectionServiceAreaTitle;
+
+  /// No description provided for @settingsSectionServiceAreaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Where customers can book pickups. Test the edge with Check an address below.'**
+  String get settingsSectionServiceAreaDesc;
+
+  /// No description provided for @settingsHubLatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hub latitude'**
+  String get settingsHubLatLabel;
+
+  /// No description provided for @settingsHubLatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'17.4126'**
+  String get settingsHubLatHint;
+
+  /// No description provided for @settingsHubLatHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Set hub latitude, longitude, and radius together, or leave all three empty.'**
+  String get settingsHubLatHelper;
+
+  /// No description provided for @settingsHubLngLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hub longitude'**
+  String get settingsHubLngLabel;
+
+  /// No description provided for @settingsHubLngHint.
+  ///
+  /// In en, this message translates to:
+  /// **'78.4482'**
+  String get settingsHubLngHint;
+
+  /// No description provided for @settingsRadiusKmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve within (km of hub)'**
+  String get settingsRadiusKmLabel;
+
+  /// No description provided for @settingsRadiusKmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settingsRadiusKmHint;
+
+  /// No description provided for @settingsRadiusKmHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'0.5 to 100 km, with at most one decimal.'**
+  String get settingsRadiusKmHelper;
+
+  /// No description provided for @settingsServicePincodesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Served PIN codes'**
+  String get settingsServicePincodesLabel;
+
+  /// No description provided for @settingsServicePincodesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every PIN code'**
+  String get settingsServicePincodesHint;
+
+  /// No description provided for @settingsServicePincodesHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate 6-digit PIN codes with commas, or leave empty to allow every PIN code.'**
+  String get settingsServicePincodesHelper;
+
+  /// No description provided for @settingsSectionSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support contact'**
+  String get settingsSectionSupportTitle;
+
+  /// No description provided for @settingsSectionSupportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How customers reach IronDost for help.'**
+  String get settingsSectionSupportDesc;
+
+  /// No description provided for @settingsSupportPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Support phone'**
+  String get settingsSupportPhoneLabel;
+
+  /// No description provided for @settingsSupportPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+91 98765 43210'**
+  String get settingsSupportPhoneHint;
+
+  /// No description provided for @settingsSupportEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Support email'**
+  String get settingsSupportEmailLabel;
+
+  /// No description provided for @settingsSupportEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'help@irondost.in'**
+  String get settingsSupportEmailHint;
+
+  /// No description provided for @settingsSectionEmailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order emails'**
+  String get settingsSectionEmailsTitle;
+
+  /// No description provided for @settingsSectionEmailsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Email the team as soon as a customer places an order.'**
+  String get settingsSectionEmailsDesc;
+
+  /// No description provided for @settingsEmailsUnconfiguredWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Emails won’t send until the Resend key and sender are set on the server.'**
+  String get settingsEmailsUnconfiguredWarning;
+
+  /// No description provided for @settingsOrderEmailEnabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send order emails'**
+  String get settingsOrderEmailEnabledTitle;
+
+  /// No description provided for @settingsOrderEmailEnabledSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One email per new order, to every address below.'**
+  String get settingsOrderEmailEnabledSubtitle;
+
+  /// No description provided for @settingsOrderEmailRecipientsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients (one per line)'**
+  String get settingsOrderEmailRecipientsLabel;
+
+  /// No description provided for @settingsOrderEmailRecipientsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'orders@irondost.in'**
+  String get settingsOrderEmailRecipientsHint;
+
+  /// No description provided for @settingsOrderEmailRecipientsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'One email address per line, up to 10.'**
+  String get settingsOrderEmailRecipientsHelper;
+
+  /// No description provided for @settingsOrderEmailSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email subject'**
+  String get settingsOrderEmailSubjectLabel;
+
+  /// No description provided for @settingsOrderEmailSubjectHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use {tokens}. Up to 120 characters.'**
+  String settingsOrderEmailSubjectHelper(String tokens);
+
+  /// No description provided for @settingsErrorMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in rupees, like 40 or 49.50 (up to ₹1,00,000).'**
+  String get settingsErrorMoney;
+
+  /// No description provided for @settingsErrorWholeMin0.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 0 to 10,000.'**
+  String get settingsErrorWholeMin0;
+
+  /// No description provided for @settingsErrorWholeMin1.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 1 to 10,000.'**
+  String get settingsErrorWholeMin1;
+
+  /// No description provided for @settingsErrorHours1To168.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 168 hours.'**
+  String get settingsErrorHours1To168;
+
+  /// No description provided for @settingsErrorOptionalHours1To168.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 168 hours, or leave empty.'**
+  String get settingsErrorOptionalHours1To168;
+
+  /// No description provided for @settingsErrorCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 1000, or leave empty for no limit.'**
+  String get settingsErrorCapacity;
+
+  /// No description provided for @settingsErrorPercent0To300.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 300 percent.'**
+  String get settingsErrorPercent0To300;
+
+  /// No description provided for @settingsErrorLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a latitude from -90 to 90, like 17.4126.'**
+  String get settingsErrorLatitude;
+
+  /// No description provided for @settingsErrorLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a longitude from -180 to 180, like 78.4482.'**
+  String get settingsErrorLongitude;
+
+  /// No description provided for @settingsErrorRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0.5 to 100 km, with at most one decimal.'**
+  String get settingsErrorRadius;
+
+  /// No description provided for @settingsErrorRadiusGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the hub location and radius together, or leave all three empty.'**
+  String get settingsErrorRadiusGroup;
+
+  /// No description provided for @settingsErrorPincodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate 6-digit PIN codes with commas, like 500033, 500034.'**
+  String get settingsErrorPincodes;
+
+  /// No description provided for @settingsErrorSupportPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number under 20 characters, like +91 98765 43210.'**
+  String get settingsErrorSupportPhone;
+
+  /// No description provided for @settingsErrorSupportEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get settingsErrorSupportEmail;
+
+  /// No description provided for @settingsErrorEmailTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to 10 email addresses.'**
+  String get settingsErrorEmailTooMany;
+
+  /// No description provided for @settingsErrorEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Every recipient must be a valid email address.'**
+  String get settingsErrorEmailInvalid;
+
+  /// No description provided for @settingsErrorEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one address, or turn order emails off.'**
+  String get settingsErrorEmailRequired;
+
+  /// No description provided for @settingsErrorEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a subject of 1 to 120 characters.'**
+  String get settingsErrorEmailSubject;
+
+  /// No description provided for @settingsUnsavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes.'**
+  String get settingsUnsavedHint;
+
+  /// No description provided for @settingsSaveChangesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get settingsSaveChangesButton;
+
+  /// No description provided for @settingsDiscardChangesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get settingsDiscardChangesButton;
+
+  /// No description provided for @settingsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply business settings changes?'**
+  String get settingsConfirmTitle;
+
+  /// No description provided for @settingsConfirmWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'These changes take effect immediately for new customer bookings.'**
+  String get settingsConfirmWarning;
+
+  /// No description provided for @settingsConfirmChangeRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{before} → {after}'**
+  String settingsConfirmChangeRow(String before, String after);
+
+  /// No description provided for @settingsConfirmAckLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked every change listed above'**
+  String get settingsConfirmAckLabel;
+
+  /// No description provided for @settingsConfirmApplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get settingsConfirmApplyButton;
+
+  /// No description provided for @settingsValueOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsValueOff;
+
+  /// No description provided for @settingsValueNeverFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Never free'**
+  String get settingsValueNeverFree;
+
+  /// No description provided for @settingsValueNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settingsValueNoLimit;
+
+  /// No description provided for @settingsValueEveryPincode.
+  ///
+  /// In en, this message translates to:
+  /// **'Every PIN code'**
+  String get settingsValueEveryPincode;
+
+  /// No description provided for @settingsValueNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsValueNotSet;
+
+  /// No description provided for @settingsValueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsValueOn;
+
+  /// No description provided for @settingsSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved'**
+  String get settingsSavedSnack;
+
+  /// No description provided for @settingsCheckAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check an address'**
+  String get settingsCheckAddressTitle;
+
+  /// No description provided for @settingsCheckAddressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See whether a place is served under the last saved settings. Save any edits above first.'**
+  String get settingsCheckAddressDesc;
+
+  /// No description provided for @settingsCheckSavedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved settings: {radius}, {pins}.'**
+  String settingsCheckSavedSummary(String radius, String pins);
+
+  /// No description provided for @settingsCheckRadiusWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'within {km} km of the centre'**
+  String settingsCheckRadiusWithin(String km);
+
+  /// No description provided for @settingsCheckNoDistanceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'no distance limit'**
+  String get settingsCheckNoDistanceLimit;
+
+  /// No description provided for @settingsCheckPinsSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} served PIN code'**
+  String settingsCheckPinsSingular(String count);
+
+  /// No description provided for @settingsCheckPinsPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} served PIN codes'**
+  String settingsCheckPinsPlural(String count);
+
+  /// No description provided for @settingsCheckEveryPin.
+  ///
+  /// In en, this message translates to:
+  /// **'every PIN code'**
+  String get settingsCheckEveryPin;
+
+  /// No description provided for @settingsCheckLatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get settingsCheckLatLabel;
+
+  /// No description provided for @settingsCheckLatHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'You can paste “lat, lng” from Google Maps here.'**
+  String get settingsCheckLatHelper;
+
+  /// No description provided for @settingsCheckLngLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get settingsCheckLngLabel;
+
+  /// No description provided for @settingsCheckPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit PIN code'**
+  String get settingsCheckPinLabel;
+
+  /// No description provided for @settingsCheckButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check address'**
+  String get settingsCheckButton;
+
+  /// No description provided for @settingsCheckFormError.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a map position, a PIN code, or both.'**
+  String get settingsCheckFormError;
+
+  /// No description provided for @settingsCheckPinError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 6-digit PIN code.'**
+  String get settingsCheckPinError;
+
+  /// No description provided for @settingsCheckVerdictOutsideRadiusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not served: too far'**
+  String get settingsCheckVerdictOutsideRadiusTitle;
+
+  /// No description provided for @settingsCheckVerdictOutsidePinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not served: PIN code not on the list'**
+  String get settingsCheckVerdictOutsidePinTitle;
+
+  /// No description provided for @settingsCheckVerdictUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to check against'**
+  String get settingsCheckVerdictUnverifiedTitle;
+
+  /// No description provided for @settingsCheckVerdictUnverifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit applies to what you typed, so it counts as served. A phone order still needs a map pin or a PIN code on the served list.'**
+  String get settingsCheckVerdictUnverifiedBody;
+
+  /// No description provided for @settingsCheckVerdictServedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Served'**
+  String get settingsCheckVerdictServedTitle;
+
+  /// No description provided for @settingsCheckVerdictServedPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Served by PIN code'**
+  String get settingsCheckVerdictServedPinTitle;
+
+  /// No description provided for @settingsCheckVerdictServedPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This PIN code is on the served list.'**
+  String get settingsCheckVerdictServedPinBody;
+
+  /// No description provided for @settingsCheckVerdictServedPinAddCoords.
+  ///
+  /// In en, this message translates to:
+  /// **'This PIN code is on the served list. Add a map position to check the distance as well.'**
+  String get settingsCheckVerdictServedPinAddCoords;
+
+  /// No description provided for @settingsCheckDistanceFromCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km from the centre'**
+  String settingsCheckDistanceFromCentre(String km);
+
+  /// No description provided for @settingsCheckPastLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance}, past the {radius} km limit.'**
+  String settingsCheckPastLimit(String distance, String radius);
+
+  /// No description provided for @settingsCheckInsideLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance}, inside the {radius} km limit.'**
+  String settingsCheckInsideLimit(String distance, String radius);
+
+  /// No description provided for @settingsCheckPinNotServedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code {pincode} is not one of the served PIN codes.'**
+  String settingsCheckPinNotServedBody(String pincode);
+
+  /// No description provided for @settingsCheckPinNotServedWithDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code {pincode} is not one of the served PIN codes. The place itself is {distance}.'**
+  String settingsCheckPinNotServedWithDistance(String pincode, String distance);
+
+  /// No description provided for @staffSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins run day-to-day operations. Super admins also manage staff, business settings and app versions.'**
+  String get staffSubtitle;
+
+  /// No description provided for @staffSuperAdminOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only super admins can manage staff'**
+  String get staffSuperAdminOnlyTitle;
+
+  /// No description provided for @staffSuperAdminOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a super admin if someone needs to be added, removed or given a different role.'**
+  String get staffSuperAdminOnlyBody;
+
+  /// No description provided for @staffAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff member'**
+  String get staffAddButton;
+
+  /// No description provided for @staffEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get staffEditButton;
+
+  /// No description provided for @staffEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff yet'**
+  String get staffEmptyTitle;
+
+  /// No description provided for @staffEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people who run IronDost day to day.'**
+  String get staffEmptyBody;
+
+  /// No description provided for @staffUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get staffUnnamed;
+
+  /// No description provided for @staffYouBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get staffYouBadge;
+
+  /// No description provided for @staffActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get staffActiveBadge;
+
+  /// No description provided for @staffInactiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get staffInactiveBadge;
+
+  /// No description provided for @staffJoinedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String staffJoinedOn(String date);
+
+  /// No description provided for @staffNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff member'**
+  String get staffNewTitle;
+
+  /// No description provided for @staffEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String staffEditTitle(String name);
+
+  /// No description provided for @staffNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in with a one-time code (OTP) sent to this mobile number.'**
+  String get staffNewSubtitle;
+
+  /// No description provided for @staffMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number (+91)'**
+  String get staffMobileLabel;
+
+  /// No description provided for @staffMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'98765 43210'**
+  String get staffMobileHint;
+
+  /// No description provided for @staffMobileError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.'**
+  String get staffMobileError;
+
+  /// No description provided for @staffNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get staffNameLabel;
+
+  /// No description provided for @staffNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Priya Sharma'**
+  String get staffNameHint;
+
+  /// No description provided for @staffNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter their name (at least 2 characters).'**
+  String get staffNameError;
+
+  /// No description provided for @staffRoleHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get staffRoleHeading;
+
+  /// No description provided for @staffActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account active'**
+  String get staffActiveTitle;
+
+  /// No description provided for @staffActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive staff cannot sign in to IronDost Admin.'**
+  String get staffActiveSubtitle;
+
+  /// No description provided for @staffSelfLockNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot change your own role or deactivate yourself. Ask another super admin to do it.'**
+  String get staffSelfLockNotice;
+
+  /// No description provided for @staffDeactivateWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivating signs {who} out straight away. They cannot use IronDost Admin until reactivated.'**
+  String staffDeactivateWarning(String who);
+
+  /// No description provided for @staffSaveAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff member'**
+  String get staffSaveAddButton;
+
+  /// No description provided for @staffSaveDeactivateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and deactivate'**
+  String get staffSaveDeactivateButton;
+
+  /// No description provided for @staffSaveChangesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get staffSaveChangesButton;
+
+  /// No description provided for @staffConfirmAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} as {role}?'**
+  String staffConfirmAddTitle(String name, String role);
+
+  /// No description provided for @staffConfirmAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{phone} will be able to sign in to IronDost Admin right away.'**
+  String staffConfirmAddBody(String phone);
+
+  /// No description provided for @staffConfirmEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes for {name}?'**
+  String staffConfirmEditTitle(String name);
+
+  /// No description provided for @staffConfirmEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Role and access updates take effect on their very next request.'**
+  String get staffConfirmEditBody;
+
+  /// No description provided for @staffAddedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member added'**
+  String get staffAddedSnack;
+
+  /// No description provided for @staffUpdatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member updated'**
+  String get staffUpdatedSnack;
+
+  /// No description provided for @appVersionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices below the minimum version must update before they can use the app. Below the latest, an optional update is offered.'**
+  String get appVersionsSubtitle;
+
+  /// No description provided for @appVersionsSuperAdminOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only super admins can set app versions'**
+  String get appVersionsSuperAdminOnlyTitle;
+
+  /// No description provided for @appVersionsSuperAdminOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This controls when older builds of the apps are prompted or forced to update.'**
+  String get appVersionsSuperAdminOnlyBody;
+
+  /// No description provided for @appVersionsAppCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer app'**
+  String get appVersionsAppCustomer;
+
+  /// No description provided for @appVersionsAppAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin app'**
+  String get appVersionsAppAdmin;
+
+  /// No description provided for @appVersionsPlatformIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone (App Store)'**
+  String get appVersionsPlatformIos;
+
+  /// No description provided for @appVersionsPlatformAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android (Google Play)'**
+  String get appVersionsPlatformAndroid;
+
+  /// No description provided for @appVersionsNotSetNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is set yet, so no one is asked to update.'**
+  String get appVersionsNotSetNotice;
+
+  /// No description provided for @appVersionsMinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum version'**
+  String get appVersionsMinLabel;
+
+  /// No description provided for @appVersionsLatestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version'**
+  String get appVersionsLatestLabel;
+
+  /// No description provided for @appVersionsVersionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1.0.0'**
+  String get appVersionsVersionHint;
+
+  /// No description provided for @appVersionsStoreUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Store link (optional)'**
+  String get appVersionsStoreUrlLabel;
+
+  /// No description provided for @appVersionsStoreUrlHintIos.
+  ///
+  /// In en, this message translates to:
+  /// **'https://apps.apple.com/…'**
+  String get appVersionsStoreUrlHintIos;
+
+  /// No description provided for @appVersionsStoreUrlHintAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'https://play.google.com/…'**
+  String get appVersionsStoreUrlHintAndroid;
+
+  /// No description provided for @appVersionsMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Update message (optional)'**
+  String get appVersionsMessageLabel;
+
+  /// No description provided for @appVersionsMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the update screen'**
+  String get appVersionsMessageHint;
+
+  /// No description provided for @appVersionsErrorSemver.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions must look like 2.0.0 (three numbers).'**
+  String get appVersionsErrorSemver;
+
+  /// No description provided for @appVersionsErrorMinAboveLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum version cannot be higher than the latest version.'**
+  String get appVersionsErrorMinAboveLatest;
+
+  /// No description provided for @appVersionsErrorStoreUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'The store link must start with https://'**
+  String get appVersionsErrorStoreUrl;
+
+  /// No description provided for @appVersionsErrorMessageTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the message to 300 characters or fewer.'**
+  String get appVersionsErrorMessageTooLong;
+
+  /// No description provided for @appVersionsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {app} on {platform}?'**
+  String appVersionsConfirmTitle(String app, String platform);
+
+  /// No description provided for @appVersionsConfirmWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Every person on {app} ({platform}) below {minVersion} will be locked out until they install the update from the store.'**
+  String appVersionsConfirmWarning(
+    String app,
+    String platform,
+    String minVersion,
+  );
+
+  /// No description provided for @appVersionsConfirmSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum: {minVersion} · Latest: {latestVersion}'**
+  String appVersionsConfirmSummary(String minVersion, String latestVersion);
+
+  /// No description provided for @appVersionsConfirmAckLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {minVersion} is already published in the store'**
+  String appVersionsConfirmAckLabel(String minVersion);
+
+  /// No description provided for @appVersionsConfirmSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save version rules'**
+  String get appVersionsConfirmSaveButton;
+
+  /// No description provided for @appVersionsSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Apps read this on their next launch.'**
+  String get appVersionsSavedSnack;
+
+  /// No description provided for @auditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who changed what in IronDost Admin, newest first.'**
+  String get auditSubtitle;
+
+  /// No description provided for @auditSuperAdminOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only super admins can see the audit log'**
+  String get auditSuperAdminOnlyTitle;
+
+  /// No description provided for @auditSuperAdminOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a super admin if you need to know who changed an order, a price or a setting.'**
+  String get auditSuperAdminOnlyBody;
+
+  /// No description provided for @auditFiltersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get auditFiltersButton;
+
+  /// No description provided for @auditFiltersActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters ({count})'**
+  String auditFiltersActiveCount(String count);
+
+  /// No description provided for @auditFilterSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter audit log'**
+  String get auditFilterSheetTitle;
+
+  /// No description provided for @auditFilterEntityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Record type'**
+  String get auditFilterEntityLabel;
+
+  /// No description provided for @auditFilterEntityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'order, issue, user…'**
+  String get auditFilterEntityHint;
+
+  /// No description provided for @auditFilterEntityIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Record ID'**
+  String get auditFilterEntityIdLabel;
+
+  /// No description provided for @auditFilterEntityIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact ID'**
+  String get auditFilterEntityIdHint;
+
+  /// No description provided for @auditFilterActorIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ID'**
+  String get auditFilterActorIdLabel;
+
+  /// No description provided for @auditFilterActorIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact staff ID'**
+  String get auditFilterActorIdHint;
+
+  /// No description provided for @auditFilterActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get auditFilterActionLabel;
+
+  /// No description provided for @auditFilterActionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'order.items_updated…'**
+  String get auditFilterActionHint;
+
+  /// No description provided for @auditFilterFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From date (IST)'**
+  String get auditFilterFromLabel;
+
+  /// No description provided for @auditFilterToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To date (IST)'**
+  String get auditFilterToLabel;
+
+  /// No description provided for @auditFilterAnyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get auditFilterAnyDate;
+
+  /// No description provided for @auditFilterApplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get auditFilterApplyButton;
+
+  /// No description provided for @auditEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes match these filters'**
+  String get auditEmptyTitle;
+
+  /// No description provided for @auditEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the filters to see all recorded changes.'**
+  String get auditEmptyBody;
+
+  /// No description provided for @auditActorSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get auditActorSystem;
+
+  /// No description provided for @auditDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit entry'**
+  String get auditDetailTitle;
+
+  /// No description provided for @auditDetailWhenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get auditDetailWhenLabel;
+
+  /// No description provided for @auditDetailWhoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get auditDetailWhoLabel;
+
+  /// No description provided for @auditDetailStaffIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ID'**
+  String get auditDetailStaffIdLabel;
+
+  /// No description provided for @auditDetailActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Action code'**
+  String get auditDetailActionLabel;
+
+  /// No description provided for @auditDetailRecordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get auditDetailRecordLabel;
+
+  /// No description provided for @auditDetailRecordIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Record ID'**
+  String get auditDetailRecordIdLabel;
+
+  /// No description provided for @auditDetailChangesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded payload'**
+  String get auditDetailChangesHeading;
+
+  /// No description provided for @auditDetailNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No additional details'**
+  String get auditDetailNoData;
+
+  /// No description provided for @auditOpenOrderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open order'**
+  String get auditOpenOrderButton;
+
+  /// No description provided for @auditOpenIssueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open issue'**
+  String get auditOpenIssueButton;
+
+  /// No description provided for @auditLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more entries'**
+  String get auditLoadMore;
 }
 
 class _AppLocalizationsDelegate
