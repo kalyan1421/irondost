@@ -81,8 +81,15 @@ class FakeAuth implements AuthRepository {
   AuthFailure? sendFailure;
   AuthFailure? confirmFailure;
   AuthFailure? googleFailure;
+  AuthFailure? appleFailure;
+  AuthFailure? revokeAppleFailure;
+  Completer<void>? googleHold;
+  Completer<void>? appleHold;
+  void Function()? onRevokeApple;
   final sentTo = <String>[];
   int googleSignIns = 0;
+  int appleSignIns = 0;
+  int appleRevokes = 0;
 
   @override
   Future<bool> hasCredentials() async => signedIn;
@@ -106,8 +113,24 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> signInWithGoogle() async {
     googleSignIns++;
+    if (googleHold != null) await googleHold!.future;
     if (googleFailure != null) throw googleFailure!;
     signedIn = true;
+  }
+
+  @override
+  Future<void> signInWithApple() async {
+    appleSignIns++;
+    if (appleHold != null) await appleHold!.future;
+    if (appleFailure != null) throw appleFailure!;
+    signedIn = true;
+  }
+
+  @override
+  Future<void> revokeAppleIfNeeded() async {
+    appleRevokes++;
+    onRevokeApple?.call();
+    if (revokeAppleFailure != null) throw revokeAppleFailure!;
   }
 
   @override
@@ -927,10 +950,12 @@ class FakeNotificationRepository implements NotificationRepository {
 /// Deleting the account: succeeds, or fails as told.
 class FakeAccountRepository implements AccountRepository {
   ApiFailure? failure;
+  void Function()? onDelete;
   int deleted = 0;
 
   @override
   Future<void> deleteAccount() async {
+    onDelete?.call();
     if (failure != null) throw failure!;
     deleted++;
   }

@@ -48,10 +48,10 @@
   "accountStaySignedIn": "Stay signed in",
   "accountAddPhoneTitle": "Add mobile number",
   "@accountAddPhoneTitle": {
-    "description": "Banner for Google sign-ins with no phone number."
+    "description": "Banner for social sign-ins with no phone number."
   },
-  "accountAddPhoneBody": "So the pickup partner can call you.",
-  "accountAddPhoneSemantics": "Add mobile number. So the pickup partner can call you.",
+  "accountAddPhoneBody": "We call this number if needed.",
+  "accountAddPhoneSemantics": "Add mobile number. We call this number if needed.",
   "@accountAddPhoneSemantics": {
     "description": "Screen-reader label of the add-mobile banner: its title and line together."
   },
@@ -91,9 +91,9 @@
   "@legalContentCancellation": {
     "description": "Account menu row; the policy itself stays in English."
   },
-  "editProfileNameError": "Enter your name, as your partner should call you.",
+  "editProfileNameError": "Enter your name.",
   "@editProfileNameError": {
-    "description": "Error under the name field; 'partner' is the pickup partner."
+    "description": "Error under the name field."
   },
   "editProfileEmailError": "Enter a valid email, like you@example.com.",
   "editProfileSaved": "Profile saved",
@@ -108,8 +108,8 @@
   "editProfileEmailHelp": "For receipts.",
   "editProfileSaveChanges": "Save changes",
   "editProfileMobileNumber": "Mobile number",
-  "editProfileNoPhone": "Not added yet. Your pickup partner calls this number, so it is needed before you book.",
-  "editProfilePartnerCalls": "Your pickup partner calls this number.",
+  "editProfileNoPhone": "Not added yet. We call this number at pickup, so it is needed before you book.",
+  "editProfilePartnerCalls": "We call this number if needed.",
   "editProfileAddMobile": "Add mobile number",
   "editProfileChangeMobile": "Change mobile number",
   "editProfileLockedSemantics": "Mobile number, {phone}, cannot be changed",
@@ -209,7 +209,7 @@
   "addressFormHouseNo": "Flat or house number",
   "addressFormBuilding": "Building or apartment",
   "addressFormLandmark": "Landmark (optional)",
-  "addressFormLandmarkHelp": "Helps your partner find you faster.",
+  "addressFormLandmarkHelp": "Helps us find you faster.",
   "addressFormIncomplete": "We couldn't read the full address. Fill in what's missing.",
   "addressFormStreet": "Street or road",
   "addressFormCity": "City",
@@ -315,7 +315,7 @@
   "phoneScreenSendFailed": "We couldn't send a code. Try again in a minute.",
   "phoneScreenTitle": "Enter your mobile number",
   "phoneScreenSubtitle": "We'll send a 6-digit code to verify it.",
-  "phoneScreenHelp": "Your pickup partner will call this number if needed.",
+  "phoneScreenHelp": "We call this number if needed.",
   "phoneScreenSendCode": "Send code",
   "otpScreenStaff": "This number belongs to an IronDost staff account. Sign in with another number.",
   "otpScreenLockedTitle": "Too many tries",
@@ -366,11 +366,11 @@
   "addPhoneSaveFailed": "We couldn't save your number. Try again.",
   "addPhoneChangeTitle": "Change your mobile number",
   "addPhoneAddTitle": "Add your mobile number",
-  "addPhoneSubtitle": "Your pickup partner calls this number if needed.",
+  "addPhoneSubtitle": "We call this number if needed.",
   "addPhoneSave": "Save number",
   "nameScreenStep": "Step 1 of 2",
   "nameScreenTitle": "What should we call you?",
-  "nameScreenSubtitle": "Your partner uses your name at pickup.",
+  "nameScreenSubtitle": "We use your name at pickup.",
   "nameScreenEmailHelp": "For receipts. We never send marketing without asking.",
   "nameScreenDifferentAccount": "Use a different account",
   "notificationsTitle": "Notifications",
@@ -653,7 +653,7 @@
   "careNoteUploadFailed": "The photo did not upload. Try again, or remove it.",
   "careNotePhotosRefused": "We couldn't use your photos, so they were taken off. Add them again if you still want them with this order.",
   "careNoteSectionTitle": "Anything we should know about your clothes?",
-  "careNoteSectionIntro": "This is for the team who clean them. The pickup note below is for your pickup partner.",
+  "careNoteSectionIntro": "This is for the team who clean them. The pickup note below is for whoever picks them up.",
   "careNoteSectionAddPhrase": "Add \"{phrase}\" to the care note",
   "@careNoteSectionAddPhrase": {
     "description": "Screen-reader label of a prompt chip.",
@@ -745,7 +745,7 @@
   "checkoutScreenFinalCountNote": "We check the pieces at our workshop. Any change needs your OK.",
   "checkoutScreenContactNumber": "Contact number",
   "checkoutScreenAddNumberFirst": "Add a number before booking",
-  "checkoutScreenPartnerCalls": "Your pickup partner calls this number.",
+  "checkoutScreenPartnerCalls": "We call this number if needed.",
   "checkoutScreenAddContactNumber": "Add contact number",
   "@checkoutScreenAddContactNumber": {
     "description": "Screen-reader label of the row action."
@@ -879,7 +879,7 @@
   "scheduleTodayClosed": "Today's pickups have closed.",
   "scheduleScreenTitle": "Pickup and delivery",
   "scheduleScreenWhenCollect": "When should we collect?",
-  "scheduleScreenWindowNote": "Your partner arrives within the window you pick.",
+  "scheduleScreenWindowNote": "We arrive within the window you pick.",
   "scheduleScreenPickupDate": "Pickup date",
   "scheduleScreenFull": "Full",
   "@scheduleScreenFull": {
@@ -1599,11 +1599,11 @@
   },
   "howItWorksTitle": "How it works",
   "howItWorksPickupTitle": "Pickup at your door",
-  "howItWorksPickupBody": "Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.",
+  "howItWorksPickupBody": "We collect your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.",
   "howItWorksWorkTitle": "We do the work",
   "howItWorksWorkBody": "We iron, wash or dry-clean them as you chose.",
   "howItWorksBackTitle": "Back to you",
-  "howItWorksBackBody": "A partner brings them back in the window you picked. Delivery takes about {hours} hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.",
+  "howItWorksBackBody": "We bring them back in the window you picked. Delivery takes about {hours} hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.",
   "@howItWorksBackBody": {
     "description": "Restates the Terms of service; keep the meaning exact. hours is the minimum turnaround, e.g. 20.",
     "placeholders": {
@@ -1646,7 +1646,7 @@
   "catalogueScreenTitle": "Choose items",
   "catalogueScreenSearch": "Search items",
   "catalogueScreenRoughCount": "A rough count is fine.",
-  "catalogueScreenPartnerConfirms": "Your partner confirms it at pickup.",
+  "catalogueScreenPartnerConfirms": "We confirm the count at pickup.",
   "catalogueStatesLoading": "Loading prices",
   "catalogueStatesCouldNotLoad": "Couldn't load prices",
   "catalogueStatesOfflineBody": "Check your connection and try again. Items already in your basket are kept.",
@@ -1998,7 +1998,7 @@
   },
   "intakeReceiptPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "@intakeReceiptPieces": {
-    "description": "Number of clothes the pickup partner counted.",
+    "description": "Number of clothes counted at pickup.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -2019,7 +2019,7 @@
   },
   "intakeReceiptPhotoLabel": "Pickup photo {index} of {total}",
   "@intakeReceiptPhotoLabel": {
-    "description": "Screen-reader label of a photo the pickup partner took.",
+    "description": "Screen-reader label of a photo our team took at pickup.",
     "placeholders": {
       "index": {
         "type": "int"
@@ -2133,7 +2133,7 @@
   "@orderBillTravelCharge": {
     "description": "Bill line."
   },
-  "orderBillTravelKept": "Kept: partner had already travelled",
+  "orderBillTravelKept": "Kept: we had already travelled",
   "@orderBillTravelKept": {
     "description": "Under the travel charge of a cancelled order."
   },
@@ -2238,7 +2238,7 @@
   "@orderDetailSomethingWrong": {
     "description": "List row on a delivered order."
   },
-  "orderDetailTravelKept": "Travel charge kept: partner had already travelled",
+  "orderDetailTravelKept": "Travel charge kept: we had already travelled",
   "@orderDetailTravelKept": {
     "description": "Notice on a cancelled order."
   },
@@ -2263,23 +2263,23 @@
   "@orderDetailKeptForTravel": {
     "description": "Label of a summary line on a cancelled order."
   },
-  "orderDetailDeliveryPartner": "Delivery partner",
-  "orderDetailPickupPartner": "Pickup partner",
+  "orderDetailDeliveryPartner": "Delivery team",
+  "orderDetailPickupPartner": "Pickup team",
   "orderDetailPartnerComing": "Coming to pick up your clothes",
   "@orderDetailPartnerComing": {
-    "description": "Under the partner's name."
+    "description": "Under the team member's name."
   },
   "orderDetailPartnerWillBring": "Will bring your clothes back",
   "@orderDetailPartnerWillBring": {
-    "description": "Under the partner's name."
+    "description": "Under the team member's name."
   },
   "orderDetailPartnerBringing": "Bringing your clothes back",
   "@orderDetailPartnerBringing": {
-    "description": "Under the partner's name."
+    "description": "Under the team member's name."
   },
   "orderDetailPartnerPickedUp": "Picked up your clothes",
   "@orderDetailPartnerPickedUp": {
-    "description": "Under the partner's name."
+    "description": "Under the team member's name."
   },
   "orderDetailDueSwitchToCash": "Not paid yet. You can also pay after delivery (cash or UPI).",
   "@orderDetailDueSwitchToCash": {
@@ -2287,14 +2287,14 @@
   },
   "orderDetailDuePayDriver": "Or pay {name} at the door, in cash or by UPI.",
   "@orderDetailDuePayDriver": {
-    "description": "Under the Pay button. name: the delivery partner's first name.",
+    "description": "Under the Pay button. name: the delivery team member's first name.",
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "orderDetailDuePayPartner": "Or pay the partner when your clothes come back, in cash or by UPI.",
+  "orderDetailDuePayPartner": "Or pay when your clothes come back, in cash or by UPI.",
   "@orderDetailDuePayPartner": {
     "description": "Under the Pay button."
   },
@@ -2347,7 +2347,7 @@
   },
   "orderDetailDeliveredBy": "by {name}",
   "@orderDetailDeliveredBy": {
-    "description": "After the delivery time: who delivered. name: the partner's full name.",
+    "description": "After the delivery time: who delivered. name: the team member's full name.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2431,7 +2431,7 @@
     }
   },
   "orderDetailCallUs": "Call us",
-  "orderDetailDelayedNear": "All our partners nearby are busy. We're still trying and will call you if we can't make it by {time} {day}.",
+  "orderDetailDelayedNear": "We're running late. We'll call you if we can't make it by {time} {day}.",
   "@orderDetailDelayedNear": {
     "description": "Late pickup notice. time: '4 PM' (end of the window); day: 'today' or 'tomorrow'.",
     "placeholders": {
@@ -2443,7 +2443,7 @@
       }
     }
   },
-  "orderDetailDelayedFar": "All our partners nearby are busy. We're still trying and will call you if we can't make it by {time} on {day}.",
+  "orderDetailDelayedFar": "We're running late. We'll call you if we can't make it by {time} on {day}.",
   "@orderDetailDelayedFar": {
     "description": "Late pickup notice. time: '4 PM' (end of the window); day: 'Wed 4 Nov'.",
     "placeholders": {
@@ -2468,8 +2468,8 @@
       }
     }
   },
-  "orderDetailMissedCanReschedule": "Sorry, no partner reached you in time. Pick a new time and we'll come then.",
-  "orderDetailMissedNoReschedule": "Sorry, no partner reached you in time. Message or call us and we'll sort it out.",
+  "orderDetailMissedCanReschedule": "Sorry, we couldn't reach you in time. Pick a new time and we'll come then.",
+  "orderDetailMissedNoReschedule": "Sorry, we couldn't reach you in time. Message or call us and we'll sort it out.",
   "orderDetailPickNewTime": "Pick a new time",
   "orderDetailCancelAndRefund": "Cancel and refund {amount}",
   "@orderDetailCancelAndRefund": {
@@ -2481,14 +2481,14 @@
     }
   },
   "orderDetailWhatsAppUs": "WhatsApp us",
-  "orderDetailYourPartner": "Your partner",
+  "orderDetailYourPartner": "IronDost team",
   "@orderDetailYourPartner": {
-    "description": "Partner card heading before anyone accepted, and the name when none is recorded."
+    "description": "Fallback name on the team card when no person's name is recorded."
   },
-  "orderDetailPartnerPendingBody": "You'll see your partner's name and number here once they accept.",
+  "orderDetailPartnerPendingBody": "Our team handles your pickup and delivery.",
   "orderDetailCallPartner": "Call {name}",
   "@orderDetailCallPartner": {
-    "description": "Tooltip of the call button. name: the partner's first name.",
+    "description": "Tooltip of the call button. name: the team member's first name.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2635,9 +2635,9 @@
       }
     }
   },
-  "rescheduleOrderPartnerAssigned": "A partner is already assigned. We'll tell them and find a partner for the new time.",
+  "rescheduleOrderPartnerAssigned": "Our team is already scheduled for this pickup. We'll update them for the new time.",
   "@rescheduleOrderPartnerAssigned": {
-    "description": "Partner = the pickup partner who collects the clothes."
+    "description": "Shown when our team is already scheduled to collect the clothes."
   },
   "rescheduleOrderLastChange": "This is your last change for this order.",
   "rescheduleOrderChangesAfter": "{count, plural, =1{You can change it once more after this.} other{You can change it {count} more times after this.}}",
@@ -2730,7 +2730,7 @@
     }
   },
   "orderConfirmedTitle": "Pickup booked",
-  "orderConfirmedWhenToday": "A partner will come today between {window}. We'll tell you when they're on the way.",
+  "orderConfirmedWhenToday": "Our team will come today between {window}. We'll tell you when we're on the way.",
   "@orderConfirmedWhenToday": {
     "description": "After booking. window is orderConfirmedWindow, e.g. '4 and 8 PM'.",
     "placeholders": {
@@ -2740,7 +2740,7 @@
       }
     }
   },
-  "orderConfirmedWhenDay": "A partner will come on {day} between {window}. We'll tell you when they're on the way.",
+  "orderConfirmedWhenDay": "Our team will come on {day} between {window}. We'll tell you when we're on the way.",
   "@orderConfirmedWhenDay": {
     "description": "After booking a later day.",
     "placeholders": {
@@ -2773,11 +2773,11 @@
   "orderConfirmedPickup": "Pickup",
   "orderConfirmedDelivery": "Delivery",
   "orderConfirmedStep1Title": "Collected from your door",
-  "orderConfirmedStep1Body": "Your partner collects your clothes in the window you picked.",
+  "orderConfirmedStep1Body": "We collect your clothes in the window you picked.",
   "orderConfirmedStep2Title": "Ironed at our workshop",
   "orderConfirmedStep2Body": "Track each step from the Orders tab.",
   "orderConfirmedStep3Title": "Brought back to you",
-  "orderConfirmedStep3Body": "A partner delivers in the window you chose.",
+  "orderConfirmedStep3Body": "We deliver in the window you chose.",
   "orderConfirmedNextTitle": "What happens next",
   "orderConfirmedPaid": "Paid {amount}",
   "@orderConfirmedPaid": {
@@ -2940,7 +2940,7 @@
   "payDueOnlineTitle": "Pay online now",
   "payDueOnlineBody": "UPI, cards and netbanking",
   "payDueCashTitle": "Pay after delivery (cash or UPI)",
-  "payDueCashBody": "Pay your partner when the clothes come back",
+  "payDueCashBody": "Pay our team when the clothes come back",
   "payDuePayOnline": "Pay {amount}",
   "@payDuePayOnline": {
     "placeholders": {
@@ -3042,9 +3042,9 @@
   "@orderStatusBooked": {
     "description": "Order status chip."
   },
-  "orderStatusPartnerAssigned": "Partner assigned",
+  "orderStatusPartnerAssigned": "Team assigned",
   "@orderStatusPartnerAssigned": {
-    "description": "Order status: a pickup partner has been given the order."
+    "description": "Order status: our pickup team is assigned to the order."
   },
   "orderStatusPickedUp": "Picked up",
   "@orderStatusPickedUp": {
@@ -3060,7 +3060,7 @@
   },
   "orderStatusOutForDeliverySoon": "Out for delivery soon",
   "@orderStatusOutForDeliverySoon": {
-    "description": "Order status: a delivery partner is assigned."
+    "description": "Order status: our delivery team is assigned."
   },
   "orderStatusOutForDelivery": "Out for delivery",
   "@orderStatusOutForDelivery": {
@@ -3203,7 +3203,7 @@
   },
   "orderTextTravelChargeKept": "Travel charge kept",
   "@orderTextTravelChargeKept": {
-    "description": "Money note on a cancelled order: the partner had already travelled."
+    "description": "Money note on a cancelled order: our team had already travelled."
   },
   "orderTextRefunded": "{amount} refunded",
   "@orderTextRefunded": {
@@ -3260,7 +3260,7 @@
       }
     }
   },
-  "orderTimelineLookingSince": "Looking for a partner since {time}",
+  "orderTimelineLookingSince": "Scheduling your pickup since {time}",
   "@orderTimelineLookingSince": {
     "description": "time is like \"Thu 1 Oct, 9:12 AM\".",
     "placeholders": {
@@ -3269,10 +3269,10 @@
       }
     }
   },
-  "orderTimelineFindingPartner": "Finding a partner near you",
-  "orderTimelinePartnerAssigned": "Partner assigned",
+  "orderTimelineFindingPartner": "Scheduling your pickup",
+  "orderTimelinePartnerAssigned": "Team assigned",
   "@orderTimelinePartnerAssigned": {
-    "description": "Timeline note: a partner has been given the order."
+    "description": "Timeline note: our team is assigned to the order."
   },
   "orderTimelineCounted": "{pieces} counted",
   "@orderTimelineCounted": {
@@ -3296,9 +3296,9 @@
   },
   "orderTimelineOnTheWay": "On the way",
   "@orderTimelineOnTheWay": {
-    "description": "Timeline note: the delivery partner is coming."
+    "description": "Timeline note: our team is on the way."
   },
-  "orderTimelineYourPartnerLeftAt": "Your partner left at {time}",
+  "orderTimelineYourPartnerLeftAt": "Our team left at {time}",
   "@orderTimelineYourPartnerLeftAt": {
     "description": "time is a clock time like \"9:12 AM\".",
     "placeholders": {
@@ -3309,7 +3309,7 @@
   },
   "orderTimelineNamedPartnerLeftAt": "{name} left at {time}",
   "@orderTimelineNamedPartnerLeftAt": {
-    "description": "name is the partner's first name; time like \"9:12 AM\".",
+    "description": "name is the team member's first name; time like \"9:12 AM\".",
     "placeholders": {
       "name": {
         "type": "String"
@@ -3328,13 +3328,13 @@
       }
     }
   },
-  "orderTimelineNowStillFinding": "We're still finding a partner for your pickup",
-  "orderTimelineNowLiningUp": "We're lining up a partner to collect your clothes",
-  "orderTimelineNowPartnerOnWay": "Your partner is on the way to collect your clothes",
+  "orderTimelineNowStillFinding": "We're still arranging your pickup",
+  "orderTimelineNowLiningUp": "We're lining up your pickup",
+  "orderTimelineNowPartnerOnWay": "Our team is on the way to collect your clothes",
   "orderTimelineNowToWorkshop": "Your clothes are on their way to our workshop",
   "orderTimelineNowBeingWashed": "Your clothes are being washed, ironed and cared for",
   "orderTimelineNowCheckedPacked": "Every piece has been checked by hand and packed",
-  "orderTimelineNowBringingBack": "A partner will bring your clothes back soon",
+  "orderTimelineNowBringingBack": "Our team will bring your clothes back soon",
   "orderTimelineNowOnWayBack": "Your clothes are on their way back to you",
   "orderTimelineNowDelivered": "Delivered: fresh clothes, ready to wear",
   "orderTimelineNowCancelled": "This order was cancelled",
@@ -3589,7 +3589,7 @@
   "@issuesBilling": {
     "description": "Problem type."
   },
-  "issuesPartner": "Pickup or delivery partner",
+  "issuesPartner": "Pickup or delivery team",
   "@issuesPartner": {
     "description": "Problem type."
   },
@@ -3842,7 +3842,7 @@
   "@notificationPermissionPreviewApp": {
     "description": "Header of an example notification. Keep IronDost in English."
   },
-  "notificationPermissionPreviewBody": "Your partner is on the way to collect your clothes.",
+  "notificationPermissionPreviewBody": "Our team is on the way to collect your clothes.",
   "@notificationPermissionPreviewBody": {
     "description": "Text of an example notification."
   },
@@ -4020,11 +4020,11 @@
   "@deliveryCodeTitle": {
     "description": "Order detail card heading above the customer's 4-digit delivery code, shown once the order is ready to come back."
   },
-  "deliveryCodeHint": "Share it with the partner at the door.",
+  "deliveryCodeHint": "Share it with our team at the door.",
   "@deliveryCodeHint": {
-    "description": "Under the delivery code: the delivery partner types this code in to finish the delivery."
+    "description": "Under the delivery code: our team enters this code to finish the delivery."
   },
-  "deliveryCodeSemantics": "Delivery code {digits}. Share it with the partner at the door.",
+  "deliveryCodeSemantics": "Delivery code {digits}. Share it with our team at the door.",
   "@deliveryCodeSemantics": {
     "description": "Screen reader label of the delivery code card; digits are read one by one.",
     "placeholders": {
@@ -4046,7 +4046,7 @@
   },
   "deliveryPhotoHeadline": "{count, plural, =1{Delivery photo} other{Delivery photos}} · {time}",
   "@deliveryPhotoHeadline": {
-    "description": "Heading of the card on a delivered order with the photo the delivery partner took at the handover. time: '7:42 PM' or 'Sat 3 Oct, 7:42 PM'.",
+    "description": "Heading of the card on a delivered order with the photo our team took at handover. time: '7:42 PM' or 'Sat 3 Oct, 7:42 PM'.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -4056,13 +4056,13 @@
       }
     }
   },
-  "deliveryPhotoHint": "Taken by the partner when they handed over your clothes.",
+  "deliveryPhotoHint": "Taken by our team when handing over your clothes.",
   "@deliveryPhotoHint": {
     "description": "Under the delivery photo heading."
   },
   "deliveryPhotoLabel": "Delivery photo {index} of {total}",
   "@deliveryPhotoLabel": {
-    "description": "Screen-reader label of a photo the delivery partner took at the handover.",
+    "description": "Screen-reader label of a photo our team took at handover.",
     "placeholders": {
       "index": {
         "type": "int"
@@ -4168,10 +4168,22 @@
   },
   "paymentReceiptScreenUpi": "UPI",
   "@paymentReceiptScreenUpi": {
-    "description": "Label of a payment made by UPI to the partner or shop."
+    "description": "Label of a payment made by UPI to our team or shop."
   },
   "orderTextPaidByUpi": "Paid by UPI",
   "@orderTextPaidByUpi": {
     "description": "What happened to the money on an order paid by UPI."
+  },
+  "appleSignInUnavailable": "Apple sign-in isn't set up in this build yet. Sign in with your mobile number.",
+  "@appleSignInUnavailable": {
+    "description": "Snackbar when Sign in with Apple is not available or not configured."
+  },
+  "appleSignInFailed": "Couldn't sign in with Apple. Try again, or use your mobile number.",
+  "@appleSignInFailed": {
+    "description": "Snackbar when Sign in with Apple fails."
+  },
+  "appleSignInContinue": "Sign in with Apple",
+  "@appleSignInContinue": {
+    "description": "Sign in with Apple button on Welcome and the mobile number screen (iPhone)."
   }
 }

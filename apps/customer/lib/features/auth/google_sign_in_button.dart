@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart' show AppleLogoPainter;
 
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
@@ -8,7 +9,84 @@ import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import 'login_controller.dart';
 
-/// "Continue with Google": signs in, or signs up on the first time. A Google customer adds a verified mobile number
+/// "Sign in with Apple" (iPhone only): Apple's black button style, sized to match the app's 52 dp pill buttons.
+class AppleSignInButton extends ConsumerWidget {
+  const AppleSignInButton({super.key});
+
+  Future<void> _signIn(BuildContext context, WidgetRef ref) async {
+    final failure = await ref.read(loginProvider.notifier).signInWithApple();
+    if (!context.mounted || failure == null) return;
+    final message = switch (failure) {
+      AuthFailureKind.appleCancelled => null,
+      AuthFailureKind.appleUnavailable => context.l10n.appleSignInUnavailable,
+      AuthFailureKind.network => context.l10n.accountOffline,
+      _ => context.l10n.appleSignInFailed,
+    };
+    if (message != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final busy = ref.watch(loginProvider.select((s) => s.appleBusy));
+    final otherBusy = ref.watch(loginProvider.select((s) => s.busy || s.googleBusy));
+    final c = context.colors;
+    final label = context.l10n.appleSignInContinue;
+    const black = Colors.black; // token-ignore: Apple HIG requires pure black for Sign in with Apple
+
+    final Widget content = busy
+        ? ProgressIndicatorTheme(
+            data: ProgressIndicatorThemeData(color: c.white),
+            child: const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: SizedBox(
+                  width: 15,
+                  height: 18,
+                  child: CustomPaint(painter: AppleLogoPainter(color: c.white)),
+                ),
+              ),
+              const SizedBox(width: IdSpace.s2),
+              Flexible(
+                child: Text(label, textAlign: TextAlign.center, softWrap: true),
+              ),
+            ],
+          );
+
+    return SizedBox(
+      width: double.infinity,
+      child: Semantics(
+        button: true,
+        enabled: !busy && !otherBusy,
+        label: busy ? context.l10n.idButtonLoading(label) : null,
+        excludeSemantics: busy,
+        child: FilledButton( // token-ignore: Apple's black Sign in with Apple style; IdButton has no such variant
+          style: FilledButton.styleFrom(
+            backgroundColor: black,
+            foregroundColor: c.white,
+            disabledBackgroundColor: busy ? black : black.withValues(alpha: 0.38),
+            disabledForegroundColor: c.white,
+            side: context.isDark ? BorderSide(color: c.borderStrong) : BorderSide.none,
+          ),
+          onPressed: busy || otherBusy ? null : () => _signIn(context, ref),
+          child: content,
+        ),
+      ),
+    );
+  }
+}
+
+/// "Continue with Google": signs in, or signs up on the first time. A Google or Apple customer adds a mobile number
 /// later, when they first book (see the add-number screens).
 class GoogleSignInButton extends ConsumerWidget {
   const GoogleSignInButton({super.key});
@@ -33,32 +111,39 @@ class GoogleSignInButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final busy = ref.watch(loginProvider.select((s) => s.googleBusy));
-    final phoneBusy = ref.watch(loginProvider.select((s) => s.busy));
+    final otherBusy = ref.watch(loginProvider.select((s) => s.busy || s.appleBusy));
     return IdButton.outline(
       label: context.l10n.googleSignInContinue,
       expand: true,
       loading: busy,
-      onPressed: phoneBusy ? null : () => _signIn(context, ref),
+      onPressed: otherBusy ? null : () => _signIn(context, ref),
     );
   }
 }
 
-/// "or" and "Continue with Google", under the mobile-number sign-in. Left out on iPhone for now: Apple's review rules
-/// (4.8) ask for Sign in with Apple next to any social sign-in, so iOS signs in with a mobile number only until that ships.
+typedef SocialSignInOptions = GoogleSignInOption;
+
+/// Social sign-in options under the "or" divider: Sign in with Apple (first) + Continue with Google on iPhone,
+/// and Continue with Google on Android.
 class GoogleSignInOption extends StatelessWidget {
   const GoogleSignInOption({super.key});
 
-  static bool get offered => defaultTargetPlatform != TargetPlatform.iOS;
+  static bool get offered => true;
 
   @override
   Widget build(BuildContext context) {
     if (!offered) return const SizedBox.shrink();
-    return const Column(
+    final showApple = defaultTargetPlatform == TargetPlatform.iOS;
+    return Column(
       children: [
-        SizedBox(height: IdSpace.s3),
-        OrDivider(),
-        SizedBox(height: IdSpace.s3),
-        GoogleSignInButton(),
+        const SizedBox(height: IdSpace.s3),
+        const OrDivider(),
+        const SizedBox(height: IdSpace.s3),
+        if (showApple) ...[
+          const AppleSignInButton(),
+          const SizedBox(height: IdSpace.s2),
+        ],
+        const GoogleSignInButton(),
       ],
     );
   }

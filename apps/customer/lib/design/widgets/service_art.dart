@@ -25,7 +25,7 @@ enum ServiceArt {
   }) {
     final s = text.toLowerCase();
     bool has(List<String> words) => words.any(s.contains);
-    if (has(['saree', 'sari'])) {
+    if (has(['saree', 'sari', 'lehenga', 'petticoat', 'blouse'])) {
       return saree;
     }
     if (has(['carpet', 'rug'])) {
@@ -34,22 +34,72 @@ enum ServiceArt {
     if (has(['laundry'])) {
       return laundry;
     }
-    if (has(['dry', 'suit', 'blazer', 'coat'])) {
+    if (has([
+      'dry',
+      'suit',
+      'blazer',
+      'coat',
+      'sherwani',
+      'jacket',
+      'sweater',
+      'gown',
+      'dress',
+      'shawl',
+      'tie',
+    ])) {
       return dryClean;
     }
-    if (has(['trouser', 'pant', 'jean'])) {
-      return trousers;
+    if (has(['dupatta'])) {
+      return saree;
     }
-    if (has(['shirt'])) {
+    if (has([
+      'shirt',
+      'kurta',
+      'kurti',
+      'kameez',
+      'top',
+      'tunic',
+      'frock',
+      'uniform',
+    ])) {
       return shirt;
     }
-    if (has(['fold', 'bedsheet', 'towel', 'blanket', 'curtain'])) {
+    if (has([
+      'trouser',
+      'pant',
+      'jean',
+      'pyjama',
+      'pajama',
+      'salwar',
+      'legging',
+      'shorts',
+      'skirt',
+      'dhoti',
+      'lungi',
+    ])) {
+      return trousers;
+    }
+    if (has([
+      'fold',
+      'bedsheet',
+      'towel',
+      'blanket',
+      'curtain',
+      'quilt',
+      'comforter',
+      'duvet',
+      'pillow',
+      'cushion',
+      'sofa',
+      'toy',
+      'bulky',
+    ])) {
       return washFold;
     }
     if (has(['iron', 'press'])) {
       return ironing;
     }
-    if (has(['wash', 'laundry'])) {
+    if (has(['wash'])) {
       return laundry;
     }
     return fallback;

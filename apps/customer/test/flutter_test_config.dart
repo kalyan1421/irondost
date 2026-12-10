@@ -2,9 +2,30 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:alchemist/alchemist.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/core/order_missed.dart';
+
+/// Offline in-memory default cache manager for widget tests so [CachedNetworkImage] never opens sqflite or
+/// path_provider channels during headless tests; individual tests can override
+/// [CachedNetworkImageProvider.defaultCacheManager] to stream progress, files or errors.
+class OfflineTestCacheManager implements BaseCacheManager {
+  const OfflineTestCacheManager();
+
+  @override
+  Stream<FileResponse> getFileStream(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+  }) =>
+      Stream<FileResponse>.error(StateError('Offline test image cache: $url'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// Runs before every test file under `test/`. Fixture orders are booked for `testToday` (Sat 3 Oct 2026, 4–8 PM), so
 /// the order wording clock is pinned to that morning: those orders stay upcoming instead of turning into missed
@@ -15,6 +36,7 @@ import 'package:irondost_customer/core/order_missed.dart';
 /// two, so a difference of up to [goldenTolerance] of the pixels passes; any real layout change is far larger.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   orderClock = () => DateTime.utc(2026, 10, 3, 4); // 9:30 AM IST on testToday.
+  CachedNetworkImageProvider.defaultCacheManager = const OfflineTestCacheManager();
   final comparator = goldenFileComparator;
   if (comparator is LocalFileComparator) {
     goldenFileComparator = TolerantGoldenComparator(Uri.parse('${comparator.basedir}flutter_test_config.dart'));

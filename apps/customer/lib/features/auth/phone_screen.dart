@@ -138,7 +138,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                       label: context.l10n.phoneScreenSendCode,
                       expand: true,
                       loading: state.busy,
-                      onPressed: _submit,
+                      onPressed: state.googleBusy || state.appleBusy ? null : _submit,
                     ),
                     if (!keyboardOpen) alternatives,
                   ],

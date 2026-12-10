@@ -101,13 +101,13 @@ void main() {
     testWidgets('a late pickup: the stage keeps only its action, the notice says what is going on', (tester) async {
       await pump(tester, testOrder(dispatchFailedAt: DateTime.utc(2026, 10, 3, 3)));
       expect(find.text("We're still finding a partner for your pickup"), findsNothing);
-      expect(find.textContaining('All our partners nearby are busy'), findsOneWidget);
+      expect(find.textContaining("We're running late"), findsOneWidget);
       expect(find.text('Add a care note'), findsOneWidget);
     });
 
     testWidgets('before pickup: add a care note, sent on WhatsApp with the order number', (tester) async {
       await pump(tester, testOrder());
-      expect(find.text("We're lining up a partner to collect your clothes"), findsOneWidget);
+      expect(find.text("We're lining up your pickup"), findsOneWidget);
       await tester.tap(find.text('Add a care note'));
       await tester.pumpAndSettle();
       expect(launched.single.queryParameters['text'], 'Order ID001046 care note: ');

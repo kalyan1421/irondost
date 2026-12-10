@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/features/auth/auth_repository.dart';
 import 'package:irondost_customer/features/auth/login_controller.dart';
@@ -98,6 +101,79 @@ void main() {
       auth.googleFailure = const AuthFailure(AuthFailureKind.googleUnavailable);
       expect(await login().signInWithGoogle(), AuthFailureKind.googleUnavailable);
       expect(session.signIns, 0);
+    });
+  });
+
+  group('Apple', () {
+    test('signs in with Apple and starts the session', () async {
+      expect(await login().signInWithApple(), isNull);
+      expect(auth.appleSignIns, 1);
+      expect(session.signIns, 1);
+      expect(state().appleBusy, isFalse);
+      expect(state().error, isNull);
+    });
+
+    test('cancelling the Apple sheet returns appleCancelled with no stored error and starts no session', () async {
+      auth.appleFailure = const AuthFailure(AuthFailureKind.appleCancelled);
+      expect(await login().signInWithApple(), AuthFailureKind.appleCancelled);
+      expect(session.signIns, 0);
+      expect(state().appleBusy, isFalse);
+      expect(state().error, isNull);
+    });
+
+    test('reports appleUnavailable when Apple sign-in cannot run', () async {
+      auth.appleFailure = const AuthFailure(AuthFailureKind.appleUnavailable);
+      expect(await login().signInWithApple(), AuthFailureKind.appleUnavailable);
+      expect(session.signIns, 0);
+      expect(state().appleBusy, isFalse);
+    });
+
+    test('busy flags block double taps across Apple, Google and phone sign-in', () async {
+      final appleHold = Completer<void>();
+      auth.appleHold = appleHold;
+
+      final firstApple = login().signInWithApple();
+      expect(state().appleBusy, isTrue);
+      expect(await login().signInWithApple(), isNull);
+      expect(await login().signInWithGoogle(), isNull);
+      expect(await login().sendCode('9876543210'), isFalse);
+      expect(auth.appleSignIns, 1);
+      expect(auth.googleSignIns, 0);
+      expect(auth.sentTo, isEmpty);
+
+      appleHold.complete();
+      expect(await firstApple, isNull);
+      expect(state().appleBusy, isFalse);
+
+      final googleHold = Completer<void>();
+      auth.googleHold = googleHold;
+      final firstGoogle = login().signInWithGoogle();
+      expect(state().googleBusy, isTrue);
+      expect(await login().signInWithApple(), isNull);
+      expect(auth.appleSignIns, 1);
+      googleHold.complete();
+      await firstGoogle;
+    });
+
+    test('DevAuthRepository signs in as dev-apple:dev.apple@example.com and clears on sign-out', () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final dev = DevAuthRepository();
+      expect(await dev.hasCredentials(), isFalse);
+
+      await dev.signInWithApple();
+      expect(await dev.hasCredentials(), isTrue);
+      expect(await dev.token(), 'dev-apple:dev.apple@example.com');
+      await dev.revokeAppleIfNeeded();
+
+      // Switching to Google replaces the dev Apple credential, and vice versa.
+      await dev.signInWithGoogle();
+      expect(await dev.token(), 'dev-google:dev.customer@example.com');
+      await dev.signInWithApple();
+      expect(await dev.token(), 'dev-apple:dev.apple@example.com');
+
+      await dev.signOut();
+      expect(await dev.hasCredentials(), isFalse);
+      expect(await dev.token(), isNull);
     });
   });
 }

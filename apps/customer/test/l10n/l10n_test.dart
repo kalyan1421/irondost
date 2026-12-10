@@ -52,6 +52,21 @@ void main() {
     expect(findHardcodedStrings(const ['lib/features', 'lib/design']), isEmpty);
   });
 
+  test('no English or Telugu message value mentions a delivery partner', () {
+    final enPartner = RegExp(r'partner', caseSensitive: false);
+    final tePartner = RegExp(r'partner|పార్ట్‌నర్|పార్ట్నర్', caseSensitive: false);
+    final offendingEn = [
+      for (final k in keys)
+        if (enPartner.hasMatch(en[k]! as String)) '$k: ${en[k]}',
+    ];
+    final offendingTe = [
+      for (final k in keys)
+        if (tePartner.hasMatch(te[k]! as String)) '$k: ${te[k]}',
+    ];
+    expect(offendingEn, isEmpty);
+    expect(offendingTe, isEmpty);
+  });
+
   testWidgets('Account → Language switches the app to Telugu and remembers it', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

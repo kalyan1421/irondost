@@ -8,11 +8,13 @@ import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../l10n/l10n.dart';
+import '../auth/auth_repository.dart';
 import '../auth/session.dart';
 import 'account_repository.dart';
 
-/// "Delete your account?" The account is deleted on the server first; only then is this phone signed
-/// out, so a failed deletion never leaves the customer signed out of an account that still exists.
+/// "Delete your account?" For Apple-signed-in users, Apple's authorization token is revoked first; then the account
+/// is deleted on the server; only then is this phone signed out, so a failed or cancelled deletion never leaves the
+/// customer signed out of an account that still exists.
 Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -43,7 +45,19 @@ class _DeleteSheetState extends ConsumerState<_DeleteSheet> {
       _error = null;
     });
     try {
+      await ref.read(authRepositoryProvider).revokeAppleIfNeeded();
       await ref.read(accountRepositoryProvider).deleteAccount();
+    } on AuthFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _deleting = false;
+        _error = switch (e.kind) {
+          AuthFailureKind.appleCancelled => null,
+          AuthFailureKind.network => context.l10n.deleteAccountOffline,
+          _ => context.l10n.deleteAccountFailed,
+        };
+      });
+      return;
     } on ApiFailure catch (e) {
       if (!mounted) return;
       if (e.code == 'ACTIVE_ORDERS') {

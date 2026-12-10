@@ -67,11 +67,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get accountAddPhoneTitle => 'మొబైల్ నంబర్ ఇవ్వండి';
 
   @override
-  String get accountAddPhoneBody => 'పికప్ పార్ట్‌నర్ మీకు కాల్ చేయడానికి.';
+  String get accountAddPhoneBody => 'అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.';
 
   @override
   String get accountAddPhoneSemantics =>
-      'మొబైల్ నంబర్ ఇవ్వండి. పికప్ పార్ట్‌నర్ మీకు కాల్ చేయడానికి.';
+      'మొబైల్ నంబర్ ఇవ్వండి. అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.';
 
   @override
   String get deleteAccountOffline =>
@@ -126,8 +126,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get legalContentCancellation => 'రద్దు & రీఫండ్‌లు';
 
   @override
-  String get editProfileNameError =>
-      'మీ పేరు ఇవ్వండి, పార్ట్‌నర్ మిమ్మల్ని ఎలా పిలవాలో అలా.';
+  String get editProfileNameError => 'మీ పేరు ఇవ్వండి.';
 
   @override
   String get editProfileEmailError =>
@@ -163,11 +162,11 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get editProfileNoPhone =>
-      'ఇంకా ఇవ్వలేదు. మీ పికప్ పార్ట్‌నర్ ఈ నంబర్‌కే కాల్ చేస్తారు, కాబట్టి బుక్ చేసే ముందు ఇది కావాలి.';
+      'ఇంకా ఇవ్వలేదు. పికప్ సమయంలో మేము ఈ నంబర్‌కే కాల్ చేస్తాం, కాబట్టి బుక్ చేసే ముందు ఇది కావాలి.';
 
   @override
   String get editProfilePartnerCalls =>
-      'మీ పికప్ పార్ట్‌నర్ ఈ నంబర్‌కే కాల్ చేస్తారు.';
+      'అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.';
 
   @override
   String get editProfileAddMobile => 'మొబైల్ నంబర్ ఇవ్వండి';
@@ -326,7 +325,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get addressFormLandmarkHelp =>
-      'పార్ట్‌నర్ మిమ్మల్ని త్వరగా కనుక్కోవడానికి సహాయపడుతుంది.';
+      'మేము మిమ్మల్ని త్వరగా కనుక్కోవడానికి సహాయపడుతుంది.';
 
   @override
   String get addressFormIncomplete =>
@@ -527,8 +526,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'దాన్ని చెక్ చేయడానికి 6 అంకెల కోడ్ పంపుతాం.';
 
   @override
-  String get phoneScreenHelp =>
-      'అవసరమైతే మీ పికప్ పార్ట్‌నర్ ఈ నంబర్‌కి కాల్ చేస్తారు.';
+  String get phoneScreenHelp => 'అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.';
 
   @override
   String get phoneScreenSendCode => 'కోడ్ పంపండి';
@@ -602,8 +600,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get addPhoneAddTitle => 'మీ మొబైల్ నంబర్ ఇవ్వండి';
 
   @override
-  String get addPhoneSubtitle =>
-      'అవసరమైతే మీ పికప్ పార్ట్‌నర్ ఈ నంబర్‌కి కాల్ చేస్తారు.';
+  String get addPhoneSubtitle => 'అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.';
 
   @override
   String get addPhoneSave => 'నంబర్ సేవ్ చేయండి';
@@ -615,8 +612,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get nameScreenTitle => 'మిమ్మల్ని ఏమని పిలవాలి?';
 
   @override
-  String get nameScreenSubtitle =>
-      'పికప్ సమయంలో పార్ట్‌నర్ మిమ్మల్ని ఈ పేరుతో పిలుస్తారు.';
+  String get nameScreenSubtitle => 'పికప్ సమయంలో మేము ఈ పేరు వాడతాం.';
 
   @override
   String get nameScreenEmailHelp =>
@@ -926,7 +922,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get careNoteSectionIntro =>
-      'ఇది బట్టలు క్లీన్ చేసే టీమ్ కోసం. కింద ఉన్న పికప్ నోట్ మీ పికప్ పార్ట్‌నర్ కోసం.';
+      'ఇది బట్టలు క్లీన్ చేసే టీమ్ కోసం. కింద ఉన్న పికప్ నోట్ బట్టలు తీసుకెళ్లే మా టీమ్ కోసం.';
 
   @override
   String careNoteSectionAddPhrase(String phrase) {
@@ -1081,7 +1077,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get checkoutScreenPartnerCalls =>
-      'మీ పికప్ పార్ట్‌నర్ ఈ నంబర్‌కి కాల్ చేస్తారు.';
+      'అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.';
 
   @override
   String get checkoutScreenAddContactNumber => 'కాంటాక్ట్ నంబర్ జోడించండి';
@@ -1225,8 +1221,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get scheduleScreenWhenCollect => 'బట్టలు ఎప్పుడు తీసుకెళ్ళాలి?';
 
   @override
-  String get scheduleScreenWindowNote =>
-      'మీరు ఎంచుకున్న సమయంలోపు మీ పార్ట్‌నర్ వస్తారు.';
+  String get scheduleScreenWindowNote => 'మీరు ఎంచుకున్న సమయంలోపు మేము వస్తాం.';
 
   @override
   String get scheduleScreenPickupDate => 'పికప్ తేదీ';
@@ -1960,7 +1955,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get howItWorksPickupBody =>
-      'మీ పార్ట్‌నర్ బట్టలు తీసుకెళ్తారు. వర్క్‌షాప్‌లో పీసుల సంఖ్య మారితే, కొత్త బిల్లును యాప్‌లో మీరు ఆమోదిస్తారు.';
+      'మేము మీ బట్టలు తీసుకెళ్తాం. వర్క్‌షాప్‌లో పీసుల సంఖ్య మారితే, కొత్త బిల్లును యాప్‌లో మీరు ఆమోదిస్తారు.';
 
   @override
   String get howItWorksWorkTitle => 'పని మేము చూసుకుంటాం';
@@ -1974,7 +1969,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String howItWorksBackBody(int hours) {
-    return 'మీరు ఎంచుకున్న సమయంలో పార్ట్‌నర్ వాటిని తిరిగి తెస్తారు. సర్వీస్, మా పని ఒత్తిడిని బట్టి పికప్ నుంచి డెలివరీకి దాదాపు $hours గంటలు లేదా అంతకంటే ఎక్కువ పడుతుంది. ఆ సమయం మా లక్ష్యం మాత్రమే, గ్యారంటీ కాదు.';
+    return 'మీరు ఎంచుకున్న సమయంలో మేము వాటిని తిరిగి తెస్తాం. సర్వీస్, మా పని ఒత్తిడిని బట్టి పికప్ నుంచి డెలివరీకి దాదాపు $hours గంటలు లేదా అంతకంటే ఎక్కువ పడుతుంది. ఆ సమయం మా లక్ష్యం మాత్రమే, గ్యారంటీ కాదు.';
   }
 
   @override
@@ -2034,7 +2029,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get catalogueScreenPartnerConfirms =>
-      'పికప్ దగ్గర మీ పార్ట్‌నర్ కన్ఫర్మ్ చేస్తారు.';
+      'పికప్ దగ్గర మేము లెక్క కన్ఫర్మ్ చేస్తాం.';
 
   @override
   String get catalogueStatesLoading => 'ధరలు వస్తున్నాయి';
@@ -2448,7 +2443,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get orderBillTravelCharge => 'ట్రావెల్ ఛార్జ్';
 
   @override
-  String get orderBillTravelKept => 'ఉంచుకున్నాం: పార్ట్‌నర్ అప్పటికే వచ్చారు';
+  String get orderBillTravelKept => 'ఉంచుకున్నాం: మా టీమ్ అప్పటికే బయలుదేరింది';
 
   @override
   String get orderBillTotal => 'మొత్తం';
@@ -2533,7 +2528,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderDetailTravelKept =>
-      'ట్రావెల్ ఛార్జ్ ఉంచుకున్నాం: పార్ట్‌నర్ అప్పటికే వచ్చారు';
+      'ట్రావెల్ ఛార్జ్ ఉంచుకున్నాం: మా టీమ్ అప్పటికే బయలుదేరింది';
 
   @override
   String get orderDetailWasBookedFor => 'బుక్ చేసిన సమయం';
@@ -2550,10 +2545,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get orderDetailKeptForTravel => 'ట్రావెల్ కోసం ఉంచుకున్నది';
 
   @override
-  String get orderDetailDeliveryPartner => 'డెలివరీ పార్ట్‌నర్';
+  String get orderDetailDeliveryPartner => 'డెలివరీ టీమ్';
 
   @override
-  String get orderDetailPickupPartner => 'పికప్ పార్ట్‌నర్';
+  String get orderDetailPickupPartner => 'పికప్ టీమ్';
 
   @override
   String get orderDetailPartnerComing => 'మీ బట్టలు తీసుకోవడానికి వస్తున్నారు';
@@ -2578,7 +2573,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderDetailDuePayPartner =>
-      'లేదా బట్టలు తిరిగి వచ్చినప్పుడు పార్ట్‌నర్‌కి క్యాష్ లేదా UPI ద్వారా చెల్లించండి.';
+      'లేదా బట్టలు తిరిగి వచ్చినప్పుడు క్యాష్ లేదా UPI ద్వారా చెల్లించండి.';
 
   @override
   String orderDetailCancelledSnack(String number) {
@@ -2668,12 +2663,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String orderDetailDelayedNear(String time, String day) {
-    return 'దగ్గరలో మా పార్ట్‌నర్లు అందరూ బిజీగా ఉన్నారు. ఇంకా ప్రయత్నిస్తున్నాం; $day $time లోపు రాలేకపోతే మీకు కాల్ చేస్తాం.';
+    return 'మా రాక ఆలస్యం అవుతోంది. $day $time లోపు రాలేకపోతే మీకు కాల్ చేస్తాం.';
   }
 
   @override
   String orderDetailDelayedFar(String time, String day) {
-    return 'దగ్గరలో మా పార్ట్‌నర్లు అందరూ బిజీగా ఉన్నారు. ఇంకా ప్రయత్నిస్తున్నాం; $day $time లోపు రాలేకపోతే మీకు కాల్ చేస్తాం.';
+    return 'మా రాక ఆలస్యం అవుతోంది. $day $time లోపు రాలేకపోతే మీకు కాల్ చేస్తాం.';
   }
 
   @override
@@ -2686,11 +2681,11 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderDetailMissedCanReschedule =>
-      'క్షమించండి, సమయానికి ఏ పార్ట్‌నర్ రాలేకపోయారు. కొత్త సమయం ఎంచుకోండి, అప్పుడు వస్తాం.';
+      'క్షమించండి, సమయానికి మేము రాలేకపోయాం. కొత్త సమయం ఎంచుకోండి, అప్పుడు వస్తాం.';
 
   @override
   String get orderDetailMissedNoReschedule =>
-      'క్షమించండి, సమయానికి ఏ పార్ట్‌నర్ రాలేకపోయారు. మాకు మెసేజ్ లేదా కాల్ చేయండి, మేం సరిచేస్తాం.';
+      'క్షమించండి, సమయానికి మేము రాలేకపోయాం. మాకు మెసేజ్ లేదా కాల్ చేయండి, మేం సరిచేస్తాం.';
 
   @override
   String get orderDetailPickNewTime => 'కొత్త సమయం ఎంచుకోండి';
@@ -2704,11 +2699,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get orderDetailWhatsAppUs => 'మాకు WhatsApp చేయండి';
 
   @override
-  String get orderDetailYourPartner => 'మీ పార్ట్‌నర్';
+  String get orderDetailYourPartner => 'IronDost టీమ్';
 
   @override
   String get orderDetailPartnerPendingBody =>
-      'పార్ట్‌నర్ ఒప్పుకున్నాక వాళ్ళ పేరు, నంబర్ ఇక్కడ కనిపిస్తాయి.';
+      'మీ పికప్, డెలివరీని మా టీమ్ చూసుకుంటుంది.';
 
   @override
   String orderDetailCallPartner(String name) {
@@ -2883,7 +2878,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get rescheduleOrderPartnerAssigned =>
-      'పికప్ పార్ట్‌నర్ ఇప్పటికే కేటాయించబడ్డారు. వారికి చెప్పి, కొత్త సమయానికి పార్ట్‌నర్‌ను చూస్తాము.';
+      'ఈ పికప్‌కి మా టీమ్ ఇప్పటికే షెడ్యూల్ అయింది. కొత్త సమయాన్ని వారికి తెలియజేస్తాము.';
 
   @override
   String get rescheduleOrderLastChange => 'ఈ ఆర్డర్‌కు ఇదే మీ చివరి మార్పు.';
@@ -3019,12 +3014,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String orderConfirmedWhenToday(String window) {
-    return 'ఈరోజు $window పికప్ పార్ట్‌నర్ వస్తారు. వారు బయలుదేరినప్పుడు మీకు చెప్తాము.';
+    return 'ఈరోజు $window మా టీమ్ వస్తుంది. మేము బయలుదేరినప్పుడు మీకు చెప్తాము.';
   }
 
   @override
   String orderConfirmedWhenDay(String day, String window) {
-    return '$day న $window పికప్ పార్ట్‌నర్ వస్తారు. వారు బయలుదేరినప్పుడు మీకు చెప్తాము.';
+    return '$day న $window మా టీమ్ వస్తుంది. మేము బయలుదేరినప్పుడు మీకు చెప్తాము.';
   }
 
   @override
@@ -3049,7 +3044,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderConfirmedStep1Body =>
-      'మీరు ఎంచుకున్న సమయంలో పార్ట్‌నర్ బట్టలు తీసుకెళ్తారు.';
+      'మీరు ఎంచుకున్న సమయంలో మేము బట్టలు తీసుకెళ్తాం.';
 
   @override
   String get orderConfirmedStep2Title => 'మా వర్క్‌షాప్‌లో ఇస్త్రీ';
@@ -3062,7 +3057,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderConfirmedStep3Body =>
-      'మీరు ఎంచుకున్న సమయంలో పార్ట్‌నర్ డెలివరీ చేస్తారు.';
+      'మీరు ఎంచుకున్న సమయంలో మేము డెలివరీ చేస్తాం.';
 
   @override
   String get orderConfirmedNextTitle => 'తర్వాత ఏమి జరుగుతుంది';
@@ -3286,7 +3281,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get payDueCashBody =>
-      'బట్టలు తిరిగి వచ్చినప్పుడు పార్ట్‌నర్‌కు చెల్లించండి';
+      'బట్టలు తిరిగి వచ్చినప్పుడు మా టీమ్‌కు చెల్లించండి';
 
   @override
   String payDuePayOnline(String amount) {
@@ -3367,7 +3362,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get orderStatusBooked => 'బుక్ అయింది';
 
   @override
-  String get orderStatusPartnerAssigned => 'పార్ట్‌నర్ వచ్చారు';
+  String get orderStatusPartnerAssigned => 'టీమ్ కేటాయించబడింది';
 
   @override
   String get orderStatusPickedUp => 'పికప్ అయింది';
@@ -3524,15 +3519,14 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String orderTimelineLookingSince(String time) {
-    return '$time నుంచి పార్ట్‌నర్ కోసం చూస్తున్నాం';
+    return '$time నుంచి మీ పికప్ షెడ్యూల్ చేస్తున్నాం';
   }
 
   @override
-  String get orderTimelineFindingPartner =>
-      'మీ దగ్గర్లో పార్ట్‌నర్‌ని వెతుకుతున్నాం';
+  String get orderTimelineFindingPartner => 'మీ పికప్ షెడ్యూల్ చేస్తున్నాం';
 
   @override
-  String get orderTimelinePartnerAssigned => 'పార్ట్‌నర్ వచ్చారు';
+  String get orderTimelinePartnerAssigned => 'టీమ్ కేటాయించబడింది';
 
   @override
   String orderTimelineCounted(String pieces) {
@@ -3555,7 +3549,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String orderTimelineYourPartnerLeftAt(String time) {
-    return 'మీ పార్ట్‌నర్ $timeకి బయలుదేరారు';
+    return 'మా టీమ్ $timeకి బయలుదేరింది';
   }
 
   @override
@@ -3570,15 +3564,14 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderTimelineNowStillFinding =>
-      'మీ పికప్ కోసం ఇంకా పార్ట్‌నర్‌ని వెతుకుతున్నాం';
+      'మీ పికప్ కోసం ఇంకా ఏర్పాటు చేస్తున్నాం';
 
   @override
-  String get orderTimelineNowLiningUp =>
-      'మీ బట్టలు తీసుకెళ్లడానికి పార్ట్‌నర్‌ని ఏర్పాటు చేస్తున్నాం';
+  String get orderTimelineNowLiningUp => 'మీ పికప్ కోసం ఏర్పాటు చేస్తున్నాం';
 
   @override
   String get orderTimelineNowPartnerOnWay =>
-      'మీ బట్టలు తీసుకెళ్లడానికి పార్ట్‌నర్ వస్తున్నారు';
+      'మీ బట్టలు తీసుకెళ్లడానికి మా టీమ్ వస్తోంది';
 
   @override
   String get orderTimelineNowToWorkshop =>
@@ -3594,7 +3587,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderTimelineNowBringingBack =>
-      'త్వరలో పార్ట్‌నర్ మీ బట్టలు తిరిగి తెస్తారు';
+      'త్వరలో మా టీమ్ మీ బట్టలు తిరిగి తెస్తుంది';
 
   @override
   String get orderTimelineNowOnWayBack => 'మీ బట్టలు మీ దగ్గరికి వస్తున్నాయి';
@@ -3776,7 +3769,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get issuesBilling => 'బిల్లు లేదా పేమెంట్';
 
   @override
-  String get issuesPartner => 'పికప్ లేదా డెలివరీ పార్ట్‌నర్';
+  String get issuesPartner => 'పికప్ లేదా డెలివరీ టీమ్';
 
   @override
   String get issuesOther => 'ఇంకేదైనా';
@@ -4046,7 +4039,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get notificationPermissionPreviewBody =>
-      'మీ బట్టలు తీసుకెళ్లడానికి పార్ట్‌నర్ వస్తున్నారు.';
+      'మీ బట్టలు తీసుకెళ్లడానికి మా టీమ్ వస్తోంది.';
 
   @override
   String get appShellHome => 'హోమ్';
@@ -4213,11 +4206,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get deliveryCodeTitle => 'డెలివరీ కోడ్';
 
   @override
-  String get deliveryCodeHint => 'తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.';
+  String get deliveryCodeHint => 'తలుపు దగ్గర మా టీమ్‌కు ఈ కోడ్ చెప్పండి.';
 
   @override
   String deliveryCodeSemantics(String digits) {
-    return 'డెలివరీ కోడ్ $digits. తలుపు దగ్గర పార్ట్‌నర్‌కు ఈ కోడ్ చెప్పండి.';
+    return 'డెలివరీ కోడ్ $digits. తలుపు దగ్గర మా టీమ్‌కు ఈ కోడ్ చెప్పండి.';
   }
 
   @override
@@ -4238,7 +4231,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get deliveryPhotoHint =>
-      'మీ బట్టలు అప్పగించినప్పుడు పార్ట్‌నర్ తీసిన ఫోటో.';
+      'మీ బట్టలు అప్పగించినప్పుడు మా టీమ్ తీసిన ఫోటో.';
 
   @override
   String deliveryPhotoLabel(int index, int total) {
@@ -4305,4 +4298,15 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get orderTextPaidByUpi => 'UPI ద్వారా చెల్లించారు';
+
+  @override
+  String get appleSignInUnavailable =>
+      'ఈ వెర్షన్‌లో Apple సైన్ ఇన్ ఇంకా లేదు. మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి.';
+
+  @override
+  String get appleSignInFailed =>
+      'Appleతో సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా మీ మొబైల్ నంబర్ వాడండి.';
+
+  @override
+  String get appleSignInContinue => 'Appleతో సైన్ ఇన్ చేయండి';
 }

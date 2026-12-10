@@ -14,20 +14,20 @@ void main() {
 
     expect(steps.map((s) => s.title), ['Booked', 'Picked up', 'Cleaning', 'Out for delivery', 'Delivered']);
     expect(states(steps), [ProgressState.current, ProgressState.future, ProgressState.future, ProgressState.future, ProgressState.future]);
-    expect(steps[0].meta, 'Finding a partner near you');
+    expect(steps[0].meta, 'Scheduling your pickup');
     expect(steps[1].meta, 'Today, 4 – 8 PM');
     expect(steps[4].meta, 'Sun 4 Oct, 4 – 8 PM');
   });
 
-  test('a pickup that could not find a partner says since when', () {
+  test('a delayed pickup says since when', () {
     final steps = buildTimeline(testOrder(dispatchFailedAt: DateTime.utc(2026, 10, 3, 9, 30)), today: testToday);
-    expect(steps[0].meta, 'Looking for a partner since Sat 3 Oct, 5:30 PM');
+    expect(steps[0].meta, 'Scheduling your pickup since Sat 3 Oct, 5:30 PM');
   });
 
-  test('a partner assigned, before pickup', () {
+  test('team assigned, before pickup', () {
     final steps = buildTimeline(testOrder(status: OrderStatus.pickupAssigned), today: testToday);
     expect(steps[0].state, ProgressState.current);
-    expect(steps[0].meta, 'Partner assigned');
+    expect(steps[0].meta, 'Team assigned');
   });
 
   test('being ironed: booked and picked up are done, with the count and the time', () {

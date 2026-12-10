@@ -141,4 +141,69 @@ void main() {
     expect(find.text('PLACE ORDER'), findsOneWidget);
     expect(result, anyOf(isNull, isFalse));
   });
+
+  testWidgets('an Apple customer with no phone (and hidden email) is sent to add-phone before placing the first order', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390 * 3, 844 * 3)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final appleSession = _AppleSession();
+    var ordersPlaced = 0;
+    final router = GoRouter(
+      initialLocation: '/checkout',
+      routes: [
+        GoRoute(
+          path: '/checkout',
+          builder: (_, _) => Scaffold(
+            body: Center(
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final current = ref.watch(sessionProvider).value;
+                  return TextButton(
+                    onPressed: () async {
+                      final hasPhone = current is SignedIn && current.profile.hasPhone;
+                      if (!hasPhone) {
+                        final added = await context.push<bool>(Routes.addPhone);
+                        if (added != true) return;
+                      }
+                      ordersPlaced++;
+                    },
+                    child: const Text('BOOK FIRST ORDER'),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        GoRoute(path: Routes.addPhone, builder: (_, _) => const AddPhoneScreen()),
+      ],
+    );
+
+    await tester.pumpWidget(themedRouter(router, overrides: [sessionProvider.overrideWith(() => appleSession)]));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('BOOK FIRST ORDER'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add your mobile number'), findsOneWidget);
+    expect(ordersPlaced, 0, reason: 'must collect mobile number before placing first order');
+
+    await save(tester, '98765 11111');
+    expect(appleSession.saved, ['9876511111']);
+    expect(ordersPlaced, 1);
+  });
+}
+
+/// An Apple customer who hid their email and has not added a mobile number yet.
+class _AppleSession extends SessionController {
+  final saved = <String>[];
+
+  @override
+  Future<Session> build() async => const SignedIn(Profile(id: 'a1', name: 'Asha Rao', isComplete: true));
+
+  @override
+  Future<void> savePhone(String phone) async {
+    saved.add(phone);
+    state = AsyncData(SignedIn(Profile(id: 'a1', phone: '+91$phone', name: 'Asha Rao', isComplete: true)));
+  }
 }
