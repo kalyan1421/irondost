@@ -10,6 +10,17 @@ import '../addresses/addresses_controller.dart';
 import 'session.dart';
 
 /// Shown once after the first sign-in, until the customer has a name.
+/// Whether the name step ran in this setup. Apple and Google give us the name, so their customers skip it, and the
+/// address step must not then say "Step 2 of 2".
+final nameStepDoneProvider = NotifierProvider<NameStepDone, bool>(NameStepDone.new);
+
+class NameStepDone extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void markDone() => state = true;
+}
+
 class NameScreen extends ConsumerStatefulWidget {
   const NameScreen({super.key});
 
@@ -58,6 +69,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
     if (_nameError != null || _emailError != null) return;
 
     setState(() => _saving = true);
+    ref.read(nameStepDoneProvider.notifier).markDone();
     // The saved addresses load while this screen is up. If that failed (offline for a moment, API waking up), load them
     // again now: once the name is saved the next step needs them, and a failed list would only show the error screen.
     if (ref.read(addressesProvider).hasError) ref.invalidate(addressesProvider);

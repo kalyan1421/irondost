@@ -77,7 +77,7 @@ void main() {
       expect(steps.first.meta, 'Pickup missed on Wed 4 Nov');
       expect(steps[1].meta, isNull);
       expect(steps.last.meta, isNull);
-      expect(nowLine(real, now: now), 'We missed your pickup on Wed 4 Nov');
+      expect(nowLine(real, now: now), 'We missed your pickup on Wed 4 Nov.');
     });
   });
 
@@ -90,7 +90,7 @@ void main() {
       expect(find.text('Pickup running late'), findsNothing);
       expect(find.textContaining("We're running late."), findsNothing, reason: 'no "by 4 PM" once the window has passed');
       expect(find.text('Pickup missed on Fri 2 Oct'), findsOneWidget, reason: 'the timeline');
-      expect(find.text("We're still arranging your pickup"), findsNothing, reason: 'the hero already says it');
+      expect(find.text("We're still arranging your pickup."), findsNothing, reason: 'the hero already says it');
       expect(find.text('Change pickup time'), findsNothing, reason: 'the hero offers the new time');
       expect(find.text('Cancel and refund ₹130'), findsOneWidget);
       expect(find.text('WhatsApp us'), findsOneWidget);
@@ -118,9 +118,9 @@ void main() {
       expect(find.textContaining('We missed your'), findsOneWidget);
     });
 
-    testWidgets('before pickup only WhatsApp is offered; once picked up, reporting a problem too', (tester) async {
+    testWidgets('before pickup there is nothing to report; once picked up, reporting a problem is offered', (tester) async {
       await pump(tester, testOrder());
-      expect(find.text('Chat on WhatsApp'), findsOneWidget);
+      expect(find.text('Chat on WhatsApp'), findsNothing);
       expect(find.text('Report a problem'), findsNothing);
       expect(find.text('Reports for this order'), findsNothing);
     });

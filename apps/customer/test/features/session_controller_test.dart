@@ -8,6 +8,7 @@ import 'package:irondost_customer/app/provider_retry.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/data/wake_retry.dart';
 import 'package:irondost_customer/features/auth/auth_repository.dart';
+import 'package:irondost_customer/features/auth/login_controller.dart';
 import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/push/device_registrar.dart';
@@ -160,5 +161,14 @@ void main() {
     expect(container.read(sessionProvider).value, isA<SignedOut>());
     expect(auth.signedIn, isFalse);
     expect(container.read(signedInUserIdProvider), isNull);
+  });
+
+  test('signing out forgets the number typed on the phone screen ("Use a different account")', () async {
+    http.answers['/v1/auth/session'] = (200, user(name: 'Priya Sharma'));
+    await settle();
+    await container.read(loginProvider.notifier).sendCode('12345');
+    expect(container.read(loginProvider).phone, '12345');
+    await container.read(sessionProvider.notifier).signOut();
+    expect(container.read(loginProvider).phone, isEmpty);
   });
 }

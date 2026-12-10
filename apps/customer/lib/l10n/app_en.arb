@@ -2419,7 +2419,7 @@
   },
   "orderDetailBackBy": "Back by {day}, {window}",
   "@orderDetailBackBy": {
-    "description": "When the clothes come back. day: 'Today' or 'Sat 3 Oct'; window: '4 – 8 PM'.",
+    "description": "When the clothes come back. day: 'today', 'tomorrow' or 'Sat 3 Oct' (in-sentence); window: '4 – 8 PM'.",
     "placeholders": {
       "day": {
         "type": "String"
@@ -3327,7 +3327,7 @@
       }
     }
   },
-  "orderTimelineNowMissed": "We missed your pickup on {day}",
+  "orderTimelineNowMissed": "We missed your pickup on {day}.",
   "@orderTimelineNowMissed": {
     "description": "day is like \"Wed 4 Nov\".",
     "placeholders": {
@@ -3336,17 +3336,17 @@
       }
     }
   },
-  "orderTimelineNowStillFinding": "We're still arranging your pickup",
-  "orderTimelineNowLiningUp": "We're lining up your pickup",
-  "orderTimelineNowPartnerOnWay": "Our team is on the way to collect your clothes",
-  "orderTimelineNowToWorkshop": "Your clothes are on their way to our workshop",
-  "orderTimelineNowBeingWashed": "Your clothes are being washed, ironed and cared for",
-  "orderTimelineNowCheckedPacked": "Every piece has been checked by hand and packed",
-  "orderTimelineNowBringingBack": "Our team will bring your clothes back soon",
-  "orderTimelineNowOnWayBack": "Your clothes are on their way back to you",
-  "orderTimelineNowDelivered": "Delivered: fresh clothes, ready to wear",
-  "orderTimelineNowCancelled": "This order was cancelled",
-  "orderTimelineNowUpdating": "We're updating this order",
+  "orderTimelineNowStillFinding": "We're still arranging your pickup.",
+  "orderTimelineNowLiningUp": "We're lining up your pickup.",
+  "orderTimelineNowPartnerOnWay": "Our team is on the way to collect your clothes.",
+  "orderTimelineNowToWorkshop": "Your clothes are on their way to our workshop.",
+  "orderTimelineNowBeingWashed": "Your clothes are being washed, ironed and cared for.",
+  "orderTimelineNowCheckedPacked": "Every piece has been checked by hand and packed.",
+  "orderTimelineNowBringingBack": "Our team will bring your clothes back soon.",
+  "orderTimelineNowOnWayBack": "Your clothes are on their way back to you.",
+  "orderTimelineNowDelivered": "Delivered: fresh clothes, ready to wear.",
+  "orderTimelineNowCancelled": "This order was cancelled.",
+  "orderTimelineNowUpdating": "We're updating this order.",
   "addressCardDefault": "Default",
   "@addressCardDefault": {
     "description": "Chip on the customer's main saved address."
@@ -3947,6 +3947,9 @@
   "@homeScreenQuiltsSofa": {
     "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."
   },
+  "homeScreenShirtsKurtas": "Shirts, trousers, kurtas",
+  "homeScreenEverydayClothes": "Everyday clothes, towels",
+  "homeScreenShirtsSarees": "Shirts, sarees, trousers",
   "homeScreenSareesSuits": "Sarees, suits, sherwanis",
   "@homeScreenSareesSuits": {
     "description": "Home service tile text (Wash & Fold and Dry Cleaning lead)."

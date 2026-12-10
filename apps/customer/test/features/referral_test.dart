@@ -215,6 +215,20 @@ void main() {
       expect(shared, ['Get ₹50 off your first IronDost order: https://irondost.in/r/PRIYA7K2Q']);
     });
 
+    testWidgets('the headline sets each amount in tabular figures, not the display face', (tester) async {
+      await pump(tester, _Referrals());
+      final headline = tester.widget<Text>(find.text('Give ₹50, get ₹50'));
+      final amounts = <TextSpan>[];
+      headline.textSpan!.visitChildren((span) {
+        if (span is TextSpan && span.text == '₹50') amounts.add(span);
+        return true;
+      });
+      expect(amounts, hasLength(2));
+      for (final a in amounts) {
+        expect(a.style?.fontFeatures, contains(const FontFeature.tabularFigures()));
+      }
+    });
+
     testWidgets('copies the code', (tester) async {
       String? copied;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {

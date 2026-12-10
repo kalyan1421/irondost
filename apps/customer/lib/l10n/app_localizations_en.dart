@@ -3545,49 +3545,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderTimelineNowMissed(String day) {
-    return 'We missed your pickup on $day';
+    return 'We missed your pickup on $day.';
   }
 
   @override
   String get orderTimelineNowStillFinding =>
-      'We\'re still arranging your pickup';
+      'We\'re still arranging your pickup.';
 
   @override
-  String get orderTimelineNowLiningUp => 'We\'re lining up your pickup';
+  String get orderTimelineNowLiningUp => 'We\'re lining up your pickup.';
 
   @override
   String get orderTimelineNowPartnerOnWay =>
-      'Our team is on the way to collect your clothes';
+      'Our team is on the way to collect your clothes.';
 
   @override
   String get orderTimelineNowToWorkshop =>
-      'Your clothes are on their way to our workshop';
+      'Your clothes are on their way to our workshop.';
 
   @override
   String get orderTimelineNowBeingWashed =>
-      'Your clothes are being washed, ironed and cared for';
+      'Your clothes are being washed, ironed and cared for.';
 
   @override
   String get orderTimelineNowCheckedPacked =>
-      'Every piece has been checked by hand and packed';
+      'Every piece has been checked by hand and packed.';
 
   @override
   String get orderTimelineNowBringingBack =>
-      'Our team will bring your clothes back soon';
+      'Our team will bring your clothes back soon.';
 
   @override
   String get orderTimelineNowOnWayBack =>
-      'Your clothes are on their way back to you';
+      'Your clothes are on their way back to you.';
 
   @override
   String get orderTimelineNowDelivered =>
-      'Delivered: fresh clothes, ready to wear';
+      'Delivered: fresh clothes, ready to wear.';
 
   @override
-  String get orderTimelineNowCancelled => 'This order was cancelled';
+  String get orderTimelineNowCancelled => 'This order was cancelled.';
 
   @override
-  String get orderTimelineNowUpdating => 'We\'re updating this order';
+  String get orderTimelineNowUpdating => 'We\'re updating this order.';
 
   @override
   String get addressCardDefault => 'Default';
@@ -4132,6 +4132,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeScreenQuiltsSofa => 'Quilts, sofa covers, soft toys';
+
+  @override
+  String get homeScreenShirtsKurtas => 'Shirts, trousers, kurtas';
+
+  @override
+  String get homeScreenEverydayClothes => 'Everyday clothes, towels';
+
+  @override
+  String get homeScreenShirtsSarees => 'Shirts, sarees, trousers';
 
   @override
   String get homeScreenSareesSuits => 'Sarees, suits, sherwanis';

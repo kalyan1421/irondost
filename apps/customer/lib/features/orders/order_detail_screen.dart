@@ -109,36 +109,36 @@ class OrderDetailScreen extends ConsumerWidget {
       else
         ..._activeBody(context, ref, order, delayed: delayed, missed: missed),
       if (hasCareNote(order)) OrderCareNote(order: order),
-      IdListGroup(children: [
-        // A missed pickup offers a new time in the hero; the row would say it twice.
-        if (order.canReschedule && !missed)
-          IdListRow(
-            icon: LucideIcons.calendarClock,
-            label: l10n.orderDetailChangePickupTime,
-            value: changesLeft(order.reschedulesRemaining),
-            onTap: () => context.push(Routes.reschedule(order.id), extra: order),
-          ),
-        IdListRow(
-          icon: LucideIcons.messageCircle,
-          label: l10n.orderDetailChatOnWhatsApp,
-          onTap: () {
-            final support = Support.of(ref);
-            Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber);
-          },
-        ),
-        if (!beforePickup && order.status != OrderStatus.cancelled)
-          IdListRow(icon: LucideIcons.messageSquare, label: l10n.orderDetailReportProblem, onTap: () => context.push(Routes.report(order.id))),
-        if (!beforePickup)
-          IdListRow(icon: LucideIcons.messagesSquare, label: l10n.orderDetailReports, onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
-      ]),
+      // WhatsApp lives in the help sheet (the ? button and "Something wrong"), not in a row here too.
+      // Reports use a flag, so they never look like the chat bubble.
+      if ((order.canReschedule && !missed) || !beforePickup)
+        IdListGroup(children: [
+          // A missed pickup offers a new time in the hero; the row would say it twice.
+          if (order.canReschedule && !missed)
+            IdListRow(
+              icon: LucideIcons.calendarClock,
+              label: l10n.orderDetailChangePickupTime,
+              value: changesLeft(order.reschedulesRemaining),
+              onTap: () => context.push(Routes.reschedule(order.id), extra: order),
+            ),
+          if (!beforePickup && order.status != OrderStatus.cancelled)
+            IdListRow(icon: LucideIcons.circleAlert, label: l10n.orderDetailReportProblem, onTap: () => context.push(Routes.report(order.id))),
+          if (!beforePickup)
+            IdListRow(icon: LucideIcons.flag, label: l10n.orderDetailReports, onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
+        ]),
     ];
 
     return Scaffold(
       appBar: AppBar(
         leading: _back(context),
-        title: Text.rich(
-          _titleSpan(l10n.orderDetailAppBarTitle(order.orderNumber), order.orderNumber, context.text.orderIdLg),
-          style: context.text.titleLg,
+        // The order number is a reference, not part of the title: one small mono caption, as on every screen.
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.orderDetailTitle, style: context.text.titleLg),
+            Text(order.orderNumber, style: context.text.orderId.copyWith(color: context.colors.textMuted)),
+          ],
         ),
         actions: [
           if (order.status != OrderStatus.delivered &&
@@ -605,8 +605,8 @@ Future<void> showOrderHelp(
             child: Text(l10n.orderDetailHelpTitle, style: t.titleLg),
           ),
           const SizedBox(height: IdSpace.s1),
-          Text(
-            l10n.orderDetailHelpBody(order.orderNumber),
+          Text.rich(
+            OrderDetailScreen._titleSpan(l10n.orderDetailHelpBody(order.orderNumber), order.orderNumber, t.orderId),
             style: t.body.copyWith(color: context.colors.textMuted),
           ),
           const SizedBox(height: IdSpace.s4),
@@ -758,7 +758,7 @@ class _Hero extends StatelessWidget {
             OrderStatus.deliveryAssigned || OrderStatus.outForDelivery =>
               l10n.orderDetailArriving(dayPhrase(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
             _ =>
-              l10n.orderDetailBackBy(dayLong(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
+              l10n.orderDetailBackBy(dayPhrase(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
           };
     // Late: the sentence stays in the text colour so it is easy to read; the icon and the bar carry
     // the warning colour, and the words say it too, so colour is never the only signal.

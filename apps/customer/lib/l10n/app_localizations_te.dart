@@ -3564,48 +3564,48 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String orderTimelineNowMissed(String day) {
-    return '$day మీ పికప్ మేము మిస్ అయ్యాం';
+    return '$day మీ పికప్ మేము మిస్ అయ్యాం.';
   }
 
   @override
   String get orderTimelineNowStillFinding =>
-      'మీ పికప్ కోసం ఇంకా ఏర్పాటు చేస్తున్నాం';
+      'మీ పికప్ కోసం ఇంకా ఏర్పాటు చేస్తున్నాం.';
 
   @override
-  String get orderTimelineNowLiningUp => 'మీ పికప్ కోసం ఏర్పాటు చేస్తున్నాం';
+  String get orderTimelineNowLiningUp => 'మీ పికప్ కోసం ఏర్పాటు చేస్తున్నాం.';
 
   @override
   String get orderTimelineNowPartnerOnWay =>
-      'మీ బట్టలు తీసుకెళ్లడానికి మా టీమ్ వస్తోంది';
+      'మీ బట్టలు తీసుకెళ్లడానికి మా టీమ్ వస్తోంది.';
 
   @override
   String get orderTimelineNowToWorkshop =>
-      'మీ బట్టలు మా వర్క్‌షాప్‌కి వెళ్తున్నాయి';
+      'మీ బట్టలు మా వర్క్‌షాప్‌కి వెళ్తున్నాయి.';
 
   @override
   String get orderTimelineNowBeingWashed =>
-      'మీ బట్టలు జాగ్రత్తగా ఉతికి, ఇస్త్రీ చేస్తున్నాం';
+      'మీ బట్టలు జాగ్రత్తగా ఉతికి, ఇస్త్రీ చేస్తున్నాం.';
 
   @override
   String get orderTimelineNowCheckedPacked =>
-      'ప్రతి బట్టనీ చేతితో చెక్ చేసి ప్యాక్ చేశాం';
+      'ప్రతి బట్టనీ చేతితో చెక్ చేసి ప్యాక్ చేశాం.';
 
   @override
   String get orderTimelineNowBringingBack =>
-      'త్వరలో మా టీమ్ మీ బట్టలు తిరిగి తెస్తుంది';
+      'త్వరలో మా టీమ్ మీ బట్టలు తిరిగి తెస్తుంది.';
 
   @override
-  String get orderTimelineNowOnWayBack => 'మీ బట్టలు మీ దగ్గరికి వస్తున్నాయి';
+  String get orderTimelineNowOnWayBack => 'మీ బట్టలు మీ దగ్గరికి వస్తున్నాయి.';
 
   @override
   String get orderTimelineNowDelivered =>
-      'డెలివరీ అయింది: శుభ్రమైన బట్టలు, వేసుకోవడానికి రెడీ';
+      'డెలివరీ అయింది: శుభ్రమైన బట్టలు, వేసుకోవడానికి రెడీ.';
 
   @override
-  String get orderTimelineNowCancelled => 'ఈ ఆర్డర్ రద్దయింది';
+  String get orderTimelineNowCancelled => 'ఈ ఆర్డర్ రద్దయింది.';
 
   @override
-  String get orderTimelineNowUpdating => 'ఈ ఆర్డర్‌ని అప్‌డేట్ చేస్తున్నాం';
+  String get orderTimelineNowUpdating => 'ఈ ఆర్డర్‌ని అప్‌డేట్ చేస్తున్నాం.';
 
   @override
   String get addressCardDefault => 'డిఫాల్ట్';
@@ -4155,6 +4155,15 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get homeScreenQuiltsSofa => 'రజాయిలు, సోఫా కవర్లు, బొమ్మలు';
+
+  @override
+  String get homeScreenShirtsKurtas => 'షర్ట్‌లు, ప్యాంట్లు, కుర్తాలు';
+
+  @override
+  String get homeScreenEverydayClothes => 'రోజువారీ బట్టలు, టవల్స్';
+
+  @override
+  String get homeScreenShirtsSarees => 'షర్ట్‌లు, చీరలు, ప్యాంట్లు';
 
   @override
   String get homeScreenSareesSuits => 'చీరలు, సూట్లు, షేర్వానీలు';

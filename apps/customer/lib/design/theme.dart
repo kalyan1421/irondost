@@ -97,8 +97,16 @@ extension IdTextStylesExtra on IdTextStyles {
   /// The big title at the top of the Basket, Orders and Profile tabs.
   TextStyle get pageTitle => display.copyWith(fontSize: 32, height: 1.2);
 
-  /// An order number used as a heading (order detail, pay due).
+  /// An order number used as a heading (pay due).
   TextStyle get orderIdLg => orderId.copyWith(fontSize: 18);
+
+  /// An amount inside [base]: the body face's tabular figures, at [base]'s size and weight. The display face's
+  /// numerals look out of place in money.
+  TextStyle money(TextStyle base) => base.copyWith(
+    fontFamily: body.fontFamily,
+    fontFamilyFallback: body.fontFamilyFallback,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }
 
 extension IdThemeContext on BuildContext {

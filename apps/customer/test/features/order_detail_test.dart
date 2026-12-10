@@ -82,7 +82,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Order ID001046'), findsOneWidget);
+      expect(find.text('Order'), findsOneWidget);
+      expect(find.text('ID001046'), findsWidgets);
       expect(find.text('Step 1 of 5'), findsOneWidget);
       expect(find.text('Booked'), findsWidgets);
       expect(find.text('Pickup today, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'), findsOneWidget);
@@ -294,6 +295,16 @@ void main() {
     },
   );
 
+  testWidgets('in cleaning, the hero says "Back by tomorrow" in lower case mid-sentence', (tester) async {
+    final tomorrow = DateTime.parse(today).add(const Duration(days: 1)).toIso8601String().substring(0, 10);
+    await pump(
+      tester,
+      testOrder(status: OrderStatus.processing, deliveryDate: tomorrow, pickedUpAt: DateTime.utc(2026, 10, 1, 12)),
+    );
+    expect(find.textContaining('Back by tomorrow', findRichText: true), findsWidgets);
+    expect(find.textContaining('Back by Tomorrow', findRichText: true), findsNothing);
+  });
+
   testWidgets(
     'an online order paid in part says what was paid, not "Not paid yet"',
     (tester) async {
@@ -477,7 +488,8 @@ void main() {
       repo.getFailure = null;
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('Order ID001046'), findsOneWidget);
+      expect(find.text('Order'), findsOneWidget);
+      expect(find.text('ID001046'), findsWidgets);
       expect(find.text('Step 1 of 5'), findsOneWidget);
     },
   );

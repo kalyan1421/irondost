@@ -4398,7 +4398,7 @@ abstract class AppLocalizations {
   /// **'Arriving {day}, {window}'**
   String orderDetailArriving(String day, String window);
 
-  /// When the clothes come back. day: 'Today' or 'Sat 3 Oct'; window: '4 – 8 PM'.
+  /// When the clothes come back. day: 'today', 'tomorrow' or 'Sat 3 Oct' (in-sentence); window: '4 – 8 PM'.
   ///
   /// In en, this message translates to:
   /// **'Back by {day}, {window}'**
@@ -5811,73 +5811,73 @@ abstract class AppLocalizations {
   /// day is like "Wed 4 Nov".
   ///
   /// In en, this message translates to:
-  /// **'We missed your pickup on {day}'**
+  /// **'We missed your pickup on {day}.'**
   String orderTimelineNowMissed(String day);
 
   /// No description provided for @orderTimelineNowStillFinding.
   ///
   /// In en, this message translates to:
-  /// **'We\'re still arranging your pickup'**
+  /// **'We\'re still arranging your pickup.'**
   String get orderTimelineNowStillFinding;
 
   /// No description provided for @orderTimelineNowLiningUp.
   ///
   /// In en, this message translates to:
-  /// **'We\'re lining up your pickup'**
+  /// **'We\'re lining up your pickup.'**
   String get orderTimelineNowLiningUp;
 
   /// No description provided for @orderTimelineNowPartnerOnWay.
   ///
   /// In en, this message translates to:
-  /// **'Our team is on the way to collect your clothes'**
+  /// **'Our team is on the way to collect your clothes.'**
   String get orderTimelineNowPartnerOnWay;
 
   /// No description provided for @orderTimelineNowToWorkshop.
   ///
   /// In en, this message translates to:
-  /// **'Your clothes are on their way to our workshop'**
+  /// **'Your clothes are on their way to our workshop.'**
   String get orderTimelineNowToWorkshop;
 
   /// No description provided for @orderTimelineNowBeingWashed.
   ///
   /// In en, this message translates to:
-  /// **'Your clothes are being washed, ironed and cared for'**
+  /// **'Your clothes are being washed, ironed and cared for.'**
   String get orderTimelineNowBeingWashed;
 
   /// No description provided for @orderTimelineNowCheckedPacked.
   ///
   /// In en, this message translates to:
-  /// **'Every piece has been checked by hand and packed'**
+  /// **'Every piece has been checked by hand and packed.'**
   String get orderTimelineNowCheckedPacked;
 
   /// No description provided for @orderTimelineNowBringingBack.
   ///
   /// In en, this message translates to:
-  /// **'Our team will bring your clothes back soon'**
+  /// **'Our team will bring your clothes back soon.'**
   String get orderTimelineNowBringingBack;
 
   /// No description provided for @orderTimelineNowOnWayBack.
   ///
   /// In en, this message translates to:
-  /// **'Your clothes are on their way back to you'**
+  /// **'Your clothes are on their way back to you.'**
   String get orderTimelineNowOnWayBack;
 
   /// No description provided for @orderTimelineNowDelivered.
   ///
   /// In en, this message translates to:
-  /// **'Delivered: fresh clothes, ready to wear'**
+  /// **'Delivered: fresh clothes, ready to wear.'**
   String get orderTimelineNowDelivered;
 
   /// No description provided for @orderTimelineNowCancelled.
   ///
   /// In en, this message translates to:
-  /// **'This order was cancelled'**
+  /// **'This order was cancelled.'**
   String get orderTimelineNowCancelled;
 
   /// No description provided for @orderTimelineNowUpdating.
   ///
   /// In en, this message translates to:
-  /// **'We\'re updating this order'**
+  /// **'We\'re updating this order.'**
   String get orderTimelineNowUpdating;
 
   /// Chip on the customer's main saved address.
@@ -6797,6 +6797,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quilts, sofa covers, soft toys'**
   String get homeScreenQuiltsSofa;
+
+  /// No description provided for @homeScreenShirtsKurtas.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirts, trousers, kurtas'**
+  String get homeScreenShirtsKurtas;
+
+  /// No description provided for @homeScreenEverydayClothes.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday clothes, towels'**
+  String get homeScreenEverydayClothes;
+
+  /// No description provided for @homeScreenShirtsSarees.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirts, sarees, trousers'**
+  String get homeScreenShirtsSarees;
 
   /// Home service tile text (Wash & Fold and Dry Cleaning lead).
   ///
