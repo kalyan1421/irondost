@@ -27,6 +27,7 @@ void main() {
       Routes.orderDetail: () => const Text('DETAIL PAGE'),
       Routes.home: () => const Text('HOME PAGE'),
       Routes.basket: () => const Text('BASKET PAGE'),
+      Routes.addressPin: () => const Text('ADD ADDRESS'),
     }, initial: Routes.orders);
     await tester.pumpWidget(
       themedRouter(
@@ -318,15 +319,26 @@ void main() {
     },
   );
 
-  testWidgets('no past orders is a quiet message, not a prompt to book', (
-    tester,
-  ) async {
-    await pump(tester, seed: (r) => r.listed.add(booked()));
-    await tester.tap(find.text('Past'));
-    await tester.pumpAndSettle();
-    expect(find.text('No past orders yet'), findsOneWidget);
-    expect(find.text('Book a pickup'), findsNothing);
-  });
+  testWidgets(
+    'no past orders offers Book a pickup, which starts booking like Home does',
+    (tester) async {
+      final (router, _) = await pump(
+        tester,
+        seed: (r) => r.listed.add(booked()),
+      );
+      await tester.tap(find.text('Past'));
+      await tester.pumpAndSettle();
+      expect(find.text('No past orders yet'), findsOneWidget);
+      await tester.tap(find.text('Book a pickup'));
+      await tester.pumpAndSettle();
+      expect(
+        router.state.matchedLocation,
+        Routes.addressPin,
+        reason: 'with no saved address, booking asks for one first',
+      );
+      expect(find.text('ADD ADDRESS'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'when orders cannot be loaded it says so, and Try again recovers',
