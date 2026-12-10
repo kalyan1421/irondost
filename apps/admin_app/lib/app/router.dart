@@ -259,10 +259,7 @@ GoRouter buildAdminRouter({
         path: AdminRoutes.signIn,
         builder: (_, _) => const SignInScreen(),
       ),
-      GoRoute(
-        path: '/new-order',
-        redirect: (_, _) => AdminRoutes.newOrder,
-      ),
+      GoRoute(path: '/new-order', redirect: (_, _) => AdminRoutes.newOrder),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AdminShell(shell: shell),
         branches: [
@@ -278,16 +275,14 @@ GoRouter buildAdminRouter({
             routes: [
               GoRoute(
                 path: AdminRoutes.orders,
-                builder: (_, state) => OrdersScreen(
-                  queryParameters: state.uri.queryParameters,
-                ),
+                builder: (_, state) =>
+                    OrdersScreen(queryParameters: state.uri.queryParameters),
                 routes: [
                   GoRoute(
                     path: ':id',
                     parentNavigatorKey: rootNavigatorKey,
-                    builder: (_, state) => OrderDetailScreen(
-                      orderId: state.pathParameters['id']!,
-                    ),
+                    builder: (_, state) =>
+                        OrderDetailScreen(orderId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -349,6 +344,26 @@ GoRouter buildAdminRouter({
                             ),
                           ),
                         ],
+                      ),
+                      MoreSection.catalogue => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const CatalogueScreen(),
+                      ),
+                      MoreSection.promotions => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const PromotionsScreen(),
+                      ),
+                      MoreSection.banners => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const BannersScreen(),
+                      ),
+                      MoreSection.campaigns => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const CampaignsScreen(),
+                      ),
+                      MoreSection.referrals => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const ReferralsScreen(),
                       ),
                       _ => GoRoute(
                         path: section.slug,

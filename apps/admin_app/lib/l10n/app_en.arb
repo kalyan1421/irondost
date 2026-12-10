@@ -1620,5 +1620,731 @@
   "customerAddressSavedSnack": "Address saved",
   "customerAddressDeletedSnack": "Address deleted",
   "customerOrdersSection": "Orders",
-  "customerOrdersEmptyBody": "No orders yet."
+  "customerOrdersEmptyBody": "No orders yet.",
+  "storefrontImageChooseButton": "Choose image",
+  "storefrontImageCameraButton": "Take photo",
+  "storefrontImageReplaceButton": "Replace",
+  "storefrontImageRemoveButton": "Remove",
+  "storefrontImagePasteLinkToggle": "Paste a link instead",
+  "storefrontImageHideLinkToggle": "Hide link field",
+  "storefrontImageLinkLabel": "Image link (https://)",
+  "storefrontImageLinkHint": "https://…",
+  "storefrontImageUploading": "Uploading image…",
+  "storefrontImageHint": "JPEG, PNG, WebP, GIF or AVIF, up to 8 MB.",
+  "storefrontImageInvalidTypeError": "Choose a JPEG, PNG, WebP, GIF or AVIF image.",
+  "storefrontImageTooLargeError": "That image is over 8 MB. Resize it and try again.",
+  "storefrontImageInvalidUrlError": "Upload an image, or paste a link that starts with https://",
+  "storefrontImageRequiredError": "Upload an image first.",
+  "catalogueSubtitle": "Services and garment prices shown in the customer app.",
+  "catalogueAddCategoryButton": "Add category",
+  "catalogueAddItemButton": "Add item",
+  "catalogueEmptyTitle": "No catalogue categories yet",
+  "catalogueEmptyBody": "Add a category first, then add items and prices under it.",
+  "catalogueCategoryEmptyItems": "No items in this category yet.",
+  "catalogueExpressAllowedBadge": "Express",
+  "catalogueStandardOnlyBadge": "Standard only",
+  "catalogueHiddenBadge": "Hidden",
+  "catalogueTurnaroundChip": "{hours}h turnaround",
+  "@catalogueTurnaroundChip": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueSortChip": "Order {order}",
+  "@catalogueSortChip": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueUnitPerPiece": "per piece",
+  "catalogueUnitPerPair": "per pair",
+  "catalogueUnitPerSet": "per set",
+  "catalogueUnitPerKg": "per kg",
+  "catalogueUnitPieceLabel": "Piece",
+  "catalogueUnitPairLabel": "Pair",
+  "catalogueUnitSetLabel": "Set",
+  "catalogueUnitKgLabel": "Kilogram (kg)",
+  "catalogueEditCategoryTooltip": "Edit {name}",
+  "@catalogueEditCategoryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueDeleteCategoryTooltip": "Delete {name}",
+  "@catalogueDeleteCategoryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueEditItemTooltip": "Edit {name}",
+  "@catalogueEditItemTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueDeleteItemTooltip": "Delete {name}",
+  "@catalogueDeleteItemTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueToggleItemActiveTitle": "Update {name} visibility?",
+  "@catalogueToggleItemActiveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueToggleItemShowBody": "Customers will immediately see {name} in the booking catalogue.",
+  "@catalogueToggleItemShowBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueToggleItemHideBody": "Customers will no longer see {name} for new bookings. Existing orders keep their price.",
+  "@catalogueToggleItemHideBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueConfirmSaveCategoryTitle": "Save category changes?",
+  "catalogueConfirmSaveCategoryBody": "Customers will see updated category names, turnaround, and visibility right away.",
+  "catalogueConfirmSaveItemTitle": "Save item and price?",
+  "catalogueConfirmSaveItemBody": "Customers will see {name} at {price} in the app right away.",
+  "@catalogueConfirmSaveItemBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueConfirmUpdateButton": "Save changes",
+  "catalogueDeleteCategoryTitle": "Delete {name}?",
+  "@catalogueDeleteCategoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueDeleteCategoryBody": "Empty categories are permanently removed. Categories with items must have their items moved or removed first.",
+  "catalogueDeleteCategoryHasItemsNotice": "Move or delete the items inside {name} before deleting this category.",
+  "@catalogueDeleteCategoryHasItemsNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueDeleteItemTitle": "Delete {name}?",
+  "@catalogueDeleteItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueDeleteItemBody": "If past orders reference {name}, it is hidden from new orders instead of erased. This affects the live catalogue immediately.",
+  "@catalogueDeleteItemBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueDeleteConfirmButton": "Delete",
+  "catalogueCategoryNewTitle": "New category",
+  "catalogueCategoryEditTitle": "Edit category",
+  "catalogueCategoryNameLabel": "Category name",
+  "catalogueCategoryNameHint": "e.g. Steam Ironing",
+  "catalogueCategoryNameError": "Enter a category name of 2 to 60 characters.",
+  "catalogueCategorySlugLabel": "URL slug",
+  "catalogueCategorySlugHint": "e.g. steam-ironing",
+  "catalogueCategorySlugHelper": "Lowercase letters, numbers, and hyphens.",
+  "catalogueCategorySlugError": "Use 2 to 60 lowercase letters, digits, or single hyphens.",
+  "catalogueCategoryImageLabel": "Category image (optional)",
+  "catalogueCategoryTurnaroundLabel": "Turnaround hours (optional)",
+  "catalogueCategoryTurnaroundDefaultHelper": "Leave empty to use the business default ({hours} hours).",
+  "@catalogueCategoryTurnaroundDefaultHelper": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogueCategoryTurnaroundFallbackHelper": "Leave empty to use the business default turnaround.",
+  "catalogueCategoryTurnaroundError": "Enter hours between 1 and 720, or leave empty.",
+  "catalogueCategorySortLabel": "Sort order",
+  "catalogueCategorySortHelper": "Lower numbers appear first.",
+  "catalogueCategorySortError": "Enter a whole number, 0 or more.",
+  "catalogueCategoryExpressTitle": "Allow Express bookings",
+  "catalogueCategoryExpressSubtitle": "Customers can pick Express turnaround when every category in the basket allows it.",
+  "catalogueCategoryActiveTitle": "Visible to customers",
+  "catalogueCategoryActiveSubtitle": "Hidden categories and their items do not appear in the customer app.",
+  "catalogueCategorySaveButton": "Save category",
+  "catalogueCategorySavedSnack": "Category saved",
+  "catalogueCategoryDeletedSnack": "Category deleted",
+  "catalogueItemNewTitle": "New item",
+  "catalogueItemEditTitle": "Edit item",
+  "catalogueItemCategoryLabel": "Category",
+  "catalogueItemCategoryError": "Choose a category.",
+  "catalogueItemNameLabel": "Item name",
+  "catalogueItemNameHint": "e.g. Cotton Shirt",
+  "catalogueItemNameError": "Enter an item name of 2 to 80 characters.",
+  "catalogueItemDescriptionLabel": "Description (optional)",
+  "catalogueItemDescriptionHint": "e.g. Crisp steam press on hanger or folded",
+  "catalogueItemDescriptionError": "Keep the description to 300 characters or fewer.",
+  "catalogueItemUnitHeading": "Pricing unit",
+  "catalogueItemPriceLabel": "Regular price (₹)",
+  "catalogueItemPriceHint": "e.g. 25 or 25.50",
+  "catalogueItemPriceError": "Enter a price in rupees above ₹0.",
+  "catalogueItemOfferPriceLabel": "Offer price in ₹ (optional)",
+  "catalogueItemOfferPriceHint": "Leave empty for no offer",
+  "catalogueItemOfferPriceHelper": "Shown with the regular price crossed out. Must be lower than the regular price.",
+  "catalogueItemOfferPriceError": "Enter an offer price above ₹0 and lower than the regular price, or leave empty.",
+  "catalogueItemImageLabel": "Item photo (optional)",
+  "catalogueItemActiveTitle": "Visible to customers",
+  "catalogueItemActiveSubtitle": "Turn off to hide this item without losing past order history.",
+  "catalogueItemSaveButton": "Save item",
+  "catalogueItemSavedSnack": "Item saved",
+  "catalogueItemDeletedSnack": "Item deleted",
+  "catalogueItemDeactivatedSnack": "Item is on past orders, so it was hidden instead of deleted",
+  "promoSubtitle": "Discount codes and referral rules shown in the customer app.",
+  "promoAddButton": "New promotion",
+  "promoIncludeRewardsFilter": "Include referral reward codes",
+  "promoEmptyTitle": "No promotions yet",
+  "promoEmptyBody": "Create a public coupon code for seasonal offers or first-order discounts.",
+  "promoKindSystemBadge": "System rule",
+  "promoKindPersonalBadge": "Personal reward",
+  "promoStateLive": "Live",
+  "promoStateScheduled": "Scheduled",
+  "promoStateExpired": "Expired",
+  "promoStateDepleted": "Limit reached",
+  "promoStateOff": "Off",
+  "promoDiscountPercentSummary": "{percent}% off",
+  "@promoDiscountPercentSummary": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "promoDiscountPercentCappedSummary": "{percent}% off up to {cap}",
+  "@promoDiscountPercentCappedSummary": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "cap": {
+        "type": "String"
+      }
+    }
+  },
+  "promoDiscountFlatSummary": "{amount} off",
+  "@promoDiscountFlatSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "promoMinOrderSummary": "Min order {amount}",
+  "@promoMinOrderSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "promoNoMinOrderSummary": "No minimum order",
+  "promoRedemptionsUnlimited": "{used} used",
+  "@promoRedemptionsUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "promoRedemptionsCapped": "{used} / {max} used",
+  "@promoRedemptionsCapped": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "promoPerCustomerSummary": "{limit} per customer",
+  "@promoPerCustomerSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "promoValidityWindow": "{from} → {to} IST",
+  "@promoValidityWindow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "promoSystemLockedHint": "System referral promotion — switch on or off here.",
+  "promoNewTitle": "New promotion",
+  "promoEditTitle": "Edit promotion",
+  "promoEditButton": "Edit",
+  "promoCodeLabel": "Promo code",
+  "promoCodeHint": "e.g. WELCOME20",
+  "promoCodeHelper": "3 to 20 uppercase letters or digits.",
+  "promoTitleLabel": "Title",
+  "promoTitleHint": "e.g. 20% off your first wash",
+  "promoDescriptionLabel": "Description (optional)",
+  "promoDescriptionHint": "Shown on the Offers screen in the customer app",
+  "promoTypeHeading": "Discount type",
+  "promoTypePercentLabel": "Percentage (%)",
+  "promoTypeFlatLabel": "Flat amount (₹)",
+  "promoValuePercentLabel": "Discount percentage (%)",
+  "promoValuePercentHint": "1 to 100",
+  "promoValueFlatLabel": "Flat discount (₹)",
+  "promoValueFlatHint": "e.g. 50",
+  "promoMinOrderLabel": "Minimum order in ₹ (optional)",
+  "promoMinOrderHint": "Leave empty for no minimum",
+  "promoMaxDiscountLabel": "Maximum discount cap in ₹ (optional)",
+  "promoMaxDiscountHint": "Leave empty for no cap",
+  "promoPerCustomerLabel": "Uses per customer (optional)",
+  "promoPerCustomerHint": "e.g. 1 (leave empty for unlimited)",
+  "promoMaxRedemptionsLabel": "Total redemptions cap (optional)",
+  "promoMaxRedemptionsHint": "e.g. 200 (leave empty for unlimited)",
+  "promoValidFromLabel": "Starts (IST, YYYY-MM-DD HH:mm)",
+  "promoValidToLabel": "Ends (IST, YYYY-MM-DD HH:mm)",
+  "promoPickDateTimeTooltip": "Pick date and time",
+  "promoImageLabel": "Offer banner image (optional)",
+  "promoActiveTitle": "Active",
+  "promoActiveSubtitle": "Customers can apply this promotion during its valid dates.",
+  "promoSaveButton": "Save promotion",
+  "promoErrorCode": "Use 3 to 20 letters or digits, with no spaces.",
+  "promoErrorTitle": "Enter a title of 3 to 80 characters.",
+  "promoErrorDescription": "Keep the description to 500 characters or fewer.",
+  "promoErrorPercentValue": "Enter a whole number from 1 to 100.",
+  "promoErrorFlatValue": "Enter the discount in rupees, such as 50.",
+  "promoErrorMinOrder": "Enter an amount in rupees, or leave it empty for no minimum.",
+  "promoErrorMaxDiscount": "Enter an amount in rupees, or leave it empty for no cap.",
+  "promoErrorPerCustomer": "Enter a whole number, 1 or more, or leave it empty for no limit.",
+  "promoErrorMaxRedemptions": "Enter a whole number, 1 or more, or leave it empty for no cap.",
+  "promoErrorValidFrom": "Choose the start date and time.",
+  "promoErrorValidTo": "Choose the end date and time.",
+  "promoErrorEndBeforeStart": "The end must be after the start.",
+  "promoConfirmSaveTitle": "Save promotion?",
+  "promoConfirmSaveBody": "Customers will immediately see updated terms for code {code}.",
+  "@promoConfirmSaveBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "promoConfirmToggleTitle": "Switch {code} {state}?",
+  "@promoConfirmToggleTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "promoConfirmToggleOnWord": "on",
+  "promoConfirmToggleOffWord": "off",
+  "promoConfirmToggleBody": "This takes effect immediately for customers at checkout.",
+  "promoConfirmActionButton": "Confirm",
+  "promoDeleteTitle": "Delete {code}?",
+  "@promoDeleteTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "promoDeleteBody": "Unused promotions are deleted permanently. Promotions already redeemed on orders are switched off instead.",
+  "promoDeleteConfirmButton": "Delete promotion",
+  "promoSavedSnack": "Promotion saved",
+  "promoDeletedSnack": "Promotion deleted",
+  "promoDeactivatedSnack": "Promotion was used before, so it was switched off instead",
+  "bannerSubtitle": "Home carousel banners shown at the top of the customer app.",
+  "bannerAddButton": "Add banner",
+  "bannerEmptyTitle": "No banners yet",
+  "bannerEmptyBody": "Upload a wide 16:9 banner to highlight seasonal offers or pickup reminders.",
+  "bannerUntitled": "Untitled banner",
+  "bannerSortOrderBadge": "Sort order {order}",
+  "@bannerSortOrderBadge": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerActiveBadge": "Active",
+  "bannerHiddenBadge": "Hidden",
+  "bannerLinkLine": "Opens {link}",
+  "@bannerLinkLine": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerNoLinkLine": "No tap link",
+  "bannerNewTitle": "New banner",
+  "bannerEditTitle": "Edit banner",
+  "bannerImageLabel": "Banner image (16:9 recommended)",
+  "bannerTitleLabel": "Caption / title (optional)",
+  "bannerTitleHint": "e.g. Free pickup above ₹300",
+  "bannerTitleError": "Keep the title to 120 characters or fewer.",
+  "bannerLinkLabel": "Tap target (optional)",
+  "bannerLinkHint": "e.g. /offers or https://irondost.in",
+  "bannerLinkHelper": "App screen starting with / or web link starting with https://",
+  "bannerLinkError": "Enter an app path like /offers or an https:// link, or leave empty.",
+  "bannerSortLabel": "Sort order",
+  "bannerSortHelper": "0 shows first, then ascending.",
+  "bannerSortError": "Enter a whole number, 0 or more.",
+  "bannerActiveTitle": "Show on customer Home",
+  "bannerActiveSubtitle": "Inactive banners stay saved here without showing to customers.",
+  "bannerSaveButton": "Save banner",
+  "bannerConfirmSaveTitle": "Save banner?",
+  "bannerConfirmSaveBody": "Active banners update on the customer app Home screen right away.",
+  "bannerConfirmToggleTitle": "Update banner visibility?",
+  "bannerConfirmToggleBody": "This immediately changes what customers see on their Home carousel.",
+  "bannerConfirmActionButton": "Confirm",
+  "bannerDeleteTitle": "Delete this banner?",
+  "bannerDeleteBody": "This removes the banner from the list and the customer Home screen. This cannot be undone.",
+  "bannerDeleteConfirmButton": "Delete banner",
+  "bannerSavedSnack": "Banner saved",
+  "bannerDeletedSnack": "Banner deleted",
+  "campaignComposeHeading": "New notification",
+  "campaignComposeSubtitle": "Goes to customers’ phones as a push and into the Notifications inbox in the app.",
+  "campaignPreviewHeading": "Lock-screen preview",
+  "campaignPreviewClock": "9:41",
+  "campaignPreviewAppLine": "IronDost · now",
+  "campaignPreviewPlaceholderTitle": "Notification title",
+  "campaignPreviewPlaceholderBody": "Your message appears here.",
+  "campaignTitleLabel": "Title",
+  "campaignTitleHint": "e.g. Free pickup & delivery this week",
+  "campaignTitleCounter": "{count}/65. Short and specific works best.",
+  "@campaignTitleCounter": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignTitleRequiredError": "Add a short title.",
+  "campaignTitleTooLongError": "Keep it to 65 characters so it isn’t cut off.",
+  "campaignBodyLabel": "Message",
+  "campaignBodyHint": "e.g. Book in 2 taps for next-day steam press.",
+  "campaignBodyCounter": "{count}/240",
+  "@campaignBodyCounter": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignBodyRequiredError": "Write the message.",
+  "campaignBodyTooLongError": "Keep it to 240 characters.",
+  "campaignImageLabel": "Image (optional)",
+  "campaignImageHelper": "Shown large on Android and as an attachment on iPhone. Wide 2:1 images look best.",
+  "campaignLinkHeading": "When tapped, open",
+  "campaignLinkPresetNone": "Nothing (just open app)",
+  "campaignLinkPresetCatalogue": "Book a pickup",
+  "campaignLinkPresetOffers": "Offers",
+  "campaignLinkPresetBasket": "Basket",
+  "campaignLinkPresetOrders": "My orders",
+  "campaignLinkPresetCustom": "Custom link…",
+  "campaignCustomLinkLabel": "App screen or https:// link",
+  "campaignCustomLinkHint": "e.g. /offers or https://irondost.in/get",
+  "campaignCustomLinkError": "Enter an app screen such as /offers, or a link starting with https://",
+  "campaignAudienceHeading": "Send to",
+  "campaignAudienceAllLabel": "All customers",
+  "campaignAudienceAllHint": "Everyone who has the app.",
+  "campaignAudienceAreaLabel": "By area (PIN code)",
+  "campaignAudienceAreaHint": "Customers with a saved address in these PIN codes.",
+  "campaignAudienceInactiveLabel": "Haven’t ordered lately",
+  "campaignAudienceInactiveHint": "Ordered before, but not in the last N days.",
+  "campaignAudienceNeverLabel": "Never ordered",
+  "campaignAudienceNeverHint": "Signed up, but never placed an order.",
+  "campaignPincodesLabel": "6-digit PIN codes",
+  "campaignPincodesHint": "e.g. 500074, 500070, 500035",
+  "campaignPincodesError": "Enter one or more 6-digit PIN codes, separated by commas.",
+  "campaignInactiveDaysLabel": "No order in the last … days",
+  "campaignInactiveDaysError": "Enter a number of days, 1 or more.",
+  "campaignAudienceIncomplete": "Finish the audience details to see who it reaches.",
+  "campaignAudienceCounting": "Counting audience…",
+  "campaignAudienceCountError": "Couldn’t count the audience.",
+  "campaignAudienceCountSummary": "{reachable} of {customers} matching customers will get the push.",
+  "@campaignAudienceCountSummary": {
+    "placeholders": {
+      "reachable": {
+        "type": "String"
+      },
+      "customers": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignAudienceInboxRestNote": "The rest see it in their app inbox when they open IronDost.",
+  "campaignWhenHeading": "When",
+  "campaignWhenNow": "Send now",
+  "campaignWhenLater": "Schedule",
+  "campaignScheduleLabel": "Send at (IST, YYYY-MM-DD HH:mm)",
+  "campaignScheduleHelper": "Customers respond best between 7–9 AM and 6–8 PM IST.",
+  "campaignScheduleInvalidError": "Pick a date and time.",
+  "campaignScheduleTooEarlyError": "Pick a time at least a minute from now.",
+  "campaignTestHeading": "Send a test first (recommended)",
+  "campaignTestPhoneLabel": "Customer mobile number",
+  "campaignTestPhoneHint": "+91 98765 43210",
+  "campaignTestSendButton": "Send test",
+  "campaignTestHelper": "Must belong to a customer account with the IronDost app. Only that phone gets it.",
+  "campaignTestDeliveredSnack": "Test sent. Check that phone.",
+  "campaignTestNoDevicesSnack": "Saved to their inbox, but that phone hasn’t turned on notifications.",
+  "campaignTestRefusedSnack": "Saved to their inbox, but the push was refused by their phone.",
+  "campaignMaybeSentWarning": "The connection dropped before the server answered, so this notification may already be going out. Check Sent and scheduled below. Sending again unchanged will not send twice.",
+  "campaignSubmitSendButton": "Send notification",
+  "campaignSubmitScheduleButton": "Schedule notification",
+  "campaignFixFieldsHint": "Fix the highlighted fields first.",
+  "campaignConfirmSendNowTitle": "Send this notification now?",
+  "campaignConfirmScheduleTitle": "Schedule this notification?",
+  "campaignConfirmSendBodyWithReach": "“{title}” goes to {audience} ({reachable} with notifications on, {customers} total). A sent notification cannot be taken back.",
+  "@campaignConfirmSendBodyWithReach": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "audience": {
+        "type": "String"
+      },
+      "reachable": {
+        "type": "String"
+      },
+      "customers": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignConfirmSendBodyNoReach": "“{title}” goes to {audience}. A sent notification cannot be taken back.",
+  "@campaignConfirmSendBodyNoReach": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "audience": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignConfirmScheduleBodyWithReach": "“{title}” will go to {audience} (~{reachable} with notifications on) at {when} IST.",
+  "@campaignConfirmScheduleBodyWithReach": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "audience": {
+        "type": "String"
+      },
+      "reachable": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignConfirmScheduleBodyNoReach": "“{title}” will go to {audience} at {when} IST.",
+  "@campaignConfirmScheduleBodyNoReach": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "audience": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignConfirmSendButtonWithCount": "Send to {reachable}",
+  "@campaignConfirmSendButtonWithCount": {
+    "placeholders": {
+      "reachable": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignConfirmSendButtonPlain": "Send now",
+  "campaignConfirmScheduleButton": "Schedule",
+  "campaignSentNowSnack": "Sending now. Progress shows below.",
+  "campaignScheduledSnack": "Scheduled. You can cancel it below until it goes out.",
+  "campaignHistoryHeading": "Sent and scheduled",
+  "campaignHistoryEmptyTitle": "Nothing sent yet",
+  "campaignHistoryEmptyBody": "Notifications you send or schedule appear here with delivery counts.",
+  "campaignStatusScheduled": "Scheduled",
+  "campaignStatusSending": "Sending…",
+  "campaignStatusSent": "Sent",
+  "campaignStatusFailed": "Stopped",
+  "campaignStatusCancelled": "Cancelled",
+  "campaignAudiencePinSummary": "PIN {pins}",
+  "@campaignAudiencePinSummary": {
+    "placeholders": {
+      "pins": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignAudienceInactiveSummary": "No order in {days} days",
+  "@campaignAudienceInactiveSummary": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignCreatedByLine": "by {name}",
+  "@campaignCreatedByLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignDeliveryStatsLine": "{delivered} pushed · {recipients} matched · {noDevice} no app · {failed} failed",
+  "@campaignDeliveryStatsLine": {
+    "placeholders": {
+      "delivered": {
+        "type": "String"
+      },
+      "recipients": {
+        "type": "String"
+      },
+      "noDevice": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignCancelButton": "Cancel",
+  "campaignCancelDialogTitle": "Cancel this scheduled notification?",
+  "campaignCancelDialogBody": "“{title}” won’t be sent. You can create it again later.",
+  "@campaignCancelDialogBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignCancelKeepButton": "Keep it",
+  "campaignCancelConfirmButton": "Cancel notification",
+  "campaignCancelledSnack": "Cancelled. It won’t be sent.",
+  "referralsSubtitle": "Friends get ₹50 off their first order; referrers get a ₹50 code once delivered.",
+  "referralsFilterAll": "All",
+  "referralsStatusPending": "Pending",
+  "referralsStatusQualified": "Qualified",
+  "referralsStatusRewarded": "Rewarded",
+  "referralsStatusVoid": "Void",
+  "referralsEmptyAllTitle": "No referrals yet",
+  "referralsEmptyFilteredTitle": "No referrals with this status",
+  "referralsEmptyBody": "When a friend joins or places their first order with a customer’s code, it appears here.",
+  "referralsReferrerLabel": "Referrer",
+  "referralsFriendLabel": "Friend",
+  "referralsCodeLine": "Code {code}",
+  "@referralsCodeLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsFirstOrderLabel": "First order",
+  "referralsNoOrderYet": "No order placed yet",
+  "referralsRewardCodeLine": "Reward code: {code}",
+  "@referralsRewardCodeLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsJoinedLine": "Joined {when}",
+  "@referralsJoinedLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsRewardedLine": "Rewarded {when}",
+  "@referralsRewardedLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsVoidButton": "Void",
+  "referralsVoidDialogTitle": "Void this referral?",
+  "referralsVoidDialogBodyWithReward": "{name}’s reward code {rewardCode} is switched off if unused. The friend’s first-order discount stays. This cannot be undone.",
+  "@referralsVoidDialogBodyWithReward": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rewardCode": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsVoidDialogBodyPending": "{name} will not receive a reward when the friend’s first order is delivered. The friend’s discount stays. This cannot be undone.",
+  "@referralsVoidDialogBodyPending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "referralsVoidReasonLabel": "Reason for voiding",
+  "referralsVoidReasonHint": "e.g. Self-referral from duplicate account",
+  "referralsVoidReasonHelper": "3 to 300 characters. Sent with the request for audit review.",
+  "referralsVoidReasonError": "Enter a reason of at least 3 characters.",
+  "referralsVoidKeepButton": "Keep referral",
+  "referralsVoidConfirmButton": "Void referral",
+  "referralsVoidedSnack": "Referral voided",
+  "referralsLoadMoreButton": "Load more referrals"
 }

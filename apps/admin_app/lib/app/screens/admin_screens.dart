@@ -21,6 +21,9 @@ import '../env.dart';
 import '../router.dart';
 
 export '../../features/auth/sign_in_screen.dart';
+export '../../features/banners/banners_screen.dart';
+export '../../features/campaigns/campaigns_screen.dart';
+export '../../features/catalogue/catalogue_screen.dart';
 export '../../features/customers/customer_detail_screen.dart';
 export '../../features/customers/customers_screen.dart';
 export '../../features/delivery/delivery_screen.dart';
@@ -33,6 +36,8 @@ export '../../features/orders/orders_screen.dart';
 export '../../features/payments/payment_mix_screen.dart';
 export '../../features/payments/payments_screen.dart';
 export '../../features/pickup/pickup_screen.dart';
+export '../../features/promotions/promotions_screen.dart';
+export '../../features/referrals/referrals_screen.dart';
 export '../../features/today/today_screen.dart';
 
 /// Plain splash screen (`/splash`) shown while a saved session is being verified on startup.
@@ -237,10 +242,7 @@ class MeScreen extends ConsumerWidget {
             title: l10n.environmentSectionTitle,
             trailing: _isProd
                 ? null
-                : StatusChip(
-                    label: flavor,
-                    tone: StatusTone.info,
-                  ),
+                : StatusChip(label: flavor, tone: StatusTone.info),
           ),
           IdListGroup(
             children: [

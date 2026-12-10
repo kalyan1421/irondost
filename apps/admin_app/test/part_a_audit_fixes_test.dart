@@ -44,6 +44,9 @@ FakeHttpClientAdapter _emptyAdminAdapter() {
         'total': 0,
       });
     }
+    if (options.uri.path == '/v1/admin/catalog') {
+      return FakeHttpClientAdapter.json(<Object?>[]);
+    }
     return FakeHttpClientAdapter.json(null, statusCode: 404);
   });
 }
@@ -80,16 +83,10 @@ void main() {
 
         final navBarFinder = find.byType(NavigationBar);
         expect(navBarFinder, findsOneWidget);
-        expect(
-          tester.getSize(navBarFinder).height,
-          IdSize.bottomNav + 34,
-        );
+        expect(tester.getSize(navBarFinder).height, IdSize.bottomNav + 34);
 
         final decoratedNavFinder = find
-            .ancestor(
-              of: navBarFinder,
-              matching: find.byType(DecoratedBox),
-            )
+            .ancestor(of: navBarFinder, matching: find.byType(DecoratedBox))
             .first;
         expect(
           tester.getSize(decoratedNavFinder).height,
@@ -105,67 +102,61 @@ void main() {
           ..padding = const FakeViewPadding(bottom: 34)
           ..viewPadding = const FakeViewPadding(bottom: 34);
         await tester.pumpAndSettle();
-        expect(
-          tester.getSize(navBarFinder).height,
-          IdSize.bottomNav + 34,
-        );
+        expect(tester.getSize(navBarFinder).height, IdSize.bottomNav + 34);
       },
     );
 
-    test(
-      '2. Connection refused and 5xx map to server failure, while unreachable and DNS lookup failure map to offline',
-      () {
-        final opts = RequestOptions(path: '/v1/auth/admin-login');
+    test('2. Connection refused and 5xx map to server failure, while unreachable and DNS lookup failure map to offline', () {
+      final opts = RequestOptions(path: '/v1/auth/admin-login');
 
-        final refused = DioException(
-          requestOptions: opts,
-          type: DioExceptionType.connectionError,
-          message: 'Connection refused',
-          error: const SocketException(
-            'Connection refused',
-            osError: OSError('Connection refused', 61),
-          ),
-        );
-        expect(ApiFailure.from(refused).kind, ApiFailureKind.server);
-        expect(signInErrorText(refused, en), en.signInErrorServer);
+      final refused = DioException(
+        requestOptions: opts,
+        type: DioExceptionType.connectionError,
+        message: 'Connection refused',
+        error: const SocketException(
+          'Connection refused',
+          osError: OSError('Connection refused', 61),
+        ),
+      );
+      expect(ApiFailure.from(refused).kind, ApiFailureKind.server);
+      expect(signInErrorText(refused, en), en.signInErrorServer);
 
-        final server503 = DioException(
+      final server503 = DioException(
+        requestOptions: opts,
+        type: DioExceptionType.badResponse,
+        response: Response<Object?>(
           requestOptions: opts,
-          type: DioExceptionType.badResponse,
-          response: Response<Object?>(
-            requestOptions: opts,
-            statusCode: 503,
-            data: <String, Object?>{
-              'statusCode': 503,
-              'message': 'Service unavailable',
-            },
-          ),
-        );
-        expect(ApiFailure.from(server503).kind, ApiFailureKind.server);
-        expect(signInErrorText(server503, en), en.signInErrorServer);
+          statusCode: 503,
+          data: <String, Object?>{
+            'statusCode': 503,
+            'message': 'Service unavailable',
+          },
+        ),
+      );
+      expect(ApiFailure.from(server503).kind, ApiFailureKind.server);
+      expect(signInErrorText(server503, en), en.signInErrorServer);
 
-        final unreachable = DioException(
-          requestOptions: opts,
-          type: DioExceptionType.connectionError,
-          message: 'Network is unreachable',
-          error: const SocketException(
-            'Network is unreachable',
-            osError: OSError('Network is unreachable', 51),
-          ),
-        );
-        expect(ApiFailure.from(unreachable).kind, ApiFailureKind.offline);
-        expect(signInErrorText(unreachable, en), en.signInErrorOffline);
+      final unreachable = DioException(
+        requestOptions: opts,
+        type: DioExceptionType.connectionError,
+        message: 'Network is unreachable',
+        error: const SocketException(
+          'Network is unreachable',
+          osError: OSError('Network is unreachable', 51),
+        ),
+      );
+      expect(ApiFailure.from(unreachable).kind, ApiFailureKind.offline);
+      expect(signInErrorText(unreachable, en), en.signInErrorOffline);
 
-        final dnsLookup = DioException(
-          requestOptions: opts,
-          type: DioExceptionType.connectionError,
-          message: "Failed host lookup: 'api.irondost.in'",
-          error: const SocketException("Failed host lookup: 'api.irondost.in'"),
-        );
-        expect(ApiFailure.from(dnsLookup).kind, ApiFailureKind.offline);
-        expect(signInErrorText(dnsLookup, en), en.signInErrorOffline);
-      },
-    );
+      final dnsLookup = DioException(
+        requestOptions: opts,
+        type: DioExceptionType.connectionError,
+        message: "Failed host lookup: 'api.irondost.in'",
+        error: const SocketException("Failed host lookup: 'api.irondost.in'"),
+      );
+      expect(ApiFailure.from(dnsLookup).kind, ApiFailureKind.offline);
+      expect(signInErrorText(dnsLookup, en), en.signInErrorOffline);
+    });
 
     testWidgets(
       '3. More sub-pages show unified coming-soon copy and never display "API" or "task"',
@@ -269,6 +260,35 @@ void main() {
         await tester.tap(catalogueRow);
         await tester.pumpAndSettle();
 
+        expect(find.byType(CatalogueScreen), findsOneWidget);
+        final catalogueAppBar = tester.widget<AppBar>(
+          find.descendant(
+            of: find.byType(CatalogueScreen),
+            matching: find.byType(AppBar),
+          ),
+        );
+        expect(catalogueAppBar.titleSpacing, 0);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(en.tabMore),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final insightsRow = find.byKey(const ValueKey<String>('more-insights'));
+        await tester.scrollUntilVisible(
+          insightsRow,
+          200,
+          scrollable: find.descendant(
+            of: find.byType(MoreScreen),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.tap(insightsRow);
+        await tester.pumpAndSettle();
+
         expect(find.byType(MoreSectionScreen), findsOneWidget);
         final placeholderAppBar = tester.widget<AppBar>(
           find.descendant(
@@ -314,7 +334,10 @@ void main() {
         if (AppEnv.isProd) {
           expect(find.widgetWithText(StatusChip, 'prod'), findsNothing);
         } else {
-          expect(find.widgetWithText(StatusChip, AppEnv.flavor), findsOneWidget);
+          expect(
+            find.widgetWithText(StatusChip, AppEnv.flavor),
+            findsOneWidget,
+          );
         }
       },
     );

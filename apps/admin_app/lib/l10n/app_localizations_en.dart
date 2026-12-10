@@ -2514,4 +2514,1204 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customerOrdersEmptyBody => 'No orders yet.';
+
+  @override
+  String get storefrontImageChooseButton => 'Choose image';
+
+  @override
+  String get storefrontImageCameraButton => 'Take photo';
+
+  @override
+  String get storefrontImageReplaceButton => 'Replace';
+
+  @override
+  String get storefrontImageRemoveButton => 'Remove';
+
+  @override
+  String get storefrontImagePasteLinkToggle => 'Paste a link instead';
+
+  @override
+  String get storefrontImageHideLinkToggle => 'Hide link field';
+
+  @override
+  String get storefrontImageLinkLabel => 'Image link (https://)';
+
+  @override
+  String get storefrontImageLinkHint => 'https://…';
+
+  @override
+  String get storefrontImageUploading => 'Uploading image…';
+
+  @override
+  String get storefrontImageHint => 'JPEG, PNG, WebP, GIF or AVIF, up to 8 MB.';
+
+  @override
+  String get storefrontImageInvalidTypeError =>
+      'Choose a JPEG, PNG, WebP, GIF or AVIF image.';
+
+  @override
+  String get storefrontImageTooLargeError =>
+      'That image is over 8 MB. Resize it and try again.';
+
+  @override
+  String get storefrontImageInvalidUrlError =>
+      'Upload an image, or paste a link that starts with https://';
+
+  @override
+  String get storefrontImageRequiredError => 'Upload an image first.';
+
+  @override
+  String get catalogueSubtitle =>
+      'Services and garment prices shown in the customer app.';
+
+  @override
+  String get catalogueAddCategoryButton => 'Add category';
+
+  @override
+  String get catalogueAddItemButton => 'Add item';
+
+  @override
+  String get catalogueEmptyTitle => 'No catalogue categories yet';
+
+  @override
+  String get catalogueEmptyBody =>
+      'Add a category first, then add items and prices under it.';
+
+  @override
+  String get catalogueCategoryEmptyItems => 'No items in this category yet.';
+
+  @override
+  String get catalogueExpressAllowedBadge => 'Express';
+
+  @override
+  String get catalogueStandardOnlyBadge => 'Standard only';
+
+  @override
+  String get catalogueHiddenBadge => 'Hidden';
+
+  @override
+  String catalogueTurnaroundChip(String hours) {
+    return '${hours}h turnaround';
+  }
+
+  @override
+  String catalogueSortChip(String order) {
+    return 'Order $order';
+  }
+
+  @override
+  String get catalogueUnitPerPiece => 'per piece';
+
+  @override
+  String get catalogueUnitPerPair => 'per pair';
+
+  @override
+  String get catalogueUnitPerSet => 'per set';
+
+  @override
+  String get catalogueUnitPerKg => 'per kg';
+
+  @override
+  String get catalogueUnitPieceLabel => 'Piece';
+
+  @override
+  String get catalogueUnitPairLabel => 'Pair';
+
+  @override
+  String get catalogueUnitSetLabel => 'Set';
+
+  @override
+  String get catalogueUnitKgLabel => 'Kilogram (kg)';
+
+  @override
+  String catalogueEditCategoryTooltip(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String catalogueDeleteCategoryTooltip(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String catalogueEditItemTooltip(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String catalogueDeleteItemTooltip(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String catalogueToggleItemActiveTitle(String name) {
+    return 'Update $name visibility?';
+  }
+
+  @override
+  String catalogueToggleItemShowBody(String name) {
+    return 'Customers will immediately see $name in the booking catalogue.';
+  }
+
+  @override
+  String catalogueToggleItemHideBody(String name) {
+    return 'Customers will no longer see $name for new bookings. Existing orders keep their price.';
+  }
+
+  @override
+  String get catalogueConfirmSaveCategoryTitle => 'Save category changes?';
+
+  @override
+  String get catalogueConfirmSaveCategoryBody =>
+      'Customers will see updated category names, turnaround, and visibility right away.';
+
+  @override
+  String get catalogueConfirmSaveItemTitle => 'Save item and price?';
+
+  @override
+  String catalogueConfirmSaveItemBody(String name, String price) {
+    return 'Customers will see $name at $price in the app right away.';
+  }
+
+  @override
+  String get catalogueConfirmUpdateButton => 'Save changes';
+
+  @override
+  String catalogueDeleteCategoryTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get catalogueDeleteCategoryBody =>
+      'Empty categories are permanently removed. Categories with items must have their items moved or removed first.';
+
+  @override
+  String catalogueDeleteCategoryHasItemsNotice(String name) {
+    return 'Move or delete the items inside $name before deleting this category.';
+  }
+
+  @override
+  String catalogueDeleteItemTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String catalogueDeleteItemBody(String name) {
+    return 'If past orders reference $name, it is hidden from new orders instead of erased. This affects the live catalogue immediately.';
+  }
+
+  @override
+  String get catalogueDeleteConfirmButton => 'Delete';
+
+  @override
+  String get catalogueCategoryNewTitle => 'New category';
+
+  @override
+  String get catalogueCategoryEditTitle => 'Edit category';
+
+  @override
+  String get catalogueCategoryNameLabel => 'Category name';
+
+  @override
+  String get catalogueCategoryNameHint => 'e.g. Steam Ironing';
+
+  @override
+  String get catalogueCategoryNameError =>
+      'Enter a category name of 2 to 60 characters.';
+
+  @override
+  String get catalogueCategorySlugLabel => 'URL slug';
+
+  @override
+  String get catalogueCategorySlugHint => 'e.g. steam-ironing';
+
+  @override
+  String get catalogueCategorySlugHelper =>
+      'Lowercase letters, numbers, and hyphens.';
+
+  @override
+  String get catalogueCategorySlugError =>
+      'Use 2 to 60 lowercase letters, digits, or single hyphens.';
+
+  @override
+  String get catalogueCategoryImageLabel => 'Category image (optional)';
+
+  @override
+  String get catalogueCategoryTurnaroundLabel => 'Turnaround hours (optional)';
+
+  @override
+  String catalogueCategoryTurnaroundDefaultHelper(String hours) {
+    return 'Leave empty to use the business default ($hours hours).';
+  }
+
+  @override
+  String get catalogueCategoryTurnaroundFallbackHelper =>
+      'Leave empty to use the business default turnaround.';
+
+  @override
+  String get catalogueCategoryTurnaroundError =>
+      'Enter hours between 1 and 720, or leave empty.';
+
+  @override
+  String get catalogueCategorySortLabel => 'Sort order';
+
+  @override
+  String get catalogueCategorySortHelper => 'Lower numbers appear first.';
+
+  @override
+  String get catalogueCategorySortError => 'Enter a whole number, 0 or more.';
+
+  @override
+  String get catalogueCategoryExpressTitle => 'Allow Express bookings';
+
+  @override
+  String get catalogueCategoryExpressSubtitle =>
+      'Customers can pick Express turnaround when every category in the basket allows it.';
+
+  @override
+  String get catalogueCategoryActiveTitle => 'Visible to customers';
+
+  @override
+  String get catalogueCategoryActiveSubtitle =>
+      'Hidden categories and their items do not appear in the customer app.';
+
+  @override
+  String get catalogueCategorySaveButton => 'Save category';
+
+  @override
+  String get catalogueCategorySavedSnack => 'Category saved';
+
+  @override
+  String get catalogueCategoryDeletedSnack => 'Category deleted';
+
+  @override
+  String get catalogueItemNewTitle => 'New item';
+
+  @override
+  String get catalogueItemEditTitle => 'Edit item';
+
+  @override
+  String get catalogueItemCategoryLabel => 'Category';
+
+  @override
+  String get catalogueItemCategoryError => 'Choose a category.';
+
+  @override
+  String get catalogueItemNameLabel => 'Item name';
+
+  @override
+  String get catalogueItemNameHint => 'e.g. Cotton Shirt';
+
+  @override
+  String get catalogueItemNameError =>
+      'Enter an item name of 2 to 80 characters.';
+
+  @override
+  String get catalogueItemDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get catalogueItemDescriptionHint =>
+      'e.g. Crisp steam press on hanger or folded';
+
+  @override
+  String get catalogueItemDescriptionError =>
+      'Keep the description to 300 characters or fewer.';
+
+  @override
+  String get catalogueItemUnitHeading => 'Pricing unit';
+
+  @override
+  String get catalogueItemPriceLabel => 'Regular price (₹)';
+
+  @override
+  String get catalogueItemPriceHint => 'e.g. 25 or 25.50';
+
+  @override
+  String get catalogueItemPriceError => 'Enter a price in rupees above ₹0.';
+
+  @override
+  String get catalogueItemOfferPriceLabel => 'Offer price in ₹ (optional)';
+
+  @override
+  String get catalogueItemOfferPriceHint => 'Leave empty for no offer';
+
+  @override
+  String get catalogueItemOfferPriceHelper =>
+      'Shown with the regular price crossed out. Must be lower than the regular price.';
+
+  @override
+  String get catalogueItemOfferPriceError =>
+      'Enter an offer price above ₹0 and lower than the regular price, or leave empty.';
+
+  @override
+  String get catalogueItemImageLabel => 'Item photo (optional)';
+
+  @override
+  String get catalogueItemActiveTitle => 'Visible to customers';
+
+  @override
+  String get catalogueItemActiveSubtitle =>
+      'Turn off to hide this item without losing past order history.';
+
+  @override
+  String get catalogueItemSaveButton => 'Save item';
+
+  @override
+  String get catalogueItemSavedSnack => 'Item saved';
+
+  @override
+  String get catalogueItemDeletedSnack => 'Item deleted';
+
+  @override
+  String get catalogueItemDeactivatedSnack =>
+      'Item is on past orders, so it was hidden instead of deleted';
+
+  @override
+  String get promoSubtitle =>
+      'Discount codes and referral rules shown in the customer app.';
+
+  @override
+  String get promoAddButton => 'New promotion';
+
+  @override
+  String get promoIncludeRewardsFilter => 'Include referral reward codes';
+
+  @override
+  String get promoEmptyTitle => 'No promotions yet';
+
+  @override
+  String get promoEmptyBody =>
+      'Create a public coupon code for seasonal offers or first-order discounts.';
+
+  @override
+  String get promoKindSystemBadge => 'System rule';
+
+  @override
+  String get promoKindPersonalBadge => 'Personal reward';
+
+  @override
+  String get promoStateLive => 'Live';
+
+  @override
+  String get promoStateScheduled => 'Scheduled';
+
+  @override
+  String get promoStateExpired => 'Expired';
+
+  @override
+  String get promoStateDepleted => 'Limit reached';
+
+  @override
+  String get promoStateOff => 'Off';
+
+  @override
+  String promoDiscountPercentSummary(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String promoDiscountPercentCappedSummary(String percent, String cap) {
+    return '$percent% off up to $cap';
+  }
+
+  @override
+  String promoDiscountFlatSummary(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String promoMinOrderSummary(String amount) {
+    return 'Min order $amount';
+  }
+
+  @override
+  String get promoNoMinOrderSummary => 'No minimum order';
+
+  @override
+  String promoRedemptionsUnlimited(String used) {
+    return '$used used';
+  }
+
+  @override
+  String promoRedemptionsCapped(String used, String max) {
+    return '$used / $max used';
+  }
+
+  @override
+  String promoPerCustomerSummary(String limit) {
+    return '$limit per customer';
+  }
+
+  @override
+  String promoValidityWindow(String from, String to) {
+    return '$from → $to IST';
+  }
+
+  @override
+  String get promoSystemLockedHint =>
+      'System referral promotion — switch on or off here.';
+
+  @override
+  String get promoNewTitle => 'New promotion';
+
+  @override
+  String get promoEditTitle => 'Edit promotion';
+
+  @override
+  String get promoEditButton => 'Edit';
+
+  @override
+  String get promoCodeLabel => 'Promo code';
+
+  @override
+  String get promoCodeHint => 'e.g. WELCOME20';
+
+  @override
+  String get promoCodeHelper => '3 to 20 uppercase letters or digits.';
+
+  @override
+  String get promoTitleLabel => 'Title';
+
+  @override
+  String get promoTitleHint => 'e.g. 20% off your first wash';
+
+  @override
+  String get promoDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get promoDescriptionHint =>
+      'Shown on the Offers screen in the customer app';
+
+  @override
+  String get promoTypeHeading => 'Discount type';
+
+  @override
+  String get promoTypePercentLabel => 'Percentage (%)';
+
+  @override
+  String get promoTypeFlatLabel => 'Flat amount (₹)';
+
+  @override
+  String get promoValuePercentLabel => 'Discount percentage (%)';
+
+  @override
+  String get promoValuePercentHint => '1 to 100';
+
+  @override
+  String get promoValueFlatLabel => 'Flat discount (₹)';
+
+  @override
+  String get promoValueFlatHint => 'e.g. 50';
+
+  @override
+  String get promoMinOrderLabel => 'Minimum order in ₹ (optional)';
+
+  @override
+  String get promoMinOrderHint => 'Leave empty for no minimum';
+
+  @override
+  String get promoMaxDiscountLabel => 'Maximum discount cap in ₹ (optional)';
+
+  @override
+  String get promoMaxDiscountHint => 'Leave empty for no cap';
+
+  @override
+  String get promoPerCustomerLabel => 'Uses per customer (optional)';
+
+  @override
+  String get promoPerCustomerHint => 'e.g. 1 (leave empty for unlimited)';
+
+  @override
+  String get promoMaxRedemptionsLabel => 'Total redemptions cap (optional)';
+
+  @override
+  String get promoMaxRedemptionsHint => 'e.g. 200 (leave empty for unlimited)';
+
+  @override
+  String get promoValidFromLabel => 'Starts (IST, YYYY-MM-DD HH:mm)';
+
+  @override
+  String get promoValidToLabel => 'Ends (IST, YYYY-MM-DD HH:mm)';
+
+  @override
+  String get promoPickDateTimeTooltip => 'Pick date and time';
+
+  @override
+  String get promoImageLabel => 'Offer banner image (optional)';
+
+  @override
+  String get promoActiveTitle => 'Active';
+
+  @override
+  String get promoActiveSubtitle =>
+      'Customers can apply this promotion during its valid dates.';
+
+  @override
+  String get promoSaveButton => 'Save promotion';
+
+  @override
+  String get promoErrorCode => 'Use 3 to 20 letters or digits, with no spaces.';
+
+  @override
+  String get promoErrorTitle => 'Enter a title of 3 to 80 characters.';
+
+  @override
+  String get promoErrorDescription =>
+      'Keep the description to 500 characters or fewer.';
+
+  @override
+  String get promoErrorPercentValue => 'Enter a whole number from 1 to 100.';
+
+  @override
+  String get promoErrorFlatValue => 'Enter the discount in rupees, such as 50.';
+
+  @override
+  String get promoErrorMinOrder =>
+      'Enter an amount in rupees, or leave it empty for no minimum.';
+
+  @override
+  String get promoErrorMaxDiscount =>
+      'Enter an amount in rupees, or leave it empty for no cap.';
+
+  @override
+  String get promoErrorPerCustomer =>
+      'Enter a whole number, 1 or more, or leave it empty for no limit.';
+
+  @override
+  String get promoErrorMaxRedemptions =>
+      'Enter a whole number, 1 or more, or leave it empty for no cap.';
+
+  @override
+  String get promoErrorValidFrom => 'Choose the start date and time.';
+
+  @override
+  String get promoErrorValidTo => 'Choose the end date and time.';
+
+  @override
+  String get promoErrorEndBeforeStart => 'The end must be after the start.';
+
+  @override
+  String get promoConfirmSaveTitle => 'Save promotion?';
+
+  @override
+  String promoConfirmSaveBody(String code) {
+    return 'Customers will immediately see updated terms for code $code.';
+  }
+
+  @override
+  String promoConfirmToggleTitle(String code, String state) {
+    return 'Switch $code $state?';
+  }
+
+  @override
+  String get promoConfirmToggleOnWord => 'on';
+
+  @override
+  String get promoConfirmToggleOffWord => 'off';
+
+  @override
+  String get promoConfirmToggleBody =>
+      'This takes effect immediately for customers at checkout.';
+
+  @override
+  String get promoConfirmActionButton => 'Confirm';
+
+  @override
+  String promoDeleteTitle(String code) {
+    return 'Delete $code?';
+  }
+
+  @override
+  String get promoDeleteBody =>
+      'Unused promotions are deleted permanently. Promotions already redeemed on orders are switched off instead.';
+
+  @override
+  String get promoDeleteConfirmButton => 'Delete promotion';
+
+  @override
+  String get promoSavedSnack => 'Promotion saved';
+
+  @override
+  String get promoDeletedSnack => 'Promotion deleted';
+
+  @override
+  String get promoDeactivatedSnack =>
+      'Promotion was used before, so it was switched off instead';
+
+  @override
+  String get bannerSubtitle =>
+      'Home carousel banners shown at the top of the customer app.';
+
+  @override
+  String get bannerAddButton => 'Add banner';
+
+  @override
+  String get bannerEmptyTitle => 'No banners yet';
+
+  @override
+  String get bannerEmptyBody =>
+      'Upload a wide 16:9 banner to highlight seasonal offers or pickup reminders.';
+
+  @override
+  String get bannerUntitled => 'Untitled banner';
+
+  @override
+  String bannerSortOrderBadge(String order) {
+    return 'Sort order $order';
+  }
+
+  @override
+  String get bannerActiveBadge => 'Active';
+
+  @override
+  String get bannerHiddenBadge => 'Hidden';
+
+  @override
+  String bannerLinkLine(String link) {
+    return 'Opens $link';
+  }
+
+  @override
+  String get bannerNoLinkLine => 'No tap link';
+
+  @override
+  String get bannerNewTitle => 'New banner';
+
+  @override
+  String get bannerEditTitle => 'Edit banner';
+
+  @override
+  String get bannerImageLabel => 'Banner image (16:9 recommended)';
+
+  @override
+  String get bannerTitleLabel => 'Caption / title (optional)';
+
+  @override
+  String get bannerTitleHint => 'e.g. Free pickup above ₹300';
+
+  @override
+  String get bannerTitleError => 'Keep the title to 120 characters or fewer.';
+
+  @override
+  String get bannerLinkLabel => 'Tap target (optional)';
+
+  @override
+  String get bannerLinkHint => 'e.g. /offers or https://irondost.in';
+
+  @override
+  String get bannerLinkHelper =>
+      'App screen starting with / or web link starting with https://';
+
+  @override
+  String get bannerLinkError =>
+      'Enter an app path like /offers or an https:// link, or leave empty.';
+
+  @override
+  String get bannerSortLabel => 'Sort order';
+
+  @override
+  String get bannerSortHelper => '0 shows first, then ascending.';
+
+  @override
+  String get bannerSortError => 'Enter a whole number, 0 or more.';
+
+  @override
+  String get bannerActiveTitle => 'Show on customer Home';
+
+  @override
+  String get bannerActiveSubtitle =>
+      'Inactive banners stay saved here without showing to customers.';
+
+  @override
+  String get bannerSaveButton => 'Save banner';
+
+  @override
+  String get bannerConfirmSaveTitle => 'Save banner?';
+
+  @override
+  String get bannerConfirmSaveBody =>
+      'Active banners update on the customer app Home screen right away.';
+
+  @override
+  String get bannerConfirmToggleTitle => 'Update banner visibility?';
+
+  @override
+  String get bannerConfirmToggleBody =>
+      'This immediately changes what customers see on their Home carousel.';
+
+  @override
+  String get bannerConfirmActionButton => 'Confirm';
+
+  @override
+  String get bannerDeleteTitle => 'Delete this banner?';
+
+  @override
+  String get bannerDeleteBody =>
+      'This removes the banner from the list and the customer Home screen. This cannot be undone.';
+
+  @override
+  String get bannerDeleteConfirmButton => 'Delete banner';
+
+  @override
+  String get bannerSavedSnack => 'Banner saved';
+
+  @override
+  String get bannerDeletedSnack => 'Banner deleted';
+
+  @override
+  String get campaignComposeHeading => 'New notification';
+
+  @override
+  String get campaignComposeSubtitle =>
+      'Goes to customers’ phones as a push and into the Notifications inbox in the app.';
+
+  @override
+  String get campaignPreviewHeading => 'Lock-screen preview';
+
+  @override
+  String get campaignPreviewClock => '9:41';
+
+  @override
+  String get campaignPreviewAppLine => 'IronDost · now';
+
+  @override
+  String get campaignPreviewPlaceholderTitle => 'Notification title';
+
+  @override
+  String get campaignPreviewPlaceholderBody => 'Your message appears here.';
+
+  @override
+  String get campaignTitleLabel => 'Title';
+
+  @override
+  String get campaignTitleHint => 'e.g. Free pickup & delivery this week';
+
+  @override
+  String campaignTitleCounter(String count) {
+    return '$count/65. Short and specific works best.';
+  }
+
+  @override
+  String get campaignTitleRequiredError => 'Add a short title.';
+
+  @override
+  String get campaignTitleTooLongError =>
+      'Keep it to 65 characters so it isn’t cut off.';
+
+  @override
+  String get campaignBodyLabel => 'Message';
+
+  @override
+  String get campaignBodyHint =>
+      'e.g. Book in 2 taps for next-day steam press.';
+
+  @override
+  String campaignBodyCounter(String count) {
+    return '$count/240';
+  }
+
+  @override
+  String get campaignBodyRequiredError => 'Write the message.';
+
+  @override
+  String get campaignBodyTooLongError => 'Keep it to 240 characters.';
+
+  @override
+  String get campaignImageLabel => 'Image (optional)';
+
+  @override
+  String get campaignImageHelper =>
+      'Shown large on Android and as an attachment on iPhone. Wide 2:1 images look best.';
+
+  @override
+  String get campaignLinkHeading => 'When tapped, open';
+
+  @override
+  String get campaignLinkPresetNone => 'Nothing (just open app)';
+
+  @override
+  String get campaignLinkPresetCatalogue => 'Book a pickup';
+
+  @override
+  String get campaignLinkPresetOffers => 'Offers';
+
+  @override
+  String get campaignLinkPresetBasket => 'Basket';
+
+  @override
+  String get campaignLinkPresetOrders => 'My orders';
+
+  @override
+  String get campaignLinkPresetCustom => 'Custom link…';
+
+  @override
+  String get campaignCustomLinkLabel => 'App screen or https:// link';
+
+  @override
+  String get campaignCustomLinkHint =>
+      'e.g. /offers or https://irondost.in/get';
+
+  @override
+  String get campaignCustomLinkError =>
+      'Enter an app screen such as /offers, or a link starting with https://';
+
+  @override
+  String get campaignAudienceHeading => 'Send to';
+
+  @override
+  String get campaignAudienceAllLabel => 'All customers';
+
+  @override
+  String get campaignAudienceAllHint => 'Everyone who has the app.';
+
+  @override
+  String get campaignAudienceAreaLabel => 'By area (PIN code)';
+
+  @override
+  String get campaignAudienceAreaHint =>
+      'Customers with a saved address in these PIN codes.';
+
+  @override
+  String get campaignAudienceInactiveLabel => 'Haven’t ordered lately';
+
+  @override
+  String get campaignAudienceInactiveHint =>
+      'Ordered before, but not in the last N days.';
+
+  @override
+  String get campaignAudienceNeverLabel => 'Never ordered';
+
+  @override
+  String get campaignAudienceNeverHint =>
+      'Signed up, but never placed an order.';
+
+  @override
+  String get campaignPincodesLabel => '6-digit PIN codes';
+
+  @override
+  String get campaignPincodesHint => 'e.g. 500074, 500070, 500035';
+
+  @override
+  String get campaignPincodesError =>
+      'Enter one or more 6-digit PIN codes, separated by commas.';
+
+  @override
+  String get campaignInactiveDaysLabel => 'No order in the last … days';
+
+  @override
+  String get campaignInactiveDaysError => 'Enter a number of days, 1 or more.';
+
+  @override
+  String get campaignAudienceIncomplete =>
+      'Finish the audience details to see who it reaches.';
+
+  @override
+  String get campaignAudienceCounting => 'Counting audience…';
+
+  @override
+  String get campaignAudienceCountError => 'Couldn’t count the audience.';
+
+  @override
+  String campaignAudienceCountSummary(String reachable, String customers) {
+    return '$reachable of $customers matching customers will get the push.';
+  }
+
+  @override
+  String get campaignAudienceInboxRestNote =>
+      'The rest see it in their app inbox when they open IronDost.';
+
+  @override
+  String get campaignWhenHeading => 'When';
+
+  @override
+  String get campaignWhenNow => 'Send now';
+
+  @override
+  String get campaignWhenLater => 'Schedule';
+
+  @override
+  String get campaignScheduleLabel => 'Send at (IST, YYYY-MM-DD HH:mm)';
+
+  @override
+  String get campaignScheduleHelper =>
+      'Customers respond best between 7–9 AM and 6–8 PM IST.';
+
+  @override
+  String get campaignScheduleInvalidError => 'Pick a date and time.';
+
+  @override
+  String get campaignScheduleTooEarlyError =>
+      'Pick a time at least a minute from now.';
+
+  @override
+  String get campaignTestHeading => 'Send a test first (recommended)';
+
+  @override
+  String get campaignTestPhoneLabel => 'Customer mobile number';
+
+  @override
+  String get campaignTestPhoneHint => '+91 98765 43210';
+
+  @override
+  String get campaignTestSendButton => 'Send test';
+
+  @override
+  String get campaignTestHelper =>
+      'Must belong to a customer account with the IronDost app. Only that phone gets it.';
+
+  @override
+  String get campaignTestDeliveredSnack => 'Test sent. Check that phone.';
+
+  @override
+  String get campaignTestNoDevicesSnack =>
+      'Saved to their inbox, but that phone hasn’t turned on notifications.';
+
+  @override
+  String get campaignTestRefusedSnack =>
+      'Saved to their inbox, but the push was refused by their phone.';
+
+  @override
+  String get campaignMaybeSentWarning =>
+      'The connection dropped before the server answered, so this notification may already be going out. Check Sent and scheduled below. Sending again unchanged will not send twice.';
+
+  @override
+  String get campaignSubmitSendButton => 'Send notification';
+
+  @override
+  String get campaignSubmitScheduleButton => 'Schedule notification';
+
+  @override
+  String get campaignFixFieldsHint => 'Fix the highlighted fields first.';
+
+  @override
+  String get campaignConfirmSendNowTitle => 'Send this notification now?';
+
+  @override
+  String get campaignConfirmScheduleTitle => 'Schedule this notification?';
+
+  @override
+  String campaignConfirmSendBodyWithReach(
+    String title,
+    String audience,
+    String reachable,
+    String customers,
+  ) {
+    return '“$title” goes to $audience ($reachable with notifications on, $customers total). A sent notification cannot be taken back.';
+  }
+
+  @override
+  String campaignConfirmSendBodyNoReach(String title, String audience) {
+    return '“$title” goes to $audience. A sent notification cannot be taken back.';
+  }
+
+  @override
+  String campaignConfirmScheduleBodyWithReach(
+    String title,
+    String audience,
+    String reachable,
+    String when,
+  ) {
+    return '“$title” will go to $audience (~$reachable with notifications on) at $when IST.';
+  }
+
+  @override
+  String campaignConfirmScheduleBodyNoReach(
+    String title,
+    String audience,
+    String when,
+  ) {
+    return '“$title” will go to $audience at $when IST.';
+  }
+
+  @override
+  String campaignConfirmSendButtonWithCount(String reachable) {
+    return 'Send to $reachable';
+  }
+
+  @override
+  String get campaignConfirmSendButtonPlain => 'Send now';
+
+  @override
+  String get campaignConfirmScheduleButton => 'Schedule';
+
+  @override
+  String get campaignSentNowSnack => 'Sending now. Progress shows below.';
+
+  @override
+  String get campaignScheduledSnack =>
+      'Scheduled. You can cancel it below until it goes out.';
+
+  @override
+  String get campaignHistoryHeading => 'Sent and scheduled';
+
+  @override
+  String get campaignHistoryEmptyTitle => 'Nothing sent yet';
+
+  @override
+  String get campaignHistoryEmptyBody =>
+      'Notifications you send or schedule appear here with delivery counts.';
+
+  @override
+  String get campaignStatusScheduled => 'Scheduled';
+
+  @override
+  String get campaignStatusSending => 'Sending…';
+
+  @override
+  String get campaignStatusSent => 'Sent';
+
+  @override
+  String get campaignStatusFailed => 'Stopped';
+
+  @override
+  String get campaignStatusCancelled => 'Cancelled';
+
+  @override
+  String campaignAudiencePinSummary(String pins) {
+    return 'PIN $pins';
+  }
+
+  @override
+  String campaignAudienceInactiveSummary(String days) {
+    return 'No order in $days days';
+  }
+
+  @override
+  String campaignCreatedByLine(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String campaignDeliveryStatsLine(
+    String delivered,
+    String recipients,
+    String noDevice,
+    String failed,
+  ) {
+    return '$delivered pushed · $recipients matched · $noDevice no app · $failed failed';
+  }
+
+  @override
+  String get campaignCancelButton => 'Cancel';
+
+  @override
+  String get campaignCancelDialogTitle => 'Cancel this scheduled notification?';
+
+  @override
+  String campaignCancelDialogBody(String title) {
+    return '“$title” won’t be sent. You can create it again later.';
+  }
+
+  @override
+  String get campaignCancelKeepButton => 'Keep it';
+
+  @override
+  String get campaignCancelConfirmButton => 'Cancel notification';
+
+  @override
+  String get campaignCancelledSnack => 'Cancelled. It won’t be sent.';
+
+  @override
+  String get referralsSubtitle =>
+      'Friends get ₹50 off their first order; referrers get a ₹50 code once delivered.';
+
+  @override
+  String get referralsFilterAll => 'All';
+
+  @override
+  String get referralsStatusPending => 'Pending';
+
+  @override
+  String get referralsStatusQualified => 'Qualified';
+
+  @override
+  String get referralsStatusRewarded => 'Rewarded';
+
+  @override
+  String get referralsStatusVoid => 'Void';
+
+  @override
+  String get referralsEmptyAllTitle => 'No referrals yet';
+
+  @override
+  String get referralsEmptyFilteredTitle => 'No referrals with this status';
+
+  @override
+  String get referralsEmptyBody =>
+      'When a friend joins or places their first order with a customer’s code, it appears here.';
+
+  @override
+  String get referralsReferrerLabel => 'Referrer';
+
+  @override
+  String get referralsFriendLabel => 'Friend';
+
+  @override
+  String referralsCodeLine(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get referralsFirstOrderLabel => 'First order';
+
+  @override
+  String get referralsNoOrderYet => 'No order placed yet';
+
+  @override
+  String referralsRewardCodeLine(String code) {
+    return 'Reward code: $code';
+  }
+
+  @override
+  String referralsJoinedLine(String when) {
+    return 'Joined $when';
+  }
+
+  @override
+  String referralsRewardedLine(String when) {
+    return 'Rewarded $when';
+  }
+
+  @override
+  String get referralsVoidButton => 'Void';
+
+  @override
+  String get referralsVoidDialogTitle => 'Void this referral?';
+
+  @override
+  String referralsVoidDialogBodyWithReward(String name, String rewardCode) {
+    return '$name’s reward code $rewardCode is switched off if unused. The friend’s first-order discount stays. This cannot be undone.';
+  }
+
+  @override
+  String referralsVoidDialogBodyPending(String name) {
+    return '$name will not receive a reward when the friend’s first order is delivered. The friend’s discount stays. This cannot be undone.';
+  }
+
+  @override
+  String get referralsVoidReasonLabel => 'Reason for voiding';
+
+  @override
+  String get referralsVoidReasonHint =>
+      'e.g. Self-referral from duplicate account';
+
+  @override
+  String get referralsVoidReasonHelper =>
+      '3 to 300 characters. Sent with the request for audit review.';
+
+  @override
+  String get referralsVoidReasonError =>
+      'Enter a reason of at least 3 characters.';
+
+  @override
+  String get referralsVoidKeepButton => 'Keep referral';
+
+  @override
+  String get referralsVoidConfirmButton => 'Void referral';
+
+  @override
+  String get referralsVoidedSnack => 'Referral voided';
+
+  @override
+  String get referralsLoadMoreButton => 'Load more referrals';
 }
