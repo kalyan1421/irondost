@@ -25,6 +25,7 @@ class OrderDetailScreen extends ConsumerWidget {
 
   Widget _buildBackButton(BuildContext context) {
     return BackButton(
+      key: const ValueKey<String>('order-detail-back-button'),
       onPressed: () {
         final router = GoRouter.maybeOf(context);
         if (router != null && router.canPop()) {

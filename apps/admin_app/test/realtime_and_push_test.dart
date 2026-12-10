@@ -162,6 +162,50 @@ void main() {
       expect(conn.disposed, isTrue);
       expect(container.read(realtimeConnectedProvider), isFalse);
     });
+
+    testWidgets(
+      'signing out while the live-updates status is watched reports no error',
+      (tester) async {
+        final auth = FakeAuthRepository.signedIn();
+        final source = _FakeRealtimeSource();
+        final container = ProviderContainer(
+          retry: noAutomaticRetry,
+          overrides: [
+            authRepositoryProvider.overrideWithValue(auth),
+            realtimeSourceProvider.overrideWithValue(source),
+          ],
+        );
+        addTearDown(() {
+          container.dispose();
+          auth.dispose();
+        });
+
+        final seen = <RealtimeStatus>[];
+        final sub = container.listen<RealtimeStatus>(
+          realtimeStatusProvider,
+          (_, next) => seen.add(next),
+          fireImmediately: true,
+        );
+        addTearDown(sub.close);
+
+        source.connections.single.connectedController.add(true);
+        await tester.pump();
+        expect(
+          container.read(realtimeStatusProvider),
+          RealtimeStatus.connected,
+        );
+
+        await auth.signOut();
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        expect(container.read(realtimeStatusProvider), RealtimeStatus.off);
+        expect(seen.last, RealtimeStatus.off);
+        container.dispose();
+        await tester.pump(const Duration(minutes: 1));
+      },
+    );
   });
 
   group('Push notifications & deep linking', () {

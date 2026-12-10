@@ -249,7 +249,16 @@ jobs:
           dart run build_runner build -d
           git diff --exit-code -- lib/data/api || { echo "::error::lib/data/api is out of date with packages/contracts/openapi.json. Run: dart run swagger_parser && dart run build_runner build -d"; exit 1; }
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --exclude-tags golden
+      - name: Golden screenshot tests
+        id: goldens
+        run: flutter test --tags golden
+      - name: Upload golden test failures
+        if: failure() && steps.goldens.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: admin-app-golden-failures
+          path: apps/admin_app/test/goldens/failures/
 
   web:
     name: Website (typecheck, lint, build)

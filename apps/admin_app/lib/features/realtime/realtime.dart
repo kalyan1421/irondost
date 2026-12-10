@@ -278,7 +278,11 @@ final realtimeEventsProvider = StreamProvider<RealtimeEvent>(
 /// Detailed live-update connection state (`connected`, `connecting`, or `off`).
 final realtimeStatusProvider = Provider<RealtimeStatus>((ref) {
   final hub = ref.watch(_realtimeHubProvider);
-  void listener() => ref.invalidateSelf();
+  // The hub can change status while Riverpod is building or disposing providers (for example on
+  // sign-out, when the old hub sets `off`). Refreshing from inside that is not allowed, so wait a tick.
+  void listener() => scheduleMicrotask(() {
+    if (ref.mounted) ref.invalidateSelf();
+  });
   hub.status.addListener(listener);
   ref.onDispose(() => hub.status.removeListener(listener));
   return hub.status.value;
