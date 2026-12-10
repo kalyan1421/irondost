@@ -108,6 +108,7 @@ flutter:
     - assets/brand/irondost-mark.png
     - assets/brand/irondost-wordmark.png
     - assets/brand/irondost-wordmark-reverse.png
+    - assets/brand/google-g.svg
     - assets/services/
     - assets/illustrations/
     - shorebird.yaml

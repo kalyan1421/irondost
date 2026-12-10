@@ -41,11 +41,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     if (opened) {
       unawaited(context.push(Routes.loginCode));
     } else if (ref.read(loginProvider).error == AuthFailureKind.network) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.accountOffline),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.accountOffline)));
     }
   }
 
@@ -79,68 +76,49 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       body: SafeArea(
         top: false,
         child: AutofillGroup(
-          child: Column(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              IdSpace.s5,
+              IdSpace.s6,
+              IdSpace.s5,
+              IdSpace.s6,
+            ),
             children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    IdSpace.s5,
-                    IdSpace.s6,
-                    IdSpace.s5,
-                    IdSpace.s6,
-                  ),
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(context.l10n.phoneScreenTitle, style: t.headline),
-                    ),
-                    const SizedBox(height: IdSpace.s2),
-                    Text(
-                      context.l10n.phoneScreenSubtitle,
-                      style: t.bodyLg.copyWith(color: c.textMuted),
-                    ),
-                    const SizedBox(height: IdSpace.s8),
-                    IdTextField(
-                      label: context.l10n.editProfileMobileNumber,
-                      controller: _controller,
-                      prefixText: '+91', // l10n-ignore: country code
-                      hint: '98765 43210', // l10n-ignore: example number
-                      help: context.l10n.phoneScreenHelp,
-                      error: error,
-                      autofocus: true,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [
-                        AutofillHints.telephoneNumberNational,
-                      ],
-                      inputFormatters: [IndianPhoneFormatter()],
-                      onChanged: (_) =>
-                          ref.read(loginProvider.notifier).clearError(),
-                      onSubmitted: (_) => _submit(),
-                    ),
-                    // Apple and Google sit right below the number box, the other way to sign in.
-                    alternatives,
-                  ],
-                ),
+              Semantics(
+                header: true,
+                child: Text(context.l10n.phoneScreenTitle, style: t.headline),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  IdSpace.s5,
-                  IdSpace.s3,
-                  IdSpace.s5,
-                  IdSpace.s4,
-                ),
-                child: Column(
-                  children: [
-                    IdButton(
-                      label: context.l10n.phoneScreenSendCode,
-                      expand: true,
-                      loading: state.busy,
-                      onPressed: state.googleBusy || state.appleBusy ? null : _submit,
-                    ),
-                  ],
-                ),
+              const SizedBox(height: IdSpace.s2),
+              Text(
+                context.l10n.phoneScreenSubtitle,
+                style: t.bodyLg.copyWith(color: c.textMuted),
               ),
+              const SizedBox(height: IdSpace.s8),
+              IdTextField(
+                label: context.l10n.editProfileMobileNumber,
+                controller: _controller,
+                prefixText: '+91', // l10n-ignore: country code
+                hint: '98765 43210', // l10n-ignore: example number
+                help: context.l10n.phoneScreenHelp,
+                error: error,
+                autofocus: true,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.telephoneNumberNational],
+                inputFormatters: [IndianPhoneFormatter()],
+                onChanged: (_) => ref.read(loginProvider.notifier).clearError(),
+                onSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: IdSpace.s5),
+              // The number flow reads straight down: box, then its button. Apple and Google follow as the
+              // other way in, and the whole page scrolls as one, so the keyboard never hides part of a button.
+              IdButton(
+                label: context.l10n.phoneScreenSendCode,
+                expand: true,
+                loading: state.busy,
+                onPressed: state.googleBusy || state.appleBusy ? null : _submit,
+              ),
+              alternatives,
             ],
           ),
         ),

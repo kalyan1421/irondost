@@ -90,6 +90,39 @@ void main() {
       expect(apple, lessThan(tester.getTopLeft(find.text('Sign in with Google')).dy));
     }));
 
+    testWidgets('Send code sits right under the number box, before "or" and the Apple and Google buttons', (tester) => onPlatform(TargetPlatform.iOS, () async {
+      tester.view
+        ..physicalSize = const Size(390 * 3, 844 * 3)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
+      final fieldBottom = tester.getBottomLeft(find.byType(TextField)).dy;
+      final sendTop = tester.getTopLeft(find.text('Send code')).dy;
+      expect(sendTop, greaterThan(fieldBottom));
+      expect(sendTop, lessThan(tester.getTopLeft(find.text('or')).dy));
+      expect(tester.getTopLeft(find.text('or')).dy, lessThan(tester.getTopLeft(find.text('Sign in with Apple')).dy));
+      // Everything scrolls as one page: nothing is pinned under the list.
+      expect(find.descendant(of: find.byType(ListView), matching: find.text('Send code')), findsOneWidget);
+    }));
+
+    testWidgets('Sign in with Google shows the Google G mark, like Apple shows its logo', (tester) => onPlatform(TargetPlatform.android, () async {
+      await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
+      final mark = find.byKey(const ValueKey('google-g-mark'));
+      expect(mark, findsOneWidget);
+      expect(tester.getCenter(mark).dx, lessThan(tester.getTopLeft(find.text('Sign in with Google')).dx));
+    }));
+
+    for (final brightness in Brightness.values) {
+      testWidgets('Sign in with Apple is ${brightness == Brightness.dark ? 'white on a dark page' : 'black on a light page'}', (tester) => onPlatform(TargetPlatform.iOS, () async {
+        await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())], brightness: brightness));
+        final button = tester.widget<FilledButton>(find.ancestor(of: find.text('Sign in with Apple'), matching: find.byType(FilledButton)));
+        final fill = button.style!.backgroundColor!.resolve(<WidgetState>{});
+        final text = button.style!.foregroundColor!.resolve(<WidgetState>{});
+        expect(fill, brightness == Brightness.dark ? Colors.white : Colors.black);
+        expect(text, brightness == Brightness.dark ? Colors.black : Colors.white);
+      }));
+    }
+
     testWidgets('cancelling Apple shows no snackbar; unavailable and generic failures show their messages', (tester) => onPlatform(TargetPlatform.iOS, () async {
       tester.view
         ..physicalSize = const Size(390 * 3, 844 * 3)
