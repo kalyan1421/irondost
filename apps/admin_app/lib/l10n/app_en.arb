@@ -2346,5 +2346,829 @@
   "referralsVoidKeepButton": "Keep referral",
   "referralsVoidConfirmButton": "Void referral",
   "referralsVoidedSnack": "Referral voided",
-  "referralsLoadMoreButton": "Load more referrals"
+  "referralsLoadMoreButton": "Load more referrals",
+  "commonRefresh": "Refresh",
+  "commonSave": "Save",
+  "commonDiscard": "Discard",
+  "commonClear": "Clear",
+  "commonNoName": "No name",
+  "commonCallTooltip": "Call {who}",
+  "@commonCallTooltip": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsSubtitle": "Repeat customers, on-time pickups and deliveries, localities and ratings. Dates are IST; test accounts and cancelled orders are left out.",
+  "insightsPresetLastDays": "Last {days} days",
+  "@insightsPresetLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsGeneratedStatus": "{from} to {to} · worked out {generatedAt}",
+  "@insightsGeneratedStatus": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "generatedAt": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRangeOrderError": "The start date is after the end date.",
+  "insightsRangeTooLongError": "Choose at most 180 days.",
+  "insightsNewCustomersLabel": "New customers",
+  "insightsNewCustomersSub": "Signed up in the range",
+  "insightsActiveCustomersLabel": "Active customers",
+  "insightsActiveCustomersSub": "{count} ordered 2 or more times",
+  "@insightsActiveCustomersSub": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRepeatRateLabel": "Repeat rate",
+  "insightsMedianDaysSub": "Median {days} days between orders",
+  "@insightsMedianDaysSub": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsTooFewRepeatSub": "Too few repeat orders yet",
+  "insightsPickupsOnTimeLabel": "Pickups on time",
+  "insightsDeliveriesOnTimeLabel": "Deliveries on time",
+  "insightsNoLegs": "No legs",
+  "insightsOnTimeCountOfTotal": "{onTime} of {total}",
+  "@insightsOnTimeCountOfTotal": {
+    "placeholders": {
+      "onTime": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsAverageRatingLabel": "Average rating",
+  "insightsNoRatingsYet": "No ratings yet",
+  "insightsRatingCountSingular": "{count} rating",
+  "@insightsRatingCountSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsRatingCountPlural": "{count} ratings",
+  "@insightsRatingCountPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsOrdersInRangeLabel": "Orders in range",
+  "insightsRevenueInRangeLabel": "Revenue in range",
+  "insightsFunnelTitle": "Sign-up funnel",
+  "insightsFunnelSubtitle": "Customers who signed up in the range, and how far they have got since.",
+  "insightsFunnelEmpty": "Nobody signed up in this range.",
+  "insightsFunnelSignedUp": "Signed up",
+  "insightsFunnelSavedAddress": "Saved an address",
+  "insightsFunnelPlacedOrder": "Placed an order",
+  "insightsFunnelDelivered": "Order delivered",
+  "insightsFunnelSecondOrder": "Ordered again",
+  "insightsFunnelOfPrevious": "{percent} of previous",
+  "@insightsFunnelOfPrevious": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsOnTimeTitle": "On-time performance",
+  "insightsOnTimeSubtitle": "Picked up or delivered before the booked window ended.",
+  "insightsRatingsTitle": "Ratings",
+  "insightsRatingsSubtitle": "Stars customers gave delivered orders in the range.",
+  "insightsRatingsEmpty": "No ratings in this range.",
+  "insightsLowRatingsTitle": "Low ratings",
+  "insightsLowRatingsSubtitle": "The last 20 ratings of 3★ or fewer. Open the order to follow up.",
+  "insightsLowRatingsEmptyTitle": "No low ratings",
+  "insightsLowRatingsEmptyBody": "Ratings of 3 stars or fewer appear here.",
+  "insightsLowRatingNoComment": "left no comment",
+  "insightsLocalitiesTitle": "Localities",
+  "insightsLocalitiesSubtitle": "By pickup PIN code, busiest first. Cancelled orders are left out.",
+  "insightsLocalitiesEmpty": "No orders in this range.",
+  "insightsLocalityUnnamed": "Area not named",
+  "insightsLocalityAverageBasket": "Avg {amount}",
+  "@insightsLocalityAverageBasket": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsLapsedHeading": "Customers who have not ordered lately",
+  "insightsLapsedBand30": "30–59 days",
+  "insightsLapsedBand60": "60–89 days",
+  "insightsLapsedBand90": "90+ days",
+  "insightsLapsedSinceLastOrder": "since last order",
+  "insightsLapsedCardTitle": "Lapsed customers",
+  "insightsLapsedCardSubtitle": "Last order at least this long ago, as of today. Longest ago first. Test accounts are left out.",
+  "insightsLapsedTab30": "30+ days",
+  "insightsLapsedTab60": "60+ days",
+  "insightsLapsedTab90": "90+ days",
+  "insightsLapsedEmptyTitle": "Nobody here",
+  "insightsLapsedEmptyBody": "No customer’s last order was {days} or more days ago.",
+  "@insightsLapsedEmptyBody": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsLapsedLoadMore": "Load more lapsed customers",
+  "outsideAreaSubtitle": "Customers who asked to be told when IronDost reaches them. When you start serving a place, call them and mark them as told.",
+  "outsideAreaWaitingSingular": "Waiting now: {count} customer",
+  "@outsideAreaWaitingSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaWaitingPlural": "Waiting now: {count} customers",
+  "@outsideAreaWaitingPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaBandUnder6Label": "Under 6 km",
+  "outsideAreaBandUnder6Hint": "Inside 6 km but on a PIN code we do not serve",
+  "outsideAreaBand6To8Label": "6–8 km",
+  "outsideAreaBand6To8Hint": "Just past the edge",
+  "outsideAreaBand8To10Label": "8–10 km",
+  "outsideAreaBand8To10Hint": "A little further out",
+  "outsideAreaBand10PlusLabel": "10+ km",
+  "outsideAreaBand10PlusHint": "Well outside",
+  "outsideAreaBandUnknownLabel": "No map pin",
+  "outsideAreaBandUnknownHint": "The address has no map position",
+  "outsideAreaByPinHeading": "By PIN code and place",
+  "outsideAreaEmptyWaitingTitle": "Nobody is waiting",
+  "outsideAreaEmptyWaitingBody": "When a customer outside the area taps “Tell me when you’re here”, they appear here, grouped by PIN code and place.",
+  "outsideAreaGroupWaitingCount": "{count} waiting",
+  "@outsideAreaGroupWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaNearestKm": "nearest {km} km",
+  "@outsideAreaNearestKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaDistanceKm": "{km} km",
+  "@outsideAreaDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaPinLine": "PIN {pincode}",
+  "@outsideAreaPinLine": {
+    "placeholders": {
+      "pincode": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaRequestsHeading": "Requests, newest first",
+  "outsideAreaStatusOpen": "Waiting to be told",
+  "outsideAreaStatusTold": "Told",
+  "outsideAreaStatusAll": "Both",
+  "outsideAreaNoOpenRequests": "No open requests.",
+  "outsideAreaEmptyToldTitle": "Nobody has been told yet",
+  "outsideAreaEmptyToldBody": "Customers you mark as told stay here as a record.",
+  "outsideAreaEmptyAllTitle": "No requests yet",
+  "outsideAreaEmptyAllBody": "Requests appear here when a customer outside the area asks to be told.",
+  "outsideAreaAskedAt": "Asked {when}",
+  "@outsideAreaAskedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaToldAt": "Told {when}",
+  "@outsideAreaToldAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaMarkToldButton": "Mark as told",
+  "outsideAreaConfirmToldTitle": "Mark as told?",
+  "outsideAreaConfirmToldBody": "Use this once you have let {who} know that IronDost now picks up from {locality}. The request leaves the waiting list, and they can ask again later.",
+  "@outsideAreaConfirmToldBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "locality": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaMarkedToldSnack": "Marked {who} as told",
+  "@outsideAreaMarkedToldSnack": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideAreaThisCustomer": "this customer",
+  "outsideAreaLoadMore": "Load more requests",
+  "notifLogSubtitle": "Order updates and staff alerts that did not reach someone’s phone. Retry them, or call the person and mark it followed up.",
+  "notifLogSearchHint": "Search order number",
+  "notifLogFilterOutcome": "Outcome",
+  "notifLogFilterApp": "App",
+  "notifLogFilterFollowUp": "Follow-up",
+  "notifLogFilterWhen": "When",
+  "notifLogOutcomeProblems": "Anything not delivered",
+  "notifLogOutcomeNoDevice": "No phone registered",
+  "notifLogOutcomeFailed": "Not delivered",
+  "notifLogOutcomePartial": "Reached some phones",
+  "notifLogOutcomeSent": "Delivered (for checking)",
+  "notifLogStatusDeliveredBadge": "Delivered",
+  "notifLogAppAll": "All apps",
+  "notifLogAppCustomer": "Customer app",
+  "notifLogAppAdmin": "Staff app",
+  "notifLogAppOther": "Other app",
+  "notifLogFollowUpOpen": "Not followed up yet",
+  "notifLogFollowUpDone": "Followed up",
+  "notifLogFollowUpAll": "Both",
+  "notifLogPeriod14": "Last 14 days",
+  "notifLogPeriod30": "Last 30 days",
+  "notifLogPeriodAll": "Any time",
+  "notifLogEmptyFilteredTitle": "No alerts match these filters",
+  "notifLogEmptyFilteredBody": "Try another outcome, a longer period, or clear the filters.",
+  "notifLogEmptyTitle": "Every alert has reached its person",
+  "notifLogEmptyBody": "When an order update or staff alert cannot be delivered to someone’s phone, it appears here so you can retry it or call them.",
+  "notifLogOrderLink": "Order {orderNumber}",
+  "@notifLogOrderLink": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogPhonesRefusedSingular": "{failed} of {total} phone refused it",
+  "@notifLogPhonesRefusedSingular": {
+    "placeholders": {
+      "failed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogPhonesRefusedPlural": "{failed} of {total} phones refused it",
+  "@notifLogPhonesRefusedPlural": {
+    "placeholders": {
+      "failed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogHandledByLine": "Followed up by {staff} · {when}",
+  "@notifLogHandledByLine": {
+    "placeholders": {
+      "staff": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogHandledLine": "Followed up · {when}",
+  "@notifLogHandledLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogRetryButton": "Retry",
+  "notifLogMarkHandledButton": "Mark followed up",
+  "notifLogRetryConfirmTitle": "Send this alert again?",
+  "notifLogRetryConfirmBody": "“{title}” will be sent to {who} on the {app} one more time. The result is recorded here.",
+  "@notifLogRetryConfirmBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogRetryConfirmBodyPartial": "“{title}” will be sent to {who} on the {app} one more time. Phones that already received it may show it twice. The result is recorded here.",
+  "@notifLogRetryConfirmBodyPartial": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogRetryConfirmAction": "Send again",
+  "notifLogHandledConfirmTitle": "Mark as followed up?",
+  "notifLogHandledConfirmBody": "Use this once you have called {who} or sorted it out another way. It leaves the open list and the dashboard count.",
+  "@notifLogHandledConfirmBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogHandledConfirmAction": "Mark followed up",
+  "notifLogThisPerson": "this person",
+  "notifLogRetryDeliveredSnack": "Delivered to {who}",
+  "@notifLogRetryDeliveredSnack": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogRetryStillFailedSnack": "Still not delivered: {reason}",
+  "@notifLogRetryStillFailedSnack": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLogMarkedHandledSnack": "Marked as followed up",
+  "notifLogLoadMore": "Load more alerts",
+  "notifKindOrderPlaced": "Order placed",
+  "notifKindOrderStatus": "Order update",
+  "notifKindOrderUpdated": "Bill changed",
+  "notifKindOrderCancelled": "Order cancelled",
+  "notifKindNewOrder": "New order",
+  "notifKindPaymentReceived": "Payment",
+  "notifKindRefund": "Refund",
+  "notifKindRefundNeeded": "Refund needed",
+  "notifKindPriceApproval": "Price approval",
+  "notifKindIssueUpdate": "Customer report",
+  "notifKindOrderRescheduled": "Pickup changed",
+  "notifKindFallback": "Alert",
+  "settingsSubtitle": "Pricing, scheduling, service area and order email rules.",
+  "settingsLastUpdatedLine": "Last updated {when}",
+  "@settingsLastUpdatedLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReadOnlyBanner": "Only super admins can change these settings. You can see the current values here.",
+  "settingsSectionApprovalsTitle": "Price approvals and support",
+  "settingsSectionApprovalsDesc": "Only promise response times the team can staff.",
+  "settingsAdjustmentExpiryLabel": "Price approval expires after (hours)",
+  "settingsAdjustmentExpiryHelper": "Default 12 hours. Allowed: 1–168 hours.",
+  "settingsIssueResponseLabel": "Public first response target (hours)",
+  "settingsIssueResponseHint": "Off",
+  "settingsIssueResponseHelper": "Leave empty until support staffing is confirmed. Allowed: 1–168 hours.",
+  "settingsSectionPricingTitle": "Pricing",
+  "settingsSectionPricingDesc": "What customers pay on top of their items. Existing orders keep the prices they were booked with.",
+  "settingsMinOrderLabel": "Minimum order (₹)",
+  "settingsMinOrderHelper": "Customers cannot place an order whose items add up to less than this. Use 0 for no minimum.",
+  "settingsDeliveryFeeLabel": "Travel charge (₹)",
+  "settingsDeliveryFeeHelper": "Flat charge added to orders under the free-travel amount. Use 0 to never charge it.",
+  "settingsFreeDeliveryLabel": "Free travel from (₹, before coupons)",
+  "settingsFreeDeliveryHint": "Never free",
+  "settingsFreeDeliveryHelper": "Orders reaching this items total pay no travel charge. Leave empty to always charge it.",
+  "settingsSectionSchedulingTitle": "Scheduling",
+  "settingsSectionSchedulingDesc": "Which pickup and delivery slots customers can choose.",
+  "settingsBookingCutoffLabel": "Booking cutoff (minutes before slot ends)",
+  "settingsBookingCutoffHelper": "A pickup slot stays open for booking until this many minutes before it ends.",
+  "settingsMaxAdvanceLabel": "Book ahead up to (days)",
+  "settingsMaxAdvanceHelper": "How many days ahead customers can schedule a pickup or delivery.",
+  "settingsMinTurnaroundLabel": "Time between pickup and delivery (hours)",
+  "settingsMinTurnaroundHelper": "The earliest delivery slot starts at least this many hours after the pickup slot starts.",
+  "settingsPickupCapacityLabel": "Pickups per time window",
+  "settingsPickupCapacityHint": "No limit",
+  "settingsPickupCapacityHelper": "How many orders waiting for pickup one window can hold (1–1000). Leave empty for no limit.",
+  "settingsSectionExpressTitle": "Express",
+  "settingsSectionExpressDesc": "Next-day orders for an extra charge on Express-allowed categories.",
+  "settingsExpressEnabledTitle": "Offer Express",
+  "settingsExpressEnabledSubtitle": "Shows an Express switch on the schedule step for baskets that allow it.",
+  "settingsExpressTurnaroundLabel": "Express delivery after (hours)",
+  "settingsExpressTurnaroundHelper": "Default 24. Allowed: 1–168 hours.",
+  "settingsExpressSurchargeLabel": "Express charge (% of items)",
+  "settingsExpressSurchargeHelper": "Added as a percent of items subtotal before coupons (0–300%).",
+  "settingsExpressMinFeeLabel": "Smallest Express charge (₹)",
+  "settingsExpressMinFeeHelper": "An Express order never pays less than this as its Express charge.",
+  "settingsSectionServiceAreaTitle": "Service area",
+  "settingsSectionServiceAreaDesc": "Where customers can book pickups. Test the edge with Check an address below.",
+  "settingsHubLatLabel": "Hub latitude",
+  "settingsHubLatHint": "17.4126",
+  "settingsHubLatHelper": "Set hub latitude, longitude, and radius together, or leave all three empty.",
+  "settingsHubLngLabel": "Hub longitude",
+  "settingsHubLngHint": "78.4482",
+  "settingsRadiusKmLabel": "Serve within (km of hub)",
+  "settingsRadiusKmHint": "No limit",
+  "settingsRadiusKmHelper": "0.5 to 100 km, with at most one decimal.",
+  "settingsServicePincodesLabel": "Served PIN codes",
+  "settingsServicePincodesHint": "Every PIN code",
+  "settingsServicePincodesHelper": "Separate 6-digit PIN codes with commas, or leave empty to allow every PIN code.",
+  "settingsSectionSupportTitle": "Support contact",
+  "settingsSectionSupportDesc": "How customers reach IronDost for help.",
+  "settingsSupportPhoneLabel": "Support phone",
+  "settingsSupportPhoneHint": "+91 98765 43210",
+  "settingsSupportEmailLabel": "Support email",
+  "settingsSupportEmailHint": "help@irondost.in",
+  "settingsSectionEmailsTitle": "Order emails",
+  "settingsSectionEmailsDesc": "Email the team as soon as a customer places an order.",
+  "settingsEmailsUnconfiguredWarning": "Emails won’t send until the Resend key and sender are set on the server.",
+  "settingsOrderEmailEnabledTitle": "Send order emails",
+  "settingsOrderEmailEnabledSubtitle": "One email per new order, to every address below.",
+  "settingsOrderEmailRecipientsLabel": "Recipients (one per line)",
+  "settingsOrderEmailRecipientsHint": "orders@irondost.in",
+  "settingsOrderEmailRecipientsHelper": "One email address per line, up to 10.",
+  "settingsOrderEmailSubjectLabel": "Email subject",
+  "settingsOrderEmailSubjectHelper": "You can use {tokens}. Up to 120 characters.",
+  "@settingsOrderEmailSubjectHelper": {
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsErrorMoney": "Enter an amount in rupees, like 40 or 49.50 (up to ₹1,00,000).",
+  "settingsErrorWholeMin0": "Enter a whole number, 0 to 10,000.",
+  "settingsErrorWholeMin1": "Enter a whole number, 1 to 10,000.",
+  "settingsErrorHours1To168": "Enter 1 to 168 hours.",
+  "settingsErrorOptionalHours1To168": "Enter 1 to 168 hours, or leave empty.",
+  "settingsErrorCapacity": "Enter 1 to 1000, or leave empty for no limit.",
+  "settingsErrorPercent0To300": "Enter 0 to 300 percent.",
+  "settingsErrorLatitude": "Enter a latitude from -90 to 90, like 17.4126.",
+  "settingsErrorLongitude": "Enter a longitude from -180 to 180, like 78.4482.",
+  "settingsErrorRadius": "Enter 0.5 to 100 km, with at most one decimal.",
+  "settingsErrorRadiusGroup": "Fill in the hub location and radius together, or leave all three empty.",
+  "settingsErrorPincodes": "Separate 6-digit PIN codes with commas, like 500033, 500034.",
+  "settingsErrorSupportPhone": "Enter a phone number under 20 characters, like +91 98765 43210.",
+  "settingsErrorSupportEmail": "Enter a valid email address.",
+  "settingsErrorEmailTooMany": "Add up to 10 email addresses.",
+  "settingsErrorEmailInvalid": "Every recipient must be a valid email address.",
+  "settingsErrorEmailRequired": "Add at least one address, or turn order emails off.",
+  "settingsErrorEmailSubject": "Enter a subject of 1 to 120 characters.",
+  "settingsUnsavedHint": "You have unsaved changes.",
+  "settingsSaveChangesButton": "Save changes",
+  "settingsDiscardChangesButton": "Discard",
+  "settingsConfirmTitle": "Apply business settings changes?",
+  "settingsConfirmWarning": "These changes take effect immediately for new customer bookings.",
+  "settingsConfirmChangeRow": "{before} → {after}",
+  "@settingsConfirmChangeRow": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsConfirmAckLabel": "I checked every change listed above",
+  "settingsConfirmApplyButton": "Save settings",
+  "settingsValueOff": "Off",
+  "settingsValueNeverFree": "Never free",
+  "settingsValueNoLimit": "No limit",
+  "settingsValueEveryPincode": "Every PIN code",
+  "settingsValueNotSet": "Not set",
+  "settingsValueOn": "On",
+  "settingsSavedSnack": "Settings saved",
+  "settingsCheckAddressTitle": "Check an address",
+  "settingsCheckAddressDesc": "See whether a place is served under the last saved settings. Save any edits above first.",
+  "settingsCheckSavedSummary": "Saved settings: {radius}, {pins}.",
+  "@settingsCheckSavedSummary": {
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      },
+      "pins": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckRadiusWithin": "within {km} km of the centre",
+  "@settingsCheckRadiusWithin": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckNoDistanceLimit": "no distance limit",
+  "settingsCheckPinsSingular": "{count} served PIN code",
+  "@settingsCheckPinsSingular": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckPinsPlural": "{count} served PIN codes",
+  "@settingsCheckPinsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckEveryPin": "every PIN code",
+  "settingsCheckLatLabel": "Latitude",
+  "settingsCheckLatHelper": "You can paste “lat, lng” from Google Maps here.",
+  "settingsCheckLngLabel": "Longitude",
+  "settingsCheckPinLabel": "6-digit PIN code",
+  "settingsCheckButton": "Check address",
+  "settingsCheckFormError": "Type a map position, a PIN code, or both.",
+  "settingsCheckPinError": "Enter a 6-digit PIN code.",
+  "settingsCheckVerdictOutsideRadiusTitle": "Not served: too far",
+  "settingsCheckVerdictOutsidePinTitle": "Not served: PIN code not on the list",
+  "settingsCheckVerdictUnverifiedTitle": "Nothing to check against",
+  "settingsCheckVerdictUnverifiedBody": "No limit applies to what you typed, so it counts as served. A phone order still needs a map pin or a PIN code on the served list.",
+  "settingsCheckVerdictServedTitle": "Served",
+  "settingsCheckVerdictServedPinTitle": "Served by PIN code",
+  "settingsCheckVerdictServedPinBody": "This PIN code is on the served list.",
+  "settingsCheckVerdictServedPinAddCoords": "This PIN code is on the served list. Add a map position to check the distance as well.",
+  "settingsCheckDistanceFromCentre": "{km} km from the centre",
+  "@settingsCheckDistanceFromCentre": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckPastLimit": "{distance}, past the {radius} km limit.",
+  "@settingsCheckPastLimit": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckInsideLimit": "{distance}, inside the {radius} km limit.",
+  "@settingsCheckInsideLimit": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckPinNotServedBody": "PIN code {pincode} is not one of the served PIN codes.",
+  "@settingsCheckPinNotServedBody": {
+    "placeholders": {
+      "pincode": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckPinNotServedWithDistance": "PIN code {pincode} is not one of the served PIN codes. The place itself is {distance}.",
+  "@settingsCheckPinNotServedWithDistance": {
+    "placeholders": {
+      "pincode": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSubtitle": "Admins run day-to-day operations. Super admins also manage staff, business settings and app versions.",
+  "staffSuperAdminOnlyTitle": "Only super admins can manage staff",
+  "staffSuperAdminOnlyBody": "Ask a super admin if someone needs to be added, removed or given a different role.",
+  "staffAddButton": "Add staff member",
+  "staffEditButton": "Edit",
+  "staffEmptyTitle": "No staff yet",
+  "staffEmptyBody": "Add the people who run IronDost day to day.",
+  "staffUnnamed": "Unnamed",
+  "staffYouBadge": "You",
+  "staffActiveBadge": "Active",
+  "staffInactiveBadge": "Inactive",
+  "staffJoinedOn": "Joined {date}",
+  "@staffJoinedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNewTitle": "Add staff member",
+  "staffEditTitle": "Edit {name}",
+  "@staffEditTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNewSubtitle": "They sign in with a one-time code (OTP) sent to this mobile number.",
+  "staffMobileLabel": "Mobile number (+91)",
+  "staffMobileHint": "98765 43210",
+  "staffMobileError": "Enter a 10-digit mobile number starting with 6, 7, 8 or 9.",
+  "staffNameLabel": "Name",
+  "staffNameHint": "e.g. Priya Sharma",
+  "staffNameError": "Enter their name (at least 2 characters).",
+  "staffRoleHeading": "Role",
+  "staffActiveTitle": "Account active",
+  "staffActiveSubtitle": "Inactive staff cannot sign in to IronDost Admin.",
+  "staffSelfLockNotice": "You cannot change your own role or deactivate yourself. Ask another super admin to do it.",
+  "staffDeactivateWarning": "Deactivating signs {who} out straight away. They cannot use IronDost Admin until reactivated.",
+  "@staffDeactivateWarning": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSaveAddButton": "Add staff member",
+  "staffSaveDeactivateButton": "Save and deactivate",
+  "staffSaveChangesButton": "Save changes",
+  "staffConfirmAddTitle": "Add {name} as {role}?",
+  "@staffConfirmAddTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "staffConfirmAddBody": "{phone} will be able to sign in to IronDost Admin right away.",
+  "@staffConfirmAddBody": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "staffConfirmEditTitle": "Save changes for {name}?",
+  "@staffConfirmEditTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffConfirmEditBody": "Role and access updates take effect on their very next request.",
+  "staffAddedSnack": "Staff member added",
+  "staffUpdatedSnack": "Staff member updated",
+  "appVersionsSubtitle": "Devices below the minimum version must update before they can use the app. Below the latest, an optional update is offered.",
+  "appVersionsSuperAdminOnlyTitle": "Only super admins can set app versions",
+  "appVersionsSuperAdminOnlyBody": "This controls when older builds of the apps are prompted or forced to update.",
+  "appVersionsAppCustomer": "Customer app",
+  "appVersionsAppAdmin": "Admin app",
+  "appVersionsPlatformIos": "iPhone (App Store)",
+  "appVersionsPlatformAndroid": "Android (Google Play)",
+  "appVersionsNotSetNotice": "Nothing is set yet, so no one is asked to update.",
+  "appVersionsMinLabel": "Minimum version",
+  "appVersionsLatestLabel": "Latest version",
+  "appVersionsVersionHint": "1.0.0",
+  "appVersionsStoreUrlLabel": "Store link (optional)",
+  "appVersionsStoreUrlHintIos": "https://apps.apple.com/…",
+  "appVersionsStoreUrlHintAndroid": "https://play.google.com/…",
+  "appVersionsMessageLabel": "Update message (optional)",
+  "appVersionsMessageHint": "Shown on the update screen",
+  "appVersionsErrorSemver": "Versions must look like 2.0.0 (three numbers).",
+  "appVersionsErrorMinAboveLatest": "Minimum version cannot be higher than the latest version.",
+  "appVersionsErrorStoreUrl": "The store link must start with https://",
+  "appVersionsErrorMessageTooLong": "Keep the message to 300 characters or fewer.",
+  "appVersionsConfirmTitle": "Update {app} on {platform}?",
+  "@appVersionsConfirmTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionsConfirmWarning": "Every person on {app} ({platform}) below {minVersion} will be locked out until they install the update from the store.",
+  "@appVersionsConfirmWarning": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      },
+      "minVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionsConfirmSummary": "Minimum: {minVersion} · Latest: {latestVersion}",
+  "@appVersionsConfirmSummary": {
+    "placeholders": {
+      "minVersion": {
+        "type": "String"
+      },
+      "latestVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionsConfirmAckLabel": "Version {minVersion} is already published in the store",
+  "@appVersionsConfirmAckLabel": {
+    "placeholders": {
+      "minVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionsConfirmSaveButton": "Save version rules",
+  "appVersionsSavedSnack": "Saved. Apps read this on their next launch.",
+  "auditSubtitle": "Who changed what in IronDost Admin, newest first.",
+  "auditSuperAdminOnlyTitle": "Only super admins can see the audit log",
+  "auditSuperAdminOnlyBody": "Ask a super admin if you need to know who changed an order, a price or a setting.",
+  "auditFiltersButton": "Filters",
+  "auditFiltersActiveCount": "Filters ({count})",
+  "@auditFiltersActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "auditFilterSheetTitle": "Filter audit log",
+  "auditFilterEntityLabel": "Record type",
+  "auditFilterEntityHint": "order, issue, user…",
+  "auditFilterEntityIdLabel": "Record ID",
+  "auditFilterEntityIdHint": "Exact ID",
+  "auditFilterActorIdLabel": "Staff ID",
+  "auditFilterActorIdHint": "Exact staff ID",
+  "auditFilterActionLabel": "Action",
+  "auditFilterActionHint": "order.items_updated…",
+  "auditFilterFromLabel": "From date (IST)",
+  "auditFilterToLabel": "To date (IST)",
+  "auditFilterAnyDate": "Any date",
+  "auditFilterApplyButton": "Apply filters",
+  "auditEmptyTitle": "No changes match these filters",
+  "auditEmptyBody": "Clear the filters to see all recorded changes.",
+  "auditActorSystem": "System",
+  "auditDetailTitle": "Audit entry",
+  "auditDetailWhenLabel": "When",
+  "auditDetailWhoLabel": "Who",
+  "auditDetailStaffIdLabel": "Staff ID",
+  "auditDetailActionLabel": "Action code",
+  "auditDetailRecordLabel": "Record",
+  "auditDetailRecordIdLabel": "Record ID",
+  "auditDetailChangesHeading": "Recorded payload",
+  "auditDetailNoData": "No additional details",
+  "auditOpenOrderButton": "Open order",
+  "auditOpenIssueButton": "Open issue",
+  "auditLoadMore": "Load more entries"
 }

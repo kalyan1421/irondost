@@ -365,9 +365,33 @@ GoRouter buildAdminRouter({
                         path: section.slug,
                         builder: (_, _) => const ReferralsScreen(),
                       ),
-                      _ => GoRoute(
+                      MoreSection.insights => GoRoute(
                         path: section.slug,
-                        builder: (_, _) => MoreSectionScreen(section: section),
+                        builder: (_, _) => const InsightsScreen(),
+                      ),
+                      MoreSection.outsideArea => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const OutsideAreaScreen(),
+                      ),
+                      MoreSection.notificationLog => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const NotificationLogScreen(),
+                      ),
+                      MoreSection.settings => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const SettingsScreen(),
+                      ),
+                      MoreSection.staff => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const StaffScreen(),
+                      ),
+                      MoreSection.appVersions => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const AppVersionsScreen(),
+                      ),
+                      MoreSection.auditLog => GoRoute(
+                        path: section.slug,
+                        builder: (_, _) => const AuditScreen(),
                       ),
                     },
                 ],
