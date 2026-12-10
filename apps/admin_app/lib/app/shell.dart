@@ -88,6 +88,7 @@ class AdminShell extends ConsumerWidget {
                 destinations: [
                   for (final tab in AdminTab.values)
                     NavigationDestination(
+                      key: ValueKey<String>('admin-tab-${tab.name}'),
                       icon: Icon(tab.icon),
                       selectedIcon: Icon(tab.selectedIcon),
                       label: tab.label(l10n),

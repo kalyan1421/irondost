@@ -90,5 +90,33 @@ Run from `apps/admin_app`:
 ```bash
 flutter gen-l10n
 flutter analyze
-flutter test
+flutter test --exclude-tags golden
+flutter test --tags golden
+```
+
+## On-device tests
+
+`integration_test/app_test.dart` runs five end-to-end staff flows on a real simulator or device against a local IronDost API:
+
+1. Dev sign-in → Today tab loads.
+2. New order tab → search existing customer by phone → add 2 items → book → Order detail shows the new order.
+3. On that order → mark picked up (with photo upload) → at workshop → out for delivery → delivered with cash.
+4. Orders tab → search the order number → status shows Delivered.
+5. Me tab → sign out → Sign-in screen shows.
+
+Prerequisites:
+
+1. Start `apps/api` locally on port `4010` with `AUTH_DEV_BYPASS=true` and seeded admin + catalogue data (`SEED_SUPER_ADMIN_PHONE=+919000000000` by default).
+2. Pick a booted iOS simulator UDID or connected Android device ID from `flutter devices`.
+
+Run from `apps/admin_app`:
+
+```bash
+bash tool/device_tests.sh <device-id>
+```
+
+Override `API_BASE_URL` or `DEV_ADMIN_PHONE` via environment variables (or pass a `--dart-define-from-file` JSON path as the optional second argument):
+
+```bash
+DEV_ADMIN_PHONE=+919000000000 API_BASE_URL=http://localhost:4010 bash tool/device_tests.sh <device-id>
 ```
