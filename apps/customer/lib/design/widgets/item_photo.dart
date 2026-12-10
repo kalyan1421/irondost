@@ -1,10 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import 'service_art.dart';
 
-/// An item's photo from the price list, falling back to its [ServiceArt] drawing while loading, on error, or when the
-/// item has no photo yet.
+/// An item's photo from the price list, cached on disk between launches and falling back to its [ServiceArt] drawing
+/// while loading, on error, or when the item has no photo yet.
 class ItemPhoto extends StatelessWidget {
   const ItemPhoto({
     super.key,
@@ -13,6 +14,8 @@ class ItemPhoto extends StatelessWidget {
     this.size = IdSize.thumb,
   });
 
+  static const _fadeDuration = Duration(milliseconds: 150);
+
   final String name;
   final String? url;
   final double size;
@@ -20,8 +23,13 @@ class ItemPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final fallback = Center(
-      child: ServiceArtImage(ServiceArt.match(name), size: size * 0.8),
+    final fallback = ColoredBox(
+      color: c.primarySoft,
+      child: SizedBox.expand(
+        child: Center(
+          child: ServiceArtImage(ServiceArt.match(name), size: size * 0.8),
+        ),
+      ),
     );
     final trimmed = url?.trim();
     return ExcludeSemantics(
@@ -36,16 +44,18 @@ class ItemPhoto extends StatelessWidget {
         ),
         child: trimmed == null || trimmed.isEmpty
             ? fallback
-            : Image.network(
-                trimmed,
+            : CachedNetworkImage(
+                imageUrl: trimmed,
                 width: size,
                 height: size,
                 fit: BoxFit.cover,
-                cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                memCacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
                     .round(),
-                errorBuilder: (_, _, _) => fallback,
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : fallback,
+                fadeInDuration: _fadeDuration,
+                fadeOutDuration: _fadeDuration,
+                placeholderFadeInDuration: Duration.zero,
+                placeholder: (_, _) => fallback,
+                errorWidget: (_, _, _) => fallback,
               ),
       ),
     );

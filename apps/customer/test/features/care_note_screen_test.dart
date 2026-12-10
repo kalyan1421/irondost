@@ -147,7 +147,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('The pickup note below is for your pickup partner'),
+        find.textContaining('The pickup note below is for whoever picks them up'),
         findsOneWidget,
       );
 

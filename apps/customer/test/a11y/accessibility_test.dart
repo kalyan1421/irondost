@@ -347,6 +347,9 @@ void main() {
 
     Future<void> openSheet(WidgetTester tester) async {
       await tester.scrollUntilVisible(find.text('Mon'), 200, scrollable: find.byType(Scrollable).first);
+      // At 200% text the day row can stop under the bottom bar: bring it to the upper part of the screen first.
+      await Scrollable.ensureVisible(tester.element(find.text('Mon')), alignment: 0.3);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Mon'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Review change'));
@@ -390,6 +393,7 @@ void main() {
           overrides: [
             sessionProvider.overrideWith(SignedInSession.new),
             accountRepositoryProvider.overrideWithValue(repo),
+            authRepositoryProvider.overrideWithValue(FakeAuth()),
             addressRepositoryProvider.overrideWithValue(FakeAddressRepository([testAddress()])),
             notificationRepositoryProvider.overrideWithValue(FakeNotificationRepository()),
             startup,

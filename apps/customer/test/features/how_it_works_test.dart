@@ -108,7 +108,7 @@ void main() {
       expect(find.text('Pickup at your door'), findsOneWidget);
       expect(
         find.text(
-          'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.',
+          'We collect your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.',
         ),
         findsOneWidget,
       );

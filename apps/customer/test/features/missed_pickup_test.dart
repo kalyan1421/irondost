@@ -88,9 +88,9 @@ void main() {
       expect(find.textContaining('We missed your'), findsOneWidget);
       expect(find.text('on Fri 2 Oct, 11 AM ⁠–⁠ 4 PM'), findsOneWidget);
       expect(find.text('Pickup running late'), findsNothing);
-      expect(find.textContaining('All our partners nearby are busy'), findsNothing, reason: 'no "by 4 PM" once the window has passed');
+      expect(find.textContaining("We're running late."), findsNothing, reason: 'no "by 4 PM" once the window has passed');
       expect(find.text('Pickup missed on Fri 2 Oct'), findsOneWidget, reason: 'the timeline');
-      expect(find.text("We're still finding a partner for your pickup"), findsNothing, reason: 'the hero already says it');
+      expect(find.text("We're still arranging your pickup"), findsNothing, reason: 'the hero already says it');
       expect(find.text('Change pickup time'), findsNothing, reason: 'the hero offers the new time');
       expect(find.text('Cancel and refund ₹130'), findsOneWidget);
       expect(find.text('WhatsApp us'), findsOneWidget);

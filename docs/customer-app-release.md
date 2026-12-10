@@ -109,7 +109,7 @@ decision: where to host it (Postgres, the API process and the pg-boss worker).
 > • Apply offers and promo codes in your basket.
 > • Cancel before pickup, or call us from the app if something is wrong.
 >
-> Available in Hyderabad. Sign in with your mobile number (we send a one-time code by SMS), or with Google on Android.
+> Available in Hyderabad. Sign in with your mobile number (we send a one-time code by SMS), or with Google (and Sign in with Apple on iPhone).
 
 **What's new (2.0.0):** A new, faster IronDost: easier booking, live order tracking, online payment and offers.
 

@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../app/env.dart';
 import '../../core/phone.dart';
@@ -24,6 +27,12 @@ enum AuthFailureKind {
 
   /// Google sign-in is not set up in this build (no OAuth client in the Firebase config), or Google Play services are missing.
   googleUnavailable,
+
+  /// The customer dismissed the Sign in with Apple prompt. Not an error worth a message.
+  appleCancelled,
+
+  /// Sign in with Apple is unavailable or not configured in this build.
+  appleUnavailable,
   network,
   unknown,
 }
@@ -52,7 +61,7 @@ class PhoneChallenge {
   final bool autoVerified;
 }
 
-/// Phone-number and Google sign-in. The API only ever sees the resulting ID token.
+/// Phone-number, Google and Sign in with Apple sign-in. The API only ever sees the resulting ID token.
 abstract class AuthRepository {
   /// Whether a previous sign-in is still on this phone.
   Future<bool> hasCredentials();
@@ -68,6 +77,13 @@ abstract class AuthRepository {
 
   /// Signs in with a Google account. Throws [AuthFailure] when cancelled or not set up.
   Future<void> signInWithGoogle();
+
+  /// Signs in with an Apple account. Throws [AuthFailure] when cancelled or unavailable.
+  Future<void> signInWithApple();
+
+  /// Revokes the Sign in with Apple token before deleting an Apple-backed account.
+  /// No-op when the current user did not sign in with Apple.
+  Future<void> revokeAppleIfNeeded();
 
   Future<void> signOut();
 }
@@ -168,6 +184,71 @@ class FirebaseAuthRepository implements AuthRepository {
       };
 
   @override
+  Future<void> signInWithApple() async {
+    try {
+      final rawNonce = generateNonce();
+      final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
+      final apple = await SignInWithApple.getAppleIDCredential(
+        scopes: const [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
+        nonce: hashedNonce,
+      );
+      final idToken = apple.identityToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw const AuthFailure(AuthFailureKind.appleUnavailable, 'Apple returned no ID token'); // l10n-ignore: developer message
+      }
+      final credential = OAuthProvider('apple.com').credential(
+        idToken: idToken,
+        rawNonce: rawNonce,
+        accessToken: apple.authorizationCode,
+      );
+      final signedIn = await _auth.signInWithCredential(credential);
+      final fullName = [apple.givenName, apple.familyName]
+          .whereType<String>()
+          .map((part) => part.trim())
+          .where((part) => part.isNotEmpty)
+          .join(' ');
+      final user = signedIn.user ?? _auth.currentUser;
+      if (fullName.isNotEmpty && user != null && (user.displayName ?? '').trim().isEmpty) {
+        await user.updateDisplayName(fullName);
+        await user.getIdToken(true);
+      }
+    } on SignInWithAppleException catch (e) {
+      throw _mapApple(e);
+    } on FirebaseAuthException catch (e) {
+      throw _map(e);
+    } on PlatformException catch (e) {
+      throw AuthFailure(AuthFailureKind.appleUnavailable, e.message ?? e.code);
+    }
+  }
+
+  @override
+  Future<void> revokeAppleIfNeeded() async {
+    final user = _auth.currentUser;
+    if (user == null || !user.providerData.any((p) => p.providerId == 'apple.com')) return;
+    try {
+      final apple = await SignInWithApple.getAppleIDCredential(scopes: const []);
+      await _auth.revokeTokenWithAuthorizationCode(apple.authorizationCode);
+    } on SignInWithAppleException catch (e) {
+      throw _mapApple(e);
+    } on FirebaseAuthException catch (e) {
+      throw _map(e);
+    } on PlatformException catch (e) {
+      throw AuthFailure(AuthFailureKind.appleUnavailable, e.message ?? e.code);
+    }
+  }
+
+  static AuthFailure _mapApple(SignInWithAppleException e) => switch (e) {
+        SignInWithAppleAuthorizationException(:final code, :final message) when code == AuthorizationErrorCode.canceled =>
+          AuthFailure(AuthFailureKind.appleCancelled, message),
+        SignInWithAppleAuthorizationException(:final message) => AuthFailure(AuthFailureKind.appleUnavailable, message),
+        SignInWithAppleNotSupportedException(:final message) => AuthFailure(AuthFailureKind.appleUnavailable, message),
+        SignInWithAppleCredentialsException(:final message) => AuthFailure(AuthFailureKind.appleUnavailable, message),
+        UnknownSignInWithAppleException(:final message, :final code) =>
+          AuthFailure(AuthFailureKind.appleUnavailable, message ?? code),
+        _ => AuthFailure(AuthFailureKind.appleUnavailable, e.toString()),
+      };
+
+  @override
   Future<void> signOut() async {
     await _auth.signOut();
     if (_googleReady) {
@@ -190,38 +271,46 @@ class FirebaseAuthRepository implements AuthRepository {
 }
 
 /// Local development without Firebase: any 6-digit code signs in, except 000000, which
-/// behaves like a wrong code. "Continue with Google" signs in as [googleEmail]. The API must run with AUTH_DEV_BYPASS=true.
+/// behaves like a wrong code. "Continue with Google" signs in as [googleEmail] and "Sign in with Apple" signs in as
+/// [appleEmail]. The API must run with AUTH_DEV_BYPASS=true.
 class DevAuthRepository implements AuthRepository {
   DevAuthRepository([FlutterSecureStorage? storage]) : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
   static const _key = 'dev_auth_phone';
   static const _googleKey = 'dev_auth_google_email';
+  static const _appleKey = 'dev_auth_apple_email';
   static const wrongCode = '000000';
 
   /// The account "Continue with Google" signs in as in dev mode.
   static const googleEmail = 'dev.customer@example.com'; // l10n-ignore: dev account
 
+  /// The account "Sign in with Apple" signs in as in dev mode.
+  static const appleEmail = 'dev.apple@example.com'; // l10n-ignore: dev account
+
   String? _phone;
   String? _google;
+  String? _apple;
   bool _loaded = false;
 
   Future<void> _load() async {
     if (_loaded) return;
     _phone = await _storage.read(key: _key);
     _google = await _storage.read(key: _googleKey);
+    _apple = await _storage.read(key: _appleKey);
     _loaded = true;
   }
 
   @override
   Future<bool> hasCredentials() async {
     await _load();
-    return _phone != null || _google != null;
+    return _phone != null || _google != null || _apple != null;
   }
 
   @override
   Future<String?> token({bool forceRefresh = false}) async {
     await _load();
+    if (_apple != null) return 'dev-apple:$_apple';
     if (_google != null) return 'dev-google:$_google';
     return _phone == null ? null : 'dev:$_phone';
   }
@@ -239,7 +328,9 @@ class DevAuthRepository implements AuthRepository {
     await _load();
     _phone = challenge.phone;
     _google = null;
+    _apple = null;
     await _storage.delete(key: _googleKey);
+    await _storage.delete(key: _appleKey);
     await _storage.write(key: _key, value: challenge.phone);
   }
 
@@ -249,16 +340,35 @@ class DevAuthRepository implements AuthRepository {
     await _load();
     _google = googleEmail;
     _phone = null;
+    _apple = null;
     await _storage.write(key: _googleKey, value: googleEmail);
     await _storage.delete(key: _key);
+    await _storage.delete(key: _appleKey);
   }
+
+  @override
+  Future<void> signInWithApple() async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await _load();
+    _apple = appleEmail;
+    _google = null;
+    _phone = null;
+    await _storage.write(key: _appleKey, value: appleEmail);
+    await _storage.delete(key: _googleKey);
+    await _storage.delete(key: _key);
+  }
+
+  @override
+  Future<void> revokeAppleIfNeeded() async {}
 
   @override
   Future<void> signOut() async {
     _phone = null;
     _google = null;
+    _apple = null;
     _loaded = true;
     await _storage.delete(key: _key);
     await _storage.delete(key: _googleKey);
+    await _storage.delete(key: _appleKey);
   }
 }

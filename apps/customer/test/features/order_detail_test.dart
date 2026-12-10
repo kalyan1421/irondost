@@ -70,7 +70,7 @@ void main() {
   }
 
   testWidgets(
-    'a new order: step 1, when the pickup is, the timeline and that a partner will appear',
+    'a new order with no driver: step 1, when the pickup is, the timeline, and no "once they accept" placeholder card',
     (tester) async {
       await pump(
         tester,
@@ -86,14 +86,10 @@ void main() {
       expect(find.text('Step 1 of 5'), findsOneWidget);
       expect(find.text('Booked'), findsWidgets);
       expect(find.text('Pickup today, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'), findsOneWidget);
-      expect(find.text('Finding a partner near you'), findsOneWidget);
+      expect(find.text('Scheduling your pickup'), findsOneWidget);
       expect(find.text('Cleaning'), findsOneWidget);
-      expect(
-        find.text(
-          "You'll see your partner's name and number here once they accept.",
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining('once they accept'), findsNothing);
+      expect(find.text('Your partner'), findsNothing);
       expect(find.text('17 items · ₹248'), findsOneWidget);
       expect(find.text('Paid online'), findsOneWidget);
       expect(find.text('Book again'), findsNothing);
@@ -101,7 +97,7 @@ void main() {
   );
 
   testWidgets(
-    'a pickup that found no partner says it is running late, and offers a call',
+    'a delayed pickup says we are running late, and offers a call',
     (tester) async {
       await pump(
         tester,
@@ -114,14 +110,11 @@ void main() {
       expect(find.text('Pickup running late'), findsOneWidget);
       expect(find.text('Window today, 4\u00A0\u2060–\u2060\u00A08\u00A0PM'), findsOneWidget);
       expect(
-        find.textContaining("will call you if we can't make it by 8\u00A0PM today"),
+        find.textContaining("We're running late. We'll call you if we can't make it by 8\u00A0PM today"),
         findsOneWidget,
       );
       expect(find.text('Call us'), findsOneWidget);
-      expect(
-        find.textContaining("You'll see your partner's name"),
-        findsNothing,
-      );
+      expect(find.textContaining('once they accept'), findsNothing);
     },
   );
 
@@ -145,7 +138,7 @@ void main() {
       expect(find.text('Picked up your clothes'), findsOneWidget);
       expect(find.byTooltip('Call Ravi'), findsOneWidget);
       expect(find.text('Pay ₹180 online'), findsOneWidget);
-      expect(find.text('Or pay the partner when your clothes come back, in cash or by UPI.'), findsOneWidget);
+      expect(find.text('Or pay when your clothes come back, in cash or by UPI.'), findsOneWidget);
       expect(
         find.text('Thu 1 Oct, 5:40 PM · 12 items counted'),
         findsOneWidget,
@@ -243,23 +236,19 @@ void main() {
       expect(find.text('Call us'), findsOneWidget, reason: 'the notice has it; the hero adds none');
     });
 
-    testWidgets('before anyone accepts, the card has the same shape and no call button', (
+    testWidgets('an order with no driver shows no "once they accept" text and hides the person card', (
       tester,
     ) async {
       await pump(tester, testOrder(pickupDate: today));
 
-      expect(find.text('Your partner'), findsOneWidget);
-      expect(
-        find.text(
-          "You'll see your partner's name and number here once they accept.",
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Pickup partner'), findsNothing);
+      expect(find.textContaining('once they accept'), findsNothing);
+      expect(find.text('IronDost team'), findsNothing);
+      expect(find.text('Pickup team'), findsNothing);
+      expect(find.text('Delivery team'), findsNothing);
       expect(callButtons(), findsNothing);
     });
 
-    testWidgets('once assigned, the card names the role and offers a call', (
+    testWidgets('when the API sends a pickup driver (legacy orders), the card names the role and offers a call', (
       tester,
     ) async {
       await pump(
@@ -272,13 +261,12 @@ void main() {
         ),
       );
 
-      expect(find.text('Pickup partner'), findsOneWidget);
+      expect(find.text('Pickup team'), findsOneWidget);
       expect(find.text('Ravi K.'), findsOneWidget);
-      expect(find.text('Your partner'), findsNothing);
       expect(callButtons(), findsOneWidget);
     });
 
-    testWidgets('on the way back, it is the delivery partner', (tester) async {
+    testWidgets('on the way back with a delivery driver, it labels Delivery team', (tester) async {
       await pump(
         tester,
         testOrder(
@@ -289,8 +277,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Delivery partner'), findsOneWidget);
-      expect(find.text('Pickup partner'), findsNothing);
+      expect(find.text('Delivery team'), findsOneWidget);
+      expect(find.text('Pickup team'), findsNothing);
     });
   });
 
@@ -365,10 +353,10 @@ void main() {
     expect(find.text('Book again'), findsOneWidget);
   });
 
-  testWidgets('being ironed with no partner on record shows no placeholder to wait for', (tester) async {
+  testWidgets('being ironed with no driver on record shows no placeholder to wait for', (tester) async {
     await pump(tester, testOrder(status: OrderStatus.processing, pickedUpAt: pickedUp));
-    expect(find.text('Your partner'), findsNothing);
-    expect(find.textContaining("You'll see your partner's name"), findsNothing);
+    expect(find.text('IronDost team'), findsNothing);
+    expect(find.textContaining('once they accept'), findsNothing);
   });
 
   testWidgets('delivered without a pickup time has no Picked up row with a dash in it', (tester) async {
@@ -411,7 +399,7 @@ void main() {
 
       testWidgets('says why and how much, and does not call the kept charge a missing refund', (tester) async {
         await pump(tester, keptCharge());
-        expect(find.text(keepLastWordsTogether('Travel charge kept: partner had already travelled')), findsOneWidget);
+        expect(find.text(keepLastWordsTogether('Travel charge kept: we had already travelled')), findsOneWidget);
         expect(find.text('Kept for travel'), findsOneWidget);
         expect(find.text('₹30'), findsOneWidget);
         expect(find.text('₹218'), findsOneWidget, reason: 'the refund row: everything paid except the charge');
@@ -421,7 +409,7 @@ void main() {
       testWidgets('while the rest is still on its way it calls out only what is owed back', (tester) async {
         await pump(tester, keptCharge(refundedPaise: 0));
         expect(find.textContaining('₹218 has no confirmed refund'), findsOneWidget, reason: '₹248 paid less the ₹30 kept');
-        expect(find.text(keepLastWordsTogether('Travel charge kept: partner had already travelled')), findsOneWidget);
+        expect(find.text(keepLastWordsTogether('Travel charge kept: we had already travelled')), findsOneWidget);
       });
 
       testWidgets('is silent when the charge was refunded with everything else', (tester) async {
@@ -865,7 +853,7 @@ void main() {
       expect(find.text('₹120'), findsNWidgets(2), reason: 'the item line and the Items row: the total less the travel charge');
     });
 
-    testWidgets('a cancelled order says the kept charge was kept because the partner had already travelled', (tester) async {
+    testWidgets('a cancelled order says the kept charge was kept because our team had already travelled', (tester) async {
       final order = testOrder(
         status: OrderStatus.cancelled,
         method: PaymentMethod.online,
@@ -882,7 +870,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Travel charge'), findsOneWidget);
-      expect(find.text(keepLastWordsTogether('Kept: partner had already travelled')), findsOneWidget);
+      expect(find.text(keepLastWordsTogether('Kept: we had already travelled')), findsOneWidget);
     });
   });
 }

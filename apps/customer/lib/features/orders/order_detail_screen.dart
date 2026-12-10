@@ -287,7 +287,7 @@ class OrderDetailScreen extends ConsumerWidget {
     return [
       if (delayed) _DelayedNotice(order: order),
       // The notice or the missed hero already says what is going on, so the current stage keeps only its action.
-      // The partner asks for it at the door, so it comes first, above the stages.
+      // Our team asks for the delivery code at the door, so it comes first, above the stages.
       if (deliveryCodeOf(order) case final code?) DeliveryCodeCard(code: code),
       OrderStages(order: order, actionOnly: delayed || missed),
       if (order.intake case final intake?) IntakeReceipt(intake: intake),
@@ -296,10 +296,7 @@ class OrderDetailScreen extends ConsumerWidget {
           person: partner,
           role: partnerRole(order),
           caption: partnerCaption(order),
-        )
-      else if (!delayed && !missed && order.status == OrderStatus.pending)
-        // Only while no one has been assigned yet. Later with no partner on record there is nothing to wait for.
-        const _PartnerPending(),
+        ),
       _BillRow(order: order),
     ];
   }
@@ -445,7 +442,8 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Who has the clothes right now: the delivery partner once one is assigned, else the pickup partner.
+/// Who has the clothes right now on legacy orders with a recorded driver: the delivery team member once assigned,
+/// else the pickup team member. Orders run without a recorded driver return null (the card is hidden).
 PersonRefDto? partnerFor(OrderDto o) => switch (o.status) {
   OrderStatus.deliveryAssigned ||
   OrderStatus.outForDelivery => o.deliveryDriver ?? o.pickupDriver,
@@ -456,7 +454,7 @@ PersonRefDto? partnerFor(OrderDto o) => switch (o.status) {
   _ => null,
 };
 
-/// "Delivery partner" once the partner shown is the one bringing the clothes back, else "Pickup partner".
+/// "Delivery team" once the person shown is bringing the clothes back, else "Pickup team".
 String partnerRole(OrderDto o) {
   final delivering =
       o.status == OrderStatus.deliveryAssigned ||
@@ -1007,54 +1005,6 @@ class _MissedHero extends ConsumerWidget {
                 onPressed: () => Support.dial(support.phone, context: context, fallback: support),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The partner card before anyone has accepted. Same shape as [_PartnerRow], so the screen does not
-/// jump when a name and a call button replace it.
-class _PartnerPending extends StatelessWidget {
-  const _PartnerPending();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.text;
-    return IdCard(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.surfaceSoft,
-              shape: BoxShape.circle,
-            ),
-            child: ExcludeSemantics(
-              child: Icon(
-                LucideIcons.user,
-                size: IdSize.iconMd,
-                color: c.textMuted,
-              ),
-            ),
-          ),
-          const SizedBox(width: IdSpace.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.l10n.orderDetailYourPartner, style: t.title),
-                Text(
-                  context.l10n.orderDetailPartnerPendingBody,
-                  style: t.caption.copyWith(color: c.textMuted),
-                ),
-              ],
-            ),
           ),
         ],
       ),

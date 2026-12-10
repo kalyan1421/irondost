@@ -13,6 +13,7 @@ class LoginState {
     this.challenge,
     this.busy = false,
     this.googleBusy = false,
+    this.appleBusy = false,
     this.error,
     this.resendAt,
   });
@@ -24,11 +25,15 @@ class LoginState {
 
   /// The Google account picker or sign-in is running.
   final bool googleBusy;
+
+  /// The Apple sheet or sign-in is running.
+  final bool appleBusy;
   final AuthFailureKind? error;
 
   /// When "Resend code" becomes available.
   final DateTime? resendAt;
 
+  bool get anyBusy => busy || googleBusy || appleBusy;
   bool get locked => error == AuthFailureKind.tooManyRequests;
 
   LoginState copyWith({
@@ -36,6 +41,7 @@ class LoginState {
     Object? challenge = _keep,
     bool? busy,
     bool? googleBusy,
+    bool? appleBusy,
     Object? error = _keep,
     Object? resendAt = _keep,
   }) =>
@@ -44,6 +50,7 @@ class LoginState {
         challenge: identical(challenge, _keep) ? this.challenge : challenge as PhoneChallenge?,
         busy: busy ?? this.busy,
         googleBusy: googleBusy ?? this.googleBusy,
+        appleBusy: appleBusy ?? this.appleBusy,
         error: identical(error, _keep) ? this.error : error as AuthFailureKind?,
         resendAt: identical(resendAt, _keep) ? this.resendAt : resendAt as DateTime?,
       );
@@ -51,7 +58,7 @@ class LoginState {
 
 final loginProvider = NotifierProvider<LoginController, LoginState>(LoginController.new);
 
-/// Phone → SMS code → session, or Google → session. Screens read [LoginState] and call these methods.
+/// Phone → SMS code → session, or Google / Apple → session. Screens read [LoginState] and call these methods.
 class LoginController extends Notifier<LoginState> {
   static const resendDelay = Duration(seconds: 30);
 
@@ -62,6 +69,7 @@ class LoginController extends Notifier<LoginState> {
 
   /// Returns true when the code screen should open (code sent, or the number is locked).
   Future<bool> sendCode(String phone) async {
+    if (state.anyBusy) return false;
     if (!IndianPhone.isValid(phone)) {
       state = LoginState(phone: phone, error: AuthFailureKind.invalidNumber);
       return false;
@@ -84,7 +92,7 @@ class LoginController extends Notifier<LoginState> {
   /// Signs in with a Google account. Returns why it did not work (null on success), so the screen can say so; a closed
   /// account picker is reported as [AuthFailureKind.googleCancelled], which needs no message.
   Future<AuthFailureKind?> signInWithGoogle() async {
-    if (state.googleBusy || state.busy) return null;
+    if (state.anyBusy) return null;
     state = state.copyWith(googleBusy: true, error: null);
     try {
       await _auth.signInWithGoogle();
@@ -97,9 +105,25 @@ class LoginController extends Notifier<LoginState> {
     }
   }
 
+  /// Signs in with an Apple account. Returns why it did not work (null on success); dismissing the Apple prompt is
+  /// reported as [AuthFailureKind.appleCancelled], which needs no message.
+  Future<AuthFailureKind?> signInWithApple() async {
+    if (state.anyBusy) return null;
+    state = state.copyWith(appleBusy: true, error: null);
+    try {
+      await _auth.signInWithApple();
+      await ref.read(sessionProvider.notifier).signedIn();
+      state = state.copyWith(appleBusy: false);
+      return null;
+    } on AuthFailure catch (f) {
+      state = state.copyWith(appleBusy: false);
+      return f.kind;
+    }
+  }
+
   Future<void> resend() async {
     final previous = state.challenge;
-    if (previous == null || state.busy) return;
+    if (previous == null || state.anyBusy) return;
     state = state.copyWith(busy: true, error: null);
     try {
       final challenge = await _auth.sendCode(state.phone, resendOf: previous, onAutoVerified: _autoVerified);
@@ -111,7 +135,7 @@ class LoginController extends Notifier<LoginState> {
 
   Future<void> verify(String code) async {
     final challenge = state.challenge;
-    if (challenge == null || state.busy) return;
+    if (challenge == null || state.anyBusy) return;
     state = state.copyWith(busy: true, error: null);
     try {
       await _auth.confirmCode(challenge, code);

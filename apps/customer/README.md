@@ -33,38 +33,44 @@ flutter run --dart-define-from-file=env/dev-firebase.json
 | `AUTH_MODE` | `firebase` (real SMS) or `dev` (`dev:<phone>` tokens) |
 | `FLAVOR` | `dev`, `staging` or `prod` |
 
-## Sign in with Google, and the mobile number
+## Sign in with Apple, Google, and the mobile number
 
-The welcome and mobile-number screens offer **Continue with Google**. A Google customer is signed up on the first use, with the
-name and email from Google, and has **no mobile number yet**. They can browse, build a basket and pick times. The first time they
-book (or from Account → Add mobile number) the app asks them to type a number the pickup partner can call. **There is no SMS
-code**: the app sends it with `PATCH /v1/me { phone }` and the API stores it in `users.contact_phone`, kept apart from the unique,
-verified `users.phone` that signs people in, so a mistyped number can never take over someone else's login. The number can be
-corrected later (checkout → Change, or Edit profile); `phoneVerified` in the user record says whether it signs the customer in.
-`POST /v1/orders` answers `PHONE_REQUIRED` until a number is there. A customer who signed in with a phone code keeps that verified
-number, which cannot be swapped here (`PHONE_VERIFIED`). Accounts are never merged by email: a Google sign-in is a new account
-unless that Firebase user already exists.
+On iPhone, the welcome and mobile-number screens offer **Sign in with Apple** first and **Continue with Google** below it (meeting
+App Store rule 4.8); on Android, they offer **Continue with Google**. A Google or Apple customer is signed up on the first use, with
+any name and email shared by the provider (Apple lets the customer hide their email, and if no name is present the existing name
+screen asks for it), and has **no mobile number yet**. They can browse, build a basket and pick times. The first time they book (or
+from Account → Add mobile number) the app asks them to type a number our team can call. **There is no SMS code**: the app sends it
+with `PATCH /v1/me { phone }` and the API stores it in `users.contact_phone`, kept apart from the unique, verified `users.phone`
+that signs people in, so a mistyped number can never take over someone else's login. The number can be corrected later (checkout →
+Change, or Edit profile); `phoneVerified` in the user record says whether it signs the customer in. `POST /v1/orders` answers
+`PHONE_REQUIRED` until a number is there. A customer who signed in with a phone code keeps that verified number, which cannot be
+swapped here (`PHONE_VERIFIED`). Accounts are never merged by email: an Apple sign-in and a Google sign-in with the same email stay
+separate accounts.
 
-In dev mode (`AUTH_MODE=dev`) the Google button signs in as `dev.customer@example.com` (token `dev-google:<email>`), so the whole
-flow works against a local API with `AUTH_DEV_BYPASS=true`.
+In dev mode (`AUTH_MODE=dev`) the Google button signs in as `dev.customer@example.com` (token `dev-google:<email>`) and the Apple
+button signs in as `dev.apple@example.com` (token `dev-apple:<email>`), so both flows work against a local API with
+`AUTH_DEV_BYPASS=true`.
 
-The Google button shows a friendly message instead of opening Google until sign-in is set up for the build. To set it up:
+The social sign-in buttons show a friendly message instead of crashing when a build is not yet configured. To set them up:
 
-1. **Firebase console** → project `irondost-app` → Authentication → Sign-in method → **Google** → Enable (pick a support email) → Save.
-2. **iOS.** Project settings → Your apps → the iOS app (`com.irondost.customer`) → download the new `GoogleService-Info.plist` and replace
-   `ios/Runner/GoogleService-Info.plist`; it now contains `CLIENT_ID` and `REVERSED_CLIENT_ID`. Then:
-   - put the `CLIENT_ID` into the `ios` options in `lib/firebase_options.dart` as `iosClientId` (or run `flutterfire configure`);
-     the app does not call Google on iOS until it is there;
-   - in `ios/Runner/Info.plist` add a **second** entry to `CFBundleURLTypes` (keep the existing Firebase one) whose
-     `CFBundleURLSchemes` holds the `REVERSED_CLIENT_ID` value. Without this scheme the Google SDK ends the app when sign-in starts.
-3. **Android** (`com.irondost.customer`). Add the SHA-1 and SHA-256 fingerprints of the debug key
+1. **Firebase console** → project `irondost-app`:
+   - Firebase → Authentication → Sign-in method → **Google** → Enable (pick a support email) → Save.
+   - Firebase → Authentication → Sign-in method → Apple → Enable (no Services ID needed for the iOS app).
+2. **iOS (`com.irondost.customer`).**
+   - **Apple:** `ios/Runner/Runner.entitlements` declares `com.apple.developer.applesignin` (`Default`). Make sure the
+     `com.irondost.customer` App ID in Apple Developer (or Xcode automatic signing) has the **Sign in with Apple** capability on.
+   - **Google:** Project settings → Your apps → the iOS app (`com.irondost.customer`) → download the new `GoogleService-Info.plist`
+     and replace `ios/Runner/GoogleService-Info.plist`; it now contains `CLIENT_ID` and `REVERSED_CLIENT_ID`. Then:
+     - put the `CLIENT_ID` into the `ios` options in `lib/firebase_options.dart` as `iosClientId` (or run `flutterfire configure`);
+       the app does not call Google on iOS until it is there;
+     - in `ios/Runner/Info.plist` add a **second** entry to `CFBundleURLTypes` (keep the existing Firebase one) whose
+       `CFBundleURLSchemes` holds the `REVERSED_CLIENT_ID` value. Without this scheme the Google SDK ends the app when sign-in starts.
+3. **Android (`com.irondost.customer`).** Add the SHA-1 and SHA-256 fingerprints of the debug key
    (`cd android && ./gradlew signingReport`), the upload key, and the **Play App Signing** key (Play Console → App integrity)
    under Project settings → Your apps → Android; then download the new `google-services.json` into `android/app/`. Its
    `oauth_client` entries make the Google Services plugin generate `default_web_client_id`, which Google sign-in uses.
-4. Rebuild the app. Nothing changes on the API: it already accepts Firebase ID tokens from this project.
-
-Apple's App Store rule 4.8 requires **Sign in with Apple** to be offered on iOS next to any other third-party sign-in. Until it is
-built, the iPhone app hides "Continue with Google" (`GoogleSignInOption.offered`) and signs in with a mobile number only.
+4. Rebuild the app (`2.4.3+114` or later, since `sign_in_with_apple` and the entitlement require a store build rather than a
+   Shorebird patch). The API accepts Firebase `google.com` and `apple.com` ID tokens from this project.
 
 ## Maps and location
 
@@ -133,8 +139,11 @@ and refunds, drafted from the old app and kept in `features/account/legal_conten
 
 - **Edit profile** changes name and email. The mobile number signs the customer in, so it is read only.
 - **Log out** stops this phone getting push and signs out.
-- **Delete account** calls `DELETE /v1/me`, then signs this phone out. The API refuses with `ACTIVE_ORDERS` while orders are in
-  progress; the sheet then says how many and leads to Orders. A failed deletion never signs the customer out.
+- **Delete account** revokes the Apple token first when the customer signed in with Apple (getting a fresh authorization code with
+  `SignInWithApple.getAppleIDCredential` and calling `FirebaseAuth.instance.revokeTokenWithAuthorizationCode(code)`, as App Store
+  rules require; cancelling the Apple prompt aborts without deleting), then calls `DELETE /v1/me` and signs this phone out. The API
+  refuses with `ACTIVE_ORDERS` while orders are in progress; the sheet then says how many and leads to Orders. A failed deletion
+  never signs the customer out.
 
 ## Release
 

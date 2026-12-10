@@ -76,11 +76,47 @@ describe('TokenVerifier', () => {
     });
   });
 
+  describe('Apple sign-in', () => {
+    const apple = (extra: Record<string, unknown> = {}) => ({
+      uid: 'a-uid',
+      email: 'Asha@PrivateRelay.AppleId.com',
+      name: ' Asha Rao ',
+      firebase: { sign_in_provider: 'apple.com' },
+      ...extra,
+    });
+
+    it('accepts an Apple token with email and lower-cases the email', async () => {
+      expect(await verifierFor(apple()).verify('t')).toEqual({
+        uid: 'a-uid',
+        phone: null,
+        provider: 'apple',
+        email: 'asha@privaterelay.appleid.com',
+        name: 'Asha Rao',
+      });
+    });
+
+    it('accepts an Apple token without email or name', async () => {
+      expect(await verifierFor(apple({ email: undefined, name: '   ' })).verify('t')).toEqual({
+        uid: 'a-uid',
+        phone: null,
+        provider: 'apple',
+        email: null,
+        name: null,
+      });
+    });
+
+    it('reads a verified Indian number linked to the Apple account', async () => {
+      const identity = await verifierFor(apple({ phone_number: '+919876543210' })).verify('t');
+      expect(identity).toMatchObject({ uid: 'a-uid', phone: '+919876543210', provider: 'apple' });
+    });
+  });
+
   describe('development tokens', () => {
-    it('takes dev-google tokens only with the bypass on', async () => {
+    it('takes dev-google and dev-apple tokens only with the bypass on', async () => {
       const firebase = { auth: { verifyIdToken: vi.fn().mockRejectedValue(new Error('not a Firebase token')) } } as unknown as FirebaseService;
       const off = new TokenVerifier({ AUTH_DEV_BYPASS: false } as Env, firebase);
       await expect(off.verify('dev-google:a@b.co')).rejects.toThrow('Invalid or expired token');
+      await expect(off.verify('dev-apple:a@b.co')).rejects.toThrow('Invalid or expired token');
     });
 
     it('gives a Google account without a number, and the same uid with one', async () => {
@@ -91,10 +127,20 @@ describe('TokenVerifier', () => {
       expect(linked).toMatchObject({ uid: bare.uid, phone: '+919000000012', provider: 'google' });
     });
 
+    it('parses dev-apple tokens like dev-google, with provider apple', async () => {
+      const v = verifierFor({}, true);
+      const bare = await v.verify('dev-apple:Asha@Example.com');
+      expect(bare).toEqual({ uid: 'dev-apple-asha@example.com', phone: null, provider: 'apple', email: 'asha@example.com', name: 'asha' });
+      const linked = await v.verify('dev-apple:asha@example.com:9000000012');
+      expect(linked).toMatchObject({ uid: bare.uid, phone: '+919000000012', provider: 'apple' });
+    });
+
     it('rejects a malformed email or number', async () => {
       const v = verifierFor({}, true);
       await expect(v.verify('dev-google:not-an-email')).rejects.toThrow('Invalid dev token');
       await expect(v.verify('dev-google:a@b.co:12345')).rejects.toThrow('Invalid dev token');
+      await expect(v.verify('dev-apple:not-an-email')).rejects.toThrow('Invalid dev token');
+      await expect(v.verify('dev-apple:a@b.co:12345')).rejects.toThrow('Invalid dev token');
     });
 
     it('keeps the plain dev:<phone> token working', async () => {
