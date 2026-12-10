@@ -54,7 +54,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     final state = ref.watch(loginProvider);
     final c = context.colors;
     final t = context.text;
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     const alternatives = Column(
       children: [
         GoogleSignInOption(),
@@ -119,9 +118,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                           ref.read(loginProvider.notifier).clearError(),
                       onSubmitted: (_) => _submit(),
                     ),
-                    // Keep secondary sign-in and policy links reachable without
-                    // letting their large-text height crowd out the input.
-                    if (keyboardOpen) alternatives,
+                    // Apple and Google sit right below the number box, the other way to sign in.
+                    alternatives,
                   ],
                 ),
               ),
@@ -140,7 +138,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                       loading: state.busy,
                       onPressed: state.googleBusy || state.appleBusy ? null : _submit,
                     ),
-                    if (!keyboardOpen) alternatives,
                   ],
                 ),
               ),

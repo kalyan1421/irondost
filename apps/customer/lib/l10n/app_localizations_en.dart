@@ -500,7 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t sign you in with Google. Try again, or use your mobile number.';
 
   @override
-  String get googleSignInContinue => 'Continue with Google';
+  String get googleSignInContinue => 'Sign in with Google';
 
   @override
   String get googleSignInOr => 'or';

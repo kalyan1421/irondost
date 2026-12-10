@@ -271,7 +271,7 @@ class FirebaseAuthRepository implements AuthRepository {
 }
 
 /// Local development without Firebase: any 6-digit code signs in, except 000000, which
-/// behaves like a wrong code. "Continue with Google" signs in as [googleEmail] and "Sign in with Apple" signs in as
+/// behaves like a wrong code. "Sign in with Google" signs in as [googleEmail] and "Sign in with Apple" signs in as
 /// [appleEmail]. The API must run with AUTH_DEV_BYPASS=true.
 class DevAuthRepository implements AuthRepository {
   DevAuthRepository([FlutterSecureStorage? storage]) : _storage = storage ?? const FlutterSecureStorage();
@@ -282,7 +282,7 @@ class DevAuthRepository implements AuthRepository {
   static const _appleKey = 'dev_auth_apple_email';
   static const wrongCode = '000000';
 
-  /// The account "Continue with Google" signs in as in dev mode.
+  /// The account "Sign in with Google" signs in as in dev mode.
   static const googleEmail = 'dev.customer@example.com'; // l10n-ignore: dev account
 
   /// The account "Sign in with Apple" signs in as in dev mode.

@@ -86,7 +86,7 @@ class AppleSignInButton extends ConsumerWidget {
   }
 }
 
-/// "Continue with Google": signs in, or signs up on the first time. A Google or Apple customer adds a mobile number
+/// "Sign in with Google": signs in, or signs up on the first time. A Google or Apple customer adds a mobile number
 /// later, when they first book (see the add-number screens).
 class GoogleSignInButton extends ConsumerWidget {
   const GoogleSignInButton({super.key});
@@ -124,7 +124,7 @@ class GoogleSignInButton extends ConsumerWidget {
 typedef SocialSignInOptions = GoogleSignInOption;
 
 /// Social sign-in options under the "or" divider: Sign in with Apple (first) + Continue with Google on iPhone,
-/// and Continue with Google on Android.
+/// and Sign in with Google on Android.
 class GoogleSignInOption extends StatelessWidget {
   const GoogleSignInOption({super.key});
 

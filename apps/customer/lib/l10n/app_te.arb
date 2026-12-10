@@ -146,7 +146,7 @@
   "welcomeSeePrices": "సైన్ ఇన్ చేయకుండా ధరలు చూడండి",
   "googleSignInUnavailable": "ఈ వెర్షన్‌లో Google సైన్ ఇన్ ఇంకా లేదు. మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి.",
   "googleSignInFailed": "Googleతో సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా మీ మొబైల్ నంబర్ వాడండి.",
-  "googleSignInContinue": "Googleతో కొనసాగండి",
+  "googleSignInContinue": "Googleతో సైన్ ఇన్ చేయండి",
   "googleSignInOr": "లేదా",
   "phoneScreenInvalid": "10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.",
   "phoneScreenSendFailed": "కోడ్ పంపలేకపోయాం. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.",

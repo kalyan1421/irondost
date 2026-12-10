@@ -8,7 +8,6 @@ import '../../design/widgets/care_note.dart';
 import '../../design/widgets/policy_links.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
-import 'google_sign_in_button.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -72,7 +71,6 @@ class WelcomeScreen extends StatelessWidget {
                   expand: true,
                   onPressed: () => context.push(Routes.login),
                 ),
-                const GoogleSignInOption(),
                 const SizedBox(height: IdSpace.s3),
                 const PolicyLinks(),
               ],

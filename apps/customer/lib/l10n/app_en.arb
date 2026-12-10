@@ -306,7 +306,7 @@
   "welcomeSeePrices": "See prices without signing in",
   "googleSignInUnavailable": "Google sign-in isn't available in this version yet. Use your mobile number instead.",
   "googleSignInFailed": "We couldn't sign you in with Google. Try again, or use your mobile number.",
-  "googleSignInContinue": "Continue with Google",
+  "googleSignInContinue": "Sign in with Google",
   "googleSignInOr": "or",
   "@googleSignInOr": {
     "description": "Small divider between signing in with a mobile number and with Google."
