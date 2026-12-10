@@ -62,13 +62,24 @@ class DevicePhotoPicker implements PhotoPicker {
         );
         files = shot == null ? const <XFile>[] : <XFile>[shot];
       case PhotoPickSource.library:
-        files = await _picker.pickMultiImage(
-          maxWidth: _maxSide,
-          maxHeight: _maxSide,
-          imageQuality: _jpegQuality,
-          limit: limit,
-          requestFullMetadata: false,
-        );
+        if (limit == 1) {
+          final single = await _picker.pickImage(
+            source: ImageSource.gallery,
+            maxWidth: _maxSide,
+            maxHeight: _maxSide,
+            imageQuality: _jpegQuality,
+            requestFullMetadata: false,
+          );
+          files = single == null ? const <XFile>[] : <XFile>[single];
+        } else {
+          files = await _picker.pickMultiImage(
+            maxWidth: _maxSide,
+            maxHeight: _maxSide,
+            imageQuality: _jpegQuality,
+            limit: limit,
+            requestFullMetadata: false,
+          );
+        }
     }
 
     if (files.isEmpty) return const <PickedPhoto>[];

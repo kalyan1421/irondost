@@ -143,20 +143,76 @@ void main() {
   });
 
   group('Admin router widget navigation', () {
-    testWidgets(
-      'opens every More section screen and omits removed sections',
-      (tester) async {
-        final auth = FakeAuthRepository.signedIn();
-        addTearDown(auth.dispose);
+    testWidgets('opens every More section screen and omits removed sections', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository.signedIn();
+      addTearDown(auth.dispose);
 
-        await tester.pumpWidget(
-          buildAdminRoot(
-            overrides: [authRepositoryProvider.overrideWithValue(auth)],
-          ),
+      await tester.pumpWidget(
+        buildAdminRoot(
+          overrides: [authRepositoryProvider.overrideWithValue(auth)],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TodayScreen), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(en.tabMore),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(MoreScreen), findsOneWidget);
+
+      for (final section in MoreSection.values) {
+        final label = section.label(en);
+        final rowKey = find.byKey(ValueKey<String>('more-${section.slug}'));
+        await tester.scrollUntilVisible(
+          rowKey,
+          200,
+          scrollable: find.byType(Scrollable).first,
         );
+        await tester.ensureVisible(rowKey);
         await tester.pumpAndSettle();
 
-        expect(find.byType(TodayScreen), findsOneWidget);
+        expect(find.text(label), findsOneWidget);
+        expect(find.text('Delivery partners'), findsNothing);
+        expect(find.text('Cash handovers'), findsNothing);
+        expect(find.text('Dispatch'), findsNothing);
+
+        await tester.tap(rowKey);
+        await tester.pumpAndSettle();
+
+        switch (section) {
+          case MoreSection.customers:
+            expect(find.byType(CustomersScreen), findsOneWidget);
+          case MoreSection.payments:
+            expect(find.byType(PaymentsScreen), findsOneWidget);
+          case MoreSection.dues:
+            expect(find.byType(DuesScreen), findsOneWidget);
+          case MoreSection.issues:
+            expect(find.byType(IssuesScreen), findsOneWidget);
+          case MoreSection.catalogue:
+            expect(find.byType(CatalogueScreen), findsOneWidget);
+          case MoreSection.promotions:
+            expect(find.byType(PromotionsScreen), findsOneWidget);
+          case MoreSection.banners:
+            expect(find.byType(BannersScreen), findsOneWidget);
+          case MoreSection.campaigns:
+            expect(find.byType(CampaignsScreen), findsOneWidget);
+          case MoreSection.referrals:
+            expect(find.byType(ReferralsScreen), findsOneWidget);
+          default:
+            expect(find.byType(MoreSectionScreen), findsOneWidget);
+            expect(find.byType(EmptyState), findsOneWidget);
+        }
+        expect(
+          find.descendant(of: find.byType(AppBar), matching: find.text(label)),
+          findsOneWidget,
+        );
 
         await tester.tap(
           find.descendant(
@@ -166,58 +222,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
-
-        for (final section in MoreSection.values) {
-          final label = section.label(en);
-          final rowKey = find.byKey(ValueKey<String>('more-${section.slug}'));
-          await tester.scrollUntilVisible(
-            rowKey,
-            200,
-            scrollable: find.byType(Scrollable).first,
-          );
-          await tester.ensureVisible(rowKey);
-          await tester.pumpAndSettle();
-
-          expect(find.text(label), findsOneWidget);
-          expect(find.text('Delivery partners'), findsNothing);
-          expect(find.text('Cash handovers'), findsNothing);
-          expect(find.text('Dispatch'), findsNothing);
-
-          await tester.tap(rowKey);
-          await tester.pumpAndSettle();
-
-          switch (section) {
-            case MoreSection.customers:
-              expect(find.byType(CustomersScreen), findsOneWidget);
-            case MoreSection.payments:
-              expect(find.byType(PaymentsScreen), findsOneWidget);
-            case MoreSection.dues:
-              expect(find.byType(DuesScreen), findsOneWidget);
-            case MoreSection.issues:
-              expect(find.byType(IssuesScreen), findsOneWidget);
-            default:
-              expect(find.byType(MoreSectionScreen), findsOneWidget);
-              expect(find.byType(EmptyState), findsOneWidget);
-          }
-          expect(
-            find.descendant(
-              of: find.byType(AppBar),
-              matching: find.text(label),
-            ),
-            findsOneWidget,
-          );
-
-          await tester.tap(
-            find.descendant(
-              of: find.byType(NavigationBar),
-              matching: find.text(en.tabMore),
-            ),
-          );
-          await tester.pumpAndSettle();
-          expect(find.byType(MoreScreen), findsOneWidget);
-        }
-      },
-    );
+      }
+    });
 
     testWidgets('/sign-in route renders sign-in form when signed out', (
       tester,

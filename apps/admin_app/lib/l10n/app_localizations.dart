@@ -4425,6 +4425,2065 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No orders yet.'**
   String get customerOrdersEmptyBody;
+
+  /// No description provided for @storefrontImageChooseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get storefrontImageChooseButton;
+
+  /// No description provided for @storefrontImageCameraButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get storefrontImageCameraButton;
+
+  /// No description provided for @storefrontImageReplaceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get storefrontImageReplaceButton;
+
+  /// No description provided for @storefrontImageRemoveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get storefrontImageRemoveButton;
+
+  /// No description provided for @storefrontImagePasteLinkToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link instead'**
+  String get storefrontImagePasteLinkToggle;
+
+  /// No description provided for @storefrontImageHideLinkToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide link field'**
+  String get storefrontImageHideLinkToggle;
+
+  /// No description provided for @storefrontImageLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image link (https://)'**
+  String get storefrontImageLinkLabel;
+
+  /// No description provided for @storefrontImageLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://…'**
+  String get storefrontImageLinkHint;
+
+  /// No description provided for @storefrontImageUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading image…'**
+  String get storefrontImageUploading;
+
+  /// No description provided for @storefrontImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JPEG, PNG, WebP, GIF or AVIF, up to 8 MB.'**
+  String get storefrontImageHint;
+
+  /// No description provided for @storefrontImageInvalidTypeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG, WebP, GIF or AVIF image.'**
+  String get storefrontImageInvalidTypeError;
+
+  /// No description provided for @storefrontImageTooLargeError.
+  ///
+  /// In en, this message translates to:
+  /// **'That image is over 8 MB. Resize it and try again.'**
+  String get storefrontImageTooLargeError;
+
+  /// No description provided for @storefrontImageInvalidUrlError.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload an image, or paste a link that starts with https://'**
+  String get storefrontImageInvalidUrlError;
+
+  /// No description provided for @storefrontImageRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload an image first.'**
+  String get storefrontImageRequiredError;
+
+  /// No description provided for @catalogueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Services and garment prices shown in the customer app.'**
+  String get catalogueSubtitle;
+
+  /// No description provided for @catalogueAddCategoryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get catalogueAddCategoryButton;
+
+  /// No description provided for @catalogueAddItemButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get catalogueAddItemButton;
+
+  /// No description provided for @catalogueEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No catalogue categories yet'**
+  String get catalogueEmptyTitle;
+
+  /// No description provided for @catalogueEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a category first, then add items and prices under it.'**
+  String get catalogueEmptyBody;
+
+  /// No description provided for @catalogueCategoryEmptyItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in this category yet.'**
+  String get catalogueCategoryEmptyItems;
+
+  /// No description provided for @catalogueExpressAllowedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Express'**
+  String get catalogueExpressAllowedBadge;
+
+  /// No description provided for @catalogueStandardOnlyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard only'**
+  String get catalogueStandardOnlyBadge;
+
+  /// No description provided for @catalogueHiddenBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get catalogueHiddenBadge;
+
+  /// No description provided for @catalogueTurnaroundChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h turnaround'**
+  String catalogueTurnaroundChip(String hours);
+
+  /// No description provided for @catalogueSortChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {order}'**
+  String catalogueSortChip(String order);
+
+  /// No description provided for @catalogueUnitPerPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'per piece'**
+  String get catalogueUnitPerPiece;
+
+  /// No description provided for @catalogueUnitPerPair.
+  ///
+  /// In en, this message translates to:
+  /// **'per pair'**
+  String get catalogueUnitPerPair;
+
+  /// No description provided for @catalogueUnitPerSet.
+  ///
+  /// In en, this message translates to:
+  /// **'per set'**
+  String get catalogueUnitPerSet;
+
+  /// No description provided for @catalogueUnitPerKg.
+  ///
+  /// In en, this message translates to:
+  /// **'per kg'**
+  String get catalogueUnitPerKg;
+
+  /// No description provided for @catalogueUnitPieceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece'**
+  String get catalogueUnitPieceLabel;
+
+  /// No description provided for @catalogueUnitPairLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get catalogueUnitPairLabel;
+
+  /// No description provided for @catalogueUnitSetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get catalogueUnitSetLabel;
+
+  /// No description provided for @catalogueUnitKgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kilogram (kg)'**
+  String get catalogueUnitKgLabel;
+
+  /// No description provided for @catalogueEditCategoryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String catalogueEditCategoryTooltip(String name);
+
+  /// No description provided for @catalogueDeleteCategoryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String catalogueDeleteCategoryTooltip(String name);
+
+  /// No description provided for @catalogueEditItemTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String catalogueEditItemTooltip(String name);
+
+  /// No description provided for @catalogueDeleteItemTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String catalogueDeleteItemTooltip(String name);
+
+  /// No description provided for @catalogueToggleItemActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {name} visibility?'**
+  String catalogueToggleItemActiveTitle(String name);
+
+  /// No description provided for @catalogueToggleItemShowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers will immediately see {name} in the booking catalogue.'**
+  String catalogueToggleItemShowBody(String name);
+
+  /// No description provided for @catalogueToggleItemHideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers will no longer see {name} for new bookings. Existing orders keep their price.'**
+  String catalogueToggleItemHideBody(String name);
+
+  /// No description provided for @catalogueConfirmSaveCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save category changes?'**
+  String get catalogueConfirmSaveCategoryTitle;
+
+  /// No description provided for @catalogueConfirmSaveCategoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers will see updated category names, turnaround, and visibility right away.'**
+  String get catalogueConfirmSaveCategoryBody;
+
+  /// No description provided for @catalogueConfirmSaveItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save item and price?'**
+  String get catalogueConfirmSaveItemTitle;
+
+  /// No description provided for @catalogueConfirmSaveItemBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers will see {name} at {price} in the app right away.'**
+  String catalogueConfirmSaveItemBody(String name, String price);
+
+  /// No description provided for @catalogueConfirmUpdateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get catalogueConfirmUpdateButton;
+
+  /// No description provided for @catalogueDeleteCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String catalogueDeleteCategoryTitle(String name);
+
+  /// No description provided for @catalogueDeleteCategoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty categories are permanently removed. Categories with items must have their items moved or removed first.'**
+  String get catalogueDeleteCategoryBody;
+
+  /// No description provided for @catalogueDeleteCategoryHasItemsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Move or delete the items inside {name} before deleting this category.'**
+  String catalogueDeleteCategoryHasItemsNotice(String name);
+
+  /// No description provided for @catalogueDeleteItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String catalogueDeleteItemTitle(String name);
+
+  /// No description provided for @catalogueDeleteItemBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If past orders reference {name}, it is hidden from new orders instead of erased. This affects the live catalogue immediately.'**
+  String catalogueDeleteItemBody(String name);
+
+  /// No description provided for @catalogueDeleteConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get catalogueDeleteConfirmButton;
+
+  /// No description provided for @catalogueCategoryNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get catalogueCategoryNewTitle;
+
+  /// No description provided for @catalogueCategoryEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get catalogueCategoryEditTitle;
+
+  /// No description provided for @catalogueCategoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get catalogueCategoryNameLabel;
+
+  /// No description provided for @catalogueCategoryNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Steam Ironing'**
+  String get catalogueCategoryNameHint;
+
+  /// No description provided for @catalogueCategoryNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a category name of 2 to 60 characters.'**
+  String get catalogueCategoryNameError;
+
+  /// No description provided for @catalogueCategorySlugLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'URL slug'**
+  String get catalogueCategorySlugLabel;
+
+  /// No description provided for @catalogueCategorySlugHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. steam-ironing'**
+  String get catalogueCategorySlugHint;
+
+  /// No description provided for @catalogueCategorySlugHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase letters, numbers, and hyphens.'**
+  String get catalogueCategorySlugHelper;
+
+  /// No description provided for @catalogueCategorySlugError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 2 to 60 lowercase letters, digits, or single hyphens.'**
+  String get catalogueCategorySlugError;
+
+  /// No description provided for @catalogueCategoryImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category image (optional)'**
+  String get catalogueCategoryImageLabel;
+
+  /// No description provided for @catalogueCategoryTurnaroundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnaround hours (optional)'**
+  String get catalogueCategoryTurnaroundLabel;
+
+  /// No description provided for @catalogueCategoryTurnaroundDefaultHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the business default ({hours} hours).'**
+  String catalogueCategoryTurnaroundDefaultHelper(String hours);
+
+  /// No description provided for @catalogueCategoryTurnaroundFallbackHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the business default turnaround.'**
+  String get catalogueCategoryTurnaroundFallbackHelper;
+
+  /// No description provided for @catalogueCategoryTurnaroundError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter hours between 1 and 720, or leave empty.'**
+  String get catalogueCategoryTurnaroundError;
+
+  /// No description provided for @catalogueCategorySortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort order'**
+  String get catalogueCategorySortLabel;
+
+  /// No description provided for @catalogueCategorySortHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower numbers appear first.'**
+  String get catalogueCategorySortHelper;
+
+  /// No description provided for @catalogueCategorySortError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 0 or more.'**
+  String get catalogueCategorySortError;
+
+  /// No description provided for @catalogueCategoryExpressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Express bookings'**
+  String get catalogueCategoryExpressTitle;
+
+  /// No description provided for @catalogueCategoryExpressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers can pick Express turnaround when every category in the basket allows it.'**
+  String get catalogueCategoryExpressSubtitle;
+
+  /// No description provided for @catalogueCategoryActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to customers'**
+  String get catalogueCategoryActiveTitle;
+
+  /// No description provided for @catalogueCategoryActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden categories and their items do not appear in the customer app.'**
+  String get catalogueCategoryActiveSubtitle;
+
+  /// No description provided for @catalogueCategorySaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save category'**
+  String get catalogueCategorySaveButton;
+
+  /// No description provided for @catalogueCategorySavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Category saved'**
+  String get catalogueCategorySavedSnack;
+
+  /// No description provided for @catalogueCategoryDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Category deleted'**
+  String get catalogueCategoryDeletedSnack;
+
+  /// No description provided for @catalogueItemNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get catalogueItemNewTitle;
+
+  /// No description provided for @catalogueItemEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get catalogueItemEditTitle;
+
+  /// No description provided for @catalogueItemCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get catalogueItemCategoryLabel;
+
+  /// No description provided for @catalogueItemCategoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category.'**
+  String get catalogueItemCategoryError;
+
+  /// No description provided for @catalogueItemNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get catalogueItemNameLabel;
+
+  /// No description provided for @catalogueItemNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Cotton Shirt'**
+  String get catalogueItemNameHint;
+
+  /// No description provided for @catalogueItemNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an item name of 2 to 80 characters.'**
+  String get catalogueItemNameError;
+
+  /// No description provided for @catalogueItemDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get catalogueItemDescriptionLabel;
+
+  /// No description provided for @catalogueItemDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Crisp steam press on hanger or folded'**
+  String get catalogueItemDescriptionHint;
+
+  /// No description provided for @catalogueItemDescriptionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the description to 300 characters or fewer.'**
+  String get catalogueItemDescriptionError;
+
+  /// No description provided for @catalogueItemUnitHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing unit'**
+  String get catalogueItemUnitHeading;
+
+  /// No description provided for @catalogueItemPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular price (₹)'**
+  String get catalogueItemPriceLabel;
+
+  /// No description provided for @catalogueItemPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 25 or 25.50'**
+  String get catalogueItemPriceHint;
+
+  /// No description provided for @catalogueItemPriceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price in rupees above ₹0.'**
+  String get catalogueItemPriceError;
+
+  /// No description provided for @catalogueItemOfferPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer price in ₹ (optional)'**
+  String get catalogueItemOfferPriceLabel;
+
+  /// No description provided for @catalogueItemOfferPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no offer'**
+  String get catalogueItemOfferPriceHint;
+
+  /// No description provided for @catalogueItemOfferPriceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown with the regular price crossed out. Must be lower than the regular price.'**
+  String get catalogueItemOfferPriceHelper;
+
+  /// No description provided for @catalogueItemOfferPriceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an offer price above ₹0 and lower than the regular price, or leave empty.'**
+  String get catalogueItemOfferPriceError;
+
+  /// No description provided for @catalogueItemImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item photo (optional)'**
+  String get catalogueItemImageLabel;
+
+  /// No description provided for @catalogueItemActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to customers'**
+  String get catalogueItemActiveTitle;
+
+  /// No description provided for @catalogueItemActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to hide this item without losing past order history.'**
+  String get catalogueItemActiveSubtitle;
+
+  /// No description provided for @catalogueItemSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save item'**
+  String get catalogueItemSaveButton;
+
+  /// No description provided for @catalogueItemSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Item saved'**
+  String get catalogueItemSavedSnack;
+
+  /// No description provided for @catalogueItemDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Item deleted'**
+  String get catalogueItemDeletedSnack;
+
+  /// No description provided for @catalogueItemDeactivatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Item is on past orders, so it was hidden instead of deleted'**
+  String get catalogueItemDeactivatedSnack;
+
+  /// No description provided for @promoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount codes and referral rules shown in the customer app.'**
+  String get promoSubtitle;
+
+  /// No description provided for @promoAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New promotion'**
+  String get promoAddButton;
+
+  /// No description provided for @promoIncludeRewardsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Include referral reward codes'**
+  String get promoIncludeRewardsFilter;
+
+  /// No description provided for @promoEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No promotions yet'**
+  String get promoEmptyTitle;
+
+  /// No description provided for @promoEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a public coupon code for seasonal offers or first-order discounts.'**
+  String get promoEmptyBody;
+
+  /// No description provided for @promoKindSystemBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'System rule'**
+  String get promoKindSystemBadge;
+
+  /// No description provided for @promoKindPersonalBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal reward'**
+  String get promoKindPersonalBadge;
+
+  /// No description provided for @promoStateLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get promoStateLive;
+
+  /// No description provided for @promoStateScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get promoStateScheduled;
+
+  /// No description provided for @promoStateExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get promoStateExpired;
+
+  /// No description provided for @promoStateDepleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit reached'**
+  String get promoStateDepleted;
+
+  /// No description provided for @promoStateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get promoStateOff;
+
+  /// No description provided for @promoDiscountPercentSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String promoDiscountPercentSummary(String percent);
+
+  /// No description provided for @promoDiscountPercentCappedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off up to {cap}'**
+  String promoDiscountPercentCappedSummary(String percent, String cap);
+
+  /// No description provided for @promoDiscountFlatSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off'**
+  String promoDiscountFlatSummary(String amount);
+
+  /// No description provided for @promoMinOrderSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Min order {amount}'**
+  String promoMinOrderSummary(String amount);
+
+  /// No description provided for @promoNoMinOrderSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'No minimum order'**
+  String get promoNoMinOrderSummary;
+
+  /// No description provided for @promoRedemptionsUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} used'**
+  String promoRedemptionsUnlimited(String used);
+
+  /// No description provided for @promoRedemptionsCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {max} used'**
+  String promoRedemptionsCapped(String used, String max);
+
+  /// No description provided for @promoPerCustomerSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit} per customer'**
+  String promoPerCustomerSummary(String limit);
+
+  /// No description provided for @promoValidityWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to} IST'**
+  String promoValidityWindow(String from, String to);
+
+  /// No description provided for @promoSystemLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'System referral promotion — switch on or off here.'**
+  String get promoSystemLockedHint;
+
+  /// No description provided for @promoNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New promotion'**
+  String get promoNewTitle;
+
+  /// No description provided for @promoEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit promotion'**
+  String get promoEditTitle;
+
+  /// No description provided for @promoEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get promoEditButton;
+
+  /// No description provided for @promoCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo code'**
+  String get promoCodeLabel;
+
+  /// No description provided for @promoCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. WELCOME20'**
+  String get promoCodeHint;
+
+  /// No description provided for @promoCodeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 20 uppercase letters or digits.'**
+  String get promoCodeHelper;
+
+  /// No description provided for @promoTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get promoTitleLabel;
+
+  /// No description provided for @promoTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 20% off your first wash'**
+  String get promoTitleHint;
+
+  /// No description provided for @promoDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get promoDescriptionLabel;
+
+  /// No description provided for @promoDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the Offers screen in the customer app'**
+  String get promoDescriptionHint;
+
+  /// No description provided for @promoTypeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount type'**
+  String get promoTypeHeading;
+
+  /// No description provided for @promoTypePercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage (%)'**
+  String get promoTypePercentLabel;
+
+  /// No description provided for @promoTypeFlatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat amount (₹)'**
+  String get promoTypeFlatLabel;
+
+  /// No description provided for @promoValuePercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount percentage (%)'**
+  String get promoValuePercentLabel;
+
+  /// No description provided for @promoValuePercentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 100'**
+  String get promoValuePercentHint;
+
+  /// No description provided for @promoValueFlatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat discount (₹)'**
+  String get promoValueFlatLabel;
+
+  /// No description provided for @promoValueFlatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 50'**
+  String get promoValueFlatHint;
+
+  /// No description provided for @promoMinOrderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum order in ₹ (optional)'**
+  String get promoMinOrderLabel;
+
+  /// No description provided for @promoMinOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no minimum'**
+  String get promoMinOrderHint;
+
+  /// No description provided for @promoMaxDiscountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum discount cap in ₹ (optional)'**
+  String get promoMaxDiscountLabel;
+
+  /// No description provided for @promoMaxDiscountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no cap'**
+  String get promoMaxDiscountHint;
+
+  /// No description provided for @promoPerCustomerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses per customer (optional)'**
+  String get promoPerCustomerLabel;
+
+  /// No description provided for @promoPerCustomerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1 (leave empty for unlimited)'**
+  String get promoPerCustomerHint;
+
+  /// No description provided for @promoMaxRedemptionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total redemptions cap (optional)'**
+  String get promoMaxRedemptionsLabel;
+
+  /// No description provided for @promoMaxRedemptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 200 (leave empty for unlimited)'**
+  String get promoMaxRedemptionsHint;
+
+  /// No description provided for @promoValidFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts (IST, YYYY-MM-DD HH:mm)'**
+  String get promoValidFromLabel;
+
+  /// No description provided for @promoValidToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends (IST, YYYY-MM-DD HH:mm)'**
+  String get promoValidToLabel;
+
+  /// No description provided for @promoPickDateTimeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date and time'**
+  String get promoPickDateTimeTooltip;
+
+  /// No description provided for @promoImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer banner image (optional)'**
+  String get promoImageLabel;
+
+  /// No description provided for @promoActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get promoActiveTitle;
+
+  /// No description provided for @promoActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers can apply this promotion during its valid dates.'**
+  String get promoActiveSubtitle;
+
+  /// No description provided for @promoSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save promotion'**
+  String get promoSaveButton;
+
+  /// No description provided for @promoErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 20 letters or digits, with no spaces.'**
+  String get promoErrorCode;
+
+  /// No description provided for @promoErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title of 3 to 80 characters.'**
+  String get promoErrorTitle;
+
+  /// No description provided for @promoErrorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the description to 500 characters or fewer.'**
+  String get promoErrorDescription;
+
+  /// No description provided for @promoErrorPercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to 100.'**
+  String get promoErrorPercentValue;
+
+  /// No description provided for @promoErrorFlatValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the discount in rupees, such as 50.'**
+  String get promoErrorFlatValue;
+
+  /// No description provided for @promoErrorMinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in rupees, or leave it empty for no minimum.'**
+  String get promoErrorMinOrder;
+
+  /// No description provided for @promoErrorMaxDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in rupees, or leave it empty for no cap.'**
+  String get promoErrorMaxDiscount;
+
+  /// No description provided for @promoErrorPerCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 1 or more, or leave it empty for no limit.'**
+  String get promoErrorPerCustomer;
+
+  /// No description provided for @promoErrorMaxRedemptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 1 or more, or leave it empty for no cap.'**
+  String get promoErrorMaxRedemptions;
+
+  /// No description provided for @promoErrorValidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the start date and time.'**
+  String get promoErrorValidFrom;
+
+  /// No description provided for @promoErrorValidTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the end date and time.'**
+  String get promoErrorValidTo;
+
+  /// No description provided for @promoErrorEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start.'**
+  String get promoErrorEndBeforeStart;
+
+  /// No description provided for @promoConfirmSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save promotion?'**
+  String get promoConfirmSaveTitle;
+
+  /// No description provided for @promoConfirmSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers will immediately see updated terms for code {code}.'**
+  String promoConfirmSaveBody(String code);
+
+  /// No description provided for @promoConfirmToggleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch {code} {state}?'**
+  String promoConfirmToggleTitle(String code, String state);
+
+  /// No description provided for @promoConfirmToggleOnWord.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get promoConfirmToggleOnWord;
+
+  /// No description provided for @promoConfirmToggleOffWord.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get promoConfirmToggleOffWord;
+
+  /// No description provided for @promoConfirmToggleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This takes effect immediately for customers at checkout.'**
+  String get promoConfirmToggleBody;
+
+  /// No description provided for @promoConfirmActionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get promoConfirmActionButton;
+
+  /// No description provided for @promoDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {code}?'**
+  String promoDeleteTitle(String code);
+
+  /// No description provided for @promoDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused promotions are deleted permanently. Promotions already redeemed on orders are switched off instead.'**
+  String get promoDeleteBody;
+
+  /// No description provided for @promoDeleteConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete promotion'**
+  String get promoDeleteConfirmButton;
+
+  /// No description provided for @promoSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion saved'**
+  String get promoSavedSnack;
+
+  /// No description provided for @promoDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion deleted'**
+  String get promoDeletedSnack;
+
+  /// No description provided for @promoDeactivatedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion was used before, so it was switched off instead'**
+  String get promoDeactivatedSnack;
+
+  /// No description provided for @bannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home carousel banners shown at the top of the customer app.'**
+  String get bannerSubtitle;
+
+  /// No description provided for @bannerAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add banner'**
+  String get bannerAddButton;
+
+  /// No description provided for @bannerEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No banners yet'**
+  String get bannerEmptyTitle;
+
+  /// No description provided for @bannerEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a wide 16:9 banner to highlight seasonal offers or pickup reminders.'**
+  String get bannerEmptyBody;
+
+  /// No description provided for @bannerUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled banner'**
+  String get bannerUntitled;
+
+  /// No description provided for @bannerSortOrderBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort order {order}'**
+  String bannerSortOrderBadge(String order);
+
+  /// No description provided for @bannerActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get bannerActiveBadge;
+
+  /// No description provided for @bannerHiddenBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get bannerHiddenBadge;
+
+  /// No description provided for @bannerLinkLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {link}'**
+  String bannerLinkLine(String link);
+
+  /// No description provided for @bannerNoLinkLine.
+  ///
+  /// In en, this message translates to:
+  /// **'No tap link'**
+  String get bannerNoLinkLine;
+
+  /// No description provided for @bannerNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New banner'**
+  String get bannerNewTitle;
+
+  /// No description provided for @bannerEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit banner'**
+  String get bannerEditTitle;
+
+  /// No description provided for @bannerImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner image (16:9 recommended)'**
+  String get bannerImageLabel;
+
+  /// No description provided for @bannerTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption / title (optional)'**
+  String get bannerTitleLabel;
+
+  /// No description provided for @bannerTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Free pickup above ₹300'**
+  String get bannerTitleHint;
+
+  /// No description provided for @bannerTitleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the title to 120 characters or fewer.'**
+  String get bannerTitleError;
+
+  /// No description provided for @bannerLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap target (optional)'**
+  String get bannerLinkLabel;
+
+  /// No description provided for @bannerLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. /offers or https://irondost.in'**
+  String get bannerLinkHint;
+
+  /// No description provided for @bannerLinkHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'App screen starting with / or web link starting with https://'**
+  String get bannerLinkHelper;
+
+  /// No description provided for @bannerLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an app path like /offers or an https:// link, or leave empty.'**
+  String get bannerLinkError;
+
+  /// No description provided for @bannerSortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort order'**
+  String get bannerSortLabel;
+
+  /// No description provided for @bannerSortHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'0 shows first, then ascending.'**
+  String get bannerSortHelper;
+
+  /// No description provided for @bannerSortError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 0 or more.'**
+  String get bannerSortError;
+
+  /// No description provided for @bannerActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on customer Home'**
+  String get bannerActiveTitle;
+
+  /// No description provided for @bannerActiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive banners stay saved here without showing to customers.'**
+  String get bannerActiveSubtitle;
+
+  /// No description provided for @bannerSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save banner'**
+  String get bannerSaveButton;
+
+  /// No description provided for @bannerConfirmSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save banner?'**
+  String get bannerConfirmSaveTitle;
+
+  /// No description provided for @bannerConfirmSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Active banners update on the customer app Home screen right away.'**
+  String get bannerConfirmSaveBody;
+
+  /// No description provided for @bannerConfirmToggleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update banner visibility?'**
+  String get bannerConfirmToggleTitle;
+
+  /// No description provided for @bannerConfirmToggleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This immediately changes what customers see on their Home carousel.'**
+  String get bannerConfirmToggleBody;
+
+  /// No description provided for @bannerConfirmActionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get bannerConfirmActionButton;
+
+  /// No description provided for @bannerDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this banner?'**
+  String get bannerDeleteTitle;
+
+  /// No description provided for @bannerDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the banner from the list and the customer Home screen. This cannot be undone.'**
+  String get bannerDeleteBody;
+
+  /// No description provided for @bannerDeleteConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete banner'**
+  String get bannerDeleteConfirmButton;
+
+  /// No description provided for @bannerSavedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner saved'**
+  String get bannerSavedSnack;
+
+  /// No description provided for @bannerDeletedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner deleted'**
+  String get bannerDeletedSnack;
+
+  /// No description provided for @campaignComposeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'New notification'**
+  String get campaignComposeHeading;
+
+  /// No description provided for @campaignComposeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to customers’ phones as a push and into the Notifications inbox in the app.'**
+  String get campaignComposeSubtitle;
+
+  /// No description provided for @campaignPreviewHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock-screen preview'**
+  String get campaignPreviewHeading;
+
+  /// No description provided for @campaignPreviewClock.
+  ///
+  /// In en, this message translates to:
+  /// **'9:41'**
+  String get campaignPreviewClock;
+
+  /// No description provided for @campaignPreviewAppLine.
+  ///
+  /// In en, this message translates to:
+  /// **'IronDost · now'**
+  String get campaignPreviewAppLine;
+
+  /// No description provided for @campaignPreviewPlaceholderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification title'**
+  String get campaignPreviewPlaceholderTitle;
+
+  /// No description provided for @campaignPreviewPlaceholderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message appears here.'**
+  String get campaignPreviewPlaceholderBody;
+
+  /// No description provided for @campaignTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get campaignTitleLabel;
+
+  /// No description provided for @campaignTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Free pickup & delivery this week'**
+  String get campaignTitleHint;
+
+  /// No description provided for @campaignTitleCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/65. Short and specific works best.'**
+  String campaignTitleCounter(String count);
+
+  /// No description provided for @campaignTitleRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short title.'**
+  String get campaignTitleRequiredError;
+
+  /// No description provided for @campaignTitleTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it to 65 characters so it isn’t cut off.'**
+  String get campaignTitleTooLongError;
+
+  /// No description provided for @campaignBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get campaignBodyLabel;
+
+  /// No description provided for @campaignBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Book in 2 taps for next-day steam press.'**
+  String get campaignBodyHint;
+
+  /// No description provided for @campaignBodyCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/240'**
+  String campaignBodyCounter(String count);
+
+  /// No description provided for @campaignBodyRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the message.'**
+  String get campaignBodyRequiredError;
+
+  /// No description provided for @campaignBodyTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it to 240 characters.'**
+  String get campaignBodyTooLongError;
+
+  /// No description provided for @campaignImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image (optional)'**
+  String get campaignImageLabel;
+
+  /// No description provided for @campaignImageHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown large on Android and as an attachment on iPhone. Wide 2:1 images look best.'**
+  String get campaignImageHelper;
+
+  /// No description provided for @campaignLinkHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'When tapped, open'**
+  String get campaignLinkHeading;
+
+  /// No description provided for @campaignLinkPresetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing (just open app)'**
+  String get campaignLinkPresetNone;
+
+  /// No description provided for @campaignLinkPresetCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a pickup'**
+  String get campaignLinkPresetCatalogue;
+
+  /// No description provided for @campaignLinkPresetOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers'**
+  String get campaignLinkPresetOffers;
+
+  /// No description provided for @campaignLinkPresetBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Basket'**
+  String get campaignLinkPresetBasket;
+
+  /// No description provided for @campaignLinkPresetOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'My orders'**
+  String get campaignLinkPresetOrders;
+
+  /// No description provided for @campaignLinkPresetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom link…'**
+  String get campaignLinkPresetCustom;
+
+  /// No description provided for @campaignCustomLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App screen or https:// link'**
+  String get campaignCustomLinkLabel;
+
+  /// No description provided for @campaignCustomLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. /offers or https://irondost.in/get'**
+  String get campaignCustomLinkHint;
+
+  /// No description provided for @campaignCustomLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an app screen such as /offers, or a link starting with https://'**
+  String get campaignCustomLinkError;
+
+  /// No description provided for @campaignAudienceHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get campaignAudienceHeading;
+
+  /// No description provided for @campaignAudienceAllLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All customers'**
+  String get campaignAudienceAllLabel;
+
+  /// No description provided for @campaignAudienceAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who has the app.'**
+  String get campaignAudienceAllHint;
+
+  /// No description provided for @campaignAudienceAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'By area (PIN code)'**
+  String get campaignAudienceAreaLabel;
+
+  /// No description provided for @campaignAudienceAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers with a saved address in these PIN codes.'**
+  String get campaignAudienceAreaHint;
+
+  /// No description provided for @campaignAudienceInactiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Haven’t ordered lately'**
+  String get campaignAudienceInactiveLabel;
+
+  /// No description provided for @campaignAudienceInactiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered before, but not in the last N days.'**
+  String get campaignAudienceInactiveHint;
+
+  /// No description provided for @campaignAudienceNeverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Never ordered'**
+  String get campaignAudienceNeverLabel;
+
+  /// No description provided for @campaignAudienceNeverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up, but never placed an order.'**
+  String get campaignAudienceNeverHint;
+
+  /// No description provided for @campaignPincodesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit PIN codes'**
+  String get campaignPincodesLabel;
+
+  /// No description provided for @campaignPincodesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 500074, 500070, 500035'**
+  String get campaignPincodesHint;
+
+  /// No description provided for @campaignPincodesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter one or more 6-digit PIN codes, separated by commas.'**
+  String get campaignPincodesError;
+
+  /// No description provided for @campaignInactiveDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No order in the last … days'**
+  String get campaignInactiveDaysLabel;
+
+  /// No description provided for @campaignInactiveDaysError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of days, 1 or more.'**
+  String get campaignInactiveDaysError;
+
+  /// No description provided for @campaignAudienceIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the audience details to see who it reaches.'**
+  String get campaignAudienceIncomplete;
+
+  /// No description provided for @campaignAudienceCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting audience…'**
+  String get campaignAudienceCounting;
+
+  /// No description provided for @campaignAudienceCountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t count the audience.'**
+  String get campaignAudienceCountError;
+
+  /// No description provided for @campaignAudienceCountSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{reachable} of {customers} matching customers will get the push.'**
+  String campaignAudienceCountSummary(String reachable, String customers);
+
+  /// No description provided for @campaignAudienceInboxRestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest see it in their app inbox when they open IronDost.'**
+  String get campaignAudienceInboxRestNote;
+
+  /// No description provided for @campaignWhenHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get campaignWhenHeading;
+
+  /// No description provided for @campaignWhenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get campaignWhenNow;
+
+  /// No description provided for @campaignWhenLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get campaignWhenLater;
+
+  /// No description provided for @campaignScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send at (IST, YYYY-MM-DD HH:mm)'**
+  String get campaignScheduleLabel;
+
+  /// No description provided for @campaignScheduleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers respond best between 7–9 AM and 6–8 PM IST.'**
+  String get campaignScheduleHelper;
+
+  /// No description provided for @campaignScheduleInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and time.'**
+  String get campaignScheduleInvalidError;
+
+  /// No description provided for @campaignScheduleTooEarlyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time at least a minute from now.'**
+  String get campaignScheduleTooEarlyError;
+
+  /// No description provided for @campaignTestHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test first (recommended)'**
+  String get campaignTestHeading;
+
+  /// No description provided for @campaignTestPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer mobile number'**
+  String get campaignTestPhoneLabel;
+
+  /// No description provided for @campaignTestPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+91 98765 43210'**
+  String get campaignTestPhoneHint;
+
+  /// No description provided for @campaignTestSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send test'**
+  String get campaignTestSendButton;
+
+  /// No description provided for @campaignTestHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Must belong to a customer account with the IronDost app. Only that phone gets it.'**
+  String get campaignTestHelper;
+
+  /// No description provided for @campaignTestDeliveredSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Test sent. Check that phone.'**
+  String get campaignTestDeliveredSnack;
+
+  /// No description provided for @campaignTestNoDevicesSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to their inbox, but that phone hasn’t turned on notifications.'**
+  String get campaignTestNoDevicesSnack;
+
+  /// No description provided for @campaignTestRefusedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to their inbox, but the push was refused by their phone.'**
+  String get campaignTestRefusedSnack;
+
+  /// No description provided for @campaignMaybeSentWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped before the server answered, so this notification may already be going out. Check Sent and scheduled below. Sending again unchanged will not send twice.'**
+  String get campaignMaybeSentWarning;
+
+  /// No description provided for @campaignSubmitSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send notification'**
+  String get campaignSubmitSendButton;
+
+  /// No description provided for @campaignSubmitScheduleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule notification'**
+  String get campaignSubmitScheduleButton;
+
+  /// No description provided for @campaignFixFieldsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the highlighted fields first.'**
+  String get campaignFixFieldsHint;
+
+  /// No description provided for @campaignConfirmSendNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this notification now?'**
+  String get campaignConfirmSendNowTitle;
+
+  /// No description provided for @campaignConfirmScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule this notification?'**
+  String get campaignConfirmScheduleTitle;
+
+  /// No description provided for @campaignConfirmSendBodyWithReach.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” goes to {audience} ({reachable} with notifications on, {customers} total). A sent notification cannot be taken back.'**
+  String campaignConfirmSendBodyWithReach(
+    String title,
+    String audience,
+    String reachable,
+    String customers,
+  );
+
+  /// No description provided for @campaignConfirmSendBodyNoReach.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” goes to {audience}. A sent notification cannot be taken back.'**
+  String campaignConfirmSendBodyNoReach(String title, String audience);
+
+  /// No description provided for @campaignConfirmScheduleBodyWithReach.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” will go to {audience} (~{reachable} with notifications on) at {when} IST.'**
+  String campaignConfirmScheduleBodyWithReach(
+    String title,
+    String audience,
+    String reachable,
+    String when,
+  );
+
+  /// No description provided for @campaignConfirmScheduleBodyNoReach.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” will go to {audience} at {when} IST.'**
+  String campaignConfirmScheduleBodyNoReach(
+    String title,
+    String audience,
+    String when,
+  );
+
+  /// No description provided for @campaignConfirmSendButtonWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to {reachable}'**
+  String campaignConfirmSendButtonWithCount(String reachable);
+
+  /// No description provided for @campaignConfirmSendButtonPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get campaignConfirmSendButtonPlain;
+
+  /// No description provided for @campaignConfirmScheduleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get campaignConfirmScheduleButton;
+
+  /// No description provided for @campaignSentNowSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending now. Progress shows below.'**
+  String get campaignSentNowSnack;
+
+  /// No description provided for @campaignScheduledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled. You can cancel it below until it goes out.'**
+  String get campaignScheduledSnack;
+
+  /// No description provided for @campaignHistoryHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent and scheduled'**
+  String get campaignHistoryHeading;
+
+  /// No description provided for @campaignHistoryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get campaignHistoryEmptyTitle;
+
+  /// No description provided for @campaignHistoryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications you send or schedule appear here with delivery counts.'**
+  String get campaignHistoryEmptyBody;
+
+  /// No description provided for @campaignStatusScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get campaignStatusScheduled;
+
+  /// No description provided for @campaignStatusSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get campaignStatusSending;
+
+  /// No description provided for @campaignStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get campaignStatusSent;
+
+  /// No description provided for @campaignStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get campaignStatusFailed;
+
+  /// No description provided for @campaignStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get campaignStatusCancelled;
+
+  /// No description provided for @campaignAudiencePinSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN {pins}'**
+  String campaignAudiencePinSummary(String pins);
+
+  /// No description provided for @campaignAudienceInactiveSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'No order in {days} days'**
+  String campaignAudienceInactiveSummary(String days);
+
+  /// No description provided for @campaignCreatedByLine.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String campaignCreatedByLine(String name);
+
+  /// No description provided for @campaignDeliveryStatsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{delivered} pushed · {recipients} matched · {noDevice} no app · {failed} failed'**
+  String campaignDeliveryStatsLine(
+    String delivered,
+    String recipients,
+    String noDevice,
+    String failed,
+  );
+
+  /// No description provided for @campaignCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get campaignCancelButton;
+
+  /// No description provided for @campaignCancelDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this scheduled notification?'**
+  String get campaignCancelDialogTitle;
+
+  /// No description provided for @campaignCancelDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” won’t be sent. You can create it again later.'**
+  String campaignCancelDialogBody(String title);
+
+  /// No description provided for @campaignCancelKeepButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get campaignCancelKeepButton;
+
+  /// No description provided for @campaignCancelConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel notification'**
+  String get campaignCancelConfirmButton;
+
+  /// No description provided for @campaignCancelledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled. It won’t be sent.'**
+  String get campaignCancelledSnack;
+
+  /// No description provided for @referralsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends get ₹50 off their first order; referrers get a ₹50 code once delivered.'**
+  String get referralsSubtitle;
+
+  /// No description provided for @referralsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get referralsFilterAll;
+
+  /// No description provided for @referralsStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get referralsStatusPending;
+
+  /// No description provided for @referralsStatusQualified.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified'**
+  String get referralsStatusQualified;
+
+  /// No description provided for @referralsStatusRewarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewarded'**
+  String get referralsStatusRewarded;
+
+  /// No description provided for @referralsStatusVoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get referralsStatusVoid;
+
+  /// No description provided for @referralsEmptyAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No referrals yet'**
+  String get referralsEmptyAllTitle;
+
+  /// No description provided for @referralsEmptyFilteredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No referrals with this status'**
+  String get referralsEmptyFilteredTitle;
+
+  /// No description provided for @referralsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a friend joins or places their first order with a customer’s code, it appears here.'**
+  String get referralsEmptyBody;
+
+  /// No description provided for @referralsReferrerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Referrer'**
+  String get referralsReferrerLabel;
+
+  /// No description provided for @referralsFriendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get referralsFriendLabel;
+
+  /// No description provided for @referralsCodeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String referralsCodeLine(String code);
+
+  /// No description provided for @referralsFirstOrderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First order'**
+  String get referralsFirstOrderLabel;
+
+  /// No description provided for @referralsNoOrderYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No order placed yet'**
+  String get referralsNoOrderYet;
+
+  /// No description provided for @referralsRewardCodeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward code: {code}'**
+  String referralsRewardCodeLine(String code);
+
+  /// No description provided for @referralsJoinedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {when}'**
+  String referralsJoinedLine(String when);
+
+  /// No description provided for @referralsRewardedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewarded {when}'**
+  String referralsRewardedLine(String when);
+
+  /// No description provided for @referralsVoidButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get referralsVoidButton;
+
+  /// No description provided for @referralsVoidDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Void this referral?'**
+  String get referralsVoidDialogTitle;
+
+  /// No description provided for @referralsVoidDialogBodyWithReward.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s reward code {rewardCode} is switched off if unused. The friend’s first-order discount stays. This cannot be undone.'**
+  String referralsVoidDialogBodyWithReward(String name, String rewardCode);
+
+  /// No description provided for @referralsVoidDialogBodyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will not receive a reward when the friend’s first order is delivered. The friend’s discount stays. This cannot be undone.'**
+  String referralsVoidDialogBodyPending(String name);
+
+  /// No description provided for @referralsVoidReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for voiding'**
+  String get referralsVoidReasonLabel;
+
+  /// No description provided for @referralsVoidReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Self-referral from duplicate account'**
+  String get referralsVoidReasonHint;
+
+  /// No description provided for @referralsVoidReasonHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 300 characters. Sent with the request for audit review.'**
+  String get referralsVoidReasonHelper;
+
+  /// No description provided for @referralsVoidReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason of at least 3 characters.'**
+  String get referralsVoidReasonError;
+
+  /// No description provided for @referralsVoidKeepButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep referral'**
+  String get referralsVoidKeepButton;
+
+  /// No description provided for @referralsVoidConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Void referral'**
+  String get referralsVoidConfirmButton;
+
+  /// No description provided for @referralsVoidedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral voided'**
+  String get referralsVoidedSnack;
+
+  /// No description provided for @referralsLoadMoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more referrals'**
+  String get referralsLoadMoreButton;
 }
 
 class _AppLocalizationsDelegate
