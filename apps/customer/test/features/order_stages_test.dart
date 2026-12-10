@@ -37,7 +37,7 @@ void main() {
         for (final s in OrderStatus.values.where((s) => s != OrderStatus.$unknown)) nowLine(testOrder(status: s)),
       };
       expect(lines, hasLength(OrderStatus.values.length - 1));
-      expect(nowLine(testOrder(status: OrderStatus.processing)), 'Your clothes are being washed, ironed and cared for');
+      expect(nowLine(testOrder(status: OrderStatus.processing)), 'Your clothes are being washed, ironed and cared for.');
     });
 
     test('each stage offers its action, and a waiting price comes first', () {
@@ -95,7 +95,7 @@ void main() {
       expect(find.byType(Opacity), findsNothing, reason: 'no faded previews');
       final art = tester.widgetList<ServiceArtImage>(find.byType(ServiceArtImage)).map((a) => a.art).toList();
       expect(art, [ServiceArt.pickupBag, ServiceArt.laundry, ServiceArt.ironing]);
-      expect(find.text('Your clothes are being washed, ironed and cared for'), findsOneWidget);
+      expect(find.text('Your clothes are being washed, ironed and cared for.'), findsOneWidget);
     });
 
     testWidgets('a late pickup: the stage keeps only its action, the notice says what is going on', (tester) async {
@@ -107,7 +107,7 @@ void main() {
 
     testWidgets('before pickup: add a care note, sent on WhatsApp with the order number', (tester) async {
       await pump(tester, testOrder());
-      expect(find.text("We're lining up your pickup"), findsOneWidget);
+      expect(find.text("We're lining up your pickup."), findsOneWidget);
       await tester.tap(find.text('Add a care note'));
       await tester.pumpAndSettle();
       expect(launched.single.queryParameters['text'], 'Order ID001046 care note: ');
@@ -122,7 +122,7 @@ void main() {
 
     testWidgets('after delivery: report an issue', (tester) async {
       final router = await pump(tester, testOrder(status: OrderStatus.delivered, deliveredAt: DateTime.utc(2026, 10, 3, 12)));
-      expect(find.text('Delivered: fresh clothes, ready to wear'), findsOneWidget);
+      expect(find.text('Delivered: fresh clothes, ready to wear.'), findsOneWidget);
       await tester.tap(find.text('Report an issue'));
       await tester.pumpAndSettle();
       expect(router.state.matchedLocation, Routes.report('o-1'));

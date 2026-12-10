@@ -10,6 +10,7 @@ import '../../core/slots.dart';
 import '../../data/api/export.dart';
 import '../theme.dart';
 import 'express_badge.dart';
+import 'item_photo.dart';
 import 'service_art.dart';
 import 'surfaces.dart';
 import '../../l10n/l10n.dart';
@@ -25,6 +26,7 @@ class OrderCard extends StatelessWidget {
     this.onPay,
     this.onRepeat,
     this.onReschedule,
+    this.photoUrl,
   });
 
   final OrderDto order;
@@ -40,6 +42,9 @@ class OrderCard extends StatelessWidget {
 
   /// "Pick a new time", offered when the pickup was missed and the order can still be moved.
   final VoidCallback? onReschedule;
+
+  /// The first item's photo from the price list. Without one the card shows the service drawing.
+  final String? photoUrl;
 
   bool get _finished =>
       order.status == OrderStatus.delivered ||
@@ -118,13 +123,16 @@ class OrderCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                ServiceArtTile(
-                  ServiceArt.match(
-                    order.items.firstOrNull?.name ?? '',
-                    fallback: ServiceArt.pickupBag,
+                if (photoUrl case final url? when url.trim().isNotEmpty)
+                  ItemPhoto(name: order.items.firstOrNull?.name ?? '', url: url, size: 44)
+                else
+                  ServiceArtTile(
+                    ServiceArt.match(
+                      order.items.firstOrNull?.name ?? '',
+                      fallback: ServiceArt.pickupBag,
+                    ),
+                    size: 44,
                   ),
-                  size: 44,
-                ),
                 const SizedBox(width: IdSpace.s3),
                 // Status and number share a baseline: the number is a muted reference on the right, not a second title.
                 // At large text sizes the number moves under the status rather than squeezing it.
@@ -134,7 +142,7 @@ class OrderCard extends StatelessWidget {
                       final status = Text(
                         statusLabel,
                         // A missed pickup is in the warning colour; the words say it too, so colour is not the only signal.
-                        style: t.titleLg.copyWith(color: missed ? c.warning : null),
+                        style: t.title.copyWith(color: missed ? c.warning : null),
                       );
                       final number = Text(
                         order.orderNumber,

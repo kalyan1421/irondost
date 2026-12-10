@@ -13,6 +13,7 @@ import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/id_button.dart';
 import '../../l10n/l10n.dart';
 import '../area_interest/area_interest.dart';
+import '../auth/name_screen.dart' show nameStepDoneProvider;
 import '../auth/session.dart';
 import 'address_args.dart';
 import 'location_service.dart';
@@ -113,6 +114,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
             _Sheet(
               state: state,
               onboarding: _onboarding,
+              showStep: _onboarding && ref.watch(nameStepDoneProvider),
               onUseLocation: _useMyLocation,
               onSearch: _search,
               onConfirm: _confirm,
@@ -200,6 +202,7 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
               child: _Sheet(
                 state: state,
                 onboarding: _onboarding,
+                showStep: _onboarding && ref.watch(nameStepDoneProvider),
                 onUseLocation: _useMyLocation,
                 onSearch: _search,
                 onConfirm: _confirm,
@@ -269,6 +272,7 @@ class _Sheet extends StatelessWidget {
   const _Sheet({
     required this.state,
     required this.onboarding,
+    required this.showStep,
     required this.onUseLocation,
     required this.onSearch,
     required this.onConfirm,
@@ -279,6 +283,9 @@ class _Sheet extends StatelessWidget {
 
   final MapPinState state;
   final bool onboarding;
+
+  /// "Step 2 of 2": only when the name step came first (Apple and Google sign-in skip it).
+  final bool showStep;
   final VoidCallback onUseLocation;
   final VoidCallback onSearch;
   final void Function(Place, {bool tellMe}) onConfirm;
@@ -330,14 +337,17 @@ class _Sheet extends StatelessWidget {
     final t = context.text;
     final c = context.colors;
     final place = state.place;
-    final step = onboarding ? context.l10n.mapPinStepOnboarding : context.l10n.mapPinTitle;
+    // The app bar already says "Pickup address": only onboarding adds a step label above the heading.
+    final step = showStep ? context.l10n.mapPinStepOnboarding : null;
 
     if (place == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(step, style: t.caption.copyWith(color: c.textMuted)),
-          const SizedBox(height: IdSpace.s1),
+          if (step != null) ...[
+            Text(step, style: t.caption.copyWith(color: c.textMuted)),
+            const SizedBox(height: IdSpace.s1),
+          ],
           Semantics(
             header: true,
             child: Text(
@@ -471,8 +481,10 @@ class _Sheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(step, style: t.caption.copyWith(color: c.textMuted)),
-        const SizedBox(height: IdSpace.s1),
+        if (step != null) ...[
+          Text(step, style: t.caption.copyWith(color: c.textMuted)),
+          const SizedBox(height: IdSpace.s1),
+        ],
         Semantics(header: true, child: Text(place.title, style: t.titleLg)),
         if (place.subtitle.isNotEmpty)
           Text(place.subtitle, style: t.body.copyWith(color: c.textMuted)),

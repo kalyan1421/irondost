@@ -95,14 +95,9 @@ void main() {
       expect(launched.single.toString(), 'https://wa.me/917993434932?text=Hi%20IronDost%2C%20');
     });
 
-    testWidgets('an order opens a chat that starts with its number', (tester) async {
+    testWidgets("an order's page has no WhatsApp row of its own: help has it", (tester) async {
       await pump(tester, Routes.order('o-1'), extra: testOrder());
-      final row = find.text('Chat on WhatsApp');
-      await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
-      await tester.tap(row);
-      await tester.pumpAndSettle();
-      expect(launched.single.host, 'wa.me');
-      expect(launched.single.queryParameters['text'], 'Order ID001046: ');
+      expect(find.text('Chat on WhatsApp'), findsNothing);
     });
 
     testWidgets("the order's help sheet offers WhatsApp too", (tester) async {

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:irondost_customer/design/widgets/item_photo.dart';
+import 'package:irondost_customer/design/widgets/service_art.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
@@ -253,6 +255,16 @@ void main() {
     expect(find.text('Express'), findsNothing);
     expect(receiptTotals(testOrder()).map((r) => r.$1), isNot(contains('Express charge')));
   });
+
+  testWidgets('an order card shows the item photo when there is one, the drawing otherwise', (tester) async {
+    await tester.pumpWidget(themed(Scaffold(body: SingleChildScrollView(child: OrderCard(order: testOrder(), onOpen: () {}, photoUrl: 'https://example.com/shirt.png')))));
+    expect(find.byType(ItemPhoto), findsOneWidget);
+    expect(find.byType(ServiceArtTile), findsNothing);
+
+    await tester.pumpWidget(themed(Scaffold(body: SingleChildScrollView(child: OrderCard(order: testOrder(), onOpen: () {})))));
+    expect(find.byType(ItemPhoto), findsNothing);
+    expect(find.byType(ServiceArtTile), findsOneWidget);
+  });
 }
 
 /// Refuses an Express quote, as the API does when Express was switched off after the app loaded.
@@ -265,4 +277,5 @@ class _RefusingQuotes extends FakeQuoteRepository {
     if (express) throw const ApiFailure(ApiFailureKind.rejected, statusCode: 400, code: 'EXPRESS_NOT_AVAILABLE', message: 'Express is not available');
     return super.quote(items, promoCode, referralCode: referralCode, express: express);
   }
+
 }

@@ -62,7 +62,7 @@ class _Invite extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(IdSpace.s5),
       children: [
-        Semantics(header: true, child: Text(l.inviteScreenHeadline(give, get), style: t.headline)),
+        Semantics(header: true, child: Text.rich(_withMoney(l.inviteScreenHeadline(give, get), [give, get], t.money(t.headline)), style: t.headline)),
         const SizedBox(height: IdSpace.s2),
         Text(
           l.inviteScreenExplainer(give, rupees(r.friendMinOrderPaise), get),
@@ -152,4 +152,18 @@ class _RewardRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [text] with every amount in [amounts] set in [money].
+TextSpan _withMoney(String text, List<String> amounts, TextStyle money) {
+  final pattern = RegExp(amounts.toSet().map(RegExp.escape).join('|'));
+  final spans = <TextSpan>[];
+  var at = 0;
+  for (final m in pattern.allMatches(text)) {
+    if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
+    spans.add(TextSpan(text: m[0], style: money));
+    at = m.end;
+  }
+  if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
+  return TextSpan(children: spans);
 }

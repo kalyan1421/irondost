@@ -38,7 +38,7 @@ class DeliveryCodeCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(color: context.foamTile, borderRadius: BorderRadius.circular(IdRadius.tile)),
-              child: Icon(LucideIcons.keyRound, size: IdSize.iconMd, color: c.accent),
+              child: Icon(LucideIcons.keyRound, size: IdSize.iconMd, color: c.primary),
             ),
             const SizedBox(width: IdSpace.s3),
             Expanded(
@@ -55,7 +55,7 @@ class DeliveryCodeCard extends StatelessWidget {
                       key: const ValueKey('delivery-code-digits'),
                       style: t.display.copyWith(
                         // The customer reads this out at the door: accent reads at 6:1 or more in both themes.
-                        color: c.accent,
+                        color: c.primary,
                         letterSpacing: 8,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -88,13 +88,13 @@ class DeliveryCodeLine extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          Icon(LucideIcons.keyRound, size: IdSize.iconSm, color: c.accent),
+          Icon(LucideIcons.keyRound, size: IdSize.iconSm, color: c.primary),
           const SizedBox(width: IdSpace.s2),
           Expanded(
             child: Text(
               l10n.deliveryCodeCompact(code),
               key: const ValueKey('delivery-code-line'),
-              style: context.text.label.copyWith(color: c.accent, fontWeight: FontWeight.w700),
+              style: context.text.label.copyWith(color: c.primary, fontWeight: FontWeight.w700),
             ),
           ),
         ],

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -505,99 +504,53 @@ class _SearchPill extends ConsumerStatefulWidget {
   ConsumerState<_SearchPill> createState() => _SearchPillState();
 }
 
-class _SearchPillState extends ConsumerState<_SearchPill>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _spin = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 4),
-  );
+/// A quiet 1px border that turns primary while pressed or focused, like a field.
+class _SearchPillState extends ConsumerState<_SearchPill> {
+  bool _active = false;
 
-  /// Widget tests wait for the screen to settle, which a ring that never stops would prevent.
-  static final _underTest = Platform.environment.containsKey('FLUTTER_TEST');
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Respect "Reduce motion": the ring stays still.
-    final still = _underTest || MediaQuery.disableAnimationsOf(context);
-    if (still) {
-      _spin.stop();
-    } else if (!_spin.isAnimating) {
-      _spin.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _spin.dispose();
-    super.dispose();
+  void _set(bool v) {
+    if (v != _active) setState(() => _active = v);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     const radius = 22.0;
-    const ring = 3.0;
     return Semantics(
       button: true,
       label: context.l10n.homeScreenSearchSemantics,
       excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
+      child: Material(
+        color: c.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          boxShadow: [
-            BoxShadow(
-              color: c.royal.withValues(alpha: 0.10),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: AnimatedBuilder(
-          animation: _spin,
-          builder: (context, child) => DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: SweepGradient(
-                colors: [c.sky, c.royal, c.sun, c.sky],
-                stops: const [0, 0.4, 0.7, 1],
-                transform: GradientRotation(_spin.value * 2 * math.pi),
-              ),
-            ),
-            child: child,
+          side: BorderSide(
+            color: _active ? c.primary : c.border,
+            width: _active ? 2 : 1,
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(ring),
-            child: Material(
-              color: c.surface,
-              borderRadius: BorderRadius.circular(radius - ring),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => startBooking(context, ref, search: true),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 54),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: IdSpace.s4),
-                    child: Row(
-                      children: [
-                        Icon(
-                          LucideIcons.search,
-                          size: IdSize.iconMd,
-                          color: c.text,
-                        ),
-                        const SizedBox(width: IdSpace.s3),
-                        Expanded(
-                          child: Text(
-                            context.l10n.homeScreenSearchPrompt,
-                            style: context.text.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => startBooking(context, ref, search: true),
+          onHighlightChanged: _set,
+          onFocusChange: _set,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 54),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: IdSpace.s4),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.search, size: IdSize.iconMd, color: c.textMuted),
+                  const SizedBox(width: IdSpace.s3),
+                  Expanded(
+                    child: Text(
+                      context.l10n.homeScreenSearchPrompt,
+                      style: context.text.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -902,11 +855,14 @@ int _days(CatalogCategoryDto? category) {
 class _ServiceTiles extends ConsumerWidget {
   const _ServiceTiles();
 
+  /// One picture size per row, so every picture breaks out of its card by the same amount.
+  static const double _tallArt = 104;
+  static const double _shortArt = 84;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories =
         ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[];
-    final hasOffer = ref.watch(promotionsProvider).value?.isNotEmpty ?? false;
     final washFold = _category(categories, 'wash-and-fold', 'fold');
     final dryClean = categories
         .where((c) => mentionsDryCleaning('${c.slug} ${c.name}'))
@@ -943,25 +899,23 @@ class _ServiceTiles extends ConsumerWidget {
                     eyebrow: l.homeScreenSareesSuits,
                     title: l.homeScreenDryCleaning,
                     detail:
-                        priced(_shirtIn(dryClean), l.homeScreenShirtPrice) ??
+                        priced(_cheapestIn(dryClean), l.homeScreenFromPrice) ??
                         l.homeScreenBackInDays(_days(dryClean)),
                     minHeight: 196,
-                    artSize: 96,
+                    artSize: _tallArt,
                     onTap: () => open(dryClean, 'dry'),
                   ),
                   const SizedBox(height: _innerGap),
                   _Tile(
                     art: ServiceArt.washFold,
                     render: 'assets/services/wash-and-fold-3d.png',
-                    eyebrow: hasOffer
-                        ? l.homeScreenOffersOn
-                        : l.homeScreenBackInDays(_days(washFold)),
+                    eyebrow: l.homeScreenEverydayClothes,
                     title: l.homeScreenWashFold,
                     detail:
                         priced(_cheapestIn(washFold), l.homeScreenFromPrice) ??
                         l.homeScreenWashedFolded,
                     minHeight: 140,
-                    artSize: 84,
+                    artSize: _shortArt,
                     onTap: () => open(washFold, 'fold'),
                   ),
                 ],
@@ -975,25 +929,25 @@ class _ServiceTiles extends ConsumerWidget {
                   _Tile(
                     art: ServiceArt.laundry,
                     render: 'assets/services/wash-and-iron-3d.png',
-                    eyebrow: l.homeScreenWashedIroned,
+                    eyebrow: l.homeScreenShirtsKurtas,
                     title: l.homeScreenWashIron,
                     detail:
-                        priced(_shirtIn(washIron), l.homeScreenShirtPrice) ??
+                        priced(_cheapestIn(washIron), l.homeScreenFromPrice) ??
                         l.homeScreenWashIronFold,
                     minHeight: 196,
-                    artSize: 108,
+                    artSize: _tallArt,
                     onTap: () => open(washIron, 'wash'),
                   ),
                   const SizedBox(height: _innerGap),
                   _Tile(
                     art: ServiceArt.ironing,
-                    eyebrow: l.homeScreenPressedAndNeat,
+                    eyebrow: l.homeScreenShirtsSarees,
                     title: l.homeScreenIroning,
                     detail:
-                        priced(_shirtIn(ironing), l.homeScreenShirtPrice) ??
+                        priced(_cheapestIn(ironing), l.homeScreenFromPrice) ??
                         l.homeScreenShirtsTrousers,
                     minHeight: 140,
-                    artSize: 84,
+                    artSize: _shortArt,
                     onTap: () => open(ironing, 'iron'),
                   ),
                 ],
@@ -1206,7 +1160,7 @@ class _PopularPrices extends ConsumerWidget {
                   child: Text(
                     context.l10n.homeScreenFullRateCard,
                     style: t.body.copyWith(
-                      color: c.textMuted,
+                      color: c.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1214,7 +1168,7 @@ class _PopularPrices extends ConsumerWidget {
                 Icon(
                   LucideIcons.chevronRight,
                   size: IdSize.iconSm + 2,
-                  color: c.textMuted,
+                  color: c.primary,
                 ),
               ],
             ),
@@ -1253,7 +1207,8 @@ class _PopularPrices extends ConsumerWidget {
                       ),
                       const SizedBox(height: IdSpace.s2),
                       Text(
-                        item.name,
+                        // "Shirt / T-shirt / Kurta" → "Shirt": a short name never breaks mid-word.
+                        item.name.split(' / ').first.trim(),
                         style: t.labelSm.copyWith(fontWeight: FontWeight.w700),
                         textAlign: TextAlign.center,
                         maxLines: 2,

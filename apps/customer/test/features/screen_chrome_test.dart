@@ -9,6 +9,7 @@ import 'package:irondost_customer/features/account/legal_screen.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/addresses/addresses_screen.dart';
 import 'package:irondost_customer/features/auth/login_controller.dart';
+import 'package:irondost_customer/design/widgets/id_button.dart';
 import 'package:irondost_customer/features/auth/otp_screen.dart';
 import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/basket/basket_screen.dart';
@@ -143,6 +144,17 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('Verify stays disabled until all six digits are typed', (tester) async {
+    final router = GoRouter(
+      initialLocation: Routes.loginCode,
+      routes: [GoRoute(path: Routes.loginCode, builder: (_, _) => const OtpScreen())],
+    );
+    await tester.pumpWidget(themedRouter(router, overrides: [loginProvider.overrideWith(_CodeSent.new)]));
+    await tester.pump();
+    expect(tester.widget<IdButton>(find.widgetWithText(IdButton, 'Verify')).onPressed, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'a header is see-through at rest and fills with the page plus a soft shadow once content scrolls under it',

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irondost_customer/features/auth/name_screen.dart' show NameStepDone, nameStepDoneProvider;
 import 'package:go_router/go_router.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
@@ -246,7 +247,7 @@ void main() {
     late _OutsideAddresses addresses;
     late FakeAreaInterestRepository interest;
 
-    Future<GoRouter> pump(WidgetTester tester) async {
+    Future<GoRouter> pump(WidgetTester tester, {bool nameStepDone = false, bool withPlace = true}) async {
       tester.view
         ..physicalSize = const Size(390 * 3, 1500 * 3)
         ..devicePixelRatio = 3;
@@ -255,7 +256,9 @@ void main() {
       interest = FakeAreaInterestRepository();
       final router = testRouter(
         {
-          Routes.addressPin: () => const MapPinScreen(args: PinArgs(initial: gachibowli, onboarding: true)),
+          Routes.addressPin: () => withPlace
+              ? const MapPinScreen(args: PinArgs(initial: gachibowli, onboarding: true))
+              : const MapPinScreen(args: PinArgs(onboarding: true)),
           Routes.setupDetails: () => Consumer(
                 builder: (context, ref, _) {
                   final args = GoRouterState.of(context).extra! as FormArgs;
@@ -271,14 +274,24 @@ void main() {
           overrides: [
             addressRepositoryProvider.overrideWithValue(addresses),
             areaInterestRepositoryProvider.overrideWithValue(interest),
-            locationServiceProvider.overrideWithValue(FakeLocation()),
+            locationServiceProvider.overrideWithValue(withPlace ? FakeLocation() : (FakeLocation()..here = null)),
             sessionProvider.overrideWith(SignedInSession.new),
+            if (nameStepDone) nameStepDoneProvider.overrideWith(_NameDone.new),
           ],
         ),
       );
       await tester.pumpAndSettle();
       return router;
     }
+
+    testWidgets('says "Step 2 of 2" only when the name step came first (Apple and Google skip it)', (tester) async {
+      await pump(tester, withPlace: false);
+      expect(find.text('Where should we pick up?'), findsOneWidget);
+      expect(find.text('Step 2 of 2 · Pickup address'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, withPlace: false, nameStepDone: true);
+      expect(find.text('Step 2 of 2 · Pickup address'), findsOneWidget);
+    });
 
     testWidgets('keeps Change location and Save for later, and adds Tell me when you are here with the consent line', (tester) async {
       await pump(tester);
@@ -390,4 +403,9 @@ void main() {
       expect(find.text("Tell me when you're here"), findsNothing);
     });
   });
+}
+
+class _NameDone extends NameStepDone {
+  @override
+  bool build() => true;
 }

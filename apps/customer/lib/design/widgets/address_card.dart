@@ -97,10 +97,11 @@ class AddressCard extends StatelessWidget {
                         ),
                         if (unserved) ...[
                           const SizedBox(height: IdSpace.s2),
+                          // Amber, the same tone as Home's "not in your area" banner.
                           _Chip(
                             context.l10n.addressCardNotInArea,
-                            c.surfaceSoft,
-                            c.textMuted,
+                            c.warningSoft,
+                            c.warning,
                           ),
                         ],
                       ],
