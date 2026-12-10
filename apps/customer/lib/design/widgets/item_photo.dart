@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'service_art.dart';
 
-/// An item's photo from the price list, cached on disk between launches and falling back to its [ServiceArt] drawing
-/// while loading, on error, or when the item has no photo yet.
+/// An item's photo from the price list, cached on disk between launches. While the photo loads it shows a plain
+/// surface-soft block: the [ServiceArt] drawing is only a guess from the name (Shorts would flash trousers art), so it
+/// appears only when the item has no photo yet or the photo fails to load.
 class ItemPhoto extends StatelessWidget {
   const ItemPhoto({
     super.key,
@@ -54,7 +55,11 @@ class ItemPhoto extends StatelessWidget {
                 fadeInDuration: _fadeDuration,
                 fadeOutDuration: _fadeDuration,
                 placeholderFadeInDuration: Duration.zero,
-                placeholder: (_, _) => fallback,
+                placeholder: (_, _) => ColoredBox(
+                  key: const Key('item-photo-loading'),
+                  color: c.surfaceSoft,
+                  child: const SizedBox.expand(),
+                ),
                 errorWidget: (_, _, _) => fallback,
               ),
       ),

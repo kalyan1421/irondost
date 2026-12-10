@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irondost_customer/design/theme.dart';
 import 'package:irondost_customer/design/widgets/item_photo.dart';
 import 'package:irondost_customer/design/widgets/service_art.dart';
 
@@ -34,7 +35,7 @@ void main() {
   });
 
   testWidgets(
-    'shows the fallback illustration while the photo is loading, from a disk-cached image',
+    'shows a neutral block, not the fallback illustration, while the photo is loading from a disk-cached image',
     (tester) async {
       const url = 'https://cdn.example/kurta.png';
       CachedNetworkImageProvider.defaultCacheManager =
@@ -65,11 +66,14 @@ void main() {
         cachedImage.memCacheWidth,
         (52 * tester.view.devicePixelRatio).round(),
       );
-      expect(find.byType(ServiceArtImage), findsOneWidget);
-      expect(
-        tester.widget<ServiceArtImage>(find.byType(ServiceArtImage)).art,
-        ServiceArt.shirt,
+      // No drawing while the photo is on its way: a guessed drawing (Shorts showing trousers art) would flash and
+      // then swap. A neutral surface-soft block holds the place instead.
+      expect(find.byType(ServiceArtImage), findsNothing);
+      expect(find.byKey(const Key('item-photo-loading')), findsOneWidget);
+      final block = tester.widget<ColoredBox>(
+        find.byKey(const Key('item-photo-loading')),
       );
+      expect(block.color, IdColors.light.surfaceSoft);
     },
   );
 
