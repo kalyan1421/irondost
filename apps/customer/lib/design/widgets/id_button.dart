@@ -16,6 +16,7 @@ class IdButton extends StatelessWidget {
     required this.onPressed,
     this.variant = IdButtonVariant.primary,
     this.icon,
+    this.leading,
     this.iconAtEnd = false,
     this.loading = false,
     this.expand = false,
@@ -26,6 +27,7 @@ class IdButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.iconAtEnd = false,
     this.loading = false,
     this.expand = false,
@@ -35,6 +37,7 @@ class IdButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.iconAtEnd = false,
     this.loading = false,
     this.expand = false,
@@ -44,6 +47,7 @@ class IdButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.iconAtEnd = false,
     this.loading = false,
     this.expand = false,
@@ -53,6 +57,7 @@ class IdButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.iconAtEnd = false,
     this.loading = false,
     this.expand = false,
@@ -62,6 +67,9 @@ class IdButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IdButtonVariant variant;
   final IconData? icon;
+
+  /// A small brand mark before the label, for marks an [IconData] cannot draw (the Google G). Ignored when [icon] is set.
+  final Widget? leading;
 
   /// Puts the icon after the label (a chevron on a forward action).
   final bool iconAtEnd;
@@ -84,6 +92,9 @@ class IdButton extends StatelessWidget {
               if (icon != null && !iconAtEnd) ...[
                 Icon(icon, size: IdSize.iconMd),
                 const SizedBox(width: IdSpace.s2),
+              ] else if (leading != null) ...[
+                SizedBox.square(dimension: IdSize.iconMd, child: leading),
+                const SizedBox(width: IdSpace.s2),
               ],
               // Wraps rather than truncating when text is large: a cut-off button label is a button nobody can read.
               Flexible(
@@ -98,7 +109,12 @@ class IdButton extends StatelessWidget {
 
     final Widget button = switch (variant) {
       IdButtonVariant.primary => FilledButton(
-        style: loading ? FilledButton.styleFrom(disabledBackgroundColor: c.primary, disabledForegroundColor: c.onPrimary) : null,
+        style: loading
+            ? FilledButton.styleFrom(
+                disabledBackgroundColor: c.primary,
+                disabledForegroundColor: c.onPrimary,
+              )
+            : null,
         onPressed: onTap,
         child: _Spinnered(loading, c.onPrimary, content),
       ),

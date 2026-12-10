@@ -51,44 +51,77 @@ Future<void> onPlatform(TargetPlatform platform, Future<void> Function() body) a
 
 void main() {
   group('Social sign-in options', () {
-    testWidgets('Android shows Continue with Google and not Sign in with Apple', (tester) => onPlatform(TargetPlatform.android, () async {
-      expect(GoogleSignInOption.offered, isTrue);
-      await tester.pumpWidget(themed(const WelcomeScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
-      expect(find.text('Continue with Google'), findsOneWidget);
-      expect(find.text('Sign in with Apple'), findsNothing);
-      expect(find.text('or'), findsOneWidget);
+    testWidgets('Welcome stays as before: no Apple or Google buttons on any phone', (tester) async {
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        await onPlatform(platform, () async {
+          await tester.pumpWidget(themed(const WelcomeScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
+          expect(find.text('Get started'), findsOneWidget);
+          expect(find.text('Sign in with Apple'), findsNothing);
+          expect(find.text('Sign in with Google'), findsNothing);
+          expect(find.text('or'), findsNothing);
+        });
+      }
+    });
 
+    testWidgets('Android mobile number screen: Sign in with Google right below the number box, no Apple', (tester) => onPlatform(TargetPlatform.android, () async {
+      expect(GoogleSignInOption.offered, isTrue);
       await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
-      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.text('Sign in with Google'), findsOneWidget);
       expect(find.text('Sign in with Apple'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Sign in with Google')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(TextField)).dy),
+      );
     }));
 
-    testWidgets('iPhone shows both Sign in with Apple and Continue with Google, Apple first, on Welcome and Phone', (tester) => onPlatform(TargetPlatform.iOS, () async {
+    testWidgets('iPhone mobile number screen: Sign in with Apple then Sign in with Google, below the number box', (tester) => onPlatform(TargetPlatform.iOS, () async {
       tester.view
         ..physicalSize = const Size(390 * 3, 844 * 3)
         ..devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      expect(GoogleSignInOption.offered, isTrue);
-      await tester.pumpWidget(themed(const WelcomeScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
-      expect(find.text('Get started'), findsOneWidget);
-      expect(find.text('or'), findsOneWidget);
-      expect(find.text('Sign in with Apple'), findsOneWidget);
-      expect(find.text('Continue with Google'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('Sign in with Apple')).dy,
-        lessThan(tester.getTopLeft(find.text('Continue with Google')).dy),
-      );
-
       await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
       expect(find.text('Send code'), findsOneWidget);
       expect(find.text('Sign in with Apple'), findsOneWidget);
-      expect(find.text('Continue with Google'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('Sign in with Apple')).dy,
-        lessThan(tester.getTopLeft(find.text('Continue with Google')).dy),
-      );
+      expect(find.text('Sign in with Google'), findsOneWidget);
+      final fieldBottom = tester.getBottomLeft(find.byType(TextField)).dy;
+      final apple = tester.getTopLeft(find.text('Sign in with Apple')).dy;
+      expect(apple, greaterThan(fieldBottom));
+      expect(apple, lessThan(tester.getTopLeft(find.text('Sign in with Google')).dy));
     }));
+
+    testWidgets('Send code sits right under the number box, before "or" and the Apple and Google buttons', (tester) => onPlatform(TargetPlatform.iOS, () async {
+      tester.view
+        ..physicalSize = const Size(390 * 3, 844 * 3)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
+      final fieldBottom = tester.getBottomLeft(find.byType(TextField)).dy;
+      final sendTop = tester.getTopLeft(find.text('Send code')).dy;
+      expect(sendTop, greaterThan(fieldBottom));
+      expect(sendTop, lessThan(tester.getTopLeft(find.text('or')).dy));
+      expect(tester.getTopLeft(find.text('or')).dy, lessThan(tester.getTopLeft(find.text('Sign in with Apple')).dy));
+      // Everything scrolls as one page: nothing is pinned under the list.
+      expect(find.descendant(of: find.byType(ListView), matching: find.text('Send code')), findsOneWidget);
+    }));
+
+    testWidgets('Sign in with Google shows the Google G mark, like Apple shows its logo', (tester) => onPlatform(TargetPlatform.android, () async {
+      await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())]));
+      final mark = find.byKey(const ValueKey('google-g-mark'));
+      expect(mark, findsOneWidget);
+      expect(tester.getCenter(mark).dx, lessThan(tester.getTopLeft(find.text('Sign in with Google')).dx));
+    }));
+
+    for (final brightness in Brightness.values) {
+      testWidgets('Sign in with Apple is ${brightness == Brightness.dark ? 'white on a dark page' : 'black on a light page'}', (tester) => onPlatform(TargetPlatform.iOS, () async {
+        await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(FakeAuth())], brightness: brightness));
+        final button = tester.widget<FilledButton>(find.ancestor(of: find.text('Sign in with Apple'), matching: find.byType(FilledButton)));
+        final fill = button.style!.backgroundColor!.resolve(<WidgetState>{});
+        final text = button.style!.foregroundColor!.resolve(<WidgetState>{});
+        expect(fill, brightness == Brightness.dark ? Colors.white : Colors.black);
+        expect(text, brightness == Brightness.dark ? Colors.black : Colors.white);
+      }));
+    }
 
     testWidgets('cancelling Apple shows no snackbar; unavailable and generic failures show their messages', (tester) => onPlatform(TargetPlatform.iOS, () async {
       tester.view
@@ -96,7 +129,7 @@ void main() {
         ..devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       final auth = FakeAuth()..appleFailure = const AuthFailure(AuthFailureKind.appleCancelled);
-      await tester.pumpWidget(themed(const WelcomeScreen(), overrides: [authRepositoryProvider.overrideWithValue(auth)]));
+      await tester.pumpWidget(themed(const PhoneScreen(), overrides: [authRepositoryProvider.overrideWithValue(auth)]));
 
       await tester.tap(find.text('Sign in with Apple'));
       await tester.pumpAndSettle();
@@ -123,7 +156,7 @@ void main() {
       final session = _Session(const Profile(id: 'a1', name: 'Asha', isComplete: true));
       await tester.pumpWidget(
         themed(
-          const WelcomeScreen(),
+          const PhoneScreen(),
           overrides: [
             authRepositoryProvider.overrideWithValue(auth),
             sessionProvider.overrideWith(() => session),
@@ -133,8 +166,8 @@ void main() {
 
       await tester.tap(find.text('Sign in with Apple'));
       await tester.pump();
-      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Continue with Google')).onPressed, isNull);
-      await tester.tap(find.text('Continue with Google'), warnIfMissed: false);
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Sign in with Google')).onPressed, isNull);
+      await tester.tap(find.text('Sign in with Google'), warnIfMissed: false);
       await tester.pump();
       expect(auth.googleSignIns, 0);
       expect(auth.appleSignIns, 1);

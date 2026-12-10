@@ -977,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @googleSignInContinue.
   ///
   /// In en, this message translates to:
-  /// **'Continue with Google'**
+  /// **'Sign in with Google'**
   String get googleSignInContinue;
 
   /// Small divider between signing in with a mobile number and with Google.

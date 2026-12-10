@@ -506,7 +506,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'Googleతో సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా మీ మొబైల్ నంబర్ వాడండి.';
 
   @override
-  String get googleSignInContinue => 'Googleతో కొనసాగండి';
+  String get googleSignInContinue => 'Googleతో సైన్ ఇన్ చేయండి';
 
   @override
   String get googleSignInOr => 'లేదా';
