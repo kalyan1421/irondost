@@ -315,6 +315,7 @@
   "phoneScreenSendFailed": "We couldn't send a code. Try again in a minute.",
   "phoneScreenTitle": "Enter your mobile number",
   "phoneScreenSubtitle": "We'll send a 6-digit code to verify it.",
+  "phoneScreenFromBasketSubtitle": "Sign in to book your pickup. Your basket is saved.",
   "phoneScreenHelp": "We call this number if needed.",
   "phoneScreenSendCode": "Send code",
   "otpScreenStaff": "This number belongs to an IronDost staff account. Sign in with another number.",
@@ -1247,7 +1248,6 @@
       }
     }
   },
-  "homeScreenChooseAnotherAddress": "Choose another address to book a pickup.",
   "homeScreenChangeAddress": "Change address",
   "homeScreenCouldNotLoadActive": "Couldn’t load active orders.",
   "homeScreenLoadingActive": "Loading active orders",
@@ -2284,6 +2284,14 @@
   "orderDetailDueSwitchToCash": "Not paid yet. You can also pay after delivery (cash or UPI).",
   "@orderDetailDueSwitchToCash": {
     "description": "Under the Pay button of an online order."
+  },
+  "orderDetailDuePartPaid": "{paid} paid. You can also pay the rest after delivery (cash or UPI).",
+  "@orderDetailDuePartPaid": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      }
+    }
   },
   "orderDetailDuePayDriver": "Or pay {name} at the door, in cash or by UPI.",
   "@orderDetailDuePayDriver": {

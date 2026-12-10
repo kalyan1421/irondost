@@ -526,6 +526,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'దాన్ని చెక్ చేయడానికి 6 అంకెల కోడ్ పంపుతాం.';
 
   @override
+  String get phoneScreenFromBasketSubtitle =>
+      'పికప్ బుక్ చేయడానికి సైన్ ఇన్ చేయండి. మీ బాస్కెట్ సేవ్ అయి ఉంటుంది.';
+
+  @override
   String get phoneScreenHelp => 'అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.';
 
   @override
@@ -1643,10 +1647,6 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get homeScreenChooseAnotherAddress =>
-      'పికప్ బుక్ చేయడానికి వేరే అడ్రస్ ఎంచుకోండి.';
-
-  @override
   String get homeScreenChangeAddress => 'అడ్రస్ మార్చండి';
 
   @override
@@ -2565,6 +2565,11 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get orderDetailDueSwitchToCash =>
       'ఇంకా చెల్లించలేదు. డెలివరీ తర్వాత (క్యాష్ లేదా UPI) కూడా చెల్లించవచ్చు.';
+
+  @override
+  String orderDetailDuePartPaid(String paid) {
+    return '$paid చెల్లించారు. మిగతాది డెలివరీ తర్వాత కూడా చెల్లించవచ్చు (నగదు లేదా UPI).';
+  }
 
   @override
   String orderDetailDuePayDriver(String name) {

@@ -261,8 +261,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Shirt / T-shirt'), findsNWidgets(2));
-      expect(find.text('per piece · Ironing'), findsOneWidget);
-      expect(find.text('per piece · Wash & iron'), findsOneWidget);
+      expect(find.text('Ironing'), findsOneWidget);
+      expect(find.text('Wash & iron'), findsOneWidget);
       expect(find.text('Saree'), findsNothing);
     },
   );
@@ -279,7 +279,7 @@ void main() {
       await tester.tap(find.widgetWithText(ActionChip, 'Trousers / Jeans'));
       await tester.pumpAndSettle();
       expect(find.text('No items match "curtain"'), findsNothing);
-      expect(find.text('per piece · Ironing'), findsOneWidget);
+      expect(find.text('Ironing'), findsOneWidget);
     },
   );
 }

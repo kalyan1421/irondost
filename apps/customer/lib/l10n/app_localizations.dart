@@ -1010,6 +1010,12 @@ abstract class AppLocalizations {
   /// **'We\'ll send a 6-digit code to verify it.'**
   String get phoneScreenSubtitle;
 
+  /// No description provided for @phoneScreenFromBasketSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to book your pickup. Your basket is saved.'**
+  String get phoneScreenFromBasketSubtitle;
+
   /// No description provided for @phoneScreenHelp.
   ///
   /// In en, this message translates to:
@@ -2845,12 +2851,6 @@ abstract class AppLocalizations {
   /// **'We’re not in {place} yet'**
   String homeScreenNotInAreaYet(String place);
 
-  /// No description provided for @homeScreenChooseAnotherAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose another address to book a pickup.'**
-  String get homeScreenChooseAnotherAddress;
-
   /// No description provided for @homeScreenChangeAddress.
   ///
   /// In en, this message translates to:
@@ -4271,6 +4271,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not paid yet. You can also pay after delivery (cash or UPI).'**
   String get orderDetailDueSwitchToCash;
+
+  /// No description provided for @orderDetailDuePartPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid. You can also pay the rest after delivery (cash or UPI).'**
+  String orderDetailDuePartPaid(String paid);
 
   /// Under the Pay button. name: the delivery team member's first name.
   ///

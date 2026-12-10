@@ -345,6 +345,9 @@ class SegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // The same selected look as the bottom tab bar: royal with white text in both themes.
+    final selectedFill = context.isDark ? c.royal : c.primary;
+    const onSelected = Colors.white; // token-ignore: on the solid royal/primary pill, the same in both themes
     final t = context.text;
     return Semantics(
       container: true,
@@ -374,13 +377,13 @@ class SegmentedTabs extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: i == selected ? c.primary : Colors.transparent,
+                        color: i == selected ? selectedFill : Colors.transparent,
                         borderRadius: BorderRadius.circular(IdRadius.full),
                       ),
                       child: Text(
                         option,
                         style: t.label.copyWith(
-                          color: i == selected ? c.onPrimary : c.textMuted,
+                          color: i == selected ? onSelected : c.textMuted,
                         ),
                       ),
                     ),

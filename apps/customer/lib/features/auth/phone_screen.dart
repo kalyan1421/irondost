@@ -17,7 +17,10 @@ import 'login_controller.dart';
 
 /// Sign in with a mobile number: the SMS code is checked on the next screen.
 class PhoneScreen extends ConsumerStatefulWidget {
-  const PhoneScreen({super.key});
+  const PhoneScreen({super.key, this.fromBasket = false});
+
+  /// A guest came here from Review basket: say why, and that the basket is kept.
+  final bool fromBasket;
 
   @override
   ConsumerState<PhoneScreen> createState() => _PhoneScreenState();
@@ -90,7 +93,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               ),
               const SizedBox(height: IdSpace.s2),
               Text(
-                context.l10n.phoneScreenSubtitle,
+                widget.fromBasket ? context.l10n.phoneScreenFromBasketSubtitle : context.l10n.phoneScreenSubtitle,
                 style: t.bodyLg.copyWith(color: c.textMuted),
               ),
               const SizedBox(height: IdSpace.s8),
