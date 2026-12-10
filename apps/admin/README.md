@@ -1,6 +1,6 @@
 # IronDost Admin
 
-Operations console for the IronDost team: orders, customers, delivery partners, prices, promotions and settings. It is a client-rendered Next.js 16 app (App Router) that talks only to the IronDost API.
+Operations console for the IronDost team: orders, customers, prices, promotions and settings. Pickups and deliveries are handled by staff in the IronDost Admin phone app (`apps/admin_app`). It is a client-rendered Next.js 16 app (App Router) that talks only to the IronDost API.
 
 ## Run it locally
 
@@ -11,7 +11,7 @@ cp .env.example .env.local      # set NEXT_PUBLIC_AUTH_DEV_BYPASS=true for local
 pnpm --filter @laundry/admin dev  # http://localhost:3000
 ```
 
-Sign in with the super admin number from the API seed (`SEED_SUPER_ADMIN_PHONE`, default 9000000000). To fill the screens with sample partners, customers and orders, run `pnpm --filter @laundry/api demo` once against a local API.
+Sign in with the super admin number from the API seed (`SEED_SUPER_ADMIN_PHONE`, default 9000000000). To fill the screens with sample customers and orders, run `pnpm --filter @laundry/api demo` once against a local API.
 
 ## How it is built
 

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { API_URL, getToken } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/auth-provider';
 
-const OPERATIONAL_QUERIES = ['orders', 'order', 'dashboard', 'drivers', 'notifications', 'issues', 'issue'];
+const OPERATIONAL_QUERIES = ['orders', 'order', 'dashboard', 'notifications', 'issues', 'issue'];
 
 export function RealtimeBridge() {
   const { state } = useAuth(); const queryClient = useQueryClient(); const router = useRouter();

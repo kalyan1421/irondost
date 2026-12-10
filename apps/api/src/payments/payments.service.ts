@@ -312,46 +312,6 @@ export class PaymentsService {
   }
 
   /**
-   * The delivery partner says the customer paid by UPI to the shop's QR. A pending (CREATED) UPI_SHOP payment is recorded;
-   * the order's paid amount does not change until staff confirm it (confirmUpiShop). When it covers everything due, the
-   * partner can finish the delivery on it. Only the order's delivery partner, while it is out for delivery or delivered.
-   */
-  async recordUpiShop(driver: User, orderId: string, amountPaise: number, reference?: string): Promise<Payment> {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
-      const order = await tx.order.findFirst({ where: { id: orderId, deliveryDriverId: driver.id } });
-      if (!order) throw AppError.notFound('Order');
-      if (order.status !== OrderStatus.OUT_FOR_DELIVERY && order.status !== OrderStatus.DELIVERED) {
-        throw AppError.conflict('UPI_NOT_ALLOWED', 'A shop-QR payment can be recorded while the order is out for delivery or after it is delivered');
-      }
-      if (order.duesWaivedAt) throw AppError.conflict('DUES_WAIVED', 'The shop waived what was due on this order');
-      await this.requireNoPendingAdjustment(orderId, tx);
-      const due = order.totalPaise - order.paidPaise;
-      if (due <= 0) throw AppError.conflict('NOTHING_DUE', 'This order is already paid');
-      const pending = await tx.payment.aggregate({
-        where: { orderId, provider: PaymentProvider.UPI_SHOP, status: PaymentRecordStatus.CREATED },
-        _sum: { amountPaise: true },
-      });
-      const pendingPaise = pending._sum.amountPaise ?? 0;
-      if (amountPaise + pendingPaise > due) {
-        throw pendingPaise > 0
-          ? AppError.conflict('UPI_ALREADY_PENDING', 'A shop-QR payment is already waiting for the shop to confirm', { pendingPaise, duePaise: due })
-          : AppError.badRequest('OVERPAYMENT', 'Amount is more than what is due', { duePaise: due });
-      }
-      return tx.payment.create({
-        data: {
-          orderId,
-          provider: PaymentProvider.UPI_SHOP,
-          status: PaymentRecordStatus.CREATED,
-          amountPaise,
-          collectedById: driver.id,
-          ...(reference ? { raw: { reference } } : {}),
-        },
-      });
-    });
-  }
-
-  /**
    * Staff saw the money arrive in the shop's UPI: the payment is captured, the order's paid amount and status move, and the
    * customer gets the receipt. Once only (409 ALREADY_DECIDED).
    */

@@ -19,9 +19,7 @@ class DashboardDto {
     required this.pickupsToday,
     required this.deliveriesToday,
     required this.ordersToday,
-    required this.needsAttention,
     required this.refundsDue,
-    required this.driversOnline,
     required this.collectedTodayPaise,
     required this.collectedLast7DaysPaise,
     required this.collectedLast30DaysPaise,
@@ -42,11 +40,9 @@ class DashboardDto {
   final num pickupsToday;
   final num deliveriesToday;
   final num ordersToday;
-  final num needsAttention;
 
   /// Orders where the customer is owed money back (cancelled after paying, or overpaid)
   final num refundsDue;
-  final num driversOnline;
   final num collectedTodayPaise;
   final num collectedLast7DaysPaise;
   final num collectedLast30DaysPaise;

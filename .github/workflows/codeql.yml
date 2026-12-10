@@ -1,6 +1,6 @@
 name: CodeQL
 
-# Static security analysis of the TypeScript/JavaScript code (API, admin, partner, website, packages), the same
+# Static security analysis of the TypeScript/JavaScript code (API, admin, website, packages), the same
 # queries GitHub's "default setup" runs. Results appear under Security → Code scanning.
 # If default setup is also switched on in Settings → Code security, turn one of them off: GitHub refuses
 # advanced-setup uploads while default setup is enabled.

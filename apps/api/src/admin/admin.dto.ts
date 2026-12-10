@@ -5,7 +5,6 @@ import {
   IsArray,
   IsBoolean,
   IsEmail,
-  IsEnum,
   IsIn,
   IsInt,
   IsLatitude,
@@ -23,7 +22,7 @@ import {
 } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
 import { blankToNull } from '../common/transforms.js';
-import { DispatchMode, ReferralStatus, Role } from '../generated/prisma/enums.js';
+import { ReferralStatus, Role } from '../generated/prisma/enums.js';
 import { UserDto } from '../users/user.dto.js';
 
 export class CustomersQuery extends PageQueryDto {
@@ -177,12 +176,6 @@ export class UpdateSettingsDto {
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) minTurnaroundHours?: number;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) bookingCutoffMinutes?: number;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) maxAdvanceDays?: number;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) dispatchLeadMinutes?: number;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) dispatchBatchSize?: number;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(5) offerTimeoutSeconds?: number;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) dispatchRetryMinutes?: number;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) driverMaxActiveLegs?: number;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(1) driverLocationMaxAgeMinutes?: number;
   @ApiPropertyOptional({ nullable: true, type: String, description: 'Send null to clear' })
   @IsOptional()
   @Transform(blankToNull)
@@ -264,39 +257,6 @@ export class UpdateSettingsDto {
   @Max(10_000_000)
   expressMinFeePaise?: number;
 
-  @ApiPropertyOptional({
-    minimum: 0,
-    maximum: 100_000_000,
-    description: 'A partner holding more cash than this (in paise) is asked to hand it over at the shop. 0 turns it off. Default 500000 (₹5,000).',
-  })
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  @Max(100_000_000)
-  cashSoftCapPaise?: number;
-
-  @ApiPropertyOptional({
-    enum: DispatchMode,
-    enumName: 'DispatchMode',
-    description:
-      'OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every ' +
-      'pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode.',
-  })
-  @IsOptional()
-  @IsEnum(DispatchMode)
-  dispatchMode?: DispatchMode;
-
-  @ApiPropertyOptional({
-    nullable: true,
-    type: String,
-    format: 'uuid',
-    description: 'The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it.',
-  })
-  @IsOptional()
-  @ValidateIf((_, v) => v !== null)
-  @IsUUID()
-  singlePartnerId?: string | null;
-
   @ApiPropertyOptional({ description: 'Email the team for every new order (needs the Resend key and sender on the server).' })
   @IsOptional()
   @IsBoolean()
@@ -343,10 +303,8 @@ export class DashboardDto {
   @ApiProperty() pickupsToday!: number;
   @ApiProperty() deliveriesToday!: number;
   @ApiProperty() ordersToday!: number;
-  @ApiProperty() needsAttention!: number;
   @ApiProperty({ description: 'Orders where the customer is owed money back (cancelled after paying, or overpaid)' })
   refundsDue!: number;
-  @ApiProperty() driversOnline!: number;
   @ApiProperty() collectedTodayPaise!: number;
   @ApiProperty() collectedLast7DaysPaise!: number;
   @ApiProperty() collectedLast30DaysPaise!: number;
@@ -363,12 +321,6 @@ export class BusinessSettingsDto {
   @ApiProperty() minTurnaroundHours!: number;
   @ApiProperty() bookingCutoffMinutes!: number;
   @ApiProperty() maxAdvanceDays!: number;
-  @ApiProperty() dispatchLeadMinutes!: number;
-  @ApiProperty() dispatchBatchSize!: number;
-  @ApiProperty() offerTimeoutSeconds!: number;
-  @ApiProperty() dispatchRetryMinutes!: number;
-  @ApiProperty() driverMaxActiveLegs!: number;
-  @ApiProperty() driverLocationMaxAgeMinutes!: number;
   @ApiProperty({ nullable: true, type: String }) supportPhone!: string | null;
   @ApiProperty({ nullable: true, type: String }) supportEmail!: string | null;
   @ApiProperty({ nullable: true, type: Number }) serviceCenterLatitude!: number | null;
@@ -380,9 +332,6 @@ export class BusinessSettingsDto {
   @ApiProperty() expressTurnaroundHours!: number;
   @ApiProperty() expressSurchargePercent!: number;
   @ApiProperty({ description: 'The smallest Express charge, in paise.' }) expressMinFeePaise!: number;
-  @ApiProperty({ description: 'Cash a partner may hold before being asked to hand it over, in paise. 0 = off.' }) cashSoftCapPaise!: number;
-  @ApiProperty({ enum: DispatchMode, enumName: 'DispatchMode' }) dispatchMode!: DispatchMode;
-  @ApiProperty({ nullable: true, type: String, format: 'uuid' }) singlePartnerId!: string | null;
   @ApiProperty() orderEmailEnabled!: boolean;
   @ApiProperty({ type: [String] }) orderEmailRecipients!: string[];
   @ApiProperty() orderEmailSubject!: string;
@@ -392,10 +341,33 @@ export class BusinessSettingsDto {
 }
 
 export function toSettingsDto(
-  s: Omit<BusinessSettingsDto, 'orderEmailConfigured'> & { id?: number; cashHandoverFrom?: Date | null },
+  s: Omit<BusinessSettingsDto, 'orderEmailConfigured'>,
   orderEmailConfigured: boolean,
 ): BusinessSettingsDto {
-  // cashHandoverFrom is set once by a migration and never edited, so it is not part of the settings screen.
-  const { id: _id, cashHandoverFrom: _from, ...rest } = s;
-  return { ...rest, orderEmailConfigured };
+  return {
+    adjustmentExpiryHours: s.adjustmentExpiryHours,
+    issueFirstResponseHours: s.issueFirstResponseHours,
+    minOrderPaise: s.minOrderPaise,
+    deliveryFeePaise: s.deliveryFeePaise,
+    freeDeliveryAbovePaise: s.freeDeliveryAbovePaise,
+    minTurnaroundHours: s.minTurnaroundHours,
+    bookingCutoffMinutes: s.bookingCutoffMinutes,
+    maxAdvanceDays: s.maxAdvanceDays,
+    supportPhone: s.supportPhone,
+    supportEmail: s.supportEmail,
+    serviceCenterLatitude: s.serviceCenterLatitude,
+    serviceCenterLongitude: s.serviceCenterLongitude,
+    serviceRadiusKm: s.serviceRadiusKm,
+    servicePincodes: s.servicePincodes,
+    pickupCapacityPerSlot: s.pickupCapacityPerSlot,
+    expressEnabled: s.expressEnabled,
+    expressTurnaroundHours: s.expressTurnaroundHours,
+    expressSurchargePercent: s.expressSurchargePercent,
+    expressMinFeePaise: s.expressMinFeePaise,
+    orderEmailEnabled: s.orderEmailEnabled,
+    orderEmailRecipients: s.orderEmailRecipients,
+    orderEmailSubject: s.orderEmailSubject,
+    orderEmailConfigured,
+    updatedAt: s.updatedAt,
+  };
 }

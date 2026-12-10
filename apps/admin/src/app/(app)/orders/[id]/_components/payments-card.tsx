@@ -45,7 +45,7 @@ function PaymentRow({ order, payment: p, onReject }: { order: Order; payment: Pa
       {rejected && p.rejectedReason ? <p className="text-xs text-destructive">Rejected: {p.rejectedReason}</p> : null}
       {pending ? (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <p className="mr-auto text-xs text-muted-foreground">The partner says the customer paid the shop QR. Check the shop account first.</p>
+          <p className="mr-auto text-xs text-muted-foreground">Recorded as paid to the shop QR. Check the shop account first.</p>
           <Button size="sm" variant="outline" disabled={confirm.isPending} onClick={() => confirm.mutate(p.id)}>
             <Check /> Confirm UPI
           </Button>
@@ -115,7 +115,7 @@ export function PaymentsCard({ order }: { order: Order }) {
         </div>
         {order.travelChargeKept && order.deliveryFeePaise > 0 ? (
           <p className="tabular text-xs text-muted-foreground">
-            Travel charge kept: {rupees(Math.min(order.deliveryFeePaise, order.paidPaise))} stays with us because the partner had already travelled.
+            Travel charge kept: {rupees(Math.min(order.deliveryFeePaise, order.paidPaise))} stays with us because the team had already travelled.
           </p>
         ) : null}
         {order.duesWaivedAt ? (

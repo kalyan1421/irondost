@@ -108,50 +108,6 @@ export function LapsedSummary({ lapsed }: { lapsed: Insights["customers"]["lapse
   );
 }
 
-export function OnTimeCard({ onTime }: { onTime: Insights["onTime"] }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">On time by partner</CardTitle>
-        <CardDescription>On time = picked up or delivered before the booked window ended.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {onTime.partners.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No pickups or deliveries in this range.</p>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Partner</TableHead>
-                <TableHead className="text-right">Pickups</TableHead>
-                <TableHead className="text-right">Deliveries</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {onTime.partners.map((p) => (
-                <TableRow key={p.driverId}>
-                  <TableCell className="font-medium">{p.name ?? "Unnamed partner"}</TableCell>
-                  <RateCell rate={p.pickup} />
-                  <RateCell rate={p.delivery} />
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function RateCell({ rate }: { rate: OnTimeRate }) {
-  return (
-    <TableCell className="tabular text-right">
-      <span className={cn("font-medium", rateTone(rate.rate))}>{percent(rate.rate)}</span>
-      <div className="text-xs text-muted-foreground">{onTimeLabel(rate)}</div>
-    </TableCell>
-  );
-}
-
 export function LocalitiesCard({ localities }: { localities: Insights["localities"] }) {
   return (
     <Card>
@@ -228,28 +184,6 @@ export function RatingsCard({ ratings }: { ratings: Insights["ratings"] }) {
                 );
               })}
             </ul>
-            {ratings.partners.length > 0 ? (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Partner</TableHead>
-                    <TableHead className="text-right">Ratings</TableHead>
-                    <TableHead className="text-right">Average</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {ratings.partners.map((p) => (
-                    <TableRow key={p.driverId}>
-                      <TableCell className="font-medium">{p.name ?? "Unnamed partner"}</TableCell>
-                      <TableCell className="tabular text-right">{p.count}</TableCell>
-                      <TableCell className={cn("tabular text-right font-medium", p.averageStars < 3.5 && "text-amber-700 dark:text-amber-400")}>
-                        {averageStars(p.averageStars)} ★
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            ) : null}
           </>
         )}
       </CardContent>

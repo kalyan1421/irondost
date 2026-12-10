@@ -4,7 +4,7 @@ One workflow, `.github/workflows/ci.yml`.
 
 | When | What runs |
 | --- | --- |
-| Pull request | Checks only: API (typecheck, lint, unit, e2e, OpenAPI contract), admin, website, customer app |
+| Pull request | Checks only: API (typecheck, lint, unit, e2e, OpenAPI contract), admin, admin app (when changed), website, customer app |
 | Push to `main` | The same checks, then a deploy for each app whose files changed, after that app's checks pass |
 | Actions → CI → Run workflow (on `main`) | Checks, then deploys the website and the API |
 
@@ -38,7 +38,7 @@ Optional: add a Vercel environment variable `GITHUB_CHECKS_TOKEN` (Production on
 If a production build was skipped because CI was slow, redeploy that commit from the Vercel dashboard once CI is green.
 
 Belt and braces (also dashboard-only, not in this repo):
-- GitHub → Settings → Rules → add a branch ruleset for `main` that requires the CI status checks (at least the admin, API, partner and website jobs) and pull requests. Then nothing reaches `main` without passing CI in the first place, which protects every app, not just the admin.
+- GitHub → Settings → Rules → add a branch ruleset for `main` that requires the CI status checks (at least the admin, API, customer and website jobs) and pull requests. Then nothing reaches `main` without passing CI in the first place, which protects every app, not just the admin.
 - Vercel → Settings → Deployment Protection protects *who can view* preview deployments; it does not gate deploys on CI. Do not rely on it for that.
 
 ## Checks after each deploy
@@ -47,7 +47,6 @@ Belt and braces (also dashboard-only, not in this repo):
 | --- | --- |
 | `deploy-api` | With `RENDER_API_KEY` and `RENDER_SERVICE_ID_API` set: follows the deploy id from the hook until Render reports `live` (fails on `build_failed`, `update_failed`, `canceled`...). Without them: waits 5 minutes. Then, within 10 minutes in total, `/v1/health` must report `ok` for the API and the database, `/v1/config` must return 200 and `/v1/catalog` at least one category |
 | `deploy-web` | `https://irondost-app.web.app/` and `https://irondost.in/` return 200 and contain "IronDost" |
-| `deploy-partner` | `https://irondost-partner.web.app/` returns 200 and contains "IronDost Partner" |
 | `smoke` (`.github/workflows/admin-deploy-smoke.yml`) | Runs on `deployment_status` when `state == 'success'` and `environment == 'Production'` (Vercel production deploys; previews are ignored): `<target_url>/login` returns 200 |
 
 Limitation: `/v1/health` has no version or commit field, so without the Render API key the API check proves only that *a*
@@ -60,8 +59,9 @@ that gap (or, later, add the commit to `/v1/health`).
 
 - **API** (`https://irondost-api-8nwz.onrender.com`): `GET /v1/health` returns 200 with `{"status":"ok","database":"ok"}`, and `GET /v1/config` returns 200 (90 s timeout per attempt so Render's free instance can wake)
 - **Website** (`https://irondost.in/`): returns 200 and contains "IronDost"
-- **Partner** (`https://irondost-partner.web.app/`): returns 200 and contains "IronDost Partner"
 - **Admin** (`https://admin.irondost.in/login`): returns 200 (following redirects)
+
+Pickups and deliveries run in the IronDost Admin phone app (`apps/admin_app`), which talks directly to the API above; there is no separate partner web app to deploy or monitor.
 
 Each check retries up to 3 times, 20 s apart, and writes a result table to the run summary.
 

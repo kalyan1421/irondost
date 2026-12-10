@@ -3,7 +3,6 @@ name: CI
 # Checks run on every pull request and push to main. On main, each app that changed is deployed after its own
 # checks pass: website to Firebase Hosting, API to Render (deploy hook). "Run workflow" deploys both.
 # The admin deploys through Vercel's own GitHub link (production from main, a preview for every pull request).
-# The partner app (apps/partner) deploys to Firebase Hosting site irondost-partner after its checks pass (deploy-partner).
 # Secrets and setup: docs/ci-cd.md.
 
 on:
@@ -36,7 +35,6 @@ jobs:
       admin: ${{ steps.filter.outputs.admin }}
       admin_app: ${{ steps.filter.outputs.admin_app }}
       api: ${{ steps.filter.outputs.api }}
-      partner: ${{ steps.filter.outputs.partner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -51,11 +49,6 @@ jobs:
             admin:
               - 'apps/admin/**'
               - 'packages/contracts/**'
-              - 'pnpm-lock.yaml'
-            partner:
-              - 'apps/partner/**'
-              - 'packages/contracts/**'
-              - 'packages/brand/**'
               - 'pnpm-lock.yaml'
             api:
               - 'apps/api/**'
@@ -167,31 +160,6 @@ jobs:
       - run: pnpm --filter @laundry/admin lint
       - run: pnpm --filter @laundry/admin test
       - run: pnpm --filter @laundry/admin build
-
-  partner:
-    name: Partner app (typed client, typecheck, lint, tests, build)
-    runs-on: ubuntu-latest
-    env:
-      # Same placeholder as the admin job: pnpm install runs apps/api's postinstall (prisma generate).
-      DATABASE_URL: postgresql://build:build@localhost:5432/build
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: The typed API client matches the contract
-        run: |
-          pnpm --filter @laundry/partner gen:api
-          git diff --exit-code apps/partner/src/lib/api/schema.d.ts
-      - name: Generate Next's route types (LayoutProps, PageProps) for a fresh checkout
-        run: pnpm --filter @laundry/partner exec next typegen
-      - run: pnpm --filter @laundry/partner exec tsc --noEmit
-      - run: pnpm --filter @laundry/partner lint
-      - run: pnpm --filter @laundry/partner test
-      - run: pnpm --filter @laundry/partner build
 
   customer:
     name: Customer app (analyze, API client, tests, coverage)
@@ -317,46 +285,6 @@ jobs:
             [ -n "$ok" ] || { echo "::error::$url did not return 200 with the text IronDost"; exit 1; }
             echo "$url OK"
           done
-
-  deploy-partner:
-    name: Deploy partner app to Firebase Hosting
-    needs: [changes, partner]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.changes.outputs.partner == 'true'))
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      DATABASE_URL: postgresql://build:build@localhost:5432/build
-      # Public web config baked into the static site, from repository variables.
-      NEXT_PUBLIC_API_URL: ${{ vars.PARTNER_API_URL }}
-      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.PARTNER_FIREBASE_API_KEY }}
-      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.PARTNER_FIREBASE_AUTH_DOMAIN }}
-      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.PARTNER_FIREBASE_PROJECT_ID }}
-      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.PARTNER_FIREBASE_APP_ID }}
-      NEXT_PUBLIC_AUTH_DEV_BYPASS: "false"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @laundry/partner build
-      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IRONDOST_APP }}
-          projectId: irondost-app
-          entryPoint: apps/partner
-          channelId: live
-      - name: Smoke test the live partner app
-        run: |
-          url=https://irondost-partner.web.app/
-          for attempt in 1 2 3 4 5 6; do
-            body=$(curl --silent --show-error --fail --location --max-time 30 "$url") && echo "$body" | grep -q "IronDost Partner" && { echo "$url OK"; exit 0; }
-            echo "Attempt $attempt: $url not ready yet"; sleep 10
-          done
-          echo "::error::$url did not return 200 with the text IronDost Partner"; exit 1
 
   deploy-api:
     name: Deploy API to Render

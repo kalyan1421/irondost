@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check API, website, partner and admin
+      - name: Check API, website and admin
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          services=(API website partner admin)
+          services=(API website admin)
           declare -A service_failures=()
           for s in "${services[@]}"; do
             service_failures["$s"]=""
@@ -118,7 +118,6 @@ jobs:
           check "API /v1/health" "$API/v1/health" 'jq:.status == "ok" and .database == "ok"'
           check "API /v1/config" "$API/v1/config" ""
           check "website" "https://irondost.in/" "IronDost"
-          check "partner" "https://irondost-partner.web.app/" "IronDost Partner"
           check "admin" "https://admin.irondost.in/login" ""
 
           now_ist=$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S IST')

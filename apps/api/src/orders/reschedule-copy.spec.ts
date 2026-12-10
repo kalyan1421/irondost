@@ -1,17 +1,10 @@
 import type { OrderWindows } from '../events.js';
 import { TimeSlot } from '../generated/prisma/enums.js';
-import { partnerRescheduleCopy, staffRescheduleCopy } from './reschedule-copy.js';
+import { staffRescheduleCopy } from './reschedule-copy.js';
 
 const previous: OrderWindows = { pickupDate: '2026-10-03', pickupSlot: TimeSlot.EVENING, deliveryDate: '2026-10-05', deliverySlot: TimeSlot.MORNING };
 
 describe('reschedule copy', () => {
-  it('tells the released partner the order is no longer theirs', () => {
-    expect(partnerRescheduleCopy('ID001046')).toEqual({
-      title: 'Pickup time changed',
-      body: 'The customer changed the pickup time for order ID001046. It is no longer assigned to you.',
-    });
-  });
-
   it('tells staff what moved and that the order is offered again when a partner was released', () => {
     const next = { ...previous, pickupDate: '2026-10-04', pickupSlot: TimeSlot.MORNING };
     expect(staffRescheduleCopy({ orderNumber: 'ID001046', previous, next, partnerReleased: true })).toEqual({

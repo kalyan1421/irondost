@@ -21,15 +21,12 @@ import '../models/app_version_dto.dart';
 import '../models/area_interest_item_dto.dart';
 import '../models/area_interest_overview_dto.dart';
 import '../models/area_interest_status.dart';
-import '../models/assign_dto.dart';
 import '../models/audience_count_dto.dart';
 import '../models/audit_page_dto.dart';
 import '../models/banner_dto.dart';
 import '../models/business_settings_dto.dart';
 import '../models/campaign_audience_dto.dart';
 import '../models/campaign_dto.dart';
-import '../models/cash_handover_dto.dart';
-import '../models/cash_handover_page_dto.dart';
 import '../models/catalog_category_dto.dart';
 import '../models/catalog_item_dto.dart';
 import '../models/change_status_dto.dart';
@@ -41,7 +38,6 @@ import '../models/create_banner_dto.dart';
 import '../models/create_campaign_dto.dart';
 import '../models/create_category_dto.dart';
 import '../models/create_customer_dto.dart';
-import '../models/create_driver_dto.dart';
 import '../models/create_item_dto.dart';
 import '../models/create_promotion_dto.dart';
 import '../models/create_refund_dto.dart';
@@ -56,8 +52,6 @@ import '../models/delivery_dto.dart';
 import '../models/delivery_follow_up.dart';
 import '../models/delivery_page_dto.dart';
 import '../models/device_platform.dart';
-import '../models/driver_list_item_dto.dart';
-import '../models/driver_summary_dto.dart';
 import '../models/dues_summary_dto.dart';
 import '../models/enum0.dart';
 import '../models/image_upload_dto.dart';
@@ -85,7 +79,6 @@ import '../models/public_config_dto.dart';
 import '../models/push_delivery_status.dart';
 import '../models/quote_dto.dart';
 import '../models/quote_request_dto.dart';
-import '../models/receive_cash_handover_dto.dart';
 import '../models/record_admin_upi_dto.dart';
 import '../models/record_cash_dto.dart';
 import '../models/record_intake_dto.dart';
@@ -95,16 +88,13 @@ import '../models/reject_upi_dto.dart';
 import '../models/remove_device_dto.dart';
 import '../models/slot_option_dto.dart';
 import '../models/start_session_dto.dart';
-import '../models/status.dart';
 import '../models/test_campaign_dto.dart';
 import '../models/test_result_dto.dart';
 import '../models/time_slot.dart';
-import '../models/unassign_dto.dart';
 import '../models/update_address_dto.dart';
 import '../models/update_banner_dto.dart';
 import '../models/update_category_dto.dart';
 import '../models/update_customer_dto.dart';
-import '../models/update_driver_dto.dart';
 import '../models/update_issue_dto.dart';
 import '../models/update_item_dto.dart';
 import '../models/update_items_dto.dart';
@@ -354,8 +344,6 @@ abstract class OpenapiClient {
   ///
   /// [pickupTo] - Pickup date to (IST, inclusive).
   ///
-  /// [dispatchFailed] - Only orders where automatic dispatch found no driver.
-  ///
   /// [refundDue] - Only orders where the customer is owed money back (cancelled after paying, or overpaid).
   ///
   /// [express] - Only Express (next-day) orders.
@@ -374,8 +362,6 @@ abstract class OpenapiClient {
     @Query('pickupFrom') String? pickupFrom,
     @Query('pickupTo') String? pickupTo,
     @Query('customerId') String? customerId,
-    @Query('driverId') String? driverId,
-    @Query('dispatchFailed') bool? dispatchFailed,
     @Query('refundDue') bool? refundDue,
     @Query('express') bool? express,
     @Query('page') num? page = 1,
@@ -402,7 +388,7 @@ abstract class OpenapiClient {
     @Body() required QuoteRequestDto body,
   });
 
-  /// Move an order along its lifecycle. Driver assignment uses the assign endpoint instead.
+  /// Move an order along its lifecycle.
   @POST('/v1/admin/orders/{id}/status')
   Future<OrderDto> adminOrdersControllerChangeStatus({
     @Path('id') required String id,
@@ -501,31 +487,6 @@ abstract class OpenapiClient {
     @Path('id') required String id,
   });
 
-  /// Partners' cash handovers, pending first then newest; filter by status, partner and business date.
-  ///
-  /// [status] - DECIDED = RECEIVED or DISPUTED. Default: all, pending first.
-  ///
-  /// [from] - First business date (IST, YYYY-MM-DD).
-  ///
-  /// [to] - Last business date (IST, YYYY-MM-DD).
-  @GET('/v1/admin/cash-handovers')
-  Future<CashHandoverPageDto> adminCashControllerList({
-    @Query('status') Status? status,
-    @Query('driverId') String? driverId,
-    @Query('from') String? from,
-    @Query('to') String? to,
-    @Query('page') num? page = 1,
-    @Query('pageSize') num? pageSize = 20,
-  });
-
-  /// The cash was counted. receivedAmountPaise equal to the handover marks it RECEIVED, any other amount DISPUTED (both.
-  /// figures kept). The partner is told either way. 409 ALREADY_DECIDED when it was marked before.
-  @POST('/v1/admin/cash-handovers/{id}/receive')
-  Future<CashHandoverDto> adminCashControllerReceive({
-    @Path('id') required String id,
-    @Body() required ReceiveCashHandoverDto body,
-  });
-
   @GET('/v1/admin/issues')
   Future<IssuePageDto> adminIssuesControllerList({
     @Query('status') IssueStatus? status,
@@ -601,43 +562,6 @@ abstract class OpenapiClient {
     @Query('from') String? from,
     @Query('to') String? to,
     @Query('search') String? search,
-  });
-
-  @GET('/v1/admin/drivers')
-  Future<List<DriverListItemDto>> adminDriversControllerList();
-
-  @POST('/v1/admin/drivers')
-  Future<UserDto> adminDriversControllerCreate({
-    @Body() required CreateDriverDto body,
-  });
-
-  /// A partner's day (IST, default today): the same shape as GET /v1/driver/summary.
-  ///
-  /// [date] - IST calendar date (YYYY-MM-DD). Default: today in IST.
-  @GET('/v1/admin/drivers/{id}/summary')
-  Future<DriverSummaryDto> adminDriversControllerSummary({
-    @Path('id') required String id,
-    @Query('date') String? date,
-  });
-
-  @PATCH('/v1/admin/drivers/{id}')
-  Future<UserDto> adminDriversControllerUpdate({
-    @Path('id') required String id,
-    @Body() required UpdateDriverDto body,
-  });
-
-  /// Assign (or reassign) a driver to the pickup or delivery leg of an order.
-  @POST('/v1/admin/orders/{id}/assign')
-  Future<OrderDto> adminDriversControllerAssign({
-    @Path('id') required String id,
-    @Body() required AssignDto body,
-  });
-
-  /// Remove the driver from a leg; automatic dispatch starts looking again.
-  @POST('/v1/admin/orders/{id}/unassign')
-  Future<OrderDto> adminDriversControllerUnassign({
-    @Path('id') required String id,
-    @Body() required UnassignDto body,
   });
 
   /// By default only alerts that did not fully arrive and nobody has followed up on, newest first.

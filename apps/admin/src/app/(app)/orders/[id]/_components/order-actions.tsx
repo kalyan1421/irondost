@@ -16,7 +16,7 @@ import { rupees } from "@/lib/format";
 import { ACTION_LABEL } from "@/lib/order-status";
 import { DeliverWithDuesButton } from "./deliver-with-dues";
 
-/** Statuses an admin moves an order *forward* to from the header. Assignment lives in the partners card. */
+/** Statuses an admin moves an order *forward* to from the header. */
 const FORWARD: OrderStatus[] = ["PICKED_UP", "PROCESSING", "READY_FOR_DELIVERY", "OUT_FOR_DELIVERY", "DELIVERED"];
 
 export function useChangeStatus(order: Order) {
@@ -33,7 +33,7 @@ export function useChangeStatus(order: Order) {
 export function OrderActions({ order }: { order: Order }) {
   const change = useChangeStatus(order);
   const [reason, setReason] = useState("");
-  // Only when the partner had already travelled: the travel charge stays with us instead of going back with the refund.
+  // Only when the team had already travelled: the travel charge stays with us instead of going back with the refund.
   const [keepTravel, setKeepTravel] = useState(false);
   // Cash on delivery is normally collected at the door; an online order with a balance is not.
   const [collected, setCollected] = useState<boolean | null>(null);
@@ -62,7 +62,7 @@ export function OrderActions({ order }: { order: Order }) {
           onOpen={() => setKeepTravel(false)}
           description={
             <span className="grid gap-3">
-              <span>The customer and any assigned partner are notified. This cannot be undone.</span>
+              <span>The customer is notified. This cannot be undone.</span>
               <span className="grid gap-1.5 text-foreground">
                 <Label htmlFor="cancel-reason">Reason</Label>
                 <Textarea
@@ -76,7 +76,7 @@ export function OrderActions({ order }: { order: Order }) {
                 <span className="grid gap-1 text-foreground">
                   <span className="flex items-center gap-2">
                     <Checkbox id="cancel-keep-travel" checked={keepTravel} onCheckedChange={(v) => setKeepTravel(v === true)} />
-                    <Label htmlFor="cancel-keep-travel" className="font-normal">Partner already travelled: keep the travel charge</Label>
+                    <Label htmlFor="cancel-keep-travel" className="font-normal">Team already travelled: keep the travel charge</Label>
                   </span>
                   <span className="pl-6 text-xs text-muted-foreground">
                     {keepTravel
@@ -166,8 +166,8 @@ export function OrderActions({ order }: { order: Order }) {
 }
 
 /**
- * In the Mark delivered dialog: the customer's 4-digit delivery code, or, when they cannot give it (or the partner
- * locked it with wrong tries), a reason that stays on the order.
+ * In the Mark delivered dialog: the customer's 4-digit delivery code, or, when they cannot give it, a reason that stays
+ * on the order.
  */
 function DeliveryCodeFields({
   order,
@@ -187,7 +187,7 @@ function DeliveryCodeFields({
     <span className="grid gap-3 text-foreground">
       {order.deliveryCodeLocked ? (
         <span className="text-sm text-muted-foreground">
-          The partner typed 5 wrong codes, so the code is locked for them. Finish it here.
+          5 wrong codes were entered, so the code is locked. Finish it here.
         </span>
       ) : null}
       <span className="grid gap-1.5">

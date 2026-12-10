@@ -3,10 +3,10 @@ import type { PaymentMix, PaymentMixBucket } from "@/lib/api/types";
 import { rupees } from "@/lib/format";
 
 export const BUCKET_META: Record<PaymentMixBucket, { label: string; hint: string; bar: string }> = {
-  ONLINE_BEFORE_ARRIVAL: { label: "Online before arrival", hint: "Paid in the app before the partner picked up", bar: "bg-sky-500" },
+  ONLINE_BEFORE_ARRIVAL: { label: "Online before arrival", hint: "Paid in the app before pickup", bar: "bg-sky-500" },
   UPI_AT_DOOR: { label: "UPI at the door", hint: "Paid in the app after pickup, usually at the door", bar: "bg-violet-500" },
-  UPI_SHOP: { label: "UPI to the shop QR", hint: "Partner showed the shop QR, staff confirmed", bar: "bg-teal-500" },
-  CASH: { label: "Cash", hint: "Cash to the partner or at the shop", bar: "bg-emerald-500" },
+  UPI_SHOP: { label: "UPI to the shop QR", hint: "Paid to the shop QR at the door, staff confirmed", bar: "bg-teal-500" },
+  CASH: { label: "Cash", hint: "Cash at the door or at the shop", bar: "bg-emerald-500" },
   WAIVED: { label: "Waived", hint: "Money staff let go, at the amount still due", bar: "bg-zinc-400" },
 };
 

@@ -2,8 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import {
   Events,
-  type DispatchFailedEvent,
-  type OffersCreatedEvent,
   type OrderCreatedEvent,
   type OrderStatusChangedEvent,
   type OrderUpdatedEvent,
@@ -14,18 +12,16 @@ import {
   type OrderRescheduledEvent,
   type IntakeRecordedEvent,
   type ReferralRewardedEvent,
-  type CashHandoverDecidedEvent,
   type DuesReminderEvent,
 } from '../events.js';
-import { handoverDecidedCopy } from '../cash/cash-rules.js';
 import { rupees } from '../common/money.js';
-import { ClientApp, DispatchLeg, OrderStatus, Role } from '../generated/prisma/enums.js';
+import { ClientApp, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { partnerRescheduleCopy, staffRescheduleCopy } from '../orders/reschedule-copy.js';
+import { staffRescheduleCopy } from '../orders/reschedule-copy.js';
 import { duesReminderCopy, paymentReceivedCopy } from './dues-copy.js';
 import { itemsChangedCopy } from './items-changed-copy.js';
 import { orderStatusCopy } from './order-status-copy.js';
-import { intakeCopy, pickupPhotosCopy, referralRewardCopy } from './release-2-2-copy.js';
+import { intakeCopy, referralRewardCopy } from './release-2-2-copy.js';
 import { PushService } from './push.service.js';
 import { refundCopy, type RefundStage } from './refund-copy.js';
 
@@ -71,14 +67,6 @@ export class NotificationsListener {
     return admins.map((a) => a.id);
   }
 
-  /** The shop counted the partner's cash: received, or disputed with both figures. */
-  @OnEvent(Events.CashHandoverDecided, { async: true, suppressErrors: true })
-  async cashHandoverDecided(e: CashHandoverDecidedEvent): Promise<void> {
-    const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${e.businessDate}T00:00:00Z`));
-    const copy = handoverDecidedCopy(e.status, rupees(e.amountPaise), rupees(e.receivedAmountPaise), day);
-    await this.inboxAndPush([e.driverId], 'cash_handover', copy.title, copy.body, { handoverId: e.handoverId, status: e.status }, ClientApp.PARTNER);
-  }
-
   @OnEvent(Events.AdjustmentChanged, { async: true, suppressErrors: true })
   async adjustmentChanged(e: { orderId: string; orderNumber: string; customerId: string; adjustmentId: string; status: string; newTotalPaise: number }): Promise<void> {
     const pending = e.status === 'PENDING_CUSTOMER';
@@ -90,16 +78,12 @@ export class NotificationsListener {
   }
 
   /**
-   * A customer moved a pickup or delivery time. The partner who had accepted the pickup is told it is no longer theirs,
-   * and staff see the board change. The customer is not told: they just did it and the app shows the result.
+   * A customer moved a pickup or delivery time. Staff see the board change; the customer is not told because they just did
+   * it and the app shows the result.
    */
   @OnEvent(Events.OrderRescheduled, { async: true, suppressErrors: true })
   async orderRescheduled(e: OrderRescheduledEvent): Promise<void> {
     const data = { orderId: e.orderId, orderNumber: e.orderNumber };
-    if (e.removedDriverId) {
-      const copy = partnerRescheduleCopy(e.orderNumber);
-      await this.inboxAndPush([e.removedDriverId], 'task_removed', copy.title, copy.body, data, ClientApp.PARTNER);
-    }
     const staff = staffRescheduleCopy({
       orderNumber: e.orderNumber,
       previous: e.previous,
@@ -124,7 +108,7 @@ export class NotificationsListener {
   @OnEvent(Events.IntakeRecorded, { async: true, suppressErrors: true })
   async intakeRecorded(e: IntakeRecordedEvent): Promise<void> {
     if (!e.first) return;
-    const copy = e.byPartner ? pickupPhotosCopy(e.orderNumber, e.photoCount) : intakeCopy(e.orderNumber, e.count, e.photoCount);
+    const copy = intakeCopy(e.orderNumber, e.count, e.photoCount);
     await this.inboxAndPush([e.customerId], 'intake_recorded', copy.title, copy.body,
       { orderId: e.orderId, orderNumber: e.orderNumber, link: `/orders/${e.orderId}` }, ClientApp.CUSTOMER);
   }
@@ -170,10 +154,6 @@ export class NotificationsListener {
           await this.inboxAndPush([e.customerId], 'order_status', copy.title, copy.body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
         }
       }
-      if (e.to === OrderStatus.CANCELLED) {
-        const drivers = [e.pickupDriverId, e.deliveryDriverId].filter((d): d is string => d !== null);
-        await this.inboxAndPush(drivers, 'order_cancelled', 'Order cancelled', `Order ${e.orderNumber} was cancelled.`, { orderId: e.orderId }, ClientApp.PARTNER);
-      }
       // Cancelling does not move money by itself: staff refund from the order page, so tell them it is owed.
       const owed = e.paidPaise - e.refundedPaise - (e.keptPaise ?? 0);
       if (e.to === OrderStatus.CANCELLED && owed > 0) {
@@ -185,15 +165,6 @@ export class NotificationsListener {
           { orderId: e.orderId },
           ClientApp.ADMIN,
         );
-      }
-      if (e.removedDriverId) {
-        await this.inboxAndPush([e.removedDriverId], 'task_removed', 'Task removed', `Order ${e.orderNumber} is no longer assigned to you.`, { orderId: e.orderId }, ClientApp.PARTNER);
-      }
-      // Admin assigned a driver directly (no offer): tell the driver.
-      const assigned =
-        e.to === OrderStatus.PICKUP_ASSIGNED ? e.pickupDriverId : e.to === OrderStatus.DELIVERY_ASSIGNED ? e.deliveryDriverId : null;
-      if (assigned && e.actorRole !== Role.DRIVER) {
-        await this.inboxAndPush([assigned], 'task_assigned', 'New task assigned', `You have been assigned order ${e.orderNumber}.`, { orderId: e.orderId }, ClientApp.PARTNER);
       }
     } catch (err) {
       this.logger.error(err);
@@ -236,36 +207,6 @@ export class NotificationsListener {
           ClientApp.ADMIN,
         );
       }
-    } catch (err) {
-      this.logger.error(err);
-    }
-  }
-
-  /** Offer pushes are urgent and not stored in the inbox (they expire in seconds). */
-  @OnEvent(Events.OffersCreated, { async: true, suppressErrors: true })
-  async offersCreated(e: OffersCreatedEvent): Promise<void> {
-    const leg = e.leg === DispatchLeg.PICKUP ? 'pickup' : 'delivery';
-    await Promise.all(
-      e.offers.map((o) =>
-        this.push.send(
-          [o.driverId],
-          {
-            title: `New ${leg} request`,
-            body: `Order ${e.orderNumber}. Tap to accept before it expires.`,
-            data: { type: 'order_offer', offerId: o.offerId, orderId: e.orderId, expiresAt: o.expiresAt.toISOString() },
-            urgent: true,
-          },
-          ClientApp.PARTNER,
-        ),
-      ),
-    ).catch((err) => this.logger.error(err));
-  }
-
-  @OnEvent(Events.DispatchFailed, { async: true, suppressErrors: true })
-  async dispatchFailed(e: DispatchFailedEvent): Promise<void> {
-    try {
-      const leg = e.leg === DispatchLeg.PICKUP ? 'pickup' : 'delivery';
-      await this.inboxAndPush(await this.adminIds(), 'dispatch_failed', 'No partner available', `No partner accepted the ${leg} for order ${e.orderNumber}. Assign one manually.`, { orderId: e.orderId }, ClientApp.ADMIN);
     } catch (err) {
       this.logger.error(err);
     }

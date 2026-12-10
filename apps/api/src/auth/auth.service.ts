@@ -9,7 +9,7 @@ import { PASSWORD_UID_PREFIX, type VerifiedIdentity } from './token-verifier.js'
 
 const APP_ROLES: Record<ClientApp, readonly Role[]> = {
   [ClientApp.CUSTOMER]: [Role.CUSTOMER],
-  [ClientApp.PARTNER]: [Role.DRIVER],
+  [ClientApp.PARTNER]: [],
   [ClientApp.ADMIN]: [Role.ADMIN, Role.SUPER_ADMIN],
 };
 
@@ -44,6 +44,9 @@ export class AuthService {
    * - An admin who signed in with email + password has no phone; they were linked when the password was checked.
    */
   async startSession(identity: VerifiedIdentity, app: ClientApp): Promise<User> {
+    if (APP_ROLES[app].length === 0) {
+      throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
+    }
     const isGoogle = identity.provider === 'google';
     if (isGoogle && app !== ClientApp.CUSTOMER) {
       throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
@@ -61,6 +64,12 @@ export class AuthService {
       if (byPhone) {
         // A staff member's number must not be claimed through the customer app, even with a verified Google account.
         if (isGoogle && byPhone.role !== Role.CUSTOMER) {
+          throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
+        }
+        if (!byPhone.isActive || byPhone.deletedAt) {
+          throw AppError.forbidden('ACCOUNT_DISABLED', 'This account is disabled');
+        }
+        if (!APP_ROLES[app].includes(byPhone.role)) {
           throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
         }
         // Same phone, new Firebase UID: either first sign-in of a provisioned

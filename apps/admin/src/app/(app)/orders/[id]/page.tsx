@@ -19,7 +19,6 @@ import { DeliveryPhotosCard } from "./_components/delivery-photos-card";
 import { IntakeCard } from "./_components/intake-card";
 import { ItemsCard } from "./_components/items-card";
 import { OrderActions } from "./_components/order-actions";
-import { PartnersCard } from "./_components/partners-card";
 import { PaymentsCard } from "./_components/payments-card";
 import { RatingCard } from "./_components/rating-card";
 import { RefundDueBanner } from "./_components/refunds";
@@ -91,7 +90,6 @@ export default function OrderDetailPage() {
           <div className="flex min-w-0 flex-col gap-6">
             <RatingCard order={o} />
             <CustomerCard order={o} />
-            <PartnersCard order={o} />
             <DeliveryCodeCard order={o} />
             <DeliveryPhotosCard order={o} />
             <PaymentsCard order={o} />

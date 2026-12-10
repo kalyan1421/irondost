@@ -5,7 +5,7 @@ import { AddressesService } from '../addresses/addresses.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import type { User } from '../generated/prisma/client.js';
-import { DispatchMode, Role } from '../generated/prisma/enums.js';
+import { Role } from '../generated/prisma/enums.js';
 import { AppError } from '../common/errors.js';
 import { APP_ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
@@ -162,15 +162,6 @@ export class AdminController {
       throw AppError.badRequest('SERVICE_AREA_INCOMPLETE', 'Set the hub location and the radius together, or clear all three');
     }
     if (dto.servicePincodes) dto.servicePincodes = [...new Set(dto.servicePincodes)].sort();
-    const mode = dto.dispatchMode ?? current.dispatchMode;
-    const partnerId = dto.singlePartnerId === undefined ? current.singlePartnerId : dto.singlePartnerId;
-    if (mode === DispatchMode.SINGLE_PARTNER && partnerId === null) {
-      throw AppError.badRequest('SINGLE_PARTNER_REQUIRED', 'Choose the partner who gets every pickup and delivery');
-    }
-    // A newly chosen partner, or the one SINGLE_PARTNER mode is being switched on for, must be an active delivery partner.
-    if (partnerId !== null && (dto.singlePartnerId !== undefined || dto.dispatchMode === DispatchMode.SINGLE_PARTNER)) {
-      if (!(await this.admin.isActivePartner(partnerId))) throw AppError.badRequest('NOT_A_PARTNER', 'Choose an active delivery partner');
-    }
     const s = await this.settings.update(dto);
     this.audit.log(actor.id, 'settings.updated', 'business_settings', '1', dto);
     return toSettingsDto(s, orderEmailConfigured(this.env));

@@ -10,8 +10,6 @@ export interface PushMessage {
   body: string;
   /** String values only (FCM requirement). */
   data?: Record<string, string>;
-  /** Urgent pushes (driver offers) wake the device and use the offers channel. */
-  urgent?: boolean;
   /** Public https image shown in the notification (big picture on Android, attachment on iOS). */
   imageUrl?: string;
 }
@@ -150,20 +148,18 @@ export class PushService {
           android: {
             priority: 'high',
             notification: {
-              channelId: message.urgent ? 'order_offers' : 'order_updates',
+              channelId: 'order_updates',
               sound: 'default',
               ...(image ? { imageUrl: image } : {}),
-              ...(message.urgent ? { priority: 'max' as const, visibility: 'public' as const } : {}),
             },
           },
           apns: {
-            headers: { 'apns-priority': '10', ...(message.urgent ? { 'apns-push-type': 'alert' } : {}) },
+            headers: { 'apns-priority': '10' },
             payload: {
               aps: {
                 sound: 'default',
                 // Lets the app's notification service extension download and attach the image.
                 ...(image ? { 'mutable-content': 1 } : {}),
-                ...(message.urgent ? { 'interruption-level': 'time-sensitive' } : {}),
               },
             },
             ...(image ? { fcmOptions: { imageUrl: image } } : {}),

@@ -1,5 +1,5 @@
-// Fills a LOCAL development API with demo partners, customers and orders by calling
-// the API itself (so pricing, numbering and dispatch rules all apply).
+// Fills a LOCAL development API with demo customers and orders by calling
+// the API itself (so pricing, numbering and status rules all apply).
 // Needs AUTH_DEV_BYPASS=true on the API and the seed's super admin.
 //
 //   pnpm --filter @laundry/api demo     (API must be running on API_URL)
@@ -24,12 +24,6 @@ const istDate = (offsetDays) => {
   return d.toISOString().slice(0, 10);
 };
 
-const PARTNERS = [
-  { phone: '9810000001', name: 'Ravi Kumar', vehicleNumber: 'TS09EA1234', lat: 17.4126, lng: 78.4482 },
-  { phone: '9810000002', name: 'Suresh Reddy', vehicleNumber: 'TS07FB5678', lat: 17.4401, lng: 78.3489 },
-  { phone: '9810000003', name: 'Imran Khan', vehicleNumber: 'TS10GC9012', lat: 17.385, lng: 78.4867 },
-];
-
 const CUSTOMERS = [
   { phone: '9900000001', name: 'Priya Sharma', area: 'Banjara Hills', street: 'Road No. 12', lat: 17.4126, lng: 78.4482 },
   { phone: '9900000002', name: 'Arjun Mehta', area: 'Gachibowli', street: 'DLF Cyber City Road', lat: 17.4401, lng: 78.3489 },
@@ -39,20 +33,9 @@ const CUSTOMERS = [
 
 async function main() {
   await call(ADMIN, 'POST', '/auth/session', { app: 'ADMIN' });
-  const existing = await call(ADMIN, 'GET', '/admin/drivers');
   const catalog = await call(ADMIN, 'GET', '/catalog');
   const items = catalog.flatMap((c) => c.items);
   if (items.length < 3) throw new Error('Run the seed first (pnpm db:seed) so there is a catalogue');
-
-  const partnerIds = [];
-  for (const p of PARTNERS) {
-    let d = existing.find((e) => e.phone === `+91${p.phone}`);
-    if (!d) d = await call(ADMIN, 'POST', '/admin/drivers', { phone: p.phone, name: p.name, vehicleNumber: p.vehicleNumber });
-    await call(p.phone, 'POST', '/auth/session', { app: 'PARTNER' });
-    await call(p.phone, 'PUT', '/driver/online', { isOnline: true });
-    await call(p.phone, 'PUT', '/driver/location', { latitude: p.lat, longitude: p.lng });
-    partnerIds.push(d.id);
-  }
 
   const orders = [];
   for (const [i, c] of CUSTOMERS.entries()) {
@@ -92,21 +75,21 @@ async function main() {
   }
 
   // Move a few orders along so the board has something in every column.
-  const [a, b, c, d] = orders;
-  await call(ADMIN, 'POST', `/admin/orders/${a.id}/assign`, { leg: 'PICKUP', driverId: partnerIds[0] });
-  await call(ADMIN, 'POST', `/admin/orders/${b.id}/assign`, { leg: 'PICKUP', driverId: partnerIds[1] });
-  await call(PARTNERS[1].phone, 'POST', `/driver/orders/${b.id}/picked-up`);
+  const [, b, c, d] = orders;
+  await call(ADMIN, 'POST', `/admin/orders/${b.id}/status`, { status: 'PICKED_UP' });
   await call(ADMIN, 'POST', `/admin/orders/${b.id}/status`, { status: 'PROCESSING' });
-  await call(ADMIN, 'POST', `/admin/orders/${c.id}/assign`, { leg: 'PICKUP', driverId: partnerIds[2] });
-  await call(PARTNERS[2].phone, 'POST', `/driver/orders/${c.id}/picked-up`);
+  await call(ADMIN, 'POST', `/admin/orders/${c.id}/status`, { status: 'PICKED_UP' });
   await call(ADMIN, 'POST', `/admin/orders/${c.id}/status`, { status: 'PROCESSING' });
   await call(ADMIN, 'POST', `/admin/orders/${c.id}/status`, { status: 'READY_FOR_DELIVERY' });
-  await call(ADMIN, 'POST', `/admin/orders/${c.id}/assign`, { leg: 'DELIVERY', driverId: partnerIds[2] });
-  await call(PARTNERS[2].phone, 'POST', `/driver/orders/${c.id}/out-for-delivery`);
-  await call(PARTNERS[2].phone, 'POST', `/driver/orders/${c.id}/delivered`, { collectedCash: true });
+  const out = await call(ADMIN, 'POST', `/admin/orders/${c.id}/status`, { status: 'OUT_FOR_DELIVERY' });
+  await call(ADMIN, 'POST', `/admin/orders/${c.id}/status`, {
+    status: 'DELIVERED',
+    code: out.deliveryCode,
+    collectedCash: true,
+  });
   await call(CUSTOMERS[1].phone, 'POST', `/orders/${d.id}/cancel`, { reason: 'Travelling this week' });
 
-  console.log(`Demo data ready: ${PARTNERS.length} partners, ${CUSTOMERS.length} customers, ${orders.length} orders.`);
+  console.log(`Demo data ready: ${CUSTOMERS.length} customers, ${orders.length} orders.`);
 }
 
 main().catch((err) => {

@@ -2,12 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { FirebaseService } from '../auth/firebase.service.js';
 import { AppError } from '../common/errors.js';
 import { normalizeIndianPhone } from '../common/phone.js';
-import { OrderStatus, Role } from '../generated/prisma/enums.js';
+import { ClientApp, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { Prisma, type User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FileStorage } from '../uploads/file-storage.js';
 import {
-  toDriverProfileDto,
   toUserDto,
   type MeDto,
   type NotificationSettingsDto,
@@ -43,11 +42,7 @@ export class UsersService {
   ) {}
 
   async me(user: User): Promise<MeDto> {
-    const driver =
-      user.role === Role.DRIVER
-        ? await this.prisma.driverProfile.findUnique({ where: { userId: user.id } })
-        : null;
-    return { ...toUserDto(user), driver: driver ? toDriverProfileDto(driver) : null };
+    return { ...toUserDto(user), driver: null };
   }
 
   async update(user: User, dto: UpdateMeDto): Promise<MeDto> {
@@ -96,6 +91,9 @@ export class UsersService {
   }
 
   async registerDevice(user: User, dto: RegisterDeviceDto): Promise<void> {
+    if (user.role === Role.DRIVER || dto.app === ClientApp.PARTNER) {
+      throw AppError.forbidden('WRONG_APP', 'This account cannot register push devices for this app');
+    }
     await this.prisma.device.upsert({
       where: { fcmToken: dto.fcmToken },
       create: { userId: user.id, fcmToken: dto.fcmToken, platform: dto.platform, app: dto.app },

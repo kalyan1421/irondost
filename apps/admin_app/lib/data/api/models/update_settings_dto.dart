@@ -4,8 +4,6 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'dispatch_mode.dart';
-
 part 'update_settings_dto.g.dart';
 
 @JsonSerializable()
@@ -19,12 +17,6 @@ class UpdateSettingsDto {
     this.minTurnaroundHours,
     this.bookingCutoffMinutes,
     this.maxAdvanceDays,
-    this.dispatchLeadMinutes,
-    this.dispatchBatchSize,
-    this.offerTimeoutSeconds,
-    this.dispatchRetryMinutes,
-    this.driverMaxActiveLegs,
-    this.driverLocationMaxAgeMinutes,
     this.supportPhone,
     this.supportEmail,
     this.serviceCenterLatitude,
@@ -36,9 +28,6 @@ class UpdateSettingsDto {
     this.expressTurnaroundHours,
     this.expressSurchargePercent,
     this.expressMinFeePaise,
-    this.cashSoftCapPaise,
-    this.dispatchMode,
-    this.singlePartnerId,
     this.orderEmailEnabled,
     this.orderEmailRecipients,
     this.orderEmailSubject,
@@ -61,12 +50,6 @@ class UpdateSettingsDto {
   final num? minTurnaroundHours;
   final num? bookingCutoffMinutes;
   final num? maxAdvanceDays;
-  final num? dispatchLeadMinutes;
-  final num? dispatchBatchSize;
-  final num? offerTimeoutSeconds;
-  final num? dispatchRetryMinutes;
-  final num? driverMaxActiveLegs;
-  final num? driverLocationMaxAgeMinutes;
 
   /// Send null to clear
   final String? supportPhone;
@@ -98,15 +81,6 @@ class UpdateSettingsDto {
 
   /// The smallest Express charge, in paise.
   final num? expressMinFeePaise;
-
-  /// A partner holding more cash than this (in paise) is asked to hand it over at the shop. 0 turns it off. Default 500000 (₹5,000).
-  final num? cashSoftCapPaise;
-
-  /// OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode.
-  final DispatchMode? dispatchMode;
-
-  /// The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it.
-  final String? singlePartnerId;
 
   /// Email the team for every new order (needs the Resend key and sender on the server).
   final bool? orderEmailEnabled;

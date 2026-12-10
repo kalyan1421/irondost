@@ -111,27 +111,4 @@ describe("settings form", () => {
     expect(screen.getByLabelText("Travel charge")).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
   });
-
-  it("shows the cash cap in rupees, saves a new one in paise, and 0 turns it off", async () => {
-    stubSave();
-    const { user } = renderForm();
-    expect(screen.getByLabelText("Cash a partner may hold")).toHaveValue("5000");
-    await replace(user, "Cash a partner may hold", "3000");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(sent("PATCH", SETTINGS)).toHaveLength(1));
-    expect(sent("PATCH", SETTINGS)[0].body).toEqual({ cashSoftCapPaise: 300_000 });
-    await screen.findByText("Saved");
-    await replace(user, "Cash a partner may hold", "0");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(sent("PATCH", SETTINGS)).toHaveLength(2));
-    expect(sent("PATCH", SETTINGS)[1].body).toEqual({ cashSoftCapPaise: 0 });
-  });
-
-  it("refuses a cash cap that is not money", async () => {
-    const { user } = renderForm();
-    await replace(user, "Cash a partner may hold", "lots");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(await screen.findByText("Enter an amount in rupees, like 40 or 49.50.")).toBeInTheDocument();
-    expect(sent("PATCH", SETTINGS)).toHaveLength(0);
-  });
 });
