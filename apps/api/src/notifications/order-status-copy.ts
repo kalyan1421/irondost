@@ -17,7 +17,7 @@ export function orderStatusCopy(
   const hasDeliveryPartner = opts.hasDeliveryPartner ?? true;
   switch (status) {
     case OrderStatus.PICKUP_ASSIGNED:
-      return { title: 'Pickup partner assigned', body: `A partner will collect order ${orderNumber} in your pickup slot.` };
+      return { title: 'Pickup team assigned', body: `Our team will collect order ${orderNumber} in your pickup slot.` };
     case OrderStatus.PICKED_UP:
       return {
         title: 'Clothes picked up',

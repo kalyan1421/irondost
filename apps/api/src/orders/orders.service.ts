@@ -116,7 +116,7 @@ export interface TransitionActor {
 export const SYSTEM_ACTOR: TransitionActor = { id: null, role: null, kind: 'SYSTEM' };
 
 /** Added to the history line of a cancellation that keeps the travel charge. */
-export const TRAVEL_KEPT_NOTE = 'Travel charge kept: partner had already travelled';
+export const TRAVEL_KEPT_NOTE = 'Travel charge kept: our team had already travelled';
 
 export function actorFor(user: User, kind: ActorKind): TransitionActor {
   return { id: user.id, role: user.role, kind };

@@ -1044,7 +1044,7 @@ describe('Laundry API (e2e)', () => {
         expect(response.status).toBe(200);
         expect(response.body).toMatchObject({ status: 'CANCELLED', travelChargeKept: true, deliveryFeePaise: 3000, paidPaise: 7000, refundablePaise: 4000, paymentStatus: 'PAID' });
         const history = await http.get(orderPath(placed.id)).set(bearer(PHONES.admin)).expect(200);
-        expect(history.body.events.at(-1)).toMatchObject({ toStatus: 'CANCELLED', note: 'Nobody home. Travel charge kept: partner had already travelled' });
+        expect(history.body.events.at(-1)).toMatchObject({ toStatus: 'CANCELLED', note: 'Nobody home. Travel charge kept: our team had already travelled' });
         const stored = await prisma.order.findUniqueOrThrow({ where: { id: placed.id } });
         expect(stored.travelChargeKept).toBe(true);
 
