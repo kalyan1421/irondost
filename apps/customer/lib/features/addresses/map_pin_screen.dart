@@ -102,9 +102,9 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
 
     if (!AppEnv.mapsEnabled) {
       return Scaffold(
-        backgroundColor: c.surface,
+        backgroundColor: context.plainPage,
         appBar: AppBar(
-          backgroundColor: appBarFill(c.surface),
+          backgroundColor: appBarFill(context.plainPage),
           title: Text(context.l10n.mapPinTitle),
           automaticallyImplyLeading: !_onboarding,
         ),

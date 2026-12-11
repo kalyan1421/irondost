@@ -73,7 +73,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
     final access = ref.watch(mapPinProvider.select((s) => s.access));
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

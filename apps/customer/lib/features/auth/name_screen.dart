@@ -99,7 +99,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
     final c = context.colors;
     final t = context.text;
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       body: SafeArea(
         child: AutofillGroup(
           child: Column(

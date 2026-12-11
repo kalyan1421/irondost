@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/data/api_client.dart';
+import 'package:irondost_customer/design/theme.dart';
 import 'package:irondost_customer/design/widgets/item_stepper.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
 import 'package:irondost_customer/features/catalogue/catalogue_screen.dart';
@@ -118,6 +119,35 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'the Choose items title sits on the shared app-bar line, as on other pushed screens',
+    (tester) async {
+      Future<(Rect, Rect)> measure(Widget screen, String title) async {
+        await tester.pumpWidget(themed(screen, overrides: await basketOverrides()));
+        await tester.pumpAndSettle();
+        return (tester.getRect(find.text(title)), tester.getRect(find.byType(BackButton)));
+      }
+
+      final (title, back) = await measure(const CatalogueScreen(), 'Choose items');
+      // The plain pushed-screen app bar, as Invite friends and Items and bill use it.
+      final (refTitle, refBack) = await measure(
+        Builder(
+          builder: (context) => Scaffold(
+            appBar: AppBar(
+              leading: const BackButton(),
+              title: Text('Items and bill', style: context.text.titleLg),
+            ),
+          ),
+        ),
+        'Items and bill',
+      );
+      expect(title.top, refTitle.top);
+      expect(title.left, refTitle.left);
+      expect(back, refBack);
+    },
+    variant: TargetPlatformVariant.mobile(),
+  );
 
   testWidgets(
     'shows the first service with prices, and the other services as tabs',

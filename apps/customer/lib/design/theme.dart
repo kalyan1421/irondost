@@ -119,6 +119,11 @@ extension IdThemeContext on BuildContext {
 
   /// The light cyan tile behind an icon. It stays bright in dark, so dark uses the soft surface instead.
   Color get foamTile => isDark ? colors.surfaceSoft : colors.illoFoam;
+
+  /// The ground of a plain pushed screen with few or no cards (welcome, sign-in, legal text, edit profile, search,
+  /// the system screens): white in light. In dark it is the plain background of the tab screens and the other
+  /// pushed screens, so the page is never a lighter shade than the screen it came from.
+  Color get plainPage => isDark ? colors.bg : colors.surface;
 }
 
 const double _appBarScrolledElevation = 1;
