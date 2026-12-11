@@ -1,8 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
 import { DELIVERY_CODE_PATTERN } from '../orders/delivery-code.js';
+import { DELIVERY_PHOTOS_PER_ORDER } from '../orders/delivery-photos.js';
 import { MIX_BUCKETS } from './dues-rules.js';
 
 /** One delivered order the customer still owes money for. */
@@ -144,4 +145,18 @@ export class DeliverWithDuesDto {
   @MinLength(3)
   @MaxLength(300)
   withoutCodeReason?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: DELIVERY_PHOTOS_PER_ORDER,
+    description:
+      '0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last ' +
+      '12 hours and not on another order (as on the ordinary delivery).',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(DELIVERY_PHOTOS_PER_ORDER)
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  photoKeys?: string[];
 }

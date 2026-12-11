@@ -139,7 +139,8 @@ describe('OrdersService.deliverWithDues', () => {
       await o?.inTx?.(tx as never, { deliveryCode: opts.deliveryCode ?? '4821', deliveryCodeAttempts: 0 } as never);
       return { id: 'o1' } as never;
     });
-    return { orders, transition };
+    const claimPhotos = vi.spyOn(orders, 'claimDeliveryPhotosInTx').mockImplementation(async (_tx, _id, _uploader, keys) => new Set(keys).size);
+    return { orders, transition, tx, claimPhotos };
   }
 
   it('delivers with the right code while money is due, and keeps the reason on the history line', async () => {
@@ -170,7 +171,30 @@ describe('OrdersService.deliverWithDues', () => {
   });
 
   it('refuses when nothing is due', async () => {
-    const { orders } = deliver({ due: 0 });
-    await expect(orders.deliverWithDues('o1', { reason: 'Pays Friday', code: '4821' }, actor)).rejects.toMatchObject({ code: 'NOTHING_DUE' });
+    const { orders, claimPhotos } = deliver({ due: 0 });
+    await expect(orders.deliverWithDues('o1', { reason: 'Pays Friday', code: '4821', photoKeys: ['delivery/admin-1/a.webp'] }, actor)).rejects.toMatchObject({
+      code: 'NOTHING_DUE',
+    });
+    expect(claimPhotos).not.toHaveBeenCalled();
+  });
+
+  it('attaches the handover photos inside the delivery, as the ordinary delivery does', async () => {
+    const { orders, tx, claimPhotos } = deliver({ due: 5000 });
+    const keys = ['delivery/admin-1/a.webp', 'delivery/admin-1/b.webp'];
+    const result = await orders.deliverWithDues('o1', { reason: 'Pays Friday', code: '4821', photoKeys: keys }, actor);
+    expect(claimPhotos).toHaveBeenCalledWith(tx, 'o1', 'admin-1', keys);
+    expect(result.deliveryPhotos).toBe(2);
+  });
+
+  it('claims no photos when none are sent, or after a wrong code', async () => {
+    const none = deliver({ due: 5000 });
+    expect((await none.orders.deliverWithDues('o1', { reason: 'Pays Friday', code: '4821' }, actor)).deliveryPhotos).toBe(0);
+    expect(none.claimPhotos).not.toHaveBeenCalled();
+
+    const wrong = deliver({ due: 5000 });
+    await expect(wrong.orders.deliverWithDues('o1', { reason: 'Pays Friday', code: '0000', photoKeys: ['delivery/admin-1/a.webp'] }, actor)).rejects.toMatchObject({
+      code: 'DELIVERY_CODE_WRONG',
+    });
+    expect(wrong.claimPhotos).not.toHaveBeenCalled();
   });
 });

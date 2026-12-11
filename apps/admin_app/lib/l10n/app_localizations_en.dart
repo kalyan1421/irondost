@@ -1047,10 +1047,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional (up to 3). Taking a handover photo is encouraged — the customer sees it in their app.';
 
   @override
-  String get deliveryPhotosNotSavedWithDuesHint =>
-      'Handover photos are not attached when delivering with unpaid dues.';
-
-  @override
   String get deliveryPaymentSectionTitle => 'Payment';
 
   @override

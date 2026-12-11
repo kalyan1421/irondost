@@ -628,7 +628,6 @@
   "deliveryCodeLockedBody": "5 wrong codes were entered, so code entry is locked. Confirm with the customer and give a reason below to finish this delivery.",
   "deliveryPhotosTitle": "Proof photo",
   "deliveryPhotosHint": "Optional (up to 3). Taking a handover photo is encouraged — the customer sees it in their app.",
-  "deliveryPhotosNotSavedWithDuesHint": "Handover photos are not attached when delivering with unpaid dues.",
   "deliveryPaymentSectionTitle": "Payment",
   "deliveryAmountDueLabel": "Amount due",
   "deliveryNothingDueBody": "Paid in full — nothing to collect at the door.",
