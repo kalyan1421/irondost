@@ -114,9 +114,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     ).initials;
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       appBar: AppBar(
-        backgroundColor: appBarFill(c.surface),
+        backgroundColor: appBarFill(context.plainPage),
         leading: BackButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.account),

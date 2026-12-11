@@ -5,10 +5,13 @@ import '../theme.dart';
 
 /// A quiet garment-care explanation, separate from errors and promotions.
 class CareNote extends StatelessWidget {
-  const CareNote({super.key, required this.title, required this.body});
+  const CareNote({super.key, required this.title, required this.body, this.icon = LucideIcons.shirt});
 
   final String title;
   final String body;
+
+  /// The leading icon: a shirt for garment care; another row (pickup times on Welcome) passes its own.
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -22,7 +25,7 @@ class CareNote extends StatelessWidget {
       children: [
         ExcludeSemantics(
           child: Icon(
-            LucideIcons.shirt,
+            icon,
             size: IdSize.iconMd,
             color: context.colors.primary,
           ),

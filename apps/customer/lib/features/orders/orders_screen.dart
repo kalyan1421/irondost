@@ -12,6 +12,7 @@ import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import '../catalogue/booking_entry.dart';
 import '../catalogue/catalogue.dart';
 import 'dues.dart';
 import 'order_detail_screen.dart' show bookAgain;
@@ -175,6 +176,10 @@ class _OrdersState extends ConsumerState<_Orders> {
                     icon: LucideIcons.package,
                     title: l10n.ordersScreenNoPastTitle,
                     body: l10n.ordersScreenNoPastBody,
+                    action: IdButton.outline(
+                      label: l10n.homeScreenBookPickup,
+                      onPressed: () => startBooking(context, ref),
+                    ),
                   );
           }
           return ListView.separated(

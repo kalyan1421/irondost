@@ -76,9 +76,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
     if (state.locked) {
       return Scaffold(
-        backgroundColor: c.surface,
+        backgroundColor: context.plainPage,
         appBar: AppBar(
-          backgroundColor: appBarFill(c.surface),
+          backgroundColor: appBarFill(context.plainPage),
           leading: BackButton(onPressed: _changeNumber),
         ),
         body: StateView(
@@ -105,9 +105,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     };
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       appBar: AppBar(
-        backgroundColor: appBarFill(c.surface),
+        backgroundColor: appBarFill(context.plainPage),
         leading: BackButton(onPressed: _changeNumber),
       ),
       body: SafeArea(
