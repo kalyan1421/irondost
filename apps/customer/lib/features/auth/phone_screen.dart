@@ -68,9 +68,9 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     };
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       appBar: AppBar(
-        backgroundColor: appBarFill(c.surface),
+        backgroundColor: appBarFill(context.plainPage),
         leading: BackButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.welcome),

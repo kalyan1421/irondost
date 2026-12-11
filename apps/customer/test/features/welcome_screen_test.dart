@@ -61,7 +61,10 @@ void main() {
   for (final brightness in Brightness.values) {
     testWidgets('the scrolling content fades into the page just above the buttons (${brightness.name})', (tester) async {
       await tester.pumpWidget(themed(const WelcomeScreen(), brightness: brightness));
-      final ground = Theme.of(tester.element(find.byType(WelcomeScreen))).extension<IdColors>()!.surface;
+      final c = Theme.of(tester.element(find.byType(WelcomeScreen))).extension<IdColors>()!;
+      final ground = tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor;
+      // White in light; in dark the tab screens' plain background, so Welcome is not a lighter shade than Home.
+      expect(ground, brightness == Brightness.dark ? c.bg : c.surface);
       final fade = find.byKey(const ValueKey('welcome-fade'));
       expect(fade, findsOneWidget);
       final gradient = (tester.widget<DecoratedBox>(find.descendant(of: fade, matching: find.byType(DecoratedBox))).decoration as BoxDecoration).gradient! as LinearGradient;
