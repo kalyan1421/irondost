@@ -194,6 +194,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String helpFaqReturnByService(String note) {
+    return 'It depends on the service. $note You pick the delivery window at checkout.';
+  }
+
+  @override
   String get helpFaqChangeQ => 'Can I change or cancel a pickup?';
 
   @override

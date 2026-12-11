@@ -40,7 +40,7 @@ describe('delivery code', () => {
   });
 
   it('is spelled out for the out-for-delivery push', () => {
-    expect(deliveryCodeLine('4821')).toBe('Your delivery code is 4821. Share it with the partner at the door.');
+    expect(deliveryCodeLine('4821')).toBe('Your delivery code is 4821. Share it with our team at the door.');
     expect(deliveryCodeLine('4821', false)).toBe('Your delivery code is 4821. Share it at the door.');
     expect(deliveryCodeLine('4821', false)).not.toMatch(/partner/i);
   });

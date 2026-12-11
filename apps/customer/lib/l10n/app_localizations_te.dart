@@ -195,6 +195,11 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
+  String helpFaqReturnByService(String note) {
+    return 'ఇది సర్వీస్‌పై ఆధారపడి ఉంటుంది. $note డెలివరీ సమయాన్ని చెక్‌అవుట్‌లో ఎంచుకోండి.';
+  }
+
+  @override
   String get helpFaqChangeQ => 'పికప్ మార్చొచ్చా లేదా రద్దు చేయొచ్చా?';
 
   @override
