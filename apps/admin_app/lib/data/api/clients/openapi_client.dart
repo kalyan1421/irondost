@@ -404,7 +404,8 @@ abstract class OpenapiClient {
   });
 
   /// Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are.
-  /// those of any delivery by staff (the code, or `withoutCodeReason`). 409 NOTHING_DUE when nothing is due.
+  /// those of any delivery by staff (the code, or `withoutCodeReason`), and so are handover photos (`photoKeys`, 0 to 3).
+  /// 409 NOTHING_DUE when nothing is due.
   @POST('/v1/admin/orders/{id}/deliver-with-dues')
   Future<OrderDto> adminOrdersControllerDeliverWithDues({
     @Path('id') required String id,

@@ -1006,15 +1006,21 @@ export class OrdersService implements OnModuleInit {
 
   /**
    * Staff mark an order delivered while money is still due (the customer will pay later), with a reason. The delivery
-   * code rules stay as for any delivery by staff: the customer's code, or a typed reason for going without it. The order
-   * becomes in dues. 409 NOTHING_DUE when nothing is due (use the ordinary status change).
+   * code rules stay as for any delivery by staff: the customer's code, or a typed reason for going without it. Handover
+   * photos are attached in the same transaction, with the same rules as the ordinary delivery. The order becomes in dues.
+   * 409 NOTHING_DUE when nothing is due (use the ordinary status change).
    */
-  async deliverWithDues(orderId: string, dto: DeliverWithDuesDto, actor: User): Promise<{ order: OrderWithRelations; duePaise: number }> {
+  async deliverWithDues(
+    orderId: string,
+    dto: DeliverWithDuesDto,
+    actor: User,
+  ): Promise<{ order: OrderWithRelations; duePaise: number; deliveryPhotos: number }> {
     const withoutCodeReason = dto.code === undefined ? (dto.withoutCodeReason?.trim() ?? '') : null;
     const reason = dto.reason.trim();
     const pre = await this.prisma.order.findUnique({ where: { id: orderId }, select: { totalPaise: true, paidPaise: true } });
     if (!pre) throw AppError.notFound('Order');
     let due = 0;
+    let deliveryPhotos = 0;
     const order = await this.transition(orderId, OrderStatus.DELIVERED, actorFor(actor, 'ADMIN'), {
       note: [
         `Delivered with ${rupees(duePaise(pre))} still due: ${reason}`,
@@ -1036,9 +1042,10 @@ export class OrdersService implements OnModuleInit {
         // The status change above holds the order row, so this is the amount the delivery commits with.
         due = duePaise(await tx.order.findUniqueOrThrow({ where: { id: orderId } }));
         if (due <= 0) throw AppError.conflict('NOTHING_DUE', 'Nothing is due on this order: mark it delivered the usual way');
+        if (dto.photoKeys) deliveryPhotos = await this.claimDeliveryPhotosInTx(tx, orderId, actor.id, dto.photoKeys);
       },
     });
-    return { order, duePaise: due };
+    return { order, duePaise: due, deliveryPhotos };
   }
 
   // ───────────── Intake receipt ─────────────

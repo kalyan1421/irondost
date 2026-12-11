@@ -5198,6 +5198,35 @@ describe('Laundry API (e2e)', () => {
       ]);
     });
 
+    it('keeps the handover photos when an admin delivers with money still due', async () => {
+      const order = await walkToOutForDelivery();
+      const proof = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
+      const deliverWithDues = (body: Record<string, unknown>) => http.post(`/v1/admin/orders/${order.id}/deliver-with-dues`).set(adminAuth).send(body);
+      const reason = 'Customer pays at the shop on Friday';
+
+      // The same photo rules as the ordinary delivery, checked inside it: a refused photo leaves the order where it was.
+      const stranger = (await uploadAdminDeliveryPhoto(admin2Auth).expect(201)).body.key as string;
+      expect((await deliverWithDues({ reason, code: order.code, photoKeys: [stranger] }).expect(400)).body.code).toBe('INVALID_PHOTO');
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('OUT_FOR_DELIVERY');
+      await deliverWithDues({ reason, code: order.code, photoKeys: ['a', 'b', 'c', 'd'] }).expect(400);
+
+      const delivered = (await deliverWithDues({ reason, code: order.code, photoKeys: [proof] }).expect(200)).body;
+      expect(delivered).toMatchObject({
+        status: 'DELIVERED',
+        dueState: 'DUE_AFTER_DELIVERY',
+        delivery: { photos: [{ url: expect.stringContaining(proof), takenAt: expect.any(String), takenBy: { id: adminId } }] },
+      });
+      expect((await customerView(order.id)).delivery.photos).toEqual([{ url: expect.stringContaining(proof), takenAt: expect.any(String) }]);
+      expect(await prisma.orderDeliveryPhoto.findUniqueOrThrow({ where: { key: stranger } })).toMatchObject({ orderId: null });
+
+      const auditWhere = { action: 'order.delivered_with_dues', entityId: order.id };
+      await waitFor(async () => (await prisma.auditLog.count({ where: auditWhere })) > 0);
+      expect((await prisma.auditLog.findFirstOrThrow({ where: auditWhere })).data).toMatchObject({ reason, deliveryPhotos: 1, deliveredWithCode: true });
+
+      // Money still due blocks the customer's next booking; let it go so the tests after this one can place orders.
+      await http.post(`/v1/admin/orders/${order.id}/dues/waive`).set(adminAuth).send({ reason: 'End of test' }).expect(200);
+    });
+
     it('enforces UPI rules: ONE_PAYMENT_ONLY, UPI_ONLY_WITH_DELIVERY, NOTHING_DUE, and single capture under concurrent & sequential retries', async () => {
       const order = await walkToOutForDelivery();
 
