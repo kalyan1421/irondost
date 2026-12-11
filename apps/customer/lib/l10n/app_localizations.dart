@@ -416,6 +416,12 @@ abstract class AppLocalizations {
   /// **'You choose an available delivery window at checkout. Delivery slots allow at least {hours} hours after pickup.'**
   String helpFaqReturnA(int hours);
 
+  /// note: the per-service turnaround note, e.g. "Ironing takes about 20 hours, laundry 48 hours. Delivery times start after the slowest service in your basket."
+  ///
+  /// In en, this message translates to:
+  /// **'It depends on the service. {note} You pick the delivery window at checkout.'**
+  String helpFaqReturnByService(String note);
+
   /// No description provided for @helpFaqChangeQ.
   ///
   /// In en, this message translates to:

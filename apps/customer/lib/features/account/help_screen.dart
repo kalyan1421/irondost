@@ -8,7 +8,9 @@ import '../../core/phone.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import '../catalogue/catalogue.dart';
 import '../home/how_it_works.dart';
+import '../schedule/schedule.dart';
 import '../startup/startup.dart';
 import '../support/support.dart';
 import 'legal_content.dart';
@@ -26,9 +28,13 @@ class HelpScreen extends ConsumerWidget {
         (ref.watch(startupProvider).value?.config.minTurnaroundHours ?? 20)
             .toInt();
 
+    // Each service's own time once the price list is in (ironing is quicker than dry cleaning); until then, the
+    // shortest time the shop offers.
+    final turnaround = turnaroundNote(ref.watch(servicesProvider).value ?? const []);
+
     final l10n = context.l10n;
     final faqs = [
-      (l10n.helpFaqReturnQ, l10n.helpFaqReturnA(hours)),
+      (l10n.helpFaqReturnQ, turnaround == null ? l10n.helpFaqReturnA(hours) : l10n.helpFaqReturnByService(turnaround)),
       (l10n.helpFaqChangeQ, l10n.helpFaqChangeA),
       (l10n.helpFaqDamageQ, l10n.helpFaqDamageA),
       (l10n.helpFaqRefundQ, l10n.helpFaqRefundA),
