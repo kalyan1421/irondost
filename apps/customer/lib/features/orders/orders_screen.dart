@@ -12,6 +12,8 @@ import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import '../catalogue/booking_entry.dart';
+import '../catalogue/catalogue.dart';
 import 'dues.dart';
 import 'order_detail_screen.dart' show bookAgain;
 import 'orders_list.dart';
@@ -124,6 +126,12 @@ class _OrdersState extends ConsumerState<_Orders> {
   Widget build(BuildContext context) {
     final scope = widget.scope;
     final orders = ref.watch(ordersListProvider(scope));
+    // Price-list photos by item id, so a card can show the first item's photo.
+    final photos = {
+      for (final c in ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[])
+        for (final i in c.items)
+          if (i.imageUrl != null) i.id: i.imageUrl,
+    };
     final l10n = context.l10n;
 
     return RefreshIndicator(
@@ -168,6 +176,10 @@ class _OrdersState extends ConsumerState<_Orders> {
                     icon: LucideIcons.package,
                     title: l10n.ordersScreenNoPastTitle,
                     body: l10n.ordersScreenNoPastBody,
+                    action: IdButton.outline(
+                      label: l10n.homeScreenBookPickup,
+                      onPressed: () => startBooking(context, ref),
+                    ),
                   );
           }
           return ListView.separated(
@@ -193,6 +205,7 @@ class _OrdersState extends ConsumerState<_Orders> {
               return OrderCard(
                 key: ValueKey(order.id),
                 order: order,
+                photoUrl: photos[order.items.firstOrNull?.catalogItemId],
                 onOpen: () =>
                     context.push(Routes.order(order.id), extra: order),
                 onPay: () => showPayDueSheet(context, order),

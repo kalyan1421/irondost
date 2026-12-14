@@ -212,9 +212,61 @@ describe('AuthService.startSession', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('still refuses an unknown phone-less identity that is not Google', async () => {
+  it('still refuses an unknown phone-less identity that is not Google or Apple', async () => {
     const { service } = sessionSetup({});
     expect(await codeOf(service.startSession({ uid: 'x', phone: null }, ClientApp.CUSTOMER))).toBe('NOT_REGISTERED');
+  });
+
+  describe('Apple sign-in', () => {
+    const apple = { uid: 'a-uid', phone: null, provider: 'apple' as const, email: 'asha@example.com', name: 'Asha Rao' };
+
+    it('creates a customer on first Apple sign-in with email, name and no phone', async () => {
+      const { service, create } = sessionSetup({});
+      const user = await service.startSession(apple, ClientApp.CUSTOMER);
+      expect(create).toHaveBeenCalledWith({
+        data: { firebaseUid: 'a-uid', phone: null, role: Role.CUSTOMER, email: 'asha@example.com', name: 'Asha Rao' },
+      });
+      expect(user.phone).toBeNull();
+    });
+
+    it('creates an Apple customer cleanly even when email and name were hidden', async () => {
+      const { service, create } = sessionSetup({});
+      await service.startSession({ uid: 'a-hidden', phone: null, provider: 'apple', email: null, name: null }, ClientApp.CUSTOMER);
+      expect(create).toHaveBeenCalledWith({
+        data: { firebaseUid: 'a-hidden', phone: null, role: Role.CUSTOMER, email: null, name: null },
+      });
+    });
+
+    it.each([ClientApp.ADMIN, ClientApp.PARTNER])('never lets Apple sign in to the %s app', async (app) => {
+      const { service, create, update } = sessionSetup({});
+      expect(await codeOf(service.startSession(apple, app))).toBe('WRONG_APP');
+      expect(await codeOf(service.startSession({ ...apple, phone: '+919000000012' }, app))).toBe('WRONG_APP');
+      expect(create).not.toHaveBeenCalled();
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('does not let an Apple account claim a staff number through the customer app', async () => {
+      const admin = customer({ id: '44444444-4444-4444-4444-444444444444', firebaseUid: 'staff-uid', phone: '+919000000000', role: Role.ADMIN });
+      const { service, update } = sessionSetup({ byPhone: admin });
+      expect(await codeOf(service.startSession({ ...apple, phone: '+919000000000' }, ClientApp.CUSTOMER))).toBe('WRONG_APP');
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('refuses linking a phone already on another account with PHONE_IN_USE', async () => {
+      const existingApple = customer({ id: '66666666-6666-6666-6666-666666666666', firebaseUid: 'a-uid', phone: null });
+      const other = customer({ id: '33333333-3333-3333-3333-333333333333', firebaseUid: 'someone-else', phone: '+919000000012' });
+      const { service, update } = sessionSetup({ byUid: existingApple, byPhone: other });
+      expect(await codeOf(service.startSession({ ...apple, phone: '+919000000012' }, ClientApp.CUSTOMER))).toBe('PHONE_IN_USE');
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('does not merge an Apple sign-in with a Google customer who shares the same email', async () => {
+      const { service, create } = sessionSetup({ byUid: null });
+      await service.startSession({ ...apple, email: google.email }, ClientApp.CUSTOMER);
+      expect(create).toHaveBeenCalledWith({
+        data: { firebaseUid: 'a-uid', phone: null, role: Role.CUSTOMER, email: google.email, name: 'Asha Rao' },
+      });
+    });
   });
 
   it('refuses a DRIVER user signing in to the PARTNER app with WRONG_APP', async () => {

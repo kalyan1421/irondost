@@ -208,9 +208,9 @@ class _IssuesState extends ConsumerState<IssuesScreen> {
     return Scaffold(appBar: AppBar(title: Text(l10n.issueScreensYourReports)), body: async.when(
       loading: () => const IdLoading(),
       error: (_, _) => StateView(icon: LucideIcons.circleAlert, title: l10n.issueScreensReportsLoadTitle, body: l10n.commonCheckConnection, primary: IdButton(label: l10n.commonTryAgain, onPressed: () => ref.invalidate(issuesProvider(query)))),
-      data: (data) => data.items.isEmpty ? StateView(icon: LucideIcons.messageSquare, title: l10n.issueScreensNoReportsTitle, body: l10n.issueScreensNoReportsBody)
+      data: (data) => data.items.isEmpty ? StateView(icon: LucideIcons.flag, title: l10n.issueScreensNoReportsTitle, body: l10n.issueScreensNoReportsBody)
         : RefreshIndicator(onRefresh: () async { ref.invalidate(issuesProvider(query)); await ref.read(issuesProvider(query).future); }, child: ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
-          for (final issue in data.items) IdListRow(icon: LucideIcons.messageSquare, label: '${issue.orderNumber} · ${issueCategories[issue.category] ?? l10n.issueScreensReport}',
+          for (final issue in data.items) IdListRow(icon: LucideIcons.flag, label: '${issue.orderNumber} · ${issueCategories[issue.category] ?? l10n.issueScreensReport}',
             value: issueStatusLabel(issue.status), onTap: () => context.push(Routes.issue(issue.id))),
           Wrap(spacing: IdSpace.s5, children: [IdButton.text(label: l10n.issueScreensPrevious, onPressed: page > 1 ? () => setState(() => page--) : null),
             IdButton.text(label: l10n.issueScreensNext, onPressed: page * data.pageSize < data.total ? () => setState(() => page++) : null)]),

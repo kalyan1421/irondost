@@ -125,7 +125,7 @@ export class NotificationsListener {
   async orderCreated(e: OrderCreatedEvent): Promise<void> {
     try {
       const data = { orderId: e.orderId, orderNumber: e.orderNumber };
-      await this.inboxAndPush([e.customerId], 'order_placed', 'Order placed', `Order ${e.orderNumber} is confirmed. We will assign a pickup partner soon.`, data, ClientApp.CUSTOMER);
+      await this.inboxAndPush([e.customerId], 'order_placed', 'Order placed', `Order ${e.orderNumber} is confirmed. Our team will collect it in your pickup slot.`, data, ClientApp.CUSTOMER);
       await this.inboxAndPush(await this.adminIds(), 'new_order', 'New order', `Order ${e.orderNumber} was just placed.`, data, ClientApp.ADMIN);
     } catch (err) {
       this.logger.error(err);

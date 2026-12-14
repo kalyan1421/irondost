@@ -145,7 +145,7 @@ class AccountScreen extends ConsumerWidget {
                     onTap: () => context.push(Routes.notifications),
                   ),
                   IdListRow(
-                    icon: LucideIcons.bellRing,
+                    icon: LucideIcons.slidersHorizontal,
                     label: context.l10n.accountNotificationSettings,
                     onTap: () => context.push(Routes.notificationSettings),
                   ),
@@ -169,7 +169,7 @@ class AccountScreen extends ConsumerWidget {
                     onTap: () => context.push(Routes.invite),
                   ),
                   IdListRow(
-                    icon: LucideIcons.messageSquare,
+                    icon: LucideIcons.flag,
                     label: context.l10n.accountReports,
                     onTap: () => context.push(Routes.issues),
                   ),

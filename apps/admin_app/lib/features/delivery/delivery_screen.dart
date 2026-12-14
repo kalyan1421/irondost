@@ -19,7 +19,7 @@ import 'delivery_rules.dart';
 
 /// Full-screen admin Delivery page (`OUT_FOR_DELIVERY` -> `DELIVERED` / `deliver-with-dues`):
 /// 1. Customer 4-digit delivery code, or "Customer has no code" + required reason (hides code when Locked)
-/// 2. Optional handover proof photos (`0–3`) via `/v1/admin/uploads/delivery-photos`
+/// 2. Optional handover proof photos (`0–3`) via `/v1/admin/uploads/delivery-photos`, sent as `photoKeys` with either call
 /// 3. Payment when money is due: Cash (`collectedCash: true`), UPI (`collectedUpi: {reference?}`), or Not paid yet (`POST /deliver-with-dues`)
 /// 4. Pinned confirm button above the keyboard
 class DeliveryScreen extends ConsumerStatefulWidget {
@@ -193,6 +193,7 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
           duesReason: _duesReasonController.text.trim(),
           code: codeValue,
           withoutCodeReason: noCodeReasonValue,
+          photoKeys: photos.uploadedKeys,
         );
       } else {
         final bool? collectedCash =
@@ -330,10 +331,6 @@ class _DeliveryScreenState extends ConsumerState<DeliveryScreen> {
                         controller: photos,
                         title: l10n.deliveryPhotosTitle,
                         hint: l10n.deliveryPhotosHint,
-                        extraHint:
-                            isDeliverWithDues && photos.uploadedKeys.isNotEmpty
-                            ? l10n.deliveryPhotosNotSavedWithDuesHint
-                            : null,
                         enabled: !_submitting,
                       ),
                       const SizedBox(height: IdSpace.s3),

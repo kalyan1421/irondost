@@ -132,7 +132,7 @@ void main() {
 
     testWidgets('a late pickup keeps it in the row, not repeated in the notice', (tester) async {
       await pump(tester, booked(dispatchFailedAt: DateTime.utc(2026, 10, 3, 9)));
-      expect(find.textContaining('All our partners nearby are busy'), findsOneWidget);
+      expect(find.textContaining("We're running late."), findsOneWidget);
       expect(find.text('Change time'), findsNothing);
       expect(find.text('Call us'), findsOneWidget);
       expect(find.text('Cancel order'), findsOneWidget);
@@ -274,10 +274,10 @@ void main() {
       expect(find.text('This is your last change for this order.'), findsOneWidget);
     });
 
-    testWidgets('tells the customer a partner is already assigned, and that they will be told', (tester) async {
+    testWidgets('tells the customer our team is already scheduled, and that they will be updated', (tester) async {
       await pump(tester, booked(status: OrderStatus.pickupAssigned, driver: ravi), initial: Routes.reschedule('o-1'));
       await chooseMondayMorning(tester);
-      expect(find.textContaining("A partner is already assigned. We'll tell them and find a partner for the new time."), findsOneWidget);
+      expect(find.textContaining("Our team is already scheduled for this pickup. We'll update them for the new time."), findsOneWidget);
     });
 
     testWidgets('sends the new times with a key, goes back to the order, which shows the new time, and refreshes the lists', (tester) async {

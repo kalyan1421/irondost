@@ -97,8 +97,16 @@ extension IdTextStylesExtra on IdTextStyles {
   /// The big title at the top of the Basket, Orders and Profile tabs.
   TextStyle get pageTitle => display.copyWith(fontSize: 32, height: 1.2);
 
-  /// An order number used as a heading (order detail, pay due).
+  /// An order number used as a heading (pay due).
   TextStyle get orderIdLg => orderId.copyWith(fontSize: 18);
+
+  /// An amount inside [base]: the body face's tabular figures, at [base]'s size and weight. The display face's
+  /// numerals look out of place in money.
+  TextStyle money(TextStyle base) => base.copyWith(
+    fontFamily: body.fontFamily,
+    fontFamilyFallback: body.fontFamilyFallback,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }
 
 extension IdThemeContext on BuildContext {
@@ -111,6 +119,11 @@ extension IdThemeContext on BuildContext {
 
   /// The light cyan tile behind an icon. It stays bright in dark, so dark uses the soft surface instead.
   Color get foamTile => isDark ? colors.surfaceSoft : colors.illoFoam;
+
+  /// The ground of a plain pushed screen with few or no cards (welcome, sign-in, legal text, edit profile, search,
+  /// the system screens): white in light. In dark it is the plain background of the tab screens and the other
+  /// pushed screens, so the page is never a lighter shade than the screen it came from.
+  Color get plainPage => isDark ? colors.bg : colors.surface;
 }
 
 const double _appBarScrolledElevation = 1;
@@ -197,8 +210,10 @@ ThemeData buildTheme(Brightness brightness, {FontResolver font = plainFont}) {
         borderSide: BorderSide(color: color, width: width),
       );
 
-  // Light screens sit on a soft sky ground so white cards read as cards; dark keeps the plain surface.
-  final page = c.page;
+  // Light screens sit on a soft sky ground so white cards read as cards. Dark pages use the same plain background as
+  // the tab screens (their backdrop), so a pushed screen (Help, Offers, addresses) is not a lighter shade than the tab
+  // it came from, and its cards still stand out from the page.
+  final page = dark ? c.bg : c.page;
 
   return ThemeData(
     useMaterial3: true,

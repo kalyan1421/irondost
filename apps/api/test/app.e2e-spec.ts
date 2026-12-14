@@ -10,7 +10,9 @@ import { inject } from 'vitest';
 import { AdminService } from '../src/admin/admin.service.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { AuthService } from '../src/auth/auth.service.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
+import { TokenVerifier } from '../src/auth/token-verifier.js';
 import { addDays, istDate, slotEnd, toDbDate } from '../src/common/time.js';
 import { TimeSlot } from '../src/generated/prisma/enums.js';
 import { configurePhotoLinks, photoUrl } from '../src/uploads/photo-links.js';
@@ -1042,7 +1044,7 @@ describe('Laundry API (e2e)', () => {
         expect(response.status).toBe(200);
         expect(response.body).toMatchObject({ status: 'CANCELLED', travelChargeKept: true, deliveryFeePaise: 3000, paidPaise: 7000, refundablePaise: 4000, paymentStatus: 'PAID' });
         const history = await http.get(orderPath(placed.id)).set(bearer(PHONES.admin)).expect(200);
-        expect(history.body.events.at(-1)).toMatchObject({ toStatus: 'CANCELLED', note: 'Nobody home. Travel charge kept: partner had already travelled' });
+        expect(history.body.events.at(-1)).toMatchObject({ toStatus: 'CANCELLED', note: 'Nobody home. Travel charge kept: our team had already travelled' });
         const stored = await prisma.order.findUniqueOrThrow({ where: { id: placed.id } });
         expect(stored.travelChargeKept).toBe(true);
 
@@ -2901,6 +2903,69 @@ describe('Laundry API (e2e)', () => {
       expect(swap.body.code).toBe('PHONE_VERIFIED');
       const verified = await prisma.user.findUniqueOrThrow({ where: { phone: `+91${PHONES.customer}` } });
       expect(verified.contactPhone).toBeNull();
+    });
+
+    it('keeps an Apple customer separate from a Google customer with the same email', async () => {
+      const verifier = app.get(TokenVerifier);
+      const authService = app.get(AuthService);
+      const appleGina = await authService.startSession(await verifier.verify('dev-apple:gina@example.com'), 'CUSTOMER');
+      try {
+        expect(appleGina.id).not.toBe(googleCustomerId);
+      } finally {
+        await prisma.user.delete({ where: { id: appleGina.id } });
+      }
+    });
+  });
+
+  describe('Apple customers', () => {
+    // Sign-in runs through TokenVerifier + AuthService directly because /v1/auth/session's 10/min rate limit is already spent above.
+    const rawToken = 'dev-apple:asha@privaterelay.appleid.com';
+    const apple = { Authorization: `Bearer ${rawToken}` };
+
+    it('signs in with dev-apple:, refuses POST /v1/orders with PHONE_REQUIRED until PATCH /v1/me sets a phone, then books', async () => {
+      const identity = await app.get(TokenVerifier).verify(rawToken);
+      expect(identity).toMatchObject({ uid: 'dev-apple-asha@privaterelay.appleid.com', provider: 'apple', phone: null });
+      const created = await app.get(AuthService).startSession(identity, 'CUSTOMER');
+      expect(created.phone).toBeNull();
+
+      const me = await http.get('/v1/me').set(apple).expect(200);
+      expect(me.body).toMatchObject({ id: created.id, phone: null, email: 'asha@privaterelay.appleid.com', isProfileComplete: true });
+
+      const address = await http
+        .post('/v1/me/addresses')
+        .set(apple)
+        .send({
+          houseNo: '14',
+          street: 'Road 7',
+          area: 'Jubilee Hills',
+          city: 'Hyderabad',
+          state: 'Telangana',
+          pincode: '500033',
+          latitude: 17.4126,
+          longitude: 78.4482,
+        })
+        .expect(201);
+
+      const orderBody = {
+        items: [{ catalogItemId: shirtId, quantity: 2 }],
+        pickupDate: addDays(tomorrow, 6),
+        pickupSlot: 'EVENING',
+        deliveryDate: addDays(tomorrow, 8),
+        deliverySlot: 'EVENING',
+        pickupAddressId: address.body.id,
+        paymentMethod: 'COD',
+      };
+
+      const refused = await http.post('/v1/orders').set(apple).send(orderBody).expect(400);
+      expect(refused.body.code).toBe('PHONE_REQUIRED');
+      expect(await prisma.order.count({ where: { customerId: created.id } })).toBe(0);
+
+      const saved = await http.patch('/v1/me').set(apple).send({ phone: '97777 88888' }).expect(200);
+      expect(saved.body).toMatchObject({ phone: '+919777788888', phoneVerified: false });
+
+      const placed = await http.post('/v1/orders').set(apple).send(orderBody).expect(201);
+      expect(placed.body.pickupAddress.contactPhone).toBe('+919777788888');
+      await http.post(`/v1/orders/${placed.body.id}/cancel`).set(apple).send({}).expect(200);
     });
   });
 
@@ -5131,6 +5196,35 @@ describe('Laundry API (e2e)', () => {
       expect(doneByAdmin2.delivery.photos).toEqual([
         { url: expect.stringContaining(freshAdmin2), takenAt: expect.any(String), takenBy: { id: admin2Id, name: 'Second Admin' } },
       ]);
+    });
+
+    it('keeps the handover photos when an admin delivers with money still due', async () => {
+      const order = await walkToOutForDelivery();
+      const proof = (await uploadAdminDeliveryPhoto(adminAuth).expect(201)).body.key as string;
+      const deliverWithDues = (body: Record<string, unknown>) => http.post(`/v1/admin/orders/${order.id}/deliver-with-dues`).set(adminAuth).send(body);
+      const reason = 'Customer pays at the shop on Friday';
+
+      // The same photo rules as the ordinary delivery, checked inside it: a refused photo leaves the order where it was.
+      const stranger = (await uploadAdminDeliveryPhoto(admin2Auth).expect(201)).body.key as string;
+      expect((await deliverWithDues({ reason, code: order.code, photoKeys: [stranger] }).expect(400)).body.code).toBe('INVALID_PHOTO');
+      expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe('OUT_FOR_DELIVERY');
+      await deliverWithDues({ reason, code: order.code, photoKeys: ['a', 'b', 'c', 'd'] }).expect(400);
+
+      const delivered = (await deliverWithDues({ reason, code: order.code, photoKeys: [proof] }).expect(200)).body;
+      expect(delivered).toMatchObject({
+        status: 'DELIVERED',
+        dueState: 'DUE_AFTER_DELIVERY',
+        delivery: { photos: [{ url: expect.stringContaining(proof), takenAt: expect.any(String), takenBy: { id: adminId } }] },
+      });
+      expect((await customerView(order.id)).delivery.photos).toEqual([{ url: expect.stringContaining(proof), takenAt: expect.any(String) }]);
+      expect(await prisma.orderDeliveryPhoto.findUniqueOrThrow({ where: { key: stranger } })).toMatchObject({ orderId: null });
+
+      const auditWhere = { action: 'order.delivered_with_dues', entityId: order.id };
+      await waitFor(async () => (await prisma.auditLog.count({ where: auditWhere })) > 0);
+      expect((await prisma.auditLog.findFirstOrThrow({ where: auditWhere })).data).toMatchObject({ reason, deliveryPhotos: 1, deliveredWithCode: true });
+
+      // Money still due blocks the customer's next booking; let it go so the tests after this one can place orders.
+      await http.post(`/v1/admin/orders/${order.id}/dues/waive`).set(adminAuth).send({ reason: 'End of test' }).expect(200);
     });
 
     it('enforces UPI rules: ONE_PAYMENT_ONLY, UPI_ONLY_WITH_DELIVERY, NOTHING_DUE, and single capture under concurrent & sequential retries', async () => {

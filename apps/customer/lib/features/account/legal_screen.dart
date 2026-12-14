@@ -17,9 +17,9 @@ class LegalScreen extends StatelessWidget {
     final t = context.text;
     final page = doc.page;
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       appBar: AppBar(
-        backgroundColor: appBarFill(c.surface),
+        backgroundColor: appBarFill(context.plainPage),
         leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go(Routes.account)),
         title: Text(page.title, style: t.titleLg),
       ),

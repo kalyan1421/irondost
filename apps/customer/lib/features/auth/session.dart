@@ -8,6 +8,7 @@ import '../../data/wake_retry.dart';
 import '../payment/pending_payment.dart';
 import '../push/device_registrar.dart';
 import 'auth_repository.dart';
+import 'login_controller.dart' show loginProvider;
 
 /// The signed-in customer, as the app needs them.
 class Profile {
@@ -140,6 +141,8 @@ class SessionController extends AsyncNotifier<Session> {
   Future<void> accountDeleted() async {
     await ref.read(authRepositoryProvider).signOut();
     ref.read(pendingPaymentStoreProvider).clear();
+    // "Use a different account" must start from an empty number box, not the last customer's number.
+    ref.invalidate(loginProvider);
     state = const AsyncData(SignedOut());
   }
 
@@ -147,6 +150,8 @@ class SessionController extends AsyncNotifier<Session> {
     await ref.read(deviceRegistrarProvider).unregister();
     await ref.read(authRepositoryProvider).signOut();
     ref.read(pendingPaymentStoreProvider).clear();
+    // "Use a different account" must start from an empty number box, not the last customer's number.
+    ref.invalidate(loginProvider);
     state = const AsyncData(SignedOut());
   }
 }
