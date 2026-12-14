@@ -206,16 +206,18 @@ export class AdminOrdersController {
 
   /**
    * Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are
-   * those of any delivery by staff (the code, or `withoutCodeReason`). 409 NOTHING_DUE when nothing is due.
+   * those of any delivery by staff (the code, or `withoutCodeReason`), and so are handover photos (`photoKeys`, 0 to 3).
+   * 409 NOTHING_DUE when nothing is due.
    */
   @Post(':id/deliver-with-dues')
   @HttpCode(200)
   async deliverWithDues(@CurrentUser() actor: User, @Param('id', ParseUUIDPipe) id: string, @Body() dto: DeliverWithDuesDto): Promise<OrderDto> {
-    const { order, duePaise } = await this.orders.deliverWithDues(id, dto, actor);
+    const { order, duePaise, deliveryPhotos } = await this.orders.deliverWithDues(id, dto, actor);
     this.audit.log(actor.id, 'order.delivered_with_dues', 'order', id, {
       orderNumber: order.orderNumber,
       duePaise,
       reason: dto.reason,
+      ...(deliveryPhotos > 0 ? { deliveryPhotos } : {}),
       ...(dto.code === undefined ? { deliveredWithoutCode: true, withoutCodeReason: dto.withoutCodeReason } : { deliveredWithCode: true }),
     });
     return toOrderDto(order, 'ADMIN');
