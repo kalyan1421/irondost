@@ -13,7 +13,7 @@ export const REASON_MIN = 3;
 export const REASON_MAX = 300;
 
 /** Everything that changes when money moves on an order or a due is decided. */
-export const DUES_INVALIDATE = (orderId: string) => [["order", orderId], ["orders"], ["dashboard"], ["ledger"], ["dues"], ["cash-handovers"], ["drivers"]];
+export const DUES_INVALIDATE = (orderId: string) => [["order", orderId], ["orders"], ["dashboard"], ["ledger"], ["dues"]];
 
 /** A reason the API accepts: 3 to 300 characters once trimmed. */
 export const reasonOk = (reason: string) => reason.trim().length >= REASON_MIN && reason.trim().length <= REASON_MAX;
@@ -98,7 +98,7 @@ export function WaiveDialog({ orderId, orderNumber, duePaise, onClose }: { order
   );
 }
 
-/** The partner said the customer paid the shop QR, and the money never arrived. */
+/** A pending shop-QR UPI payment where the money never arrived. */
 export function RejectUpiDialog({ orderId, orderNumber, paymentId, onClose }: { orderId: string; orderNumber: string; paymentId: string; onClose: () => void }) {
   const reject = useApiMutation(
     (reason: string) => unwrap(api.POST("/v1/admin/payments/{id}/reject-upi", { params: { path: { id: paymentId } }, body: { reason } })),
@@ -107,7 +107,7 @@ export function RejectUpiDialog({ orderId, orderNumber, paymentId, onClose }: { 
   return (
     <ReasonDialog
       title={`Reject the UPI payment on ${orderNumber}?`}
-      description="Use this when the money did not arrive in the shop account. The order stays in dues and the partner is not credited."
+      description="Use this when the money did not arrive in the shop account. The order stays in dues."
       label="Reason for rejecting"
       placeholder="e.g. Nothing arrived in the shop account"
       submitLabel="Reject payment"

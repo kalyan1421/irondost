@@ -9,6 +9,7 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -62,6 +63,7 @@ import { photoUrl } from '../uploads/photo-links.js';
 import { deliveryTooSoon } from '../scheduling/turnaround.js';
 import { adjustmentExpressFeePaise } from './express.js';
 import { DELIVERY_CODE_PATTERN, deliveryCodeLocked, visibleDeliveryCode } from './delivery-code.js';
+import { DELIVERY_PHOTOS_PER_ORDER } from './delivery-photos.js';
 
 // ───────────── Requests ─────────────
 
@@ -210,33 +212,6 @@ export class RecordIntakeDto {
   photoKeys!: string[];
 }
 
-/**
- * The pickup partner's photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos).
- * Saving again replaces the photos and note. They are recorded as the order's intake, with the booked pieces as the count.
- */
-export class PickupPhotosDto {
-  @ApiProperty({
-    type: [String],
-    minItems: 1,
-    maxItems: INTAKE_PHOTOS_PER_ORDER,
-    description: 'Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos.',
-  })
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(INTAKE_PHOTOS_PER_ORDER)
-  @ArrayUnique()
-  @IsString({ each: true })
-  @MaxLength(200, { each: true })
-  photoKeys!: string[];
-
-  @ApiPropertyOptional({ maxLength: INTAKE_NOTE_MAX, example: '1 shirt has a torn pocket' })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @MaxCodePoints(INTAKE_NOTE_MAX)
-  note?: string;
-}
-
 export class OrderDeliverySlotsQuery {
   @ApiProperty({ example: '2026-10-05', description: 'The (new) pickup date the delivery must follow' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
@@ -272,6 +247,17 @@ export class AdminPlaceOrderDto extends OmitType(PlaceOrderDto, ['carePhotoUrls'
   @IsOptional()
   @IsBoolean()
   ignoreDues?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'Pays monthly in cash',
+    description: 'Why staff booked past unpaid dues. Written to the audit log with ignoreDues; ignored when nothing is due.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  ignoreDuesReason?: string;
 
   @ApiPropertyOptional({
     example: 'Regular customer, our partner passes that way daily',
@@ -346,6 +332,18 @@ export class UpdateItemsDto {
   note?: string;
 }
 
+export class CollectedUpiDto {
+  @ApiPropertyOptional({
+    description: 'The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.',
+    example: '432198765012',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || undefined : value))
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{4,40}$/, { message: 'reference must be 4 to 40 letters, digits, - or _' })
+  reference?: string;
+}
+
 export class ChangeStatusDto {
   @ApiProperty({ enum: OrderStatus, enumName: 'OrderStatus' })
   @IsEnum(OrderStatus)
@@ -363,6 +361,18 @@ export class ChangeStatusDto {
   @IsOptional()
   @IsBoolean()
   collectedCash?: boolean;
+
+  @ApiPropertyOptional({
+    type: CollectedUpiDto,
+    description:
+      'With status DELIVERED: staff received the balance by UPI at the door, so record it as captured with the delivery. ' +
+      'Cannot be combined with collectedCash.',
+  })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CollectedUpiDto)
+  collectedUpi?: CollectedUpiDto;
 
   @ApiPropertyOptional({
     description:
@@ -392,6 +402,20 @@ export class ChangeStatusDto {
   @MinLength(3)
   @MaxLength(300)
   reason?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: DELIVERY_PHOTOS_PER_ORDER,
+    description:
+      'With status DELIVERED: 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff ' +
+      'member in the last 12 hours and not on another order.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(DELIVERY_PHOTOS_PER_ORDER)
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  photoKeys?: string[];
 }
 
 export const ORDER_SCOPES = ['active', 'past'] as const;
@@ -440,16 +464,6 @@ export class AdminOrdersQuery extends PageQueryDto {
   @IsOptional()
   @IsUUID()
   customerId?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID()
-  driverId?: string;
-
-  @ApiPropertyOptional({ description: 'Only orders where automatic dispatch found no driver' })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => value === 'true' || value === true)
-  dispatchFailed?: boolean;
 
   @ApiPropertyOptional({ description: 'Only orders where the customer is owed money back (cancelled after paying, or overpaid)' })
   @IsOptional()
@@ -857,7 +871,7 @@ const DRIVER_ACTIVE_LEG: Record<'pickup' | 'delivery', readonly OrderStatus[]> =
  * without it, any active leg does.
  */
 export function driverJobActive(o: Pick<Order, 'status' | 'pickupDriverId' | 'deliveryDriverId'>, driverId?: string): boolean {
-  const mine = (id: string | null) => driverId === undefined || id === driverId;
+  const mine = (id: string | null) => id !== null && (driverId === undefined || id === driverId);
   return (
     (mine(o.pickupDriverId) && DRIVER_ACTIVE_LEG.pickup.includes(o.status)) ||
     (mine(o.deliveryDriverId) && DRIVER_ACTIVE_LEG.delivery.includes(o.status))
@@ -883,6 +897,15 @@ function areaOnly(a: OrderAddressDto): OrderAddressDto {
     contactName: null,
     contactPhone: '',
   };
+}
+
+function paymentReferenceOf(p: Pick<Payment, 'provider' | 'razorpayPaymentId' | 'raw'>): string | null {
+  if (p.razorpayPaymentId) return p.razorpayPaymentId;
+  if (p.provider === PaymentProvider.UPI_SHOP && typeof p.raw === 'object' && p.raw !== null && !Array.isArray(p.raw)) {
+    const ref = (p.raw as Record<string, unknown>).reference;
+    return typeof ref === 'string' ? ref : null;
+  }
+  return null;
 }
 
 export interface OrderDtoOptions {
@@ -989,7 +1012,7 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     ...(showRefunds && o.refunds ? { refunds: o.refunds.map((r) => toRefundDto(r, viewer)) } : {}),
     ...(showRefunds && o.payments ? { payments: o.payments.filter((p) => p.status === 'CAPTURED').map((p) => ({
       id: p.id, provider: p.provider, amountPaise: p.amountPaise,
-      reference: p.razorpayPaymentId, capturedAt: p.capturedAt ?? p.updatedAt,
+      reference: paymentReferenceOf(p), capturedAt: p.capturedAt ?? p.updatedAt,
     })) } : {}),
   };
 }

@@ -1,4 +1,4 @@
-import type { AdminDue, BusinessSettings, CatalogCategory, CatalogItem, Driver, Order, OrderAddress, Payment } from "@/lib/api/types";
+import type { AdminDue, BusinessSettings, CatalogCategory, CatalogItem, Order, OrderAddress, Payment } from "@/lib/api/types";
 
 const address: OrderAddress = {
   label: "Home",
@@ -91,26 +91,6 @@ export function makePayment(overrides: Partial<Payment> = {}): Payment {
   };
 }
 
-export function makeDriver(overrides: Partial<Driver> = {}): Driver {
-  return {
-    id: "drv_1",
-    phone: "+919000000001",
-    name: "Ravi",
-    isActive: true,
-    isOnline: true,
-    vehicleNumber: null,
-    licenseNumber: null,
-    latitude: null,
-    longitude: null,
-    locationUpdatedAt: null,
-    lastLoginAt: null,
-    activeLegs: 0,
-    cashHeldPaise: 0,
-    overCap: false,
-    ...overrides,
-  };
-}
-
 export function makeSettings(overrides: Partial<BusinessSettings> = {}): BusinessSettings {
   return {
     adjustmentExpiryHours: 12,
@@ -121,12 +101,6 @@ export function makeSettings(overrides: Partial<BusinessSettings> = {}): Busines
     minTurnaroundHours: 48,
     bookingCutoffMinutes: 30,
     maxAdvanceDays: 7,
-    dispatchLeadMinutes: 60,
-    dispatchBatchSize: 3,
-    offerTimeoutSeconds: 60,
-    dispatchRetryMinutes: 5,
-    driverMaxActiveLegs: 4,
-    driverLocationMaxAgeMinutes: 15,
     supportPhone: "+917993434932",
     supportEmail: "irondost5@gmail.com",
     serviceCenterLatitude: null,
@@ -138,13 +112,10 @@ export function makeSettings(overrides: Partial<BusinessSettings> = {}): Busines
     expressTurnaroundHours: 24,
     expressSurchargePercent: 50,
     expressMinFeePaise: 3000,
-    dispatchMode: "OFFERS",
-    singlePartnerId: null,
     orderEmailEnabled: false,
     orderEmailRecipients: [],
     orderEmailSubject: "New order {orderNumber} · {total}",
     orderEmailConfigured: true,
-    cashSoftCapPaise: 500000,
     updatedAt: "2026-11-30T10:00:00.000Z",
     ...overrides,
   };

@@ -20,7 +20,6 @@ function fakePrisma() {
   const prisma = {
     order: { groupBy: query([{ status: 'PENDING', _count: { _all: 2 } }]), count: query(1) },
     payment: { aggregate: query({ _sum: { amountPaise: 5000 } }) },
-    driverProfile: { count: query(3) },
     orderIssue: { count: query(0) },
     orderAdjustment: { count: query(0) },
     pushDelivery: { count: query(0) },
@@ -37,8 +36,10 @@ describe('AdminService.dashboard', () => {
     const { prisma, stats } = fakePrisma();
     const dash = await new AdminService(prisma, new Clock()).dashboard();
     expect(stats.maxInFlight).toBeLessThanOrEqual(3);
-    expect(stats.calls).toBeGreaterThanOrEqual(15);
-    expect(dash).toMatchObject({ byStatus: { PENDING: 2 }, driversOnline: 3, collectedTodayPaise: 5000 });
+    expect(stats.calls).toBeGreaterThanOrEqual(13);
+    expect(dash).toMatchObject({ byStatus: { PENDING: 2 }, collectedTodayPaise: 5000 });
+    expect(dash).not.toHaveProperty('driversOnline');
+    expect(dash).not.toHaveProperty('needsAttention');
   });
 
   it('serves the same dashboard for 30 seconds, then reads again', async () => {
@@ -83,7 +84,7 @@ describe('AdminService.dashboard', () => {
     const service = new AdminService(prisma, new Clock());
     vi.mocked(prisma.order.groupBy).mockRejectedValueOnce(new Error('database down'));
     await expect(service.dashboard()).rejects.toThrow('database down');
-    await expect(service.dashboard()).resolves.toMatchObject({ driversOnline: 3 });
+    await expect(service.dashboard()).resolves.toMatchObject({ collectedTodayPaise: 5000 });
     expect(stats.calls).toBeGreaterThan(0);
   });
 });

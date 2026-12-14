@@ -39,7 +39,6 @@ const DASHBOARD_EVENTS = [
   Events.OrderStatusChanged,
   Events.OrderUpdated,
   Events.OrderRescheduled,
-  Events.DispatchFailed,
   Events.PaymentCaptured,
   Events.RefundCreated,
   Events.RefundProcessed,
@@ -60,12 +59,6 @@ export class AdminService implements OnModuleInit {
 
   onModuleInit(): void {
     for (const event of DASHBOARD_EVENTS) this.events?.on(event, () => this.clearDashboardCache());
-  }
-
-  /** An active, not deleted delivery partner (for SINGLE_PARTNER dispatch). */
-  async isActivePartner(id: string): Promise<boolean> {
-    const user = await this.prisma.user.findUnique({ where: { id }, select: { role: true, isActive: true, deletedAt: true } });
-    return user !== null && user.role === Role.DRIVER && user.isActive && user.deletedAt === null;
   }
 
   private phoneOrThrow(input: string): string {
@@ -319,7 +312,7 @@ export class AdminService implements OnModuleInit {
         })
         .then((r) => r._sum.amountPaise ?? 0);
 
-    // Small batches, one after another: firing all 15 at once queued them on the pool and starved other requests.
+    // Small batches, one after another: firing all 13 at once queued them on the pool and starved other requests.
     const [byStatus, pickupsToday, deliveriesToday] = await Promise.all([
       this.prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
       this.prisma.order.count({
@@ -335,31 +328,20 @@ export class AdminService implements OnModuleInit {
         },
       }),
     ]);
-    const [ordersToday, needsAttention, refundsDue] = await Promise.all([
+    const [ordersToday, refundsDue] = await Promise.all([
       this.prisma.order.count({ where: { createdAt: { gte: startOfToday } } }),
-      this.prisma.order.count({
-        where: {
-          dispatchFailedAt: { not: null },
-          status: { in: [OrderStatus.PENDING, OrderStatus.READY_FOR_DELIVERY] },
-        },
-      }),
       refundDueOrderIds(this.prisma).then((ids) => ids.length),
     ]);
     const [c1, c7, c30] = await Promise.all([collected(startOfToday), collected(since(7)), collected(since(30))]);
-    const [driversOnline, daily] = await Promise.all([
-      this.prisma.driverProfile.count({
-        where: { isOnline: true, user: { isActive: true, deletedAt: null } },
-      }),
-      this.prisma.$queryRaw<
-        { date: string; orders: bigint; value: bigint | null }[]
-      >`
-          SELECT to_char((created_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD') AS date,
-                 count(*) AS orders,
-                 sum(total_paise) AS value
-          FROM orders
-          WHERE created_at >= ${since(14)} AND status <> 'CANCELLED'
-          GROUP BY 1 ORDER BY 1`,
-    ]);
+    const daily = await this.prisma.$queryRaw<
+      { date: string; orders: bigint; value: bigint | null }[]
+    >`
+        SELECT to_char((created_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD') AS date,
+               count(*) AS orders,
+               sum(total_paise) AS value
+        FROM orders
+        WHERE created_at >= ${since(14)} AND status <> 'CANCELLED'
+        GROUP BY 1 ORDER BY 1`;
     const [openIssues, overdueIssues] = await Promise.all([
       this.prisma.orderIssue.count({ where: { status: 'OPEN' } }),
       this.prisma.orderIssue.count({ where: { status: 'OPEN', acknowledgedAt: null, firstResponseDueAt: { lte: now } } }),
@@ -377,9 +359,7 @@ export class AdminService implements OnModuleInit {
       pickupsToday,
       deliveriesToday,
       ordersToday,
-      needsAttention,
       refundsDue,
-      driversOnline,
       collectedTodayPaise: c1,
       collectedLast7DaysPaise: c7,
       collectedLast30DaysPaise: c30,

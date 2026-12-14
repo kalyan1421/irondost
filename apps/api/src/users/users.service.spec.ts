@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import type { FirebaseService } from '../auth/firebase.service.js';
 import { AppError } from '../common/errors.js';
 import { Prisma, type User } from '../generated/prisma/client.js';
-import { Role } from '../generated/prisma/enums.js';
+import { ClientApp, DevicePlatform, Role } from '../generated/prisma/enums.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { FileStorage } from '../uploads/file-storage.js';
 import { UsersService } from './users.service.js';
@@ -119,5 +119,35 @@ describe('UsersService.deleteAccount', () => {
       where: { order: { customerId: user().id } },
       data: { raw: Prisma.DbNull },
     });
+  });
+});
+
+describe('UsersService.registerDevice', () => {
+  it('refuses partner-app and driver push device registrations with WRONG_APP', async () => {
+    const upsert = vi.fn().mockResolvedValue({});
+    const service = new UsersService({ device: { upsert } } as unknown as PrismaService, {} as FirebaseService, {} as FileStorage);
+
+    expect(
+      await codeOf(
+        service.registerDevice(user(), { fcmToken: 'tok-1234567890', platform: DevicePlatform.ANDROID, app: ClientApp.PARTNER }),
+      ),
+    ).toBe('WRONG_APP');
+    expect(
+      await codeOf(
+        service.registerDevice(user({ role: Role.DRIVER }), {
+          fcmToken: 'tok-1234567890',
+          platform: DevicePlatform.ANDROID,
+          app: ClientApp.ADMIN,
+        }),
+      ),
+    ).toBe('WRONG_APP');
+    expect(upsert).not.toHaveBeenCalled();
+
+    await service.registerDevice(user({ role: Role.ADMIN }), {
+      fcmToken: 'tok-1234567890',
+      platform: DevicePlatform.ANDROID,
+      app: ClientApp.ADMIN,
+    });
+    expect(upsert).toHaveBeenCalledTimes(1);
   });
 });

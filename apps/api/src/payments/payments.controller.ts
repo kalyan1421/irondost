@@ -3,7 +3,7 @@ import type { RawBodyRequest } from '@nestjs/common';
 import { ApiBearerAuth, ApiExcludeEndpoint, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Transform } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches, MaxLength, Min, MinLength } from 'class-validator';
 import type { Request } from 'express';
 import { AuditService } from '../audit/audit.service.js';
 import { CurrentUser, Public, Roles } from '../auth/decorators.js';
@@ -44,19 +44,14 @@ export class RecordCashDto {
   amountPaise!: number;
 }
 
-/** The most one UPI payment can be recorded for: far above any order. */
-const MAX_UPI_PAISE = 10_000_000;
-
-export class RecordUpiShopDto {
-  @ApiProperty({ description: 'What the customer paid to the shop QR, in paise. At most what is still due.', example: 24800 })
-  @IsInt()
-  @Min(1)
-  @Max(MAX_UPI_PAISE)
-  amountPaise!: number;
-
-  @ApiPropertyOptional({ description: 'The UPI transaction reference the customer shows (4 to 40 letters, digits, - or _).', example: '432198765012' })
+export class RecordAdminUpiDto {
+  @ApiPropertyOptional({
+    description: 'The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.',
+    example: '432198765012',
+  })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || undefined : value))
+  @IsString()
   @Matches(/^[A-Za-z0-9_-]{4,40}$/, { message: 'reference must be 4 to 40 letters, digits, - or _' })
   reference?: string;
 }
@@ -166,33 +161,24 @@ export class AdminPaymentsController {
     await this.payments.recordCash(id, dto.amountPaise, actor);
     this.audit.log(actor.id, 'payment.cash_recorded', 'order', id, dto);
   }
-}
-
-@ApiTags('driver')
-@ApiBearerAuth()
-@Roles(Role.DRIVER)
-@Controller('driver/orders/:id/payments')
-export class DriverPaymentsController {
-  constructor(
-    private readonly payments: PaymentsService,
-    private readonly audit: AuditService,
-  ) {}
 
   /**
-   * The customer paid by UPI to the shop's QR. Records a pending UPI_SHOP payment (the order's paid amount does not change
-   * until staff confirm it). One that covers everything due lets the delivery be finished without cash. Only the order's
-   * delivery partner, while it is out for delivery or delivered (409 UPI_NOT_ALLOWED); 400 OVERPAYMENT over the amount
-   * due; 409 UPI_ALREADY_PENDING when earlier pending payments plus this one pass what is due.
+   * Records a UPI payment received by staff outside the delivery flow, immediately captured for the full amount still due
+   * (409 NOTHING_DUE when nothing is due).
    */
-  @Post('upi-shop')
+  @Post('upi')
   @HttpCode(201)
-  async recordUpiShop(
-    @CurrentUser() user: User,
+  async recordUpi(
+    @CurrentUser() actor: User,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: RecordUpiShopDto,
+    @Body() dto: RecordAdminUpiDto,
   ): Promise<PaymentDto> {
-    const payment = await this.payments.recordUpiShop(user, id, dto.amountPaise, dto.reference);
-    this.audit.log(user.id, 'payment.upi_shop_recorded', 'order', id, { paymentId: payment.id, amountPaise: dto.amountPaise, reference: dto.reference });
+    const payment = await this.payments.recordAdminUpi(id, actor, dto.reference);
+    this.audit.log(actor.id, 'payment.upi_recorded', 'order', id, {
+      paymentId: payment.id,
+      amountPaise: payment.amountPaise,
+      ...(dto.reference ? { reference: dto.reference } : {}),
+    });
     return toDto(payment);
   }
 }

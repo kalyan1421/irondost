@@ -10,10 +10,10 @@ export const PRIVATE_PHOTO_PREFIXES = ['care/', 'issues/', 'intake/', 'delivery/
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 /**
- * care/<user>/<photo>.webp, issues/<user>/<photo>.webp, intake/<photo>.webp or delivery/<photo>.webp: nothing else is ever
- * stored privately.
+ * care/<user>/<photo>.webp, issues/<user>/<photo>.webp, delivery/<user>/<photo>.webp, intake/<photo>.webp or
+ * delivery/<photo>.webp: nothing else is ever stored privately.
  */
-const PRIVATE_KEY = new RegExp(`^(?:(?:care|issues)/${UUID}/${UUID}|(?:intake|delivery)/${UUID})\\.webp$`);
+const PRIVATE_KEY = new RegExp(`^(?:(?:care|issues|delivery)/${UUID}/${UUID}|(?:intake|delivery)/${UUID})\\.webp$`);
 
 export function isPrivatePhotoKey(key: string): boolean {
   return PRIVATE_PHOTO_PREFIXES.some((p) => key.startsWith(p));

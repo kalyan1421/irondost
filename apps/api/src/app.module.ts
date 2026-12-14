@@ -12,12 +12,10 @@ import { AuthGuard } from './auth/auth.guard.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BannersModule } from './banners/banners.controller.js';
 import { CampaignsModule } from './campaigns/campaigns.controller.js';
-import { CashModule } from './cash/cash.controller.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { APP_ENV, ConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { DuesModule } from './dues/dues.controller.js';
-import { DriversModule } from './drivers/drivers.module.js';
 import { HealthController } from './health/health.controller.js';
 import { InsightsModule } from './insights/insights.controller.js';
 import { IssuesModule } from './issues/issues.controller.js';
@@ -73,11 +71,9 @@ import { UsersModule } from './users/users.module.js';
     AppVersionsModule,
     DuesModule,
     OrdersModule,
-    CashModule,
     IssuesModule,
     PaymentsModule,
     LedgerModule,
-    DriversModule,
     NotificationsModule,
     OrderEmailsModule,
     CampaignsModule,

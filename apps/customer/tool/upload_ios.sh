@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Upload the Shorebird iOS archive (build/ios/archive/Runner.xcarchive) to App Store Connect.
-# Run from apps/customer after `shorebird release ios --no-codesign ...`. Needs an Apple account signed in to
-# Xcode (Settings > Accounts) for team AQLMTLP6PD; no password or API key is handled here.
+# Run from apps/customer after `shorebird release ios ...` (signed for development; see docs/customer-app-release.md).
+# Needs an Apple account signed in to Xcode (Settings > Accounts) for team AQLMTLP6PD; no password or API key is
+# handled here.
 #
-# Why the extra step: a --no-codesign archive leaves Google's analytics frameworks (FirebaseAnalytics,
+# Old releases made with --no-codesign need one more fix, kept below: such an archive leaves Google's analytics frameworks (FirebaseAnalytics,
 # GoogleAppMeasurement, GoogleAppMeasurementIdentitySupport, GoogleAdsOnDeviceConversion) with a broken ad-hoc
 # "linker-signed" signature, and Apple's upload check rejects them ("Invalid Signature"). Removing that signature lets
 # Xcode sign them fresh with the distribution certificate. Dart code (App.framework) is untouched, so Shorebird

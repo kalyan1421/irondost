@@ -229,11 +229,22 @@ void main() {
         findsWidgets,
         reason: 'Wash & Fold shows its cheapest piece',
       );
-      expect(
-        find.text('Shirt ₹90'),
-        findsWidgets,
-        reason: 'Dry Cleaning shows its shirt price',
-      );
+      // One price format on every tile: "From" the service's cheapest piece.
+      for (final price in ['From ₹90', 'From ₹35', 'From ₹15', 'From ₹280']) {
+        expect(find.text(price), findsWidgets, reason: price);
+      }
+      expect(find.textContaining('Shirt ₹'), findsNothing);
+      // Every eyebrow says what goes in, never a benefit.
+      for (final what in [
+        'Sarees, suits, sherwanis',
+        'Shirts, trousers, kurtas',
+        'Everyday clothes, towels',
+        'Shirts, sarees, trousers',
+      ]) {
+        expect(find.text(what), findsWidgets, reason: what);
+      }
+      expect(find.textContaining('Back in'), findsNothing);
+      expect(find.text('Back tomorrow'), findsNothing);
       expect(find.text('Blankets & curtains'), findsWidgets);
       expect(find.text('Carpets'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -334,6 +345,9 @@ void main() {
         'Blanket (single), ₹280, Home & Bulky',
       ]);
       expect(find.text('Laundry'), findsNothing);
+      // The tile shows the short name, so no "T-" / "shirt" break; the full name stays in the label.
+      expect(find.text('Shirt / T-shirt / Kurta'), findsNothing);
+      expect(find.text('Saree, silk'), findsOneWidget);
 
       await tester.ensureVisible(
         find.bySemanticsLabel('Saree, silk / pattu, ₹250, Dry Cleaning'),

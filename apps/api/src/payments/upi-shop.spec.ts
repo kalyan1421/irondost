@@ -1,5 +1,4 @@
 import { vi } from 'vitest';
-import { AppError } from '../common/errors.js';
 import { isInDues } from '../dues/dues-rules.js';
 import { Events } from '../events.js';
 import type { User } from '../generated/prisma/client.js';
@@ -8,7 +7,6 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 import { PaymentsService } from './payments.service.js';
 
 const NOW = new Date('2026-12-05T10:00:00.000Z');
-const driver = { id: 'driver-1', role: Role.DRIVER } as User;
 const admin = { id: 'admin-1', role: Role.ADMIN } as User;
 
 const order = (over: Record<string, unknown> = {}) => ({
@@ -62,51 +60,6 @@ function setup(opts: { order?: ReturnType<typeof order> | null; pendingPaise?: n
   const service = new PaymentsService(prisma as unknown as PrismaService, {} as never, events as never, {} as never, { now: () => NOW } as never);
   return { service, tx, events, created };
 }
-
-describe('PaymentsService.recordUpiShop', () => {
-  it('records a pending UPI_SHOP payment by the partner and leaves what the order has paid alone', async () => {
-    const { service, tx, created } = setup();
-    const payment = await service.recordUpiShop(driver, 'o1', 24800, '432198765012');
-    expect(created).toEqual([
-      { orderId: 'o1', provider: PaymentProvider.UPI_SHOP, status: PaymentRecordStatus.CREATED, amountPaise: 24800, collectedById: 'driver-1', raw: { reference: '432198765012' } },
-    ]);
-    expect(payment.id).toBe('pay-1');
-    expect(tx.order.update).not.toHaveBeenCalled();
-  });
-
-  it('works for a delivered order too (the partner records it after the handover)', async () => {
-    const { service } = setup({ order: order({ status: OrderStatus.DELIVERED }) });
-    await expect(service.recordUpiShop(driver, 'o1', 24800)).resolves.toBeDefined();
-  });
-
-  it('is only for the delivery partner of that order', async () => {
-    const { service } = setup({ order: null });
-    await expect(service.recordUpiShop(driver, 'o1', 24800)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-  });
-
-  it.each([OrderStatus.DELIVERY_ASSIGNED, OrderStatus.CANCELLED, OrderStatus.PROCESSING])('is not allowed while the order is %s', async (status) => {
-    const { service } = setup({ order: order({ status }) });
-    await expect(service.recordUpiShop(driver, 'o1', 24800)).rejects.toMatchObject({ code: 'UPI_NOT_ALLOWED' });
-  });
-
-  it('refuses more than is due, or when nothing is due, or when waived', async () => {
-    await expect(setup().service.recordUpiShop(driver, 'o1', 24801)).rejects.toMatchObject({ code: 'OVERPAYMENT' });
-    await expect(setup({ order: order({ paidPaise: 24800 }) }).service.recordUpiShop(driver, 'o1', 100)).rejects.toMatchObject({ code: 'NOTHING_DUE' });
-    await expect(setup({ order: order({ status: OrderStatus.DELIVERED, duesWaivedAt: NOW }) }).service.recordUpiShop(driver, 'o1', 100)).rejects.toMatchObject({ code: 'DUES_WAIVED' });
-  });
-
-  it('refuses a second payment that would push pending past what is due (a double tap)', async () => {
-    const { service } = setup({ pendingPaise: 24800 });
-    const err = await service.recordUpiShop(driver, 'o1', 24800).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(AppError);
-    expect(err).toMatchObject({ code: 'UPI_ALREADY_PENDING' });
-  });
-
-  it('accepts a part payment next to a smaller pending one', async () => {
-    const { service } = setup({ pendingPaise: 10000 });
-    await expect(service.recordUpiShop(driver, 'o1', 14800)).resolves.toBeDefined();
-  });
-});
 
 describe('PaymentsService.confirmUpiShop', () => {
   const pending = { id: 'pay-1', orderId: 'o1', provider: PaymentProvider.UPI_SHOP, status: PaymentRecordStatus.CREATED, amountPaise: 24800, raw: null };

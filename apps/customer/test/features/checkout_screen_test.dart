@@ -25,6 +25,12 @@ class _GoogleSession extends SessionController {
   Future<Session> build() async => const SignedIn(Profile(id: 'g1', name: 'Gina', email: 'gina@example.com', isComplete: true));
 }
 
+/// A customer who signed in with Apple (no email shared) and has not added a mobile number yet.
+class _AppleSession extends SessionController {
+  @override
+  Future<Session> build() async => const SignedIn(Profile(id: 'a1', name: 'Asha', isComplete: true));
+}
+
 /// A Google customer who typed their number at checkout earlier (not verified by an SMS code).
 class _TypedNumberSession extends SessionController {
   @override
@@ -321,6 +327,23 @@ void main() {
       expect(orders.placed, hasLength(1));
     });
 
+    testWidgets('an Apple customer with no phone is sent to add-phone before placing the first order', (tester) async {
+      final (router, orders, _) = await pump(tester, session: _AppleSession.new);
+      expect(find.text('Add a number before booking'), findsOneWidget);
+      await tester.tap(find.text('Pay after delivery (cash or UPI)'));
+      await tester.pump();
+
+      await tester.tap(find.text('Place order ₹80'));
+      await settle(tester);
+      expect(find.text('ADD PHONE PAGE'), findsOneWidget);
+      expect(orders.placed, isEmpty);
+
+      await tester.tap(find.text('ADD PHONE PAGE'));
+      await settle(tester);
+      expect(orders.placed, hasLength(1));
+      expect(router.state.matchedLocation, Routes.confirmed('o-1'));
+    });
+
     testWidgets('the server saying a number is needed opens the same screen', (tester) async {
       final orders = FakeOrderRepository()..failures.add(const ApiFailure(ApiFailureKind.rejected, statusCode: 400, code: 'PHONE_REQUIRED'));
       await pump(tester, orders: orders); // the app thought a number was on file
@@ -478,10 +501,10 @@ void main() {
       return router;
     }
 
-    testWidgets('a cash order says when the partner comes and what to pay at the door', (tester) async {
+    testWidgets('a cash order says when our team comes and what to pay at the door', (tester) async {
       await show(tester, testOrder(pickupDate: istTodayForTest(), pickupLabel: '16:00–20:00'));
       expect(find.text('Pickup booked'), findsOneWidget);
-      expect(find.textContaining('A partner will come today between 4 and 8 PM.'), findsOneWidget);
+      expect(find.textContaining('Our team will come today between 4 and 8 PM.'), findsOneWidget);
       expect(find.text('ID001046'), findsOneWidget);
       expect(find.text('Pay ₹248 after delivery (cash or UPI)'), findsOneWidget);
       expect(find.text('17 items · Home, Banjara Hills'), findsOneWidget);
@@ -492,7 +515,7 @@ void main() {
       await show(tester, testOrder());
       expect(find.text('What happens next'), findsOneWidget);
       expect(find.text('Collected from your door'), findsOneWidget);
-      expect(find.text('Your partner collects your clothes in the window you picked.'), findsOneWidget);
+      expect(find.text('We collect your clothes in the window you picked.'), findsOneWidget);
       expect(find.text('Ironed at our workshop'), findsOneWidget);
       expect(find.text('Brought back to you'), findsOneWidget);
     });
@@ -500,7 +523,7 @@ void main() {
     testWidgets('a paid order shows the amount paid; a later pickup names the day', (tester) async {
       await show(tester, testOrder(method: PaymentMethod.online, paymentStatus: PaymentStatus.paid, paidPaise: 24800, pickupDate: '2099-01-05', pickupLabel: '07:00–11:00'));
       expect(find.text('Paid ₹248'), findsOneWidget);
-      expect(find.textContaining('A partner will come on Mon 5 Jan between 7 and 11 AM.'), findsOneWidget);
+      expect(find.textContaining('Our team will come on Mon 5 Jan between 7 and 11 AM.'), findsOneWidget);
     });
 
     testWidgets('an online order not yet paid says so', (tester) async {

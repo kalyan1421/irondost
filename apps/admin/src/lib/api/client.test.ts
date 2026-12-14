@@ -21,8 +21,8 @@ describe("ApiError.from", () => {
 
 describe("unwrap", () => {
   it("returns the data of a successful call", async () => {
-    onApi("GET /v1/admin/drivers", { body: [{ id: "drv_1" }] });
-    await expect(unwrap(api.GET("/v1/admin/drivers"))).resolves.toEqual([{ id: "drv_1" }]);
+    onApi("GET /v1/admin/staff", { body: [{ id: "stf_1" }] });
+    await expect(unwrap(api.GET("/v1/admin/staff"))).resolves.toEqual([{ id: "stf_1" }]);
   });
 
   it("throws an ApiError carrying the refusal's code", async () => {
@@ -72,7 +72,7 @@ describe("request timeout", () => {
   it("gives up after 20 seconds by default", async () => {
     const timeout = vi.spyOn(AbortSignal, "timeout");
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("[]", { status: 200 }));
-    await fetchWithTimeout(new Request("http://api.test/v1/admin/drivers"));
+    await fetchWithTimeout(new Request("http://api.test/v1/admin/staff"));
     expect(REQUEST_TIMEOUT_MS).toBe(20_000);
     expect(timeout).toHaveBeenCalledWith(20_000);
     expect(fetchSpy.mock.calls[0][1]?.signal).toBeDefined();
@@ -80,7 +80,7 @@ describe("request timeout", () => {
 
   it("turns a request that runs out of time into a TIMEOUT error with a clear message", async () => {
     neverAnswers();
-    await expect(fetchWithTimeout(new Request("http://api.test/v1/admin/drivers"), 5)).rejects.toMatchObject({
+    await expect(fetchWithTimeout(new Request("http://api.test/v1/admin/staff"), 5)).rejects.toMatchObject({
       status: 0,
       code: "TIMEOUT",
       message: "Slow network, try again.",
@@ -89,8 +89,8 @@ describe("request timeout", () => {
 
   it("surfaces the timeout through unwrap as an ApiError", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
-    const call = unwrap(api.GET("/v1/admin/drivers"));
+    const call = unwrap(api.GET("/v1/admin/staff"));
     await expect(call).rejects.toBeInstanceOf(ApiError);
-    await expect(unwrap(api.GET("/v1/admin/drivers"))).rejects.toMatchObject({ code: "TIMEOUT", message: "Slow network, try again." });
+    await expect(unwrap(api.GET("/v1/admin/staff"))).rejects.toMatchObject({ code: "TIMEOUT", message: "Slow network, try again." });
   });
 });

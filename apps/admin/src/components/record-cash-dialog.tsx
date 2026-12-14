@@ -10,7 +10,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { useApiMutation } from "@/lib/api/mutation";
 import { paiseToInput, rupees, toPaise } from "@/lib/format";
 
-/** Staff took cash for an order (at the shop or from a partner): record it. Used on the order page and the Dues page. */
+/** Staff took cash for an order (at the door or at the shop): record it. Used on the order page and the Dues page. */
 export function RecordCashDialog({ orderId, orderNumber, duePaise, onClose }: { orderId: string; orderNumber: string; duePaise: number; onClose: () => void }) {
   const [amount, setAmount] = useState(paiseToInput(duePaise));
   const paise = toPaise(amount);

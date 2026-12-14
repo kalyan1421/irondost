@@ -9,7 +9,7 @@ import { PASSWORD_UID_PREFIX, type VerifiedIdentity } from './token-verifier.js'
 
 const APP_ROLES: Record<ClientApp, readonly Role[]> = {
   [ClientApp.CUSTOMER]: [Role.CUSTOMER],
-  [ClientApp.PARTNER]: [Role.DRIVER],
+  [ClientApp.PARTNER]: [],
   [ClientApp.ADMIN]: [Role.ADMIN, Role.SUPER_ADMIN],
 };
 
@@ -36,31 +36,40 @@ export class AuthService {
 
   /**
    * Called by every app right after sign-in.
-   * - Customers are created on first sign-in, by phone code or by Google.
-   * - A Google customer has no phone until they link a verified number to the same Firebase account; the next call here
-   *   then stores it. Placing an order needs that number.
+   * - Customers are created on first sign-in, by phone code or by social sign-in (Google or Apple).
+   * - A social sign-in customer has no verified sign-in phone unless they link one to the same Firebase account; the next call here
+   *   then stores it. Placing an order needs either that number or a contact number saved via PATCH /v1/me.
    * - Drivers and admins must have been added by an admin (matched by phone);
-   *   their Firebase UID is linked on first sign-in. Google can never sign in to those apps.
+   *   their Firebase UID is linked on first sign-in. Social sign-in can never sign in to those apps.
    * - An admin who signed in with email + password has no phone; they were linked when the password was checked.
    */
   async startSession(identity: VerifiedIdentity, app: ClientApp): Promise<User> {
-    const isGoogle = identity.provider === 'google';
-    if (isGoogle && app !== ClientApp.CUSTOMER) {
+    if (APP_ROLES[app].length === 0) {
+      throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
+    }
+    const isSocial = identity.provider === 'google' || identity.provider === 'apple';
+    if (isSocial && app !== ClientApp.CUSTOMER) {
       throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
     }
 
     let user = await this.prisma.user.findUnique({ where: { firebaseUid: identity.uid } });
 
     if (!user) {
-      if (!identity.phone && !isGoogle) {
+      if (!identity.phone && !isSocial) {
         throw AppError.forbidden('NOT_REGISTERED', 'This account is not registered. Ask a super admin to add you.');
       }
       const byPhone = identity.phone
         ? await this.prisma.user.findUnique({ where: { phone: identity.phone } })
         : null;
       if (byPhone) {
-        // A staff member's number must not be claimed through the customer app, even with a verified Google account.
-        if (isGoogle && byPhone.role !== Role.CUSTOMER) {
+        // A staff member's number must not be claimed through the customer app, even with a verified social account.
+        if (isSocial && byPhone.role !== Role.CUSTOMER) {
+          throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
+        }
+        if (!byPhone.isActive || byPhone.deletedAt) {
+          throw AppError.forbidden('ACCOUNT_DISABLED', 'This account is disabled');
+        }
+        if (!APP_ROLES[app].includes(byPhone.role)) {
           throw AppError.forbidden('WRONG_APP', 'This account cannot sign in to this app');
         }
         // Same phone, new Firebase UID: either first sign-in of a provisioned
@@ -76,7 +85,7 @@ export class AuthService {
             firebaseUid: identity.uid,
             phone: identity.phone,
             role: Role.CUSTOMER,
-            ...(isGoogle ? { email: identity.email ?? null, name: identity.name ?? null } : {}),
+            ...(isSocial ? { email: identity.email ?? null, name: identity.name ?? null } : {}),
           },
         });
       } else {
@@ -85,8 +94,8 @@ export class AuthService {
           'This number is not registered. Ask your administrator to add you.',
         );
       }
-    } else if (isGoogle && identity.phone && !user.phone) {
-      // The customer verified a number and linked it to their Google account. Never merge two accounts silently.
+    } else if (isSocial && identity.phone && !user.phone) {
+      // The customer verified a number and linked it to their social account. Never merge two accounts silently.
       const owner = await this.prisma.user.findUnique({ where: { phone: identity.phone } });
       if (owner && owner.id !== user.id) {
         throw AppError.conflict('PHONE_IN_USE', 'This number already belongs to another account.');

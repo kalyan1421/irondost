@@ -52,9 +52,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final estimate = ref.watch(basketEstimateProvider);
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       appBar: AppBar(
-        backgroundColor: appBarFill(c.surface),
+        backgroundColor: appBarFill(context.plainPage),
         leading: BackButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.book),

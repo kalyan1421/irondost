@@ -21,6 +21,7 @@ import '../features/auth/add_phone_screen.dart';
 import '../features/auth/name_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/phone_screen.dart';
+import '../features/catalogue/review_basket.dart' show fromBasketSignIn;
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/basket/basket_screen.dart';
@@ -76,7 +77,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
       GoRoute(
         path: Routes.login,
-        builder: (_, _) => const PhoneScreen(),
+        builder: (_, state) => PhoneScreen(fromBasket: state.extra == fromBasketSignIn),
         routes: [GoRoute(path: 'code', builder: (_, _) => const OtpScreen())],
       ),
       GoRoute(path: Routes.addPhone, builder: (_, _) => const AddPhoneScreen()),

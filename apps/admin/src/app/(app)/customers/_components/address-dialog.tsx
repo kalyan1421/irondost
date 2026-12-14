@@ -170,7 +170,7 @@ export function AddressDialog({
           <DialogDescription>
             {address
               ? "Changes apply to future orders. Orders already placed keep the address they were booked with."
-              : "Pickup partners use this to find the customer, so include a landmark if the place is hard to find."}
+              : "Staff use this to find the customer, so include a landmark if the place is hard to find."}
           </DialogDescription>
         </DialogHeader>
         <form

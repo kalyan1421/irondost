@@ -2,8 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import {
   Events,
-  type DispatchFailedEvent,
-  type OffersCreatedEvent,
   type OrderCreatedEvent,
   type OrderStatusChangedEvent,
   type OrderUpdatedEvent,
@@ -14,35 +12,18 @@ import {
   type OrderRescheduledEvent,
   type IntakeRecordedEvent,
   type ReferralRewardedEvent,
-  type CashHandoverDecidedEvent,
   type DuesReminderEvent,
 } from '../events.js';
-import { handoverDecidedCopy } from '../cash/cash-rules.js';
 import { rupees } from '../common/money.js';
-import { ClientApp, DispatchLeg, OrderStatus, Role } from '../generated/prisma/enums.js';
+import { ClientApp, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { deliveryCodeLine } from '../orders/delivery-code.js';
-import { partnerRescheduleCopy, staffRescheduleCopy } from '../orders/reschedule-copy.js';
+import { staffRescheduleCopy } from '../orders/reschedule-copy.js';
 import { duesReminderCopy, paymentReceivedCopy } from './dues-copy.js';
 import { itemsChangedCopy } from './items-changed-copy.js';
-import { intakeCopy, pickupPhotosCopy, referralRewardCopy } from './release-2-2-copy.js';
+import { orderStatusCopy } from './order-status-copy.js';
+import { intakeCopy, referralRewardCopy } from './release-2-2-copy.js';
 import { PushService } from './push.service.js';
 import { refundCopy, type RefundStage } from './refund-copy.js';
-
-/** Customer-facing copy for each status. Statuses not listed send nothing. */
-const CUSTOMER_COPY: Partial<Record<OrderStatus, (n: string) => { title: string; body: string }>> = {
-  [OrderStatus.PICKUP_ASSIGNED]: (n) => ({ title: 'Pickup partner assigned', body: `A partner will collect order ${n} in your pickup slot.` }),
-  [OrderStatus.PICKED_UP]: (n) => ({ title: 'Clothes picked up', body: `We have your clothes for order ${n}.` }),
-  [OrderStatus.PROCESSING]: (n) => ({ title: 'Being cleaned', body: `Order ${n} is at our workshop: washing, ironing or dry cleaning.` }),
-  // Moving an order to READY_FOR_DELIVERY is the owner's hand check (the admin button says so), so the customer is told.
-  [OrderStatus.READY_FOR_DELIVERY]: (n) => ({
-    title: 'Checked and ready',
-    body: `Order ${n} has been checked by hand and is ready. We will deliver it in your slot.`,
-  }),
-  [OrderStatus.OUT_FOR_DELIVERY]: (n) => ({ title: 'Out for delivery', body: `Order ${n} is on its way.` }),
-  [OrderStatus.DELIVERED]: (n) => ({ title: 'Delivered', body: `Order ${n} delivered. How did we do? Tap to rate.` }),
-  [OrderStatus.CANCELLED]: (n) => ({ title: 'Order cancelled', body: `Order ${n} was cancelled.` }),
-};
 
 /**
  * Turns domain events into in-app notifications (inbox rows) and pushes.
@@ -86,14 +67,6 @@ export class NotificationsListener {
     return admins.map((a) => a.id);
   }
 
-  /** The shop counted the partner's cash: received, or disputed with both figures. */
-  @OnEvent(Events.CashHandoverDecided, { async: true, suppressErrors: true })
-  async cashHandoverDecided(e: CashHandoverDecidedEvent): Promise<void> {
-    const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${e.businessDate}T00:00:00Z`));
-    const copy = handoverDecidedCopy(e.status, rupees(e.amountPaise), rupees(e.receivedAmountPaise), day);
-    await this.inboxAndPush([e.driverId], 'cash_handover', copy.title, copy.body, { handoverId: e.handoverId, status: e.status }, ClientApp.PARTNER);
-  }
-
   @OnEvent(Events.AdjustmentChanged, { async: true, suppressErrors: true })
   async adjustmentChanged(e: { orderId: string; orderNumber: string; customerId: string; adjustmentId: string; status: string; newTotalPaise: number }): Promise<void> {
     const pending = e.status === 'PENDING_CUSTOMER';
@@ -105,16 +78,12 @@ export class NotificationsListener {
   }
 
   /**
-   * A customer moved a pickup or delivery time. The partner who had accepted the pickup is told it is no longer theirs,
-   * and staff see the board change. The customer is not told: they just did it and the app shows the result.
+   * A customer moved a pickup or delivery time. Staff see the board change; the customer is not told because they just did
+   * it and the app shows the result.
    */
   @OnEvent(Events.OrderRescheduled, { async: true, suppressErrors: true })
   async orderRescheduled(e: OrderRescheduledEvent): Promise<void> {
     const data = { orderId: e.orderId, orderNumber: e.orderNumber };
-    if (e.removedDriverId) {
-      const copy = partnerRescheduleCopy(e.orderNumber);
-      await this.inboxAndPush([e.removedDriverId], 'task_removed', copy.title, copy.body, data, ClientApp.PARTNER);
-    }
     const staff = staffRescheduleCopy({
       orderNumber: e.orderNumber,
       previous: e.previous,
@@ -139,7 +108,7 @@ export class NotificationsListener {
   @OnEvent(Events.IntakeRecorded, { async: true, suppressErrors: true })
   async intakeRecorded(e: IntakeRecordedEvent): Promise<void> {
     if (!e.first) return;
-    const copy = e.byPartner ? pickupPhotosCopy(e.orderNumber, e.photoCount) : intakeCopy(e.orderNumber, e.count, e.photoCount);
+    const copy = intakeCopy(e.orderNumber, e.count, e.photoCount);
     await this.inboxAndPush([e.customerId], 'intake_recorded', copy.title, copy.body,
       { orderId: e.orderId, orderNumber: e.orderNumber, link: `/orders/${e.orderId}` }, ClientApp.CUSTOMER);
   }
@@ -156,7 +125,7 @@ export class NotificationsListener {
   async orderCreated(e: OrderCreatedEvent): Promise<void> {
     try {
       const data = { orderId: e.orderId, orderNumber: e.orderNumber };
-      await this.inboxAndPush([e.customerId], 'order_placed', 'Order placed', `Order ${e.orderNumber} is confirmed. We will assign a pickup partner soon.`, data, ClientApp.CUSTOMER);
+      await this.inboxAndPush([e.customerId], 'order_placed', 'Order placed', `Order ${e.orderNumber} is confirmed. Our team will collect it in your pickup slot.`, data, ClientApp.CUSTOMER);
       await this.inboxAndPush(await this.adminIds(), 'new_order', 'New order', `Order ${e.orderNumber} was just placed.`, data, ClientApp.ADMIN);
     } catch (err) {
       this.logger.error(err);
@@ -166,18 +135,24 @@ export class NotificationsListener {
   @OnEvent(Events.OrderStatusChanged, { async: true, suppressErrors: true })
   async statusChanged(e: OrderStatusChangedEvent): Promise<void> {
     try {
-      const copy = CUSTOMER_COPY[e.to];
       // An unassignment back to READY_FOR_DELIVERY is internal; don't repeat "ready" to the customer.
       const internal = e.to === OrderStatus.READY_FOR_DELIVERY && e.from !== OrderStatus.PROCESSING;
-      if (copy && !internal && e.actorRole !== Role.CUSTOMER) {
-        const { title, body } = await this.withDeliveryCode(e, copy(e.orderNumber));
-        // The delivered push opens the order with the rating card in view.
-        const link: Record<string, string> = e.to === OrderStatus.DELIVERED ? { link: `/orders/${e.orderId}?rate=1` } : {};
-        await this.inboxAndPush([e.customerId], 'order_status', title, body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
-      }
-      if (e.to === OrderStatus.CANCELLED) {
-        const drivers = [e.pickupDriverId, e.deliveryDriverId].filter((d): d is string => d !== null);
-        await this.inboxAndPush(drivers, 'order_cancelled', 'Order cancelled', `Order ${e.orderNumber} was cancelled.`, { orderId: e.orderId }, ClientApp.PARTNER);
+      if (!internal && e.actorRole !== Role.CUSTOMER) {
+        // "Out for delivery" carries the customer's delivery code so even app versions without the code card can hand it over.
+        const deliveryCode =
+          e.to === OrderStatus.OUT_FOR_DELIVERY
+            ? ((await this.prisma.order.findUnique({ where: { id: e.orderId }, select: { deliveryCode: true } }))?.deliveryCode ?? null)
+            : null;
+        const copy = orderStatusCopy(e.to, e.orderNumber, {
+          hasPickupPartner: e.pickupDriverId !== null,
+          hasDeliveryPartner: e.deliveryDriverId !== null,
+          deliveryCode,
+        });
+        if (copy) {
+          // The delivered push opens the order with the rating card in view.
+          const link: Record<string, string> = e.to === OrderStatus.DELIVERED ? { link: `/orders/${e.orderId}?rate=1` } : {};
+          await this.inboxAndPush([e.customerId], 'order_status', copy.title, copy.body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
+        }
       }
       // Cancelling does not move money by itself: staff refund from the order page, so tell them it is owed.
       const owed = e.paidPaise - e.refundedPaise - (e.keptPaise ?? 0);
@@ -191,28 +166,9 @@ export class NotificationsListener {
           ClientApp.ADMIN,
         );
       }
-      if (e.removedDriverId) {
-        await this.inboxAndPush([e.removedDriverId], 'task_removed', 'Task removed', `Order ${e.orderNumber} is no longer assigned to you.`, { orderId: e.orderId }, ClientApp.PARTNER);
-      }
-      // Admin assigned a driver directly (no offer): tell the driver.
-      const assigned =
-        e.to === OrderStatus.PICKUP_ASSIGNED ? e.pickupDriverId : e.to === OrderStatus.DELIVERY_ASSIGNED ? e.deliveryDriverId : null;
-      if (assigned && e.actorRole !== Role.DRIVER) {
-        await this.inboxAndPush([assigned], 'task_assigned', 'New task assigned', `You have been assigned order ${e.orderNumber}.`, { orderId: e.orderId }, ClientApp.PARTNER);
-      }
     } catch (err) {
       this.logger.error(err);
     }
-  }
-
-  /**
-   * "Out for delivery" carries the customer's delivery code, so even app versions without the code card can hand it over.
-   * Pushes are English only (no localized push copy exists yet); the app shows the code in Telugu too.
-   */
-  private async withDeliveryCode(e: OrderStatusChangedEvent, copy: { title: string; body: string }): Promise<{ title: string; body: string }> {
-    if (e.to !== OrderStatus.OUT_FOR_DELIVERY) return copy;
-    const order = await this.prisma.order.findUnique({ where: { id: e.orderId }, select: { deliveryCode: true } });
-    return order?.deliveryCode ? { ...copy, body: `${copy.body} ${deliveryCodeLine(order.deliveryCode)}` } : copy;
   }
 
   /** Staff changed the items (usually after counting the clothes): the customer is told what the total is now. */
@@ -251,36 +207,6 @@ export class NotificationsListener {
           ClientApp.ADMIN,
         );
       }
-    } catch (err) {
-      this.logger.error(err);
-    }
-  }
-
-  /** Offer pushes are urgent and not stored in the inbox (they expire in seconds). */
-  @OnEvent(Events.OffersCreated, { async: true, suppressErrors: true })
-  async offersCreated(e: OffersCreatedEvent): Promise<void> {
-    const leg = e.leg === DispatchLeg.PICKUP ? 'pickup' : 'delivery';
-    await Promise.all(
-      e.offers.map((o) =>
-        this.push.send(
-          [o.driverId],
-          {
-            title: `New ${leg} request`,
-            body: `Order ${e.orderNumber}. Tap to accept before it expires.`,
-            data: { type: 'order_offer', offerId: o.offerId, orderId: e.orderId, expiresAt: o.expiresAt.toISOString() },
-            urgent: true,
-          },
-          ClientApp.PARTNER,
-        ),
-      ),
-    ).catch((err) => this.logger.error(err));
-  }
-
-  @OnEvent(Events.DispatchFailed, { async: true, suppressErrors: true })
-  async dispatchFailed(e: DispatchFailedEvent): Promise<void> {
-    try {
-      const leg = e.leg === DispatchLeg.PICKUP ? 'pickup' : 'delivery';
-      await this.inboxAndPush(await this.adminIds(), 'dispatch_failed', 'No partner available', `No partner accepted the ${leg} for order ${e.orderNumber}. Assign one manually.`, { orderId: e.orderId }, ClientApp.ADMIN);
     } catch (err) {
       this.logger.error(err);
     }
