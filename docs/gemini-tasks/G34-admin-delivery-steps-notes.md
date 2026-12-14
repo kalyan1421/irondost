@@ -185,3 +185,5 @@ Fixed in review:
 Simulator: wrong code shows the API message; right code (ID001014) delivers and Today moves to the next job; pickup of ID001031 with one library photo uploads, unlocks "Picked up", saves the count and moves the order to Picked up.
 
 Follow-up (API): `DeliverWithDuesDto` has no `photoKeys`, so proof photos are not saved when delivering with dues. The app says so in a hint.
+
+Fixed 11 Dec 2026: `deliver-with-dues` takes `photoKeys` (0 to 3, the same rules as the ordinary delivery, claimed in the same transaction), the app sends them, and the hint is gone.

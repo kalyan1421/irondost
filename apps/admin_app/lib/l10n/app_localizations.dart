@@ -1936,12 +1936,6 @@ abstract class AppLocalizations {
   /// **'Optional (up to 3). Taking a handover photo is encouraged — the customer sees it in their app.'**
   String get deliveryPhotosHint;
 
-  /// No description provided for @deliveryPhotosNotSavedWithDuesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Handover photos are not attached when delivering with unpaid dues.'**
-  String get deliveryPhotosNotSavedWithDuesHint;
-
   /// No description provided for @deliveryPaymentSectionTitle.
   ///
   /// In en, this message translates to:
