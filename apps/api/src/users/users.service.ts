@@ -2,12 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { FirebaseService } from '../auth/firebase.service.js';
 import { AppError } from '../common/errors.js';
 import { normalizeIndianPhone } from '../common/phone.js';
-import { OrderStatus, Role } from '../generated/prisma/enums.js';
+import { ClientApp, OrderStatus, Role } from '../generated/prisma/enums.js';
 import { Prisma, type User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FileStorage } from '../uploads/file-storage.js';
 import {
-  toDriverProfileDto,
   toUserDto,
   type MeDto,
   type NotificationSettingsDto,
@@ -43,11 +42,7 @@ export class UsersService {
   ) {}
 
   async me(user: User): Promise<MeDto> {
-    const driver =
-      user.role === Role.DRIVER
-        ? await this.prisma.driverProfile.findUnique({ where: { userId: user.id } })
-        : null;
-    return { ...toUserDto(user), driver: driver ? toDriverProfileDto(driver) : null };
+    return { ...toUserDto(user), driver: null };
   }
 
   async update(user: User, dto: UpdateMeDto): Promise<MeDto> {
@@ -96,6 +91,9 @@ export class UsersService {
   }
 
   async registerDevice(user: User, dto: RegisterDeviceDto): Promise<void> {
+    if (user.role === Role.DRIVER || dto.app === ClientApp.PARTNER) {
+      throw AppError.forbidden('WRONG_APP', 'This account cannot register push devices for this app');
+    }
     await this.prisma.device.upsert({
       where: { fcmToken: dto.fcmToken },
       create: { userId: user.id, fcmToken: dto.fcmToken, platform: dto.platform, app: dto.app },
@@ -114,6 +112,8 @@ export class UsersService {
    * details of every saved address (house, building, street, landmark, map pin); on every order, the contact name and phone
    * and the door details and map pins of the pickup and delivery address copies, and the pickup instructions; every care,
    * problem-report and pickup photo (rows now, files from storage right after).
+   *
+   * Also erased: the raw Razorpay payload of every payment, which carries the payer's contact, email and card or UPI details.
    *
    * Kept, for accounting and tax records: the orders themselves (items, amounts, payments, refunds, dates) with only the
    * area, city and PIN code of each address, and problem reports' text. They stay linked to the (now empty) account row.
@@ -159,6 +159,8 @@ export class UsersService {
           pickup_latitude = NULL, pickup_longitude = NULL, delivery_latitude = NULL, delivery_longitude = NULL,
           instructions = NULL
         WHERE customer_id = ${user.id}::uuid`,
+      // Razorpay's payload names the payer (contact, email, card or UPI id). Amounts, status and payment ids stay.
+      this.prisma.payment.updateMany({ where: { order: { customerId: user.id } }, data: { raw: Prisma.DbNull } }),
       this.prisma.orderCarePhoto.deleteMany({ where: { userId: user.id } }),
       this.prisma.issuePhoto.deleteMany({ where: { userId: user.id } }),
       this.prisma.orderIntakePhoto.deleteMany({ where: { order: { customerId: user.id } } }),

@@ -34,7 +34,7 @@ const compactPhoneSize = Size(320, 640);
 /// Deterministic public config so screens reading [startupProvider] never touch the API.
 const goldenPublicConfig = PublicConfigDto(
   appName: 'IronDost',
-  supportPhone: '+919063290012',
+  supportPhone: '+917993434932',
   supportEmail: 'help@irondost.test',
   minOrderPaise: 0,
   deliveryFeePaise: 0,

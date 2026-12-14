@@ -30,8 +30,9 @@ describe("order cards", () => {
     expect(cards[1]).toHaveAttribute("href", "/orders/ord_2");
     expect(cards[1]).toHaveTextContent("Kiran");
     expect(cards[1]).toHaveTextContent("Express");
-    expect(cards[1]).toHaveTextContent("Ravi");
-    expect(cards[1]).toHaveTextContent("No partner found");
+    // Partners are retired (G40): an old assignment or dispatch failure is not shown on the card.
+    expect(cards[1]).not.toHaveTextContent("Ravi");
+    expect(cards[1]).not.toHaveTextContent("No partner found");
   });
 
   it("hides itself from md up via the class it is given", () => {

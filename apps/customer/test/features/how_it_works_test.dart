@@ -16,7 +16,7 @@ import '../helpers.dart';
 
 PublicConfigDto _config({int hours = 20}) => PublicConfigDto(
   appName: 'IronDost',
-  supportPhone: '+919063290012',
+  supportPhone: '+917993434932',
   supportEmail: null,
   minOrderPaise: 0,
   deliveryFeePaise: 0,
@@ -108,7 +108,7 @@ void main() {
       expect(find.text('Pickup at your door'), findsOneWidget);
       expect(
         find.text(
-          'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.',
+          'We collect your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.',
         ),
         findsOneWidget,
       );

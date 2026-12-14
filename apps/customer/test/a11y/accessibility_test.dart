@@ -32,7 +32,6 @@ import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/orders/orders_screen.dart';
 import 'package:irondost_customer/features/orders/reschedule_order.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/shell/offline_banner.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 import 'package:irondost_customer/data/reachability.dart';
@@ -46,7 +45,7 @@ import '../helpers.dart';
 void main() {
   const config = PublicConfigDto(
     appName: 'IronDost',
-    supportPhone: '+919063290012',
+    supportPhone: '+917993434932',
     supportEmail: 'help@irondost.test',
     minOrderPaise: 0,
     deliveryFeePaise: 0,
@@ -239,7 +238,7 @@ void main() {
           textScale: s,
         ),
     'Schedule full windows': (b, s) async => themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           overrides: [
             scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository(todayOver: false, full: {(date: testToday, slot: TimeSlot.morning), (date: testToday, slot: TimeSlot.noon)})),
             startup,
@@ -249,7 +248,7 @@ void main() {
           textScale: s,
         ),
     'Schedule nothing left today': (b, s) async => themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           overrides: [scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository(full: {(date: testToday, slot: TimeSlot.evening)})), startup, ...await basketOverrides()],
           brightness: b,
           textScale: s,
@@ -265,7 +264,7 @@ void main() {
           textScale: s,
         ),
     'Schedule': (b, s) async => themed(
-          const ScheduleScreen(),
+          const SchedulePage(),
           overrides: [scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()), startup, ...await basketOverrides()],
           brightness: b,
           textScale: s,
@@ -348,6 +347,9 @@ void main() {
 
     Future<void> openSheet(WidgetTester tester) async {
       await tester.scrollUntilVisible(find.text('Mon'), 200, scrollable: find.byType(Scrollable).first);
+      // At 200% text the day row can stop under the bottom bar: bring it to the upper part of the screen first.
+      await Scrollable.ensureVisible(tester.element(find.text('Mon')), alignment: 0.3);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Mon'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Review change'));
@@ -391,6 +393,7 @@ void main() {
           overrides: [
             sessionProvider.overrideWith(SignedInSession.new),
             accountRepositoryProvider.overrideWithValue(repo),
+            authRepositoryProvider.overrideWithValue(FakeAuth()),
             addressRepositoryProvider.overrideWithValue(FakeAddressRepository([testAddress()])),
             notificationRepositoryProvider.overrideWithValue(FakeNotificationRepository()),
             startup,

@@ -10,7 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 const _configJson = <String, Object?>{
   'appName': 'IronDost',
-  'supportPhone': '+919063290012',
+  'supportPhone': '+917993434932',
   'supportEmail': null,
   'minOrderPaise': 0,
   'deliveryFeePaise': 0,

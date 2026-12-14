@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../app/routes.dart';
 import '../../core/phone.dart';
 import '../../core/slots.dart';
 import '../../data/api_client.dart';
@@ -22,45 +20,36 @@ import '../catalogue/catalogue.dart';
 import 'express.dart';
 import 'schedule.dart';
 
-/// "Pickup time": the day and window for collection, and the earliest delivery after ironing
-/// (changeable). Closed windows stay listed, dimmed, so it is clear why they can't be picked.
-class ScheduleScreen extends ConsumerWidget {
-  const ScheduleScreen({super.key});
+/// The pickup and delivery pickers for the basket, as a plain column that sits inside the basket's own list (no scroll
+/// view of its own): loading, failure, "nothing open" or the picker with the Express switch and the turnaround note.
+/// Closed windows stay listed, dimmed, so it is clear why they can't be picked.
+class ScheduleSection extends ConsumerWidget {
+  const ScheduleSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final schedule = ref.watch(scheduleProvider);
-    final s = schedule.value;
-
-    return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go(Routes.home),
-        ),
-        title: Text(context.l10n.scheduleScreenTitle, style: context.text.titleLg),
+    return schedule.when(
+      loading: () => const ScheduleLoading(embedded: true),
+      error: (e, _) => ScheduleLoadFailure(
+        embedded: true,
+        offline: ApiFailure.from(e).isConnectivity,
+        onRetry: () => ref.invalidate(pickupSlotsProvider),
       ),
-      body: schedule.when(
-        loading: () => const ScheduleLoading(),
-        error: (e, _) => ScheduleLoadFailure(
-          offline: ApiFailure.from(e).isConnectivity,
-          onRetry: () => ref.invalidate(pickupSlotsProvider),
-        ),
-        data: (s) => s.isEmpty
-            ? const ScheduleNothingOpen()
-            : SchedulePicker(
-                schedule: s,
-                picks: ref.read(scheduleChoiceProvider.notifier),
-                onChangeDelivery: () => showDeliverySheet(context),
-                aboveDelivery: [
-                  if (ref.watch(expressOfferProvider) case final offer?) ExpressSwitch(offer: offer),
-                ],
-                afterDelivery: [
-                  if (turnaroundNote(ref.watch(servicesProvider).value ?? const []) case final note?) _Caption(note),
-                ],
-              ),
-      ),
-      bottomNavigationBar: _Footer(enabled: s?.isComplete ?? false),
+      data: (s) => s.isEmpty
+          ? const ScheduleNothingOpen(embedded: true)
+          : SchedulePicker(
+              embedded: true,
+              schedule: s,
+              picks: ref.read(scheduleChoiceProvider.notifier),
+              onChangeDelivery: () => showDeliverySheet(context),
+              aboveDelivery: [
+                if (ref.watch(expressOfferProvider) case final offer?) ExpressSwitch(offer: offer),
+              ],
+              afterDelivery: [
+                if (turnaroundNote(ref.watch(servicesProvider).value ?? const []) case final note?) _Caption(note),
+              ],
+            ),
     );
   }
 }
@@ -77,8 +66,11 @@ class SchedulePicker extends ConsumerWidget {
     this.before = const [],
     this.aboveDelivery = const [],
     this.afterDelivery = const [],
+    this.embedded = false,
   });
 
+  /// Inside another scrolling list (the basket): a plain column with no padding of its own, never a nested scroll view.
+  final bool embedded;
   final Schedule schedule;
   final SchedulePicks picks;
   final VoidCallback onChangeDelivery;
@@ -101,14 +93,7 @@ class SchedulePicker extends ConsumerWidget {
     final anyFull = schedule.pickupWindows.any((s) => s.isFull);
     final fold = open.any((s) => s.available) && closed.isNotEmpty;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        IdSpace.s5,
-        IdSpace.s5,
-        IdSpace.s5,
-        IdSpace.s6,
-      ),
-      children: [
+    final children = <Widget>[
         ...before,
         Semantics(
           header: true,
@@ -174,7 +159,23 @@ class SchedulePicker extends ConsumerWidget {
           _DeliveryCard(schedule: schedule, onChange: onChangeDelivery),
           ...afterDelivery,
         ],
-      ],
+    ];
+    if (embedded) {
+      // Each piece is its own screen-reader node, as it is when the pieces are the children of a list: without a node
+      // each, the whole column would be read as one block and the windows could not be picked one by one.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final child in children) Semantics(container: true, child: child)],
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        IdSpace.s5,
+        IdSpace.s5,
+        IdSpace.s5,
+        IdSpace.s6,
+      ),
+      children: children,
     );
   }
 }
@@ -536,40 +537,11 @@ class _DeliverySheetState extends ConsumerState<_DeliverySheet> {
   }
 }
 
-class _Footer extends StatelessWidget {
-  const _Footer({required this.enabled});
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            IdSpace.s5,
-            IdSpace.s3,
-            IdSpace.s5,
-            IdSpace.s3,
-          ),
-          child: IdButton(
-            label: context.l10n.commonContinue,
-            expand: true,
-            onPressed: enabled ? () => context.push(Routes.checkout) : null,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class ScheduleLoading extends StatelessWidget {
-  const ScheduleLoading({super.key});
+  const ScheduleLoading({super.key, this.embedded = false});
+
+  /// Inside the basket's list: no scroll view and no padding of its own.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -583,42 +555,43 @@ class ScheduleLoading extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius),
           ),
         );
+    final skeleton = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        block(220, 22),
+        const SizedBox(height: IdSpace.s4),
+        Wrap(
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              block(64, 72),
+              const SizedBox(width: IdSpace.s2),
+            ],
+          ],
+        ),
+        const SizedBox(height: IdSpace.s4),
+        for (var i = 0; i < 3; i++) ...[
+          SizedBox(
+            width: double.infinity,
+            child: block(double.infinity, 64),
+          ),
+          const SizedBox(height: IdSpace.s2),
+        ],
+      ],
+    );
     return Semantics(
       label: context.l10n.scheduleScreenLoading,
       child: ExcludeSemantics(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(IdSpace.s5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              block(220, 22),
-              const SizedBox(height: IdSpace.s4),
-              Wrap(
-                children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    block(64, 72),
-                    const SizedBox(width: IdSpace.s2),
-                  ],
-                ],
-              ),
-              const SizedBox(height: IdSpace.s4),
-              for (var i = 0; i < 3; i++) ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: block(double.infinity, 64),
-                ),
-                const SizedBox(height: IdSpace.s2),
-              ],
-            ],
-          ),
-        ),
+        child: embedded
+            ? skeleton
+            : SingleChildScrollView(padding: const EdgeInsets.all(IdSpace.s5), child: skeleton),
       ),
     );
   }
 }
 
 class ScheduleLoadFailure extends StatelessWidget {
-  const ScheduleLoadFailure({super.key, required this.offline, required this.onRetry});
+  const ScheduleLoadFailure({super.key, required this.offline, required this.onRetry, this.embedded = false});
+  final bool embedded;
   final bool offline;
   final VoidCallback onRetry;
 
@@ -626,10 +599,7 @@ class ScheduleLoadFailure extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    return ListView(
-      padding: const EdgeInsets.all(IdSpace.s5),
-      children: [
-        IdCard(
+    final card = IdCard(
           padding: const EdgeInsets.symmetric(
             horizontal: IdSpace.s5,
             vertical: IdSpace.s8,
@@ -670,29 +640,53 @@ class ScheduleLoadFailure extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ],
-    );
+        );
+    return embedded ? card : ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [card]);
   }
 }
 
 /// The API listed no windows at all (every day closed).
 class ScheduleNothingOpen extends ConsumerWidget {
-  const ScheduleNothingOpen({super.key});
+  const ScheduleNothingOpen({super.key, this.embedded = false});
+
+  /// Inside the basket's list: a card in the flow instead of a full-height state view.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phone = Support.of(ref).phone;
+    final call = IdButton.outline(
+      label: context.l10n.scheduleScreenCall(IndianPhone.display(phone)),
+      icon: LucideIcons.phone,
+      onPressed: () => Support.dial(phone, context: context),
+    );
+    if (embedded) {
+      final c = context.colors;
+      final t = context.text;
+      return IdCard(
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(LucideIcons.clock, size: IdSize.iconLg, color: c.textMuted),
+              const SizedBox(height: IdSpace.s3),
+              Text(context.l10n.scheduleScreenNothingOpenTitle, style: t.titleLg),
+              const SizedBox(height: IdSpace.s2),
+              Text(context.l10n.scheduleScreenNothingOpenBody, style: t.body.copyWith(color: c.textMuted)),
+              const SizedBox(height: IdSpace.s3),
+              call,
+            ],
+          ),
+        ),
+      );
+    }
     // Scrolls when it doesn't fit (small phones, large text), like every other empty state.
     return ListStateView(
       icon: LucideIcons.clock,
       title: context.l10n.scheduleScreenNothingOpenTitle,
       body: context.l10n.scheduleScreenNothingOpenBody,
-      action: IdButton.outline(
-        label: context.l10n.scheduleScreenCall(IndianPhone.display(phone)),
-        icon: LucideIcons.phone,
-        onPressed: () => Support.dial(phone, context: context),
-      ),
+      action: call,
     );
   }
 }

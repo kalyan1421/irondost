@@ -1,4 +1,4 @@
-import type { BusinessSettings, CatalogCategory, CatalogItem, Driver, Order, OrderAddress, Payment } from "@/lib/api/types";
+import type { AdminDue, BusinessSettings, CatalogCategory, CatalogItem, Order, OrderAddress, Payment } from "@/lib/api/types";
 
 const address: OrderAddress = {
   label: "Home",
@@ -74,6 +74,7 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
     canRate: false,
     intake: null,
     deliveryCode: null,
+    dueState: "NONE",
     ...overrides,
   };
 }
@@ -90,24 +91,6 @@ export function makePayment(overrides: Partial<Payment> = {}): Payment {
   };
 }
 
-export function makeDriver(overrides: Partial<Driver> = {}): Driver {
-  return {
-    id: "drv_1",
-    phone: "+919000000001",
-    name: "Ravi",
-    isActive: true,
-    isOnline: true,
-    vehicleNumber: null,
-    licenseNumber: null,
-    latitude: null,
-    longitude: null,
-    locationUpdatedAt: null,
-    lastLoginAt: null,
-    activeLegs: 0,
-    ...overrides,
-  };
-}
-
 export function makeSettings(overrides: Partial<BusinessSettings> = {}): BusinessSettings {
   return {
     adjustmentExpiryHours: 12,
@@ -118,12 +101,6 @@ export function makeSettings(overrides: Partial<BusinessSettings> = {}): Busines
     minTurnaroundHours: 48,
     bookingCutoffMinutes: 30,
     maxAdvanceDays: 7,
-    dispatchLeadMinutes: 60,
-    dispatchBatchSize: 3,
-    offerTimeoutSeconds: 60,
-    dispatchRetryMinutes: 5,
-    driverMaxActiveLegs: 4,
-    driverLocationMaxAgeMinutes: 15,
     supportPhone: "+917993434932",
     supportEmail: "irondost5@gmail.com",
     serviceCenterLatitude: null,
@@ -135,8 +112,6 @@ export function makeSettings(overrides: Partial<BusinessSettings> = {}): Busines
     expressTurnaroundHours: 24,
     expressSurchargePercent: 50,
     expressMinFeePaise: 3000,
-    dispatchMode: "OFFERS",
-    singlePartnerId: null,
     orderEmailEnabled: false,
     orderEmailRecipients: [],
     orderEmailSubject: "New order {orderNumber} · {total}",
@@ -175,6 +150,23 @@ export function makeCategory(overrides: Partial<CatalogCategory> = {}): CatalogC
     customTurnaroundHours: null,
     expressAllowed: true,
     items: [makeItem()],
+    ...overrides,
+  };
+}
+
+export function makeDue(overrides: Partial<AdminDue> = {}): AdminDue {
+  return {
+    orderId: "ord_1",
+    orderNumber: "ID001042",
+    customer: { id: "cus_1", name: "Asha", phone: "+919000000001" },
+    duePaise: 24_800,
+    deliveredAt: "2026-12-03T10:00:00.000Z",
+    daysOverdue: 3,
+    remindedAt24: "2026-12-04T10:00:00.000Z",
+    remindedAt72: null,
+    waived: false,
+    pendingUpi: false,
+    pendingUpiPaymentId: null,
     ...overrides,
   };
 }

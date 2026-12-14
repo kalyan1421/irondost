@@ -606,9 +606,9 @@
         ]
       }
     },
-    "/v1/driver/uploads/pickup-photos": {
+    "/v1/admin/uploads/delivery-photos": {
       "post": {
-        "operationId": "DriverUploadsController_uploadPickupPhoto",
+        "operationId": "IntakeUploadsController_uploadDeliveryPhoto",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -646,55 +646,9 @@
             "bearer": []
           }
         ],
-        "summary": "A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake\nphotos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.",
+        "summary": "A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP under this staff member's\nprefix; the same limits as partner delivery photos. Upload one at a time; send up to 3 keys as photoKeys with\nPOST /v1/admin/orders/:id/status (status DELIVERED), within 12 hours.",
         "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/uploads/delivery-photos": {
-      "post": {
-        "operationId": "DriverUploadsController_uploadDeliveryPhoto",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakePhotoUploadDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as pickup\nphotos. Upload one at a time; send 1 to 3 keys as photoKeys with POST /v1/driver/orders/:id/delivered, within 12 hours.",
-        "tags": [
-          "driver"
+          "admin · uploads"
         ]
       }
     },
@@ -1741,6 +1695,184 @@
         ]
       }
     },
+    "/v1/me/dues": {
+      "get": {
+        "operationId": "CustomerDuesController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDuesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delivered orders the customer still owes money for, oldest first. While there is one, booking a new order is refused (409 DUES_OUTSTANDING).",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/admin/dues": {
+      "get": {
+        "operationId": "AdminDuesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "minDaysOverdue",
+            "required": false,
+            "in": "query",
+            "description": "Only orders delivered at least this many days ago.",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "customer",
+            "required": false,
+            "in": "query",
+            "description": "Customer name or phone (part of it).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeWaived",
+            "required": false,
+            "in": "query",
+            "description": "Also list orders whose dues were waived (flagged waived: true, not counted in totalDuePaise).",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDuesPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delivered orders still unpaid, oldest first. Filter by days since delivery and customer name or phone.",
+        "tags": [
+          "admin · dues"
+        ]
+      }
+    },
+    "/v1/admin/dues/summary": {
+      "get": {
+        "operationId": "AdminDuesController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuesSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · dues"
+        ]
+      }
+    },
+    "/v1/admin/payments/mix": {
+      "get": {
+        "operationId": "AdminDuesController_mix",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First day (IST, YYYY-MM-DD). Default: 30 days before `to`.",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last day (IST, YYYY-MM-DD, inclusive). Default: today.",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMixDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Money in by how it arrived (online before the partner came, UPI at the door, UPI to the shop, cash, waived) over IST days.",
+        "tags": [
+          "admin · dues"
+        ]
+      }
+    },
     "/v1/orders/quote": {
       "post": {
         "operationId": "OrdersController_quote",
@@ -1772,7 +1904,7 @@
             "bearer": []
           }
         ],
-        "summary": "Server-side price for a basket, including promo validation. Call before placing.",
+        "summary": "Server-side price for a basket, including promo validation. Call before placing. 409 DUES_OUTSTANDING while a delivered order is unpaid.",
         "tags": [
           "orders"
         ]
@@ -2351,23 +2483,6 @@
             }
           },
           {
-            "name": "driverId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "dispatchFailed",
-            "required": false,
-            "in": "query",
-            "description": "Only orders where automatic dispatch found no driver",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
             "name": "refundDue",
             "required": false,
             "in": "query",
@@ -2573,7 +2688,99 @@
             "bearer": []
           }
         ],
-        "summary": "Move an order along its lifecycle. Driver assignment uses the assign endpoint instead.",
+        "summary": "Move an order along its lifecycle.",
+        "tags": [
+          "admin · orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/dues/waive": {
+      "post": {
+        "operationId": "AdminOrdersController_waiveDues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaiveDuesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Let go of the money still due on a delivered order (a reason is required). It is no longer in dues and stops blocking the\ncustomer. 409 NOT_IN_DUES when the order is not delivered, owes nothing, or is already waived.",
+        "tags": [
+          "admin · orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/deliver-with-dues": {
+      "post": {
+        "operationId": "AdminOrdersController_deliverWithDues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliverWithDuesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are\nthose of any delivery by staff (the code, or `withoutCodeReason`), and so are handover photos (`photoKeys`, 0 to 3).\n409 NOTHING_DUE when nothing is due.",
         "tags": [
           "admin · orders"
         ]
@@ -2863,6 +3070,134 @@
         ]
       }
     },
+    "/v1/admin/orders/{id}/payments/upi": {
+      "post": {
+        "operationId": "AdminPaymentsController_recordUpi",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAdminUpiDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Records a UPI payment received by staff outside the delivery flow, immediately captured for the full amount still due\n(409 NOTHING_DUE when nothing is due).",
+        "tags": [
+          "admin · payments"
+        ]
+      }
+    },
+    "/v1/admin/payments/{id}/confirm-upi": {
+      "post": {
+        "operationId": "AdminUpiPaymentsController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The money arrived in the shop's UPI: captures the payment, updates what the order has paid and sends the receipt. 409 ALREADY_DECIDED when done before.",
+        "tags": [
+          "admin · payments"
+        ]
+      }
+    },
+    "/v1/admin/payments/{id}/reject-upi": {
+      "post": {
+        "operationId": "AdminUpiPaymentsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectUpiDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The money did not arrive: the pending payment is marked failed with the reason and the order stays in dues. 409 ALREADY_DECIDED when done before.",
+        "tags": [
+          "admin · payments"
+        ]
+      }
+    },
     "/v1/admin/orders/{id}/refunds": {
       "post": {
         "description": "Errors: NOTHING_TO_REFUND, REFUND_EXCEEDS_PAID and REFUND_EXCEEDS_ONLINE_PAID (409, details.refundablePaise), NO_ONLINE_PAYMENT (409), REFUND_GATEWAY_ERROR (502, with Razorpay's message; nothing is saved).",
@@ -3027,208 +3362,6 @@
         "summary": "Cancels a referral: no reward is issued, and an unused reward code is switched off.",
         "tags": [
           "admin · referrals"
-        ]
-      }
-    },
-    "/v1/driver/cash": {
-      "get": {
-        "operationId": "DriverCashController_mine",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DriverCashDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cash collected at deliveries and not yet handed over, handovers waiting for the shop, and the last one decided.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/cash/handovers": {
-      "post": {
-        "operationId": "DriverCashController_handOver",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCashHandoverDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CashHandoverDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409\nNOTHING_TO_HAND_OVER when there is none, 409 CASH_CHANGED when amountPaise is no longer the cash with you.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/admin/cash-handovers": {
-      "get": {
-        "operationId": "AdminCashController_list",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "pageSize",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "description": "DECIDED = RECEIVED or DISPUTED. Default: all, pending first.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "PENDING",
-                "RECEIVED",
-                "DISPUTED",
-                "DECIDED"
-              ]
-            }
-          },
-          {
-            "name": "driverId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "First business date (IST, YYYY-MM-DD)",
-            "schema": {
-              "example": "2026-12-01",
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "description": "Last business date (IST, YYYY-MM-DD)",
-            "schema": {
-              "example": "2026-12-31",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CashHandoverPageDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Partners' cash handovers, pending first then newest; filter by status, partner and business date.",
-        "tags": [
-          "admin · cash"
-        ]
-      }
-    },
-    "/v1/admin/cash-handovers/{id}/receive": {
-      "post": {
-        "operationId": "AdminCashController_receive",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReceiveCashHandoverDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CashHandoverDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The cash was counted. receivedAmountPaise equal to the handover marks it RECEIVED, any other amount DISPUTED (both\nfigures kept). The partner is told either way. 409 ALREADY_DECIDED when it was marked before.",
-        "tags": [
-          "admin · cash"
         ]
       }
     },
@@ -3852,848 +3985,6 @@
         "summary": "The same list as a CSV download",
         "tags": [
           "admin · payments"
-        ]
-      }
-    },
-    "/v1/driver/online": {
-      "put": {
-        "operationId": "DriverController_setOnline",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetOnlineDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/location": {
-      "put": {
-        "operationId": "DriverController_location",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LocationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Send every 30–60 s while online. Drivers without a recent location get no offers.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/offers": {
-      "get": {
-        "operationId": "DriverController_offers",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OfferDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/offers/{id}/accept": {
-      "post": {
-        "operationId": "DriverController_accept",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/offers/{id}/reject": {
-      "post": {
-        "operationId": "DriverController_reject",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/tasks": {
-      "get": {
-        "operationId": "DriverController_tasks",
-        "parameters": [
-          {
-            "name": "scope",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "active",
-              "type": "string",
-              "enum": [
-                "active",
-                "history"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/OrderDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/summary": {
-      "get": {
-        "operationId": "DriverController_summary",
-        "parameters": [
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "description": "IST calendar date (YYYY-MM-DD). Default: today in IST.",
-            "schema": {
-              "example": "2026-11-30",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DriverSummaryDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The partner's day (IST, default today): pickups and deliveries done, and the cash to hand over.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/route": {
-      "get": {
-        "operationId": "DriverController_route",
-        "parameters": [
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "description": "IST calendar date (YYYY-MM-DD). Default: today in IST.",
-            "schema": {
-              "example": "2026-12-06",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DriverRouteDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The partner's pickups and deliveries for a day (IST, default today) in the order to visit them: by slot window, then\nnearest next from their last known location or the hub. No routing service: straight-line distances only.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}": {
-      "get": {
-        "operationId": "DriverController_order",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}/items/quote": {
-      "post": {
-        "operationId": "DriverController_quoteItems",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateItemsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ItemEditPreviewDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The total the changed items would make, without saving (the same rules as saving). For the live total while the\npartner edits at the door; requiresApproval says the customer must OK it.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}/items": {
-      "put": {
-        "operationId": "DriverController_updateItems",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateItemsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Correct the items at the doorstep before confirming pickup. A lower or equal total applies at once; a higher one waits\nfor the customer's OK in the customer app (the order's PENDING_CUSTOMER adjustment) before Picked up is allowed.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}/pickup-photos": {
-      "put": {
-        "operationId": "DriverController_pickupPhotos",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PickupPhotosDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos) and an optional note.\nOnly the order's pickup partner, only while it is PICKUP_ASSIGNED (else 409 PHOTOS_LOCKED). They are saved as the\norder's intake (count = the booked pieces), so the customer and staff see them. Saving again replaces them.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}/picked-up": {
-      "post": {
-        "operationId": "DriverController_pickedUp",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Needs at least one pickup photo (409 PICKUP_PHOTOS_REQUIRED) and no price request waiting (409 APPROVAL_PENDING).",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}/at-workshop": {
-      "post": {
-        "operationId": "DriverController_atWorkshop",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Dropped at the workshop: PICKED_UP → PROCESSING, as staff do with \"received at workshop\". Only the order's pickup\npartner, and only while it is PICKED_UP; otherwise 409 NOT_ALLOWED.",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}/out-for-delivery": {
-      "post": {
-        "operationId": "DriverController_outForDelivery",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/driver/orders/{id}/delivered": {
-      "post": {
-        "operationId": "DriverController_delivered",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DeliverDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong\ncodes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).\nAt least one handover photo is required (photoKeys; 400 DELIVERY_PHOTO_REQUIRED, or 400 INVALID_PHOTO for a key that is\nnot this partner's fresh, unused upload).",
-        "tags": [
-          "driver"
-        ]
-      }
-    },
-    "/v1/admin/drivers": {
-      "get": {
-        "operationId": "AdminDriversController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DriverListItemDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin · drivers"
-        ]
-      },
-      "post": {
-        "operationId": "AdminDriversController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDriverDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin · drivers"
-        ]
-      }
-    },
-    "/v1/admin/drivers/{id}/summary": {
-      "get": {
-        "operationId": "AdminDriversController_summary",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "description": "IST calendar date (YYYY-MM-DD). Default: today in IST.",
-            "schema": {
-              "example": "2026-11-30",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DriverSummaryDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "A partner's day (IST, default today): the same shape as GET /v1/driver/summary.",
-        "tags": [
-          "admin · drivers"
-        ]
-      }
-    },
-    "/v1/admin/drivers/{id}": {
-      "patch": {
-        "operationId": "AdminDriversController_update",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateDriverDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "admin · drivers"
-        ]
-      }
-    },
-    "/v1/admin/orders/{id}/assign": {
-      "post": {
-        "operationId": "AdminDriversController_assign",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssignDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Assign (or reassign) a driver to the pickup or delivery leg of an order.",
-        "tags": [
-          "admin · drivers"
-        ]
-      }
-    },
-    "/v1/admin/orders/{id}/unassign": {
-      "post": {
-        "operationId": "AdminDriversController_unassign",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UnassignDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Remove the driver from a leg; automatic dispatch starts looking again.",
-        "tags": [
-          "admin · drivers"
         ]
       }
     },
@@ -7833,6 +7124,262 @@
           "message"
         ]
       },
+      "CustomerDueDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ID000123"
+          },
+          "duePaise": {
+            "type": "number",
+            "description": "Money still due, in paise."
+          },
+          "deliveredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "waived": {
+            "type": "boolean",
+            "description": "Always false here: waived orders are left out of the customer's list."
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "duePaise",
+          "deliveredAt",
+          "waived"
+        ]
+      },
+      "CustomerDuesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Oldest first. Waived orders are not listed.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerDueDto"
+            }
+          },
+          "totalDuePaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "totalDuePaise"
+        ]
+      },
+      "DuesCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone"
+        ]
+      },
+      "AdminDueDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ID000123"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/DuesCustomerDto"
+          },
+          "duePaise": {
+            "type": "number",
+            "description": "Money still due, in paise."
+          },
+          "deliveredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "daysOverdue": {
+            "type": "number",
+            "description": "Whole days since delivery (0 on the day)."
+          },
+          "remindedAt24": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the 24 h reminder went out."
+          },
+          "remindedAt72": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the 72 h reminder went out."
+          },
+          "waived": {
+            "type": "boolean",
+            "description": "Staff waived it. Only listed with includeWaived=true, and never counted in totalDuePaise."
+          },
+          "pendingUpi": {
+            "type": "boolean",
+            "description": "A partner recorded a UPI payment to the shop QR that staff have not confirmed yet."
+          },
+          "pendingUpiPaymentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "The pending UPI payment to confirm or reject (POST /v1/admin/payments/:id/confirm-upi)."
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "customer",
+          "duePaise",
+          "deliveredAt",
+          "daysOverdue",
+          "remindedAt24",
+          "remindedAt72",
+          "waived",
+          "pendingUpi",
+          "pendingUpiPaymentId"
+        ]
+      },
+      "AdminDuesPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Oldest delivery first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDueDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "description": "Orders matching the filters."
+          },
+          "totalDuePaise": {
+            "type": "number",
+            "description": "Money due on the orders matching the filters (waived ones excluded), in paise."
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalDuePaise"
+        ]
+      },
+      "DuesSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalDuePaise": {
+            "type": "number",
+            "description": "All money due on delivered orders, waived ones excluded, in paise."
+          },
+          "count": {
+            "type": "number",
+            "description": "Orders in dues."
+          },
+          "oldestDays": {
+            "type": "number",
+            "description": "Whole days since the oldest one was delivered; 0 when there are none."
+          }
+        },
+        "required": [
+          "totalDuePaise",
+          "count",
+          "oldestDays"
+        ]
+      },
+      "PaymentMixBucket": {
+        "type": "string",
+        "enum": [
+          "ONLINE_BEFORE_ARRIVAL",
+          "UPI_AT_DOOR",
+          "UPI_SHOP",
+          "CASH",
+          "WAIVED"
+        ]
+      },
+      "PaymentMixRowDto": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMixBucket"
+              }
+            ]
+          },
+          "count": {
+            "type": "number"
+          },
+          "amountPaise": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "bucket",
+          "count",
+          "amountPaise"
+        ]
+      },
+      "PaymentMixDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "buckets": {
+            "description": "Always all five buckets, in a fixed order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentMixRowDto"
+            }
+          },
+          "avgDaysToCollect": {
+            "type": "number",
+            "nullable": true,
+            "description": "Average days from delivery to the money arriving, for orders paid after delivery in the period. Null when there are none."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "buckets",
+          "avgDaysToCollect"
+        ]
+      },
       "OrderLineInput": {
         "type": "object",
         "properties": {
@@ -8359,6 +7906,15 @@
           "lineTotalPaise"
         ]
       },
+      "DueState": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PAY_AT_DELIVERY",
+          "DUE_AFTER_DELIVERY"
+        ],
+        "description": "NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid."
+      },
       "PaymentStatus": {
         "type": "string",
         "enum": [
@@ -8532,7 +8088,8 @@
         "type": "string",
         "enum": [
           "RAZORPAY",
-          "CASH"
+          "CASH",
+          "UPI_SHOP"
         ]
       },
       "OrderPaymentDto": {
@@ -8810,6 +8367,25 @@
           "amountDuePaise": {
             "type": "number"
           },
+          "dueState": {
+            "description": "NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DueState"
+              }
+            ]
+          },
+          "duesWaivedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When staff waived the money still due on this delivered order. Admin view only."
+          },
+          "duesWaivedReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why staff waived it. Admin view only."
+          },
           "promoCode": {
             "type": "string",
             "nullable": true
@@ -9027,6 +8603,7 @@
           "refundedPaise",
           "travelChargeKept",
           "amountDuePaise",
+          "dueState",
           "promoCode",
           "paymentMethod",
           "paymentStatus",
@@ -9196,6 +8773,15 @@
           "customerId": {
             "type": "string"
           },
+          "ignoreDues": {
+            "type": "boolean",
+            "description": "The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book anyway; it is written to the audit log."
+          },
+          "ignoreDuesReason": {
+            "type": "string",
+            "example": "Pays monthly in cash",
+            "description": "Why staff booked past unpaid dues. Written to the audit log with ignoreDues; ignored when nothing is due."
+          },
           "outsideAreaReason": {
             "type": "string",
             "example": "Regular customer, our partner passes that way daily",
@@ -9218,6 +8804,16 @@
           "customerId"
         ]
       },
+      "CollectedUpiDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "description": "The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.",
+            "example": "432198765012"
+          }
+        }
+      },
       "ChangeStatusDto": {
         "type": "object",
         "properties": {
@@ -9235,6 +8831,14 @@
             "type": "boolean",
             "description": "With status DELIVERED: the partner or staff collected the balance in cash, so record it with the delivery."
           },
+          "collectedUpi": {
+            "description": "With status DELIVERED: staff received the balance by UPI at the door, so record it as captured with the delivery. Cannot be combined with collectedCash.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollectedUpiDto"
+              }
+            ]
+          },
           "keepTravelCharge": {
             "type": "boolean",
             "description": "With status CANCELLED: the partner had already travelled, so keep the travel charge. It is not refunded and the refund due is reduced by it. Without it, everything paid is refunded, the charge included."
@@ -9250,10 +8854,67 @@
             "maxLength": 300,
             "example": "Customer could not find the code; confirmed by phone",
             "description": "With status DELIVERED and no code: why the order is delivered without the code (kept on the order and in the audit log)."
+          },
+          "photoKeys": {
+            "maxItems": 3,
+            "description": "With status DELIVERED: 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last 12 hours and not on another order.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "status"
+        ]
+      },
+      "WaiveDuesDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "example": "Regular customer, shop paid by phone call",
+            "description": "Why the money still due is let go. Kept on the order, its history and the audit log."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "DeliverWithDuesDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "example": "Customer will pay at the shop on Friday",
+            "description": "Why it is delivered with money still due. Kept on the order, its history and the audit log."
+          },
+          "code": {
+            "type": "string",
+            "example": "4821",
+            "description": "The customer's 4-digit delivery code. Without it, `withoutCodeReason` is required (as for any delivery by staff)."
+          },
+          "withoutCodeReason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "With no code: why it is delivered without it (kept on the order and in the audit log)."
+          },
+          "photoKeys": {
+            "maxItems": 3,
+            "description": "0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last 12 hours and not on another order (as on the ordinary delivery).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "UpdateItemsDto": {
@@ -9486,6 +9147,14 @@
             "type": "string",
             "nullable": true
           },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectedReason": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -9509,6 +9178,30 @@
         },
         "required": [
           "amountPaise"
+        ]
+      },
+      "RecordAdminUpiDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "description": "The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.",
+            "example": "432198765012"
+          }
+        }
+      },
+      "RejectUpiDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "example": "Nothing arrived in the shop account"
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "CreateRefundDto": {
@@ -9765,224 +9458,6 @@
           "page",
           "pageSize",
           "total"
-        ]
-      },
-      "CashCollectionDto": {
-        "type": "object",
-        "properties": {
-          "paymentId": {
-            "type": "string"
-          },
-          "orderId": {
-            "type": "string"
-          },
-          "orderNumber": {
-            "type": "string",
-            "example": "ID000123"
-          },
-          "amountPaise": {
-            "type": "number"
-          },
-          "collectedAt": {
-            "format": "date-time",
-            "type": "string",
-            "description": "When the partner recorded it (marked delivered with cash)."
-          }
-        },
-        "required": [
-          "paymentId",
-          "orderId",
-          "orderNumber",
-          "amountPaise",
-          "collectedAt"
-        ]
-      },
-      "CashHandoverStatus": {
-        "type": "string",
-        "enum": [
-          "PENDING",
-          "RECEIVED",
-          "DISPUTED"
-        ]
-      },
-      "CashHandoverDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "driver": {
-            "description": "The partner who handed it over.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PersonRefDto"
-              }
-            ]
-          },
-          "businessDate": {
-            "type": "string",
-            "description": "IST calendar day it was handed over (YYYY-MM-DD).",
-            "example": "2026-12-06"
-          },
-          "amountPaise": {
-            "type": "number",
-            "description": "The sum of the cash payments it covers."
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CashHandoverStatus"
-              }
-            ]
-          },
-          "receivedAmountPaise": {
-            "type": "number",
-            "nullable": true,
-            "description": "What staff counted. Null while PENDING."
-          },
-          "receivedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "receivedBy": {
-            "nullable": true,
-            "description": "Staff member who counted it. Admin view only.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StaffRefDto"
-              }
-            ]
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "description": "Staff note on receiving or disputing it."
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "collections": {
-            "description": "The cash payments it covers, oldest first.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CashCollectionDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "driver",
-          "businessDate",
-          "amountPaise",
-          "status",
-          "receivedAmountPaise",
-          "receivedAt",
-          "note",
-          "createdAt",
-          "collections"
-        ]
-      },
-      "DriverCashDto": {
-        "type": "object",
-        "properties": {
-          "cashWithYouPaise": {
-            "type": "number",
-            "description": "Cash collected and not yet handed over (since handovers started)."
-          },
-          "collections": {
-            "description": "The payments that make it up, oldest first.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CashCollectionDto"
-            }
-          },
-          "pending": {
-            "description": "Handovers waiting for the shop to count them, oldest first.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CashHandoverDto"
-            }
-          },
-          "lastDecided": {
-            "nullable": true,
-            "description": "The latest handover the shop received or disputed in the last 7 days, if any.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CashHandoverDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "cashWithYouPaise",
-          "collections",
-          "pending",
-          "lastDecided"
-        ]
-      },
-      "CreateCashHandoverDto": {
-        "type": "object",
-        "properties": {
-          "amountPaise": {
-            "type": "number",
-            "description": "The amount the partner saw and confirmed. If it no longer matches the cash with them: 409 CASH_CHANGED.",
-            "example": 16350
-          }
-        },
-        "required": [
-          "amountPaise"
-        ]
-      },
-      "CashHandoverPageDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CashHandoverDto"
-            }
-          },
-          "page": {
-            "type": "number"
-          },
-          "pageSize": {
-            "type": "number"
-          },
-          "total": {
-            "type": "number"
-          },
-          "pendingPaise": {
-            "type": "number",
-            "description": "All PENDING handovers' amounts added up, whatever the filters."
-          }
-        },
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total",
-          "pendingPaise"
-        ]
-      },
-      "ReceiveCashHandoverDto": {
-        "type": "object",
-        "properties": {
-          "receivedAmountPaise": {
-            "type": "number",
-            "description": "What staff counted. The handover amount marks it RECEIVED; any other amount DISPUTED.",
-            "example": 16350
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 300
-          }
-        },
-        "required": [
-          "receivedAmountPaise"
         ]
       },
       "IssueCategory": {
@@ -10248,6 +9723,7 @@
         "enum": [
           "RAZORPAY",
           "CASH",
+          "UPI_SHOP",
           "BANK_TRANSFER"
         ]
       },
@@ -10440,490 +9916,6 @@
           "pageSize",
           "total",
           "totals"
-        ]
-      },
-      "SetOnlineDto": {
-        "type": "object",
-        "properties": {
-          "isOnline": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "isOnline"
-        ]
-      },
-      "LocationDto": {
-        "type": "object",
-        "properties": {
-          "latitude": {
-            "type": "number",
-            "example": 17.4126
-          },
-          "longitude": {
-            "type": "number",
-            "example": 78.4482
-          }
-        },
-        "required": [
-          "latitude",
-          "longitude"
-        ]
-      },
-      "DispatchLeg": {
-        "type": "string",
-        "enum": [
-          "PICKUP",
-          "DELIVERY"
-        ]
-      },
-      "OfferDto": {
-        "type": "object",
-        "properties": {
-          "offerId": {
-            "type": "string"
-          },
-          "orderId": {
-            "type": "string"
-          },
-          "orderNumber": {
-            "type": "string"
-          },
-          "leg": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DispatchLeg"
-              }
-            ]
-          },
-          "expiresAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "distanceKm": {
-            "type": "number",
-            "nullable": true
-          },
-          "area": {
-            "type": "string"
-          },
-          "pincode": {
-            "type": "string"
-          },
-          "date": {
-            "type": "string"
-          },
-          "slot": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TimeSlot"
-              }
-            ]
-          },
-          "slotLabel": {
-            "type": "string"
-          },
-          "itemCount": {
-            "type": "number"
-          },
-          "totalPaise": {
-            "type": "number"
-          },
-          "paymentMethod": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PaymentMethod"
-              }
-            ]
-          }
-        },
-        "required": [
-          "offerId",
-          "orderId",
-          "orderNumber",
-          "leg",
-          "expiresAt",
-          "distanceKm",
-          "area",
-          "pincode",
-          "date",
-          "slot",
-          "slotLabel",
-          "itemCount",
-          "totalPaise",
-          "paymentMethod"
-        ]
-      },
-      "DriverSummaryJobDto": {
-        "type": "object",
-        "properties": {
-          "orderId": {
-            "type": "string"
-          },
-          "orderNumber": {
-            "type": "string",
-            "example": "ID000123"
-          },
-          "leg": {
-            "enum": [
-              "PICKUP",
-              "DELIVERY"
-            ],
-            "type": "string"
-          },
-          "doneAt": {
-            "type": "string",
-            "description": "When it was marked done (ISO instant).",
-            "example": "2026-11-30T05:42:10.000Z"
-          },
-          "cashCollectedPaise": {
-            "type": "number",
-            "description": "Cash this partner recorded at this delivery (0 for pickups and prepaid orders)."
-          }
-        },
-        "required": [
-          "orderId",
-          "orderNumber",
-          "leg",
-          "doneAt",
-          "cashCollectedPaise"
-        ]
-      },
-      "DriverSummaryDto": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "example": "2026-11-30"
-          },
-          "pickupsDone": {
-            "type": "number"
-          },
-          "deliveriesDone": {
-            "type": "number"
-          },
-          "cashCollectedPaise": {
-            "type": "number"
-          },
-          "jobs": {
-            "description": "Oldest first.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DriverSummaryJobDto"
-            }
-          }
-        },
-        "required": [
-          "date",
-          "pickupsDone",
-          "deliveriesDone",
-          "cashCollectedPaise",
-          "jobs"
-        ]
-      },
-      "RouteStopDto": {
-        "type": "object",
-        "properties": {
-          "sequence": {
-            "type": "number",
-            "nullable": true,
-            "description": "1, 2, 3 … in the order to visit; null for a stop already done."
-          },
-          "orderId": {
-            "type": "string"
-          },
-          "orderNumber": {
-            "type": "string",
-            "example": "ID000123"
-          },
-          "kind": {
-            "enum": [
-              "PICKUP",
-              "DELIVERY"
-            ],
-            "type": "string"
-          },
-          "slot": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TimeSlot"
-              }
-            ]
-          },
-          "slotLabel": {
-            "type": "string"
-          },
-          "area": {
-            "type": "string",
-            "description": "Locality and city (\"Banjara Hills, Hyderabad\")."
-          },
-          "address": {
-            "type": "string",
-            "description": "The full address for a stop still to do; only the area once it is done."
-          },
-          "latitude": {
-            "type": "number",
-            "nullable": true,
-            "description": "The map pin; null when the address has none (or the stop is done)."
-          },
-          "longitude": {
-            "type": "number",
-            "nullable": true
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OrderStatus"
-              }
-            ]
-          },
-          "done": {
-            "type": "boolean",
-            "description": "The partner finished this stop (picked up, or delivered)."
-          }
-        },
-        "required": [
-          "sequence",
-          "orderId",
-          "orderNumber",
-          "kind",
-          "slot",
-          "slotLabel",
-          "area",
-          "address",
-          "latitude",
-          "longitude",
-          "status",
-          "done"
-        ]
-      },
-      "DriverRouteDto": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "example": "2026-12-06"
-          },
-          "origin": {
-            "nullable": true,
-            "description": "Where the order starts from: the partner's last known location (sent in the last 12 hours), else the shop's hub\nfrom settings; null when neither is known (the first stop of each window is then the earliest booked).",
-            "enum": [
-              "PARTNER",
-              "HUB"
-            ],
-            "type": "string"
-          },
-          "stops": {
-            "description": "Stops to do first, by slot window and nearest next within a window; then stops without a map pin; then stops done.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RouteStopDto"
-            }
-          }
-        },
-        "required": [
-          "date",
-          "origin",
-          "stops"
-        ]
-      },
-      "PickupPhotosDto": {
-        "type": "object",
-        "properties": {
-          "photoKeys": {
-            "minItems": 1,
-            "maxItems": 5,
-            "description": "Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 300,
-            "example": "1 shirt has a torn pocket"
-          }
-        },
-        "required": [
-          "photoKeys"
-        ]
-      },
-      "DeliverDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "example": "4821",
-            "description": "The customer's 4-digit delivery code. Wrong: 422 DELIVERY_CODE_WRONG with details.attemptsLeft. After 5 wrong codes: 423 DELIVERY_CODE_LOCKED, and staff finish the delivery in admin."
-          },
-          "collectedCash": {
-            "type": "boolean",
-            "description": "Set true when cash for the amount due was collected"
-          },
-          "photoKeys": {
-            "maxItems": 3,
-            "description": "Photos of the handover: 1 to 3 keys from POST /v1/driver/uploads/delivery-photos, uploaded by this partner in the last 12 hours and not on another order. Required: none gives 400 DELIVERY_PHOTO_REQUIRED, an unusable key 400 INVALID_PHOTO.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "note": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code"
-        ]
-      },
-      "DriverListItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "isOnline": {
-            "type": "boolean"
-          },
-          "vehicleNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "licenseNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "latitude": {
-            "type": "number",
-            "nullable": true
-          },
-          "longitude": {
-            "type": "number",
-            "nullable": true
-          },
-          "locationUpdatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "lastLoginAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "activeLegs": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "phone",
-          "name",
-          "isActive",
-          "isOnline",
-          "vehicleNumber",
-          "licenseNumber",
-          "latitude",
-          "longitude",
-          "locationUpdatedAt",
-          "lastLoginAt",
-          "activeLegs"
-        ]
-      },
-      "CreateDriverDto": {
-        "type": "object",
-        "properties": {
-          "phone": {
-            "type": "string",
-            "example": "9876543210"
-          },
-          "name": {
-            "type": "string",
-            "example": "Ravi Kumar"
-          },
-          "vehicleNumber": {
-            "type": "string",
-            "nullable": true,
-            "example": "TS09AB1234"
-          },
-          "licenseNumber": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "phone",
-          "name"
-        ]
-      },
-      "UpdateDriverDto": {
-        "type": "object",
-        "properties": {
-          "phone": {
-            "type": "string",
-            "example": "9876543210"
-          },
-          "name": {
-            "type": "string",
-            "example": "Ravi Kumar"
-          },
-          "vehicleNumber": {
-            "type": "string",
-            "nullable": true,
-            "example": "TS09AB1234"
-          },
-          "licenseNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "isActive": {
-            "type": "boolean"
-          }
-        }
-      },
-      "AssignDto": {
-        "type": "object",
-        "properties": {
-          "leg": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DispatchLeg"
-              }
-            ]
-          },
-          "driverId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "leg",
-          "driverId"
-        ]
-      },
-      "UnassignDto": {
-        "type": "object",
-        "properties": {
-          "leg": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DispatchLeg"
-              }
-            ]
-          }
-        },
-        "required": [
-          "leg"
         ]
       },
       "NotificationDto": {
@@ -12025,15 +11017,9 @@
           "ordersToday": {
             "type": "number"
           },
-          "needsAttention": {
-            "type": "number"
-          },
           "refundsDue": {
             "type": "number",
             "description": "Orders where the customer is owed money back (cancelled after paying, or overpaid)"
-          },
-          "driversOnline": {
-            "type": "number"
           },
           "collectedTodayPaise": {
             "type": "number"
@@ -12076,9 +11062,7 @@
           "pickupsToday",
           "deliveriesToday",
           "ordersToday",
-          "needsAttention",
           "refundsDue",
-          "driversOnline",
           "collectedTodayPaise",
           "collectedLast7DaysPaise",
           "collectedLast30DaysPaise",
@@ -12411,14 +11395,6 @@
           }
         }
       },
-      "DispatchMode": {
-        "type": "string",
-        "enum": [
-          "OFFERS",
-          "MANUAL",
-          "SINGLE_PARTNER"
-        ]
-      },
       "BusinessSettingsDto": {
         "type": "object",
         "properties": {
@@ -12448,24 +11424,6 @@
             "type": "number"
           },
           "maxAdvanceDays": {
-            "type": "number"
-          },
-          "dispatchLeadMinutes": {
-            "type": "number"
-          },
-          "dispatchBatchSize": {
-            "type": "number"
-          },
-          "offerTimeoutSeconds": {
-            "type": "number"
-          },
-          "dispatchRetryMinutes": {
-            "type": "number"
-          },
-          "driverMaxActiveLegs": {
-            "type": "number"
-          },
-          "driverLocationMaxAgeMinutes": {
             "type": "number"
           },
           "supportPhone": {
@@ -12512,18 +11470,6 @@
             "type": "number",
             "description": "The smallest Express charge, in paise."
           },
-          "dispatchMode": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DispatchMode"
-              }
-            ]
-          },
-          "singlePartnerId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
           "orderEmailEnabled": {
             "type": "boolean"
           },
@@ -12554,12 +11500,6 @@
           "minTurnaroundHours",
           "bookingCutoffMinutes",
           "maxAdvanceDays",
-          "dispatchLeadMinutes",
-          "dispatchBatchSize",
-          "offerTimeoutSeconds",
-          "dispatchRetryMinutes",
-          "driverMaxActiveLegs",
-          "driverLocationMaxAgeMinutes",
           "supportPhone",
           "supportEmail",
           "serviceCenterLatitude",
@@ -12571,8 +11511,6 @@
           "expressTurnaroundHours",
           "expressSurchargePercent",
           "expressMinFeePaise",
-          "dispatchMode",
-          "singlePartnerId",
           "orderEmailEnabled",
           "orderEmailRecipients",
           "orderEmailSubject",
@@ -12611,24 +11549,6 @@
             "type": "number"
           },
           "maxAdvanceDays": {
-            "type": "number"
-          },
-          "dispatchLeadMinutes": {
-            "type": "number"
-          },
-          "dispatchBatchSize": {
-            "type": "number"
-          },
-          "offerTimeoutSeconds": {
-            "type": "number"
-          },
-          "dispatchRetryMinutes": {
-            "type": "number"
-          },
-          "driverMaxActiveLegs": {
-            "type": "number"
-          },
-          "driverLocationMaxAgeMinutes": {
             "type": "number"
           },
           "supportPhone": {
@@ -12692,20 +11612,6 @@
             "type": "number",
             "minimum": 0,
             "description": "The smallest Express charge, in paise."
-          },
-          "dispatchMode": {
-            "description": "OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DispatchMode"
-              }
-            ]
-          },
-          "singlePartnerId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it."
           },
           "orderEmailEnabled": {
             "type": "boolean",

@@ -21,12 +21,17 @@ class ItemStepper extends StatelessWidget {
   final VoidCallback onRemove;
   final bool canAdd;
   final bool showAddWhenEmpty;
+
+  /// Add and the − n + control take the same width, so a row never reflows (the item name re-wrapping) when the
+  /// first piece is added: two 48 dp touch targets and room for a three-digit count.
+  static const double width = 2 * IdSize.touchTarget + IdSpace.s8;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
     if (quantity == 0 && showAddWhenEmpty) {
-      return Semantics(
+      return SizedBox(width: width, child: Semantics(
         button: true,
         label: l10n.itemStepperAddName(name),
         excludeSemantics: true,
@@ -43,14 +48,15 @@ class ItemStepper extends StatelessWidget {
               ),
               child: Text(
                 l10n.commonAdd,
+                textAlign: TextAlign.center,
                 style: context.text.label.copyWith(color: c.primary),
               ),
             ),
           ),
         ),
-      );
+      ));
     }
-    return Semantics(
+    return SizedBox(width: width, child: Semantics(
       container: true,
       label: l10n.itemStepperInBasket(name, quantity),
       child: DecoratedBox(
@@ -59,14 +65,14 @@ class ItemStepper extends StatelessWidget {
           borderRadius: BorderRadius.circular(IdRadius.full),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _StepButton(
               icon: LucideIcons.minus,
               label: l10n.itemStepperRemoveOne(name),
               onTap: quantity > 0 ? onRemove : null,
             ),
-            ExcludeSemantics(
+            Flexible(child: ExcludeSemantics(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: IdSpace.s5),
                 child: Text(
@@ -78,7 +84,7 @@ class ItemStepper extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            )),
             _StepButton(
               icon: LucideIcons.plus,
               label: l10n.itemStepperAddOne(name),
@@ -88,7 +94,7 @@ class ItemStepper extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

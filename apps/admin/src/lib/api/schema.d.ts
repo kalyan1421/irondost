@@ -241,7 +241,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/driver/uploads/pickup-photos": {
+    "/v1/admin/uploads/delivery-photos": {
         parameters: {
             query?: never;
             header?: never;
@@ -251,30 +251,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * A photo of the clothes at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as staff intake
-         *     photos. Upload one at a time; attach 1 to 5 with PUT /v1/driver/orders/:id/pickup-photos.
+         * A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP under this staff member's
+         *     prefix; the same limits as partner delivery photos. Upload one at a time; send up to 3 keys as photoKeys with
+         *     POST /v1/admin/orders/:id/status (status DELIVERED), within 12 hours.
          */
-        post: operations["DriverUploadsController_uploadPickupPhoto"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/uploads/delivery-photos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * A photo of the handover at the customer's door (max 8 MB), cleaned and stored as WebP; the same limits as pickup
-         *     photos. Upload one at a time; send 1 to 3 keys as photoKeys with POST /v1/driver/orders/:id/delivered, within 12 hours.
-         */
-        post: operations["DriverUploadsController_uploadDeliveryPhoto"];
+        post: operations["IntakeUploadsController_uploadDeliveryPhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -624,6 +605,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Delivered orders the customer still owes money for, oldest first. While there is one, booking a new order is refused (409 DUES_OUTSTANDING). */
+        get: operations["CustomerDuesController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Delivered orders still unpaid, oldest first. Filter by days since delivery and customer name or phone. */
+        get: operations["AdminDuesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dues/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminDuesController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/mix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Money in by how it arrived (online before the partner came, UPI at the door, UPI to the shop, cash, waived) over IST days. */
+        get: operations["AdminDuesController_mix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/quote": {
         parameters: {
             query?: never;
@@ -633,7 +681,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Server-side price for a basket, including promo validation. Call before placing. */
+        /** Server-side price for a basket, including promo validation. Call before placing. 409 DUES_OUTSTANDING while a delivered order is unpaid. */
         post: operations["OrdersController_quote"];
         delete?: never;
         options?: never;
@@ -837,8 +885,49 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Move an order along its lifecycle. Driver assignment uses the assign endpoint instead. */
+        /** Move an order along its lifecycle. */
         post: operations["AdminOrdersController_changeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/dues/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let go of the money still due on a delivered order (a reason is required). It is no longer in dues and stops blocking the
+         *     customer. 409 NOT_IN_DUES when the order is not delivered, owes nothing, or is already waived.
+         */
+        post: operations["AdminOrdersController_waiveDues"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/deliver-with-dues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are
+         *     those of any delivery by staff (the code, or `withoutCodeReason`), and so are handover photos (`photoKeys`, 0 to 3).
+         *     409 NOTHING_DUE when nothing is due.
+         */
+        post: operations["AdminOrdersController_deliverWithDues"];
         delete?: never;
         options?: never;
         head?: never;
@@ -963,6 +1052,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/orders/{id}/payments/upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Records a UPI payment received by staff outside the delivery flow, immediately captured for the full amount still due
+         *     (409 NOTHING_DUE when nothing is due).
+         */
+        post: operations["AdminPaymentsController_recordUpi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/{id}/confirm-upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The money arrived in the shop's UPI: captures the payment, updates what the order has paid and sends the receipt. 409 ALREADY_DECIDED when done before. */
+        post: operations["AdminUpiPaymentsController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/{id}/reject-upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The money did not arrive: the pending payment is marked failed with the reason and the order stays in dues. 409 ALREADY_DECIDED when done before. */
+        post: operations["AdminUpiPaymentsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/orders/{id}/refunds": {
         parameters: {
             query?: never;
@@ -1028,80 +1171,6 @@ export interface paths {
         put?: never;
         /** Cancels a referral: no reward is issued, and an unused reward code is switched off. */
         post: operations["AdminReferralsController_void"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/cash": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Cash collected at deliveries and not yet handed over, handovers waiting for the shop, and the last one decided. */
-        get: operations["DriverCashController_mine"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/cash/handovers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Hand all the cash with you to the shop: one PENDING handover of every cash payment not handed over yet. 409
-         *     NOTHING_TO_HAND_OVER when there is none, 409 CASH_CHANGED when amountPaise is no longer the cash with you.
-         */
-        post: operations["DriverCashController_handOver"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/cash-handovers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Partners' cash handovers, pending first then newest; filter by status, partner and business date. */
-        get: operations["AdminCashController_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/cash-handovers/{id}/receive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * The cash was counted. receivedAmountPaise equal to the handover marks it RECEIVED, any other amount DISPUTED (both
-         *     figures kept). The partner is told either way. 409 ALREADY_DECIDED when it was marked before.
-         */
-        post: operations["AdminCashController_receive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1254,375 +1323,6 @@ export interface paths {
         get: operations["LedgerController_download"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/online": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["DriverController_setOnline"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/location": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Send every 30–60 s while online. Drivers without a recent location get no offers. */
-        put: operations["DriverController_location"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/offers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["DriverController_offers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/offers/{id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["DriverController_accept"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/offers/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["DriverController_reject"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/tasks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["DriverController_tasks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The partner's day (IST, default today): pickups and deliveries done, and the cash to hand over. */
-        get: operations["DriverController_summary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/route": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The partner's pickups and deliveries for a day (IST, default today) in the order to visit them: by slot window, then
-         *     nearest next from their last known location or the hub. No routing service: straight-line distances only.
-         */
-        get: operations["DriverController_route"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["DriverController_order"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}/items/quote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * The total the changed items would make, without saving (the same rules as saving). For the live total while the
-         *     partner edits at the door; requiresApproval says the customer must OK it.
-         */
-        post: operations["DriverController_quoteItems"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Correct the items at the doorstep before confirming pickup. A lower or equal total applies at once; a higher one waits
-         *     for the customer's OK in the customer app (the order's PENDING_CUSTOMER adjustment) before Picked up is allowed.
-         */
-        put: operations["DriverController_updateItems"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}/pickup-photos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos) and an optional note.
-         *     Only the order's pickup partner, only while it is PICKUP_ASSIGNED (else 409 PHOTOS_LOCKED). They are saved as the
-         *     order's intake (count = the booked pieces), so the customer and staff see them. Saving again replaces them.
-         */
-        put: operations["DriverController_pickupPhotos"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}/picked-up": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Needs at least one pickup photo (409 PICKUP_PHOTOS_REQUIRED) and no price request waiting (409 APPROVAL_PENDING). */
-        post: operations["DriverController_pickedUp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}/at-workshop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Dropped at the workshop: PICKED_UP → PROCESSING, as staff do with "received at workshop". Only the order's pickup
-         *     partner, and only while it is PICKED_UP; otherwise 409 NOT_ALLOWED.
-         */
-        post: operations["DriverController_atWorkshop"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}/out-for-delivery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["DriverController_outForDelivery"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/driver/orders/{id}/delivered": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Delivered, with the customer's 4-digit code. Wrong code: 422 DELIVERY_CODE_WRONG (details.attemptsLeft). After 5 wrong
-         *     codes: 423 DELIVERY_CODE_LOCKED until staff finish it in admin. Money still due needs collectedCash: true (400 PAYMENT_DUE).
-         *     At least one handover photo is required (photoKeys; 400 DELIVERY_PHOTO_REQUIRED, or 400 INVALID_PHOTO for a key that is
-         *     not this partner's fresh, unused upload).
-         */
-        post: operations["DriverController_delivered"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/drivers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminDriversController_list"];
-        put?: never;
-        post: operations["AdminDriversController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/drivers/{id}/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A partner's day (IST, default today): the same shape as GET /v1/driver/summary. */
-        get: operations["AdminDriversController_summary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/drivers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["AdminDriversController_update"];
-        trace?: never;
-    };
-    "/v1/admin/orders/{id}/assign": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Assign (or reassign) a driver to the pickup or delivery leg of an order. */
-        post: operations["AdminDriversController_assign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{id}/unassign": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Remove the driver from a leg; automatic dispatch starts looking again. */
-        post: operations["AdminDriversController_unassign"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2622,6 +2322,93 @@ export interface components {
             storeUrl: string | null;
             message: string | null;
         };
+        CustomerDueDto: {
+            orderId: string;
+            /** @example ID000123 */
+            orderNumber: string;
+            /** @description Money still due, in paise. */
+            duePaise: number;
+            /** Format: date-time */
+            deliveredAt: string;
+            /** @description Always false here: waived orders are left out of the customer's list. */
+            waived: boolean;
+        };
+        CustomerDuesDto: {
+            /** @description Oldest first. Waived orders are not listed. */
+            items: components["schemas"]["CustomerDueDto"][];
+            totalDuePaise: number;
+        };
+        DuesCustomerDto: {
+            id: string;
+            name: string | null;
+            phone: string | null;
+        };
+        AdminDueDto: {
+            orderId: string;
+            /** @example ID000123 */
+            orderNumber: string;
+            customer: components["schemas"]["DuesCustomerDto"];
+            /** @description Money still due, in paise. */
+            duePaise: number;
+            /** Format: date-time */
+            deliveredAt: string;
+            /** @description Whole days since delivery (0 on the day). */
+            daysOverdue: number;
+            /**
+             * Format: date-time
+             * @description When the 24 h reminder went out.
+             */
+            remindedAt24: string | null;
+            /**
+             * Format: date-time
+             * @description When the 72 h reminder went out.
+             */
+            remindedAt72: string | null;
+            /** @description Staff waived it. Only listed with includeWaived=true, and never counted in totalDuePaise. */
+            waived: boolean;
+            /** @description A partner recorded a UPI payment to the shop QR that staff have not confirmed yet. */
+            pendingUpi: boolean;
+            /**
+             * Format: uuid
+             * @description The pending UPI payment to confirm or reject (POST /v1/admin/payments/:id/confirm-upi).
+             */
+            pendingUpiPaymentId: string | null;
+        };
+        AdminDuesPageDto: {
+            /** @description Oldest delivery first. */
+            items: components["schemas"]["AdminDueDto"][];
+            page: number;
+            pageSize: number;
+            /** @description Orders matching the filters. */
+            total: number;
+            /** @description Money due on the orders matching the filters (waived ones excluded), in paise. */
+            totalDuePaise: number;
+        };
+        DuesSummaryDto: {
+            /** @description All money due on delivered orders, waived ones excluded, in paise. */
+            totalDuePaise: number;
+            /** @description Orders in dues. */
+            count: number;
+            /** @description Whole days since the oldest one was delivered; 0 when there are none. */
+            oldestDays: number;
+        };
+        /** @enum {string} */
+        PaymentMixBucket: "ONLINE_BEFORE_ARRIVAL" | "UPI_AT_DOOR" | "UPI_SHOP" | "CASH" | "WAIVED";
+        PaymentMixRowDto: {
+            bucket: components["schemas"]["PaymentMixBucket"];
+            count: number;
+            amountPaise: number;
+        };
+        PaymentMixDto: {
+            /** @example 2026-12-01 */
+            from: string;
+            /** @example 2026-12-31 */
+            to: string;
+            /** @description Always all five buckets, in a fixed order. */
+            buckets: components["schemas"]["PaymentMixRowDto"][];
+            /** @description Average days from delivery to the money arriving, for orders paid after delivery in the period. Null when there are none. */
+            avgDaysToCollect: number | null;
+        };
         OrderLineInput: {
             catalogItemId: string;
             quantity: number;
@@ -2777,6 +2564,11 @@ export interface components {
             quantity: number;
             lineTotalPaise: number;
         };
+        /**
+         * @description NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.
+         * @enum {string}
+         */
+        DueState: "NONE" | "PAY_AT_DELIVERY" | "DUE_AFTER_DELIVERY";
         /** @enum {string} */
         PaymentStatus: "UNPAID" | "PARTIALLY_PAID" | "PAID" | "REFUNDED";
         PersonRefDto: {
@@ -2820,7 +2612,7 @@ export interface components {
             createdBy?: components["schemas"]["StaffRefDto"] | null;
         };
         /** @enum {string} */
-        PaymentProvider: "RAZORPAY" | "CASH";
+        PaymentProvider: "RAZORPAY" | "CASH" | "UPI_SHOP";
         OrderPaymentDto: {
             id: string;
             provider: components["schemas"]["PaymentProvider"];
@@ -2904,6 +2696,15 @@ export interface components {
             /** @description Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded. */
             travelChargeKept: boolean;
             amountDuePaise: number;
+            /** @description NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid. */
+            dueState: components["schemas"]["DueState"];
+            /**
+             * Format: date-time
+             * @description When staff waived the money still due on this delivered order. Admin view only.
+             */
+            duesWaivedAt?: string | null;
+            /** @description Why staff waived it. Admin view only. */
+            duesWaivedReason?: string | null;
             promoCode: string | null;
             paymentMethod: components["schemas"]["PaymentMethod"];
             paymentStatus: components["schemas"]["PaymentStatus"];
@@ -3034,6 +2835,13 @@ export interface components {
              */
             careNote?: string;
             customerId: string;
+            /** @description The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book anyway; it is written to the audit log. */
+            ignoreDues?: boolean;
+            /**
+             * @description Why staff booked past unpaid dues. Written to the audit log with ignoreDues; ignored when nothing is due.
+             * @example Pays monthly in cash
+             */
+            ignoreDuesReason?: string;
             /**
              * @description Needed when the pickup or delivery address is outside the service area (ADDRESS_NOT_SERVICEABLE). Stored on the order and in the audit log. Ignored when the address is inside.
              * @example Regular customer, our partner passes that way daily
@@ -3045,11 +2853,20 @@ export interface components {
              */
             capacityOverrideReason?: string;
         };
+        CollectedUpiDto: {
+            /**
+             * @description The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.
+             * @example 432198765012
+             */
+            reference?: string;
+        };
         ChangeStatusDto: {
             status: components["schemas"]["OrderStatus"];
             note?: string;
             /** @description With status DELIVERED: the partner or staff collected the balance in cash, so record it with the delivery. */
             collectedCash?: boolean;
+            /** @description With status DELIVERED: staff received the balance by UPI at the door, so record it as captured with the delivery. Cannot be combined with collectedCash. */
+            collectedUpi?: components["schemas"]["CollectedUpiDto"];
             /** @description With status CANCELLED: the partner had already travelled, so keep the travel charge. It is not refunded and the refund due is reduced by it. Without it, everything paid is refunded, the charge included. */
             keepTravelCharge?: boolean;
             /**
@@ -3062,6 +2879,31 @@ export interface components {
              * @example Customer could not find the code; confirmed by phone
              */
             reason?: string;
+            /** @description With status DELIVERED: 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last 12 hours and not on another order. */
+            photoKeys?: string[];
+        };
+        WaiveDuesDto: {
+            /**
+             * @description Why the money still due is let go. Kept on the order, its history and the audit log.
+             * @example Regular customer, shop paid by phone call
+             */
+            reason: string;
+        };
+        DeliverWithDuesDto: {
+            /**
+             * @description Why it is delivered with money still due. Kept on the order, its history and the audit log.
+             * @example Customer will pay at the shop on Friday
+             */
+            reason: string;
+            /**
+             * @description The customer's 4-digit delivery code. Without it, `withoutCodeReason` is required (as for any delivery by staff).
+             * @example 4821
+             */
+            code?: string;
+            /** @description With no code: why it is delivered without it (kept on the order and in the audit log). */
+            withoutCodeReason?: string;
+            /** @description 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last 12 hours and not on another order (as on the ordinary delivery). */
+            photoKeys?: string[];
         };
         UpdateItemsDto: {
             /** @description Revision displayed when this edit was started. A stale edit returns ORDER_CHANGED. */
@@ -3127,12 +2969,25 @@ export interface components {
             status: components["schemas"]["PaymentRecordStatus"];
             amountPaise: number;
             razorpayPaymentId?: string | null;
+            reference?: string | null;
+            rejectedReason?: string | null;
             /** Format: date-time */
             createdAt: string;
         };
         RecordCashDto: {
             /** @description Amount received, in paise */
             amountPaise: number;
+        };
+        RecordAdminUpiDto: {
+            /**
+             * @description The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.
+             * @example 432198765012
+             */
+            reference?: string;
+        };
+        RejectUpiDto: {
+            /** @example Nothing arrived in the shop account */
+            reason: string;
         };
         CreateRefundDto: {
             /** @description Amount to refund, in paise. At most what was paid minus earlier refunds. */
@@ -3216,78 +3071,6 @@ export interface components {
             pageSize: number;
             total: number;
         };
-        CashCollectionDto: {
-            paymentId: string;
-            orderId: string;
-            /** @example ID000123 */
-            orderNumber: string;
-            amountPaise: number;
-            /**
-             * Format: date-time
-             * @description When the partner recorded it (marked delivered with cash).
-             */
-            collectedAt: string;
-        };
-        /** @enum {string} */
-        CashHandoverStatus: "PENDING" | "RECEIVED" | "DISPUTED";
-        CashHandoverDto: {
-            id: string;
-            /** @description The partner who handed it over. */
-            driver: components["schemas"]["PersonRefDto"];
-            /**
-             * @description IST calendar day it was handed over (YYYY-MM-DD).
-             * @example 2026-12-06
-             */
-            businessDate: string;
-            /** @description The sum of the cash payments it covers. */
-            amountPaise: number;
-            status: components["schemas"]["CashHandoverStatus"];
-            /** @description What staff counted. Null while PENDING. */
-            receivedAmountPaise: number | null;
-            /** Format: date-time */
-            receivedAt: string | null;
-            /** @description Staff member who counted it. Admin view only. */
-            receivedBy?: components["schemas"]["StaffRefDto"] | null;
-            /** @description Staff note on receiving or disputing it. */
-            note: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** @description The cash payments it covers, oldest first. */
-            collections: components["schemas"]["CashCollectionDto"][];
-        };
-        DriverCashDto: {
-            /** @description Cash collected and not yet handed over (since handovers started). */
-            cashWithYouPaise: number;
-            /** @description The payments that make it up, oldest first. */
-            collections: components["schemas"]["CashCollectionDto"][];
-            /** @description Handovers waiting for the shop to count them, oldest first. */
-            pending: components["schemas"]["CashHandoverDto"][];
-            /** @description The latest handover the shop received or disputed in the last 7 days, if any. */
-            lastDecided: components["schemas"]["CashHandoverDto"] | null;
-        };
-        CreateCashHandoverDto: {
-            /**
-             * @description The amount the partner saw and confirmed. If it no longer matches the cash with them: 409 CASH_CHANGED.
-             * @example 16350
-             */
-            amountPaise: number;
-        };
-        CashHandoverPageDto: {
-            items: components["schemas"]["CashHandoverDto"][];
-            page: number;
-            pageSize: number;
-            total: number;
-            /** @description All PENDING handovers' amounts added up, whatever the filters. */
-            pendingPaise: number;
-        };
-        ReceiveCashHandoverDto: {
-            /**
-             * @description What staff counted. The handover amount marks it RECEIVED; any other amount DISPUTED.
-             * @example 16350
-             */
-            receivedAmountPaise: number;
-            note?: string;
-        };
         /** @enum {string} */
         IssueCategory: "LATE" | "MISSED_PICKUP" | "DAMAGED" | "MISSING_ITEM" | "QUALITY" | "BILLING" | "RIDER" | "OTHER";
         CreateIssueDto: {
@@ -3353,7 +3136,7 @@ export interface components {
         /** @enum {string} */
         LedgerStatusFilter: "CREATED" | "CAPTURED" | "FAILED" | "REFUNDED" | "PENDING" | "PROCESSED" | "problem";
         /** @enum {string} */
-        LedgerMethod: "RAZORPAY" | "CASH" | "BANK_TRANSFER";
+        LedgerMethod: "RAZORPAY" | "CASH" | "UPI_SHOP" | "BANK_TRANSFER";
         /** @enum {string} */
         LedgerStatus: "CREATED" | "CAPTURED" | "FAILED" | "REFUNDED" | "PENDING" | "PROCESSED";
         LedgerEntryDto: {
@@ -3406,150 +3189,6 @@ export interface components {
             /** @description Entries the filters match */
             total: number;
             totals: components["schemas"]["LedgerTotalsDto"];
-        };
-        SetOnlineDto: {
-            isOnline: boolean;
-        };
-        LocationDto: {
-            /** @example 17.4126 */
-            latitude: number;
-            /** @example 78.4482 */
-            longitude: number;
-        };
-        /** @enum {string} */
-        DispatchLeg: "PICKUP" | "DELIVERY";
-        OfferDto: {
-            offerId: string;
-            orderId: string;
-            orderNumber: string;
-            leg: components["schemas"]["DispatchLeg"];
-            /** Format: date-time */
-            expiresAt: string;
-            distanceKm: number | null;
-            area: string;
-            pincode: string;
-            date: string;
-            slot: components["schemas"]["TimeSlot"];
-            slotLabel: string;
-            itemCount: number;
-            totalPaise: number;
-            paymentMethod: components["schemas"]["PaymentMethod"];
-        };
-        DriverSummaryJobDto: {
-            orderId: string;
-            /** @example ID000123 */
-            orderNumber: string;
-            /** @enum {string} */
-            leg: "PICKUP" | "DELIVERY";
-            /**
-             * @description When it was marked done (ISO instant).
-             * @example 2026-11-30T05:42:10.000Z
-             */
-            doneAt: string;
-            /** @description Cash this partner recorded at this delivery (0 for pickups and prepaid orders). */
-            cashCollectedPaise: number;
-        };
-        DriverSummaryDto: {
-            /** @example 2026-11-30 */
-            date: string;
-            pickupsDone: number;
-            deliveriesDone: number;
-            cashCollectedPaise: number;
-            /** @description Oldest first. */
-            jobs: components["schemas"]["DriverSummaryJobDto"][];
-        };
-        RouteStopDto: {
-            /** @description 1, 2, 3 … in the order to visit; null for a stop already done. */
-            sequence: number | null;
-            orderId: string;
-            /** @example ID000123 */
-            orderNumber: string;
-            /** @enum {string} */
-            kind: "PICKUP" | "DELIVERY";
-            slot: components["schemas"]["TimeSlot"];
-            slotLabel: string;
-            /** @description Locality and city ("Banjara Hills, Hyderabad"). */
-            area: string;
-            /** @description The full address for a stop still to do; only the area once it is done. */
-            address: string;
-            /** @description The map pin; null when the address has none (or the stop is done). */
-            latitude: number | null;
-            longitude: number | null;
-            status: components["schemas"]["OrderStatus"];
-            /** @description The partner finished this stop (picked up, or delivered). */
-            done: boolean;
-        };
-        DriverRouteDto: {
-            /** @example 2026-12-06 */
-            date: string;
-            /**
-             * @description Where the order starts from: the partner's last known location (sent in the last 12 hours), else the shop's hub
-             *     from settings; null when neither is known (the first stop of each window is then the earliest booked).
-             * @enum {string|null}
-             */
-            origin: "PARTNER" | "HUB" | null;
-            /** @description Stops to do first, by slot window and nearest next within a window; then stops without a map pin; then stops done. */
-            stops: components["schemas"]["RouteStopDto"][];
-        };
-        PickupPhotosDto: {
-            /** @description Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos. */
-            photoKeys: string[];
-            /** @example 1 shirt has a torn pocket */
-            note?: string;
-        };
-        DeliverDto: {
-            /**
-             * @description The customer's 4-digit delivery code. Wrong: 422 DELIVERY_CODE_WRONG with details.attemptsLeft. After 5 wrong codes: 423 DELIVERY_CODE_LOCKED, and staff finish the delivery in admin.
-             * @example 4821
-             */
-            code: string;
-            /** @description Set true when cash for the amount due was collected */
-            collectedCash?: boolean;
-            /** @description Photos of the handover: 1 to 3 keys from POST /v1/driver/uploads/delivery-photos, uploaded by this partner in the last 12 hours and not on another order. Required: none gives 400 DELIVERY_PHOTO_REQUIRED, an unusable key 400 INVALID_PHOTO. */
-            photoKeys?: string[];
-            note?: string;
-        };
-        DriverListItemDto: {
-            id: string;
-            phone: string;
-            name: string | null;
-            isActive: boolean;
-            isOnline: boolean;
-            vehicleNumber: string | null;
-            licenseNumber: string | null;
-            latitude: number | null;
-            longitude: number | null;
-            /** Format: date-time */
-            locationUpdatedAt: string | null;
-            /** Format: date-time */
-            lastLoginAt: string | null;
-            activeLegs: number;
-        };
-        CreateDriverDto: {
-            /** @example 9876543210 */
-            phone: string;
-            /** @example Ravi Kumar */
-            name: string;
-            /** @example TS09AB1234 */
-            vehicleNumber?: string | null;
-            licenseNumber?: string | null;
-        };
-        UpdateDriverDto: {
-            /** @example 9876543210 */
-            phone?: string;
-            /** @example Ravi Kumar */
-            name?: string;
-            /** @example TS09AB1234 */
-            vehicleNumber?: string | null;
-            licenseNumber?: string | null;
-            isActive?: boolean;
-        };
-        AssignDto: {
-            leg: components["schemas"]["DispatchLeg"];
-            driverId: string;
-        };
-        UnassignDto: {
-            leg: components["schemas"]["DispatchLeg"];
         };
         NotificationDto: {
             id: string;
@@ -3862,10 +3501,8 @@ export interface components {
             pickupsToday: number;
             deliveriesToday: number;
             ordersToday: number;
-            needsAttention: number;
             /** @description Orders where the customer is owed money back (cancelled after paying, or overpaid) */
             refundsDue: number;
-            driversOnline: number;
             collectedTodayPaise: number;
             collectedLast7DaysPaise: number;
             collectedLast30DaysPaise: number;
@@ -3971,8 +3608,6 @@ export interface components {
             /** @description A staff or test account: left out of Insights */
             isTest?: boolean;
         };
-        /** @enum {string} */
-        DispatchMode: "OFFERS" | "MANUAL" | "SINGLE_PARTNER";
         BusinessSettingsDto: {
             adjustmentExpiryHours: number;
             issueFirstResponseHours: number | null;
@@ -3984,12 +3619,6 @@ export interface components {
             minTurnaroundHours: number;
             bookingCutoffMinutes: number;
             maxAdvanceDays: number;
-            dispatchLeadMinutes: number;
-            dispatchBatchSize: number;
-            offerTimeoutSeconds: number;
-            dispatchRetryMinutes: number;
-            driverMaxActiveLegs: number;
-            driverLocationMaxAgeMinutes: number;
             supportPhone: string | null;
             supportEmail: string | null;
             serviceCenterLatitude: number | null;
@@ -4003,9 +3632,6 @@ export interface components {
             expressSurchargePercent: number;
             /** @description The smallest Express charge, in paise. */
             expressMinFeePaise: number;
-            dispatchMode: components["schemas"]["DispatchMode"];
-            /** Format: uuid */
-            singlePartnerId: string | null;
             orderEmailEnabled: boolean;
             orderEmailRecipients: string[];
             orderEmailSubject: string;
@@ -4027,12 +3653,6 @@ export interface components {
             minTurnaroundHours?: number;
             bookingCutoffMinutes?: number;
             maxAdvanceDays?: number;
-            dispatchLeadMinutes?: number;
-            dispatchBatchSize?: number;
-            offerTimeoutSeconds?: number;
-            dispatchRetryMinutes?: number;
-            driverMaxActiveLegs?: number;
-            driverLocationMaxAgeMinutes?: number;
             /** @description Send null to clear */
             supportPhone?: string | null;
             /** @description Send null to clear */
@@ -4063,13 +3683,6 @@ export interface components {
             expressSurchargePercent?: number;
             /** @description The smallest Express charge, in paise. */
             expressMinFeePaise?: number;
-            /** @description OFFERS: online partners get offers and accept. MANUAL: staff assign every pickup and delivery. SINGLE_PARTNER: every pickup (when placed) and delivery (when ready) goes straight to singlePartnerId. Staff can assign by hand in every mode. */
-            dispatchMode?: components["schemas"]["DispatchMode"];
-            /**
-             * Format: uuid
-             * @description The partner for SINGLE_PARTNER mode: an active delivery partner (400 NOT_A_PARTNER otherwise). Null clears it.
-             */
-            singlePartnerId?: string | null;
             /** @description Email the team for every new order (needs the Resend key and sender on the server). */
             orderEmailEnabled?: boolean;
             /**
@@ -4480,33 +4093,7 @@ export interface operations {
             };
         };
     };
-    DriverUploadsController_uploadPickupPhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakePhotoUploadDto"];
-                };
-            };
-        };
-    };
-    DriverUploadsController_uploadDeliveryPhoto: {
+    IntakeUploadsController_uploadDeliveryPhoto: {
         parameters: {
             query?: never;
             header?: never;
@@ -5172,6 +4759,96 @@ export interface operations {
             };
         };
     };
+    CustomerDuesController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDuesDto"];
+                };
+            };
+        };
+    };
+    AdminDuesController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Only orders delivered at least this many days ago. */
+                minDaysOverdue?: number;
+                /** @description Customer name or phone (part of it). */
+                customer?: string;
+                /** @description Also list orders whose dues were waived (flagged waived: true, not counted in totalDuePaise). */
+                includeWaived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDuesPageDto"];
+                };
+            };
+        };
+    };
+    AdminDuesController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuesSummaryDto"];
+                };
+            };
+        };
+    };
+    AdminDuesController_mix: {
+        parameters: {
+            query?: {
+                /** @description First day (IST, YYYY-MM-DD). Default: 30 days before `to`. */
+                from?: string;
+                /** @description Last day (IST, YYYY-MM-DD, inclusive). Default: today. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMixDto"];
+                };
+            };
+        };
+    };
     OrdersController_quote: {
         parameters: {
             query?: never;
@@ -5431,9 +5108,6 @@ export interface operations {
                 /** @description Pickup date to (IST, inclusive) */
                 pickupTo?: string;
                 customerId?: string;
-                driverId?: string;
-                /** @description Only orders where automatic dispatch found no driver */
-                dispatchFailed?: boolean;
                 /** @description Only orders where the customer is owed money back (cancelled after paying, or overpaid) */
                 refundDue?: boolean;
                 /** @description Only Express (next-day) orders */
@@ -5539,6 +5213,56 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangeStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_waiveDues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaiveDuesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDto"];
+                };
+            };
+        };
+    };
+    AdminOrdersController_deliverWithDues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliverWithDuesDto"];
             };
         };
         responses: {
@@ -5715,6 +5439,77 @@ export interface operations {
             };
         };
     };
+    AdminPaymentsController_recordUpi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordAdminUpiDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+        };
+    };
+    AdminUpiPaymentsController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+        };
+    };
+    AdminUpiPaymentsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectUpiDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+        };
+    };
     AdminRefundsController_create: {
         parameters: {
             query?: never;
@@ -5799,102 +5594,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminReferralDto"];
-                };
-            };
-        };
-    };
-    DriverCashController_mine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverCashDto"];
-                };
-            };
-        };
-    };
-    DriverCashController_handOver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCashHandoverDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CashHandoverDto"];
-                };
-            };
-        };
-    };
-    AdminCashController_list: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                /** @description DECIDED = RECEIVED or DISPUTED. Default: all, pending first. */
-                status?: "PENDING" | "RECEIVED" | "DISPUTED" | "DECIDED";
-                driverId?: string;
-                /** @description First business date (IST, YYYY-MM-DD) */
-                from?: string;
-                /** @description Last business date (IST, YYYY-MM-DD) */
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CashHandoverPageDto"];
-                };
-            };
-        };
-    };
-    AdminCashController_receive: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReceiveCashHandoverDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CashHandoverDto"];
                 };
             };
         };
@@ -6159,497 +5858,6 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
-                };
-            };
-        };
-    };
-    DriverController_setOnline: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetOnlineDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DriverController_location: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LocationDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DriverController_offers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OfferDto"][];
-                };
-            };
-        };
-    };
-    DriverController_accept: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    DriverController_reject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DriverController_tasks: {
-        parameters: {
-            query?: {
-                scope?: "active" | "history";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"][];
-                };
-            };
-        };
-    };
-    DriverController_summary: {
-        parameters: {
-            query?: {
-                /** @description IST calendar date (YYYY-MM-DD). Default: today in IST. */
-                date?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverSummaryDto"];
-                };
-            };
-        };
-    };
-    DriverController_route: {
-        parameters: {
-            query?: {
-                /** @description IST calendar date (YYYY-MM-DD). Default: today in IST. */
-                date?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverRouteDto"];
-                };
-            };
-        };
-    };
-    DriverController_order: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    DriverController_quoteItems: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateItemsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemEditPreviewDto"];
-                };
-            };
-        };
-    };
-    DriverController_updateItems: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateItemsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    DriverController_pickupPhotos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PickupPhotosDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    DriverController_pickedUp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    DriverController_atWorkshop: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    DriverController_outForDelivery: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    DriverController_delivered: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeliverDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    AdminDriversController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverListItemDto"][];
-                };
-            };
-        };
-    };
-    AdminDriversController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDriverDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDto"];
-                };
-            };
-        };
-    };
-    AdminDriversController_summary: {
-        parameters: {
-            query?: {
-                /** @description IST calendar date (YYYY-MM-DD). Default: today in IST. */
-                date?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverSummaryDto"];
-                };
-            };
-        };
-    };
-    AdminDriversController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDriverDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDto"];
-                };
-            };
-        };
-    };
-    AdminDriversController_assign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssignDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
-                };
-            };
-        };
-    };
-    AdminDriversController_unassign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UnassignDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderDto"];
                 };
             };
         };

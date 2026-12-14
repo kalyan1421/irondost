@@ -70,8 +70,8 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
     final changing = _current != null;
 
     return Scaffold(
-      backgroundColor: c.surface,
-      appBar: AppBar(backgroundColor: appBarFill(c.surface)),
+      backgroundColor: context.plainPage,
+      appBar: AppBar(backgroundColor: appBarFill(context.plainPage)),
       body: SafeArea(
         top: false,
         child: AutofillGroup(

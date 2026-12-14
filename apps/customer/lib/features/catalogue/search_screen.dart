@@ -16,6 +16,7 @@ import '../support/support.dart';
 import 'catalogue.dart';
 import 'catalogue_states.dart';
 import 'item_row.dart';
+import 'review_basket.dart';
 
 /// Search across every service. A garment listed under two services shows both, labelled.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -51,9 +52,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final estimate = ref.watch(basketEstimateProvider);
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       appBar: AppBar(
-        backgroundColor: appBarFill(c.surface),
+        backgroundColor: appBarFill(context.plainPage),
         leading: BackButton(
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.book),
@@ -134,7 +135,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         quantityLabel: ref.watch(basketQuantityLabelProvider),
         count: count,
         totalPaise: estimate,
-        onReview: () => context.go(Routes.basket),
+        onReview: () => reviewBasket(context, ref),
       ),
     );
   }

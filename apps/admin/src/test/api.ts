@@ -7,6 +7,8 @@ import { vi } from "vitest";
 export interface SentRequest {
   method: string;
   path: string;
+  /** The query string, without the leading ?. */
+  query: string;
   body: unknown;
 }
 
@@ -69,7 +71,7 @@ export function installFetchStub(): void {
     const request = input instanceof Request ? input : new Request(input, init);
     const url = new URL(request.url);
     const text = request.method === "GET" || request.method === "HEAD" ? "" : await request.text();
-    const req: SentRequest = { method: request.method, path: url.pathname, body: text ? JSON.parse(text) : undefined };
+    const req: SentRequest = { method: request.method, path: url.pathname, query: url.search.slice(1), body: text ? JSON.parse(text) : undefined };
     requests.push(req);
     for (const route of routes) {
       if (route.method !== req.method) continue;

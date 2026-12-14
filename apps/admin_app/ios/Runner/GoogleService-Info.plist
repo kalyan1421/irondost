@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>264618787416-jcap8475dm4l6dsq5rguf4d7dt7ucrim.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.264618787416-jcap8475dm4l6dsq5rguf4d7dt7ucrim</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBYx_wjAGeko9i1E_FoQNBNPF8UdJvNNDY</string>
+	<key>GCM_SENDER_ID</key>
+	<string>264618787416</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.irondost.admin</string>
+	<key>PROJECT_ID</key>
+	<string>irondost-app</string>
+	<key>STORAGE_BUCKET</key>
+	<string>irondost-app.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:264618787416:ios:7d16527d0b0b9d14c7c02d</string>
+</dict>
+</plist>

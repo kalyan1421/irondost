@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'due_state.dart';
 import 'order_address_dto.dart';
 import 'order_adjustment_dto.dart';
 import 'order_delivery_dto.dart';
@@ -25,8 +26,7 @@ part 'order_dto.g.dart';
 @JsonSerializable()
 class OrderDto {
   const OrderDto({
-    required this.deliveryFeePaise,
-    required this.deliveryCode,
+    required this.isExpress,
     required this.id,
     required this.orderNumber,
     required this.status,
@@ -45,15 +45,15 @@ class OrderDto {
     required this.items,
     required this.subtotalPaise,
     required this.discountPaise,
-    required this.intake,
-    required this.isExpress,
+    required this.deliveryFeePaise,
     required this.expressFeePaise,
     required this.totalPaise,
     required this.paidPaise,
     required this.refundedPaise,
-    required this.canRate,
     required this.travelChargeKept,
     required this.amountDuePaise,
+    required this.dueState,
+    required this.pickedUpAt,
     required this.promoCode,
     required this.paymentMethod,
     required this.paymentStatus,
@@ -63,29 +63,33 @@ class OrderDto {
     required this.allowedNextStatuses,
     required this.dispatchFailedAt,
     required this.cancelReason,
-    required this.pickedUpAt,
     required this.deliveredAt,
-    required this.rating,
+    required this.cancelledAt,
     required this.rescheduleCount,
     required this.reschedulesRemaining,
     required this.canReschedule,
     required this.createdAt,
     required this.updatedAt,
+    required this.deliveryCode,
+    required this.intake,
     required this.turnaroundHours,
-    required this.cancelledAt,
+    required this.canRate,
+    required this.rating,
     required this.referralCode,
+    this.refunds,
+    this.payments,
     this.areaOverrideReason,
     this.capacityOverrideReason,
-    this.refunds,
     this.events,
-    this.deliveryTooSoon,
     this.deliveredWithoutCodeReason,
+    this.deliveryTooSoon,
+    this.duesWaivedAt,
     this.refundablePaise,
     this.revision,
     this.delivery,
     this.adjustments,
     this.deliveryCodeLocked,
-    this.payments,
+    this.duesWaivedReason,
   });
   
   factory OrderDto.fromJson(Map<String, Object?> json) => _$OrderDtoFromJson(json);
@@ -135,6 +139,15 @@ class OrderDto {
   /// Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded.
   final bool travelChargeKept;
   final num amountDuePaise;
+
+  /// NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.
+  final DueState dueState;
+
+  /// When staff waived the money still due on this delivered order. Admin view only.
+  final DateTime? duesWaivedAt;
+
+  /// Why staff waived it. Admin view only.
+  final String? duesWaivedReason;
   final String? promoCode;
   final PaymentMethod paymentMethod;
   final PaymentStatus paymentStatus;

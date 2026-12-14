@@ -48,7 +48,7 @@ class _LaunchScreenState extends State<LaunchScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       body: Stack(
         children: [
           const Center(child: BrandLogo(height: 32)),

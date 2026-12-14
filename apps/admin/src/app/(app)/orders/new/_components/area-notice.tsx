@@ -130,7 +130,7 @@ export function AreaNotice({
           id="outside-area-reason"
           autoComplete="off"
           maxLength={REASON_MAX}
-          placeholder="e.g. Regular customer, our partner passes that way"
+          placeholder="e.g. Regular customer, our team passes that way"
           value={reason}
           aria-invalid={short || undefined}
           aria-describedby="outside-area-reason-hint"

@@ -22,13 +22,13 @@ export const ORDER_STATUSES: OrderStatus[] = [
 
 export const STATUS: Record<OrderStatus, StatusMeta> = {
   PENDING: {
-    label: "Awaiting pickup partner",
-    hint: "Finding a partner",
+    label: "Awaiting pickup",
+    hint: "Waiting for pickup",
     className: "bg-amber-100 text-amber-900 ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/20",
   },
   PICKUP_ASSIGNED: {
     label: "Pickup assigned",
-    hint: "Partner on the way",
+    hint: "Team on the way",
     className: "bg-sky-100 text-sky-900 ring-sky-600/20 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/20",
   },
   PICKED_UP: {
@@ -43,12 +43,12 @@ export const STATUS: Record<OrderStatus, StatusMeta> = {
   },
   READY_FOR_DELIVERY: {
     label: "Ready for delivery",
-    hint: "Finding a partner",
+    hint: "Waiting for delivery",
     className: "bg-teal-100 text-teal-900 ring-teal-600/20 dark:bg-teal-400/10 dark:text-teal-300 dark:ring-teal-400/20",
   },
   DELIVERY_ASSIGNED: {
     label: "Delivery assigned",
-    hint: "Partner collecting",
+    hint: "Team delivering",
     className: "bg-cyan-100 text-cyan-900 ring-cyan-600/20 dark:bg-cyan-400/10 dark:text-cyan-300 dark:ring-cyan-400/20",
   },
   OUT_FOR_DELIVERY: {

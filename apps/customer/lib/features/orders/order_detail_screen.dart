@@ -30,6 +30,7 @@ import 'cancel_order.dart';
 import 'care_note_view.dart';
 import 'delivery_code_card.dart';
 import 'delivery_proof.dart';
+import 'dues.dart';
 import 'intake_receipt.dart';
 import 'order_repository.dart';
 import 'order_stage.dart';
@@ -91,7 +92,13 @@ class OrderDetailScreen extends ConsumerWidget {
         order.status == OrderStatus.pickupAssigned;
 
     final l10n = context.l10n;
+    final dueAfterDelivery = _dueAfterDelivery(order);
     final sections = <Widget>[
+      if (dueAfterDelivery)
+        DuesNotice(
+          title: l10n.duesBannerOne(rupees(order.amountDuePaise), order.orderNumber),
+          onPay: () => payDueOrder(context, order.id, order: order),
+        ),
       if (order.adjustments?.isNotEmpty ?? false) PriceApprovalCard(order: order),
       if (missed) _MissedHero(order: order) else _Hero(order: order, delayed: delayed),
       if (order.isExpress) const Align(alignment: Alignment.centerLeft, child: ExpressBadge()),
@@ -102,36 +109,36 @@ class OrderDetailScreen extends ConsumerWidget {
       else
         ..._activeBody(context, ref, order, delayed: delayed, missed: missed),
       if (hasCareNote(order)) OrderCareNote(order: order),
-      IdListGroup(children: [
-        // A missed pickup offers a new time in the hero; the row would say it twice.
-        if (order.canReschedule && !missed)
-          IdListRow(
-            icon: LucideIcons.calendarClock,
-            label: l10n.orderDetailChangePickupTime,
-            value: changesLeft(order.reschedulesRemaining),
-            onTap: () => context.push(Routes.reschedule(order.id), extra: order),
-          ),
-        IdListRow(
-          icon: LucideIcons.messageCircle,
-          label: l10n.orderDetailChatOnWhatsApp,
-          onTap: () {
-            final support = Support.of(ref);
-            Support.whatsapp(support.phone, context: context, fallback: support, orderNumber: order.orderNumber);
-          },
-        ),
-        if (!beforePickup && order.status != OrderStatus.cancelled)
-          IdListRow(icon: LucideIcons.messageSquare, label: l10n.orderDetailReportProblem, onTap: () => context.push(Routes.report(order.id))),
-        if (!beforePickup)
-          IdListRow(icon: LucideIcons.messagesSquare, label: l10n.orderDetailReports, onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
-      ]),
+      // WhatsApp lives in the help sheet (the ? button and "Something wrong"), not in a row here too.
+      // Reports use a flag, so they never look like the chat bubble.
+      if ((order.canReschedule && !missed) || !beforePickup)
+        IdListGroup(children: [
+          // A missed pickup offers a new time in the hero; the row would say it twice.
+          if (order.canReschedule && !missed)
+            IdListRow(
+              icon: LucideIcons.calendarClock,
+              label: l10n.orderDetailChangePickupTime,
+              value: changesLeft(order.reschedulesRemaining),
+              onTap: () => context.push(Routes.reschedule(order.id), extra: order),
+            ),
+          if (!beforePickup && order.status != OrderStatus.cancelled)
+            IdListRow(icon: LucideIcons.circleAlert, label: l10n.orderDetailReportProblem, onTap: () => context.push(Routes.report(order.id))),
+          if (!beforePickup)
+            IdListRow(icon: LucideIcons.flag, label: l10n.orderDetailReports, onTap: () => context.push('${Routes.issues}?orderId=${order.id}')),
+        ]),
     ];
 
     return Scaffold(
       appBar: AppBar(
         leading: _back(context),
-        title: Text.rich(
-          _titleSpan(l10n.orderDetailAppBarTitle(order.orderNumber), order.orderNumber, context.text.orderIdLg),
-          style: context.text.titleLg,
+        // The order number is a reference, not part of the title: one small mono caption, as on every screen.
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.orderDetailTitle, style: context.text.titleLg),
+            Text(order.orderNumber, style: context.text.orderId.copyWith(color: context.colors.textMuted)),
+          ],
         ),
         actions: [
           if (order.status != OrderStatus.delivered &&
@@ -188,6 +195,17 @@ class OrderDetailScreen extends ConsumerWidget {
   }) {
     // A missed pickup's choices (new time, cancel, support) are all in its hero.
     if (missed) return null;
+    if (_dueAfterDelivery(order)) {
+      return _Footer(
+        actions: [
+          IdButton(
+            label: context.l10n.orderDetailPay(rupees(order.amountDuePaise)),
+            expand: true,
+            onPressed: () => payDueOrder(context, order.id, order: order),
+          ),
+        ],
+      );
+    }
     if (finished) {
       return _Footer(
         actions: [
@@ -269,7 +287,7 @@ class OrderDetailScreen extends ConsumerWidget {
     return [
       if (delayed) _DelayedNotice(order: order),
       // The notice or the missed hero already says what is going on, so the current stage keeps only its action.
-      // The partner asks for it at the door, so it comes first, above the stages.
+      // Our team asks for the delivery code at the door, so it comes first, above the stages.
       if (deliveryCodeOf(order) case final code?) DeliveryCodeCard(code: code),
       OrderStages(order: order, actionOnly: delayed || missed),
       if (order.intake case final intake?) IntakeReceipt(intake: intake),
@@ -278,10 +296,7 @@ class OrderDetailScreen extends ConsumerWidget {
           person: partner,
           role: partnerRole(order),
           caption: partnerCaption(order),
-        )
-      else if (!delayed && !missed && order.status == OrderStatus.pending)
-        // Only while no one has been assigned yet. Later with no partner on record there is nothing to wait for.
-        const _PartnerPending(),
+        ),
       _BillRow(order: order),
     ];
   }
@@ -368,6 +383,13 @@ class OrderDetailScreen extends ConsumerWidget {
             label: l10n.orderDetailItemsAndBill,
             onTap: () => context.push(Routes.bill(order.id), extra: order),
           ),
+          // Paid online, or in cash or by UPI after delivery: the receipt is the same.
+          if (paid)
+            IdListRow(
+              icon: LucideIcons.receipt,
+              label: l10n.paymentReceiptScreenTitle,
+              onTap: () => context.push(Routes.paid(order.id)),
+            ),
           IdListRow(
             icon: LucideIcons.circleQuestionMark,
             label: l10n.orderDetailSomethingWrong,
@@ -420,7 +442,8 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Who has the clothes right now: the delivery partner once one is assigned, else the pickup partner.
+/// Who has the clothes right now on legacy orders with a recorded driver: the delivery team member once assigned,
+/// else the pickup team member. Orders run without a recorded driver return null (the card is hidden).
 PersonRefDto? partnerFor(OrderDto o) => switch (o.status) {
   OrderStatus.deliveryAssigned ||
   OrderStatus.outForDelivery => o.deliveryDriver ?? o.pickupDriver,
@@ -431,7 +454,7 @@ PersonRefDto? partnerFor(OrderDto o) => switch (o.status) {
   _ => null,
 };
 
-/// "Delivery partner" once the partner shown is the one bringing the clothes back, else "Pickup partner".
+/// "Delivery team" once the person shown is bringing the clothes back, else "Pickup team".
 String partnerRole(OrderDto o) {
   final delivering =
       o.status == OrderStatus.deliveryAssigned ||
@@ -448,10 +471,38 @@ String partnerCaption(OrderDto o) => switch (o.status) {
   _ => appStrings.orderDetailPartnerPickedUp,
 };
 
+/// Delivered with money still owed: the customer pays online now, or at the door when the partner comes by.
+/// The pinned Pay bar for screens that show money owed on [order] (the bill): the same button Order detail shows, or
+/// null when nothing can be paid now.
+Widget? orderPayFooter(BuildContext context, OrderDto order) {
+  if (pickupMissed(order) || order.amountDuePaise <= 0) return null;
+  if (_dueAfterDelivery(order)) {
+    return _Footer(actions: [
+      IdButton(
+        label: context.l10n.orderDetailPay(rupees(order.amountDuePaise)),
+        expand: true,
+        onPressed: () => payDueOrder(context, order.id, order: order),
+      ),
+    ]);
+  }
+  if (!canPayNow(order)) return null;
+  final amount = rupees(order.amountDuePaise);
+  return _Footer(actions: [
+    IdButton(
+      label: order.paymentMethod == PaymentMethod.online ? context.l10n.orderDetailPay(amount) : context.l10n.orderDetailPayOnline(amount),
+      expand: true,
+      onPressed: () => showPayDueSheet(context, order),
+    ),
+  ]);
+}
+
+bool _dueAfterDelivery(OrderDto o) => o.dueState == DueState.dueAfterDelivery && o.amountDuePaise > 0 && o.status != OrderStatus.cancelled;
+
 /// Under the Pay button: the other way to settle what is owed. The amount is on the button.
 String dueCaption(OrderDto o) {
   if (o.paymentMethod == PaymentMethod.online) {
-    return appStrings.orderDetailDueSwitchToCash;
+    // Part paid already (cash at pickup, say): "Not paid yet" would be wrong.
+    return o.paidPaise > 0 ? appStrings.orderDetailDuePartPaid(rupees(o.paidPaise)) : appStrings.orderDetailDueSwitchToCash;
   }
   final delivering =
       o.status == OrderStatus.deliveryAssigned ||
@@ -519,8 +570,7 @@ Future<void> bookAgain(
   router.go(Routes.basket);
   if (pickup == null) return;
   ref.read(scheduleChoiceProvider.notifier).preselect(pickup);
-  // The time picker sits under checkout, so Back (or "pick another time") lands on it with the window chosen.
-  unawaited(router.push(Routes.schedule));
+  // The times are on the basket, under checkout, so Back (or "pick another time") lands on it with the window chosen.
   unawaited(router.push(Routes.checkout));
 }
 
@@ -555,8 +605,8 @@ Future<void> showOrderHelp(
             child: Text(l10n.orderDetailHelpTitle, style: t.titleLg),
           ),
           const SizedBox(height: IdSpace.s1),
-          Text(
-            l10n.orderDetailHelpBody(order.orderNumber),
+          Text.rich(
+            OrderDetailScreen._titleSpan(l10n.orderDetailHelpBody(order.orderNumber), order.orderNumber, t.orderId),
             style: t.body.copyWith(color: context.colors.textMuted),
           ),
           const SizedBox(height: IdSpace.s4),
@@ -708,7 +758,7 @@ class _Hero extends StatelessWidget {
             OrderStatus.deliveryAssigned || OrderStatus.outForDelivery =>
               l10n.orderDetailArriving(dayPhrase(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
             _ =>
-              l10n.orderDetailBackBy(dayLong(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
+              l10n.orderDetailBackBy(dayPhrase(order.deliveryDate, today: today), windowFromLabel(order.deliverySlotLabel)),
           };
     // Late: the sentence stays in the text colour so it is easy to read; the icon and the bar carry
     // the warning colour, and the words say it too, so colour is never the only signal.
@@ -987,54 +1037,6 @@ class _MissedHero extends ConsumerWidget {
   }
 }
 
-/// The partner card before anyone has accepted. Same shape as [_PartnerRow], so the screen does not
-/// jump when a name and a call button replace it.
-class _PartnerPending extends StatelessWidget {
-  const _PartnerPending();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.text;
-    return IdCard(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.surfaceSoft,
-              shape: BoxShape.circle,
-            ),
-            child: ExcludeSemantics(
-              child: Icon(
-                LucideIcons.user,
-                size: IdSize.iconMd,
-                color: c.textMuted,
-              ),
-            ),
-          ),
-          const SizedBox(width: IdSpace.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.l10n.orderDetailYourPartner, style: t.title),
-                Text(
-                  context.l10n.orderDetailPartnerPendingBody,
-                  style: t.caption.copyWith(color: c.textMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _PartnerRow extends StatelessWidget {
   const _PartnerRow({
     required this.person,
@@ -1133,7 +1135,12 @@ class _BillRow extends StatelessWidget {
                     style: t.title,
                   ),
                   Text(
-                    paid ? paidHow(order) : itemsSummary(order),
+                    paid
+                        ? paidHow(order)
+                        // Part paid: say what is paid and what is left, so "Pay ₹60" under a ₹100 total adds up.
+                        : order.paidPaise > 0 && order.amountDuePaise > 0
+                            ? '${context.l10n.paymentReceiptScreenAmountPaid(rupees(order.paidPaise))} · ${context.l10n.orderDetailAmountDue(rupees(order.amountDuePaise))}' // l10n-ignore: two existing strings joined
+                            : itemsSummary(order),
                     style: t.caption.copyWith(color: c.textMuted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

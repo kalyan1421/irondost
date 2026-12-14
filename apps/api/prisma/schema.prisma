@@ -86,6 +86,8 @@ enum PaymentStatus {
 enum PaymentProvider {
   RAZORPAY
   CASH
+  /// Paid by UPI to the shop's own QR and recorded by the partner: CREATED (pending) until staff confirm it in admin.
+  UPI_SHOP
 }
 
 enum PaymentRecordStatus {
@@ -100,6 +102,12 @@ enum CashHandoverStatus {
   PENDING
   RECEIVED
   DISPUTED
+}
+
+/// How a partner gave the shop the money they collected: the cash itself, or a UPI transfer of the same amount.
+enum CashHandoverMethod {
+  CASH
+  UPI
 }
 
 /// RAZORPAY goes back through the gateway; CASH / BANK_TRANSFER record money staff returned outside the app.
@@ -245,6 +253,7 @@ model User {
   ratingsAsPickup      OrderRating[]        @relation("RatingPickupDriver")
   ratingsAsDelivery    OrderRating[]        @relation("RatingDeliveryDriver")
   intakesRecorded      Order[]              @relation("OrderIntakeBy")
+  duesWaived           Order[]              @relation("OrderDuesWaivedBy")
   intakePhotos         OrderIntakePhoto[]
   deliveryPhotos       OrderDeliveryPhoto[]
   cashHandovers        CashHandover[]       @relation("CashHandoverDriver")
@@ -501,6 +510,14 @@ model Order {
   /// Why staff marked the order delivered without the code.
   deliveredWithoutCodeReason String? @map("delivered_without_code_reason")
 
+  /// Pay after delivery. The 24 h and 72 h dues reminders are sent once each, when delivered money is still due.
+  duesReminded24At DateTime? @map("dues_reminded_24_at")
+  duesReminded72At DateTime? @map("dues_reminded_72_at")
+  /// Staff waived what is still due on a delivered order. All three set together or all null (CHECK in migration).
+  duesWaivedAt     DateTime? @map("dues_waived_at")
+  duesWaivedById   String?   @map("dues_waived_by_id") @db.Uuid
+  duesWaivedReason String?   @map("dues_waived_reason")
+
   cancelReason String?   @map("cancel_reason")
   pickedUpAt   DateTime? @map("picked_up_at")
   deliveredAt  DateTime? @map("delivered_at")
@@ -516,6 +533,7 @@ model Order {
   deliveryAddressRef Address?   @relation("DeliveryAddress", fields: [deliveryAddressId], references: [id], onDelete: SetNull)
   promotion          Promotion? @relation(fields: [promotionId], references: [id], onDelete: SetNull)
   intakeBy           User?      @relation("OrderIntakeBy", fields: [intakeById], references: [id], onDelete: SetNull)
+  duesWaivedBy       User?      @relation("OrderDuesWaivedBy", fields: [duesWaivedById], references: [id], onDelete: Restrict)
 
   items          OrderItem[]
   events         OrderEvent[]
@@ -539,6 +557,8 @@ model Order {
   @@index([deliveryDriverId, status])
   @@index([createdAt(sort: Desc)])
   @@index([deliveredAt])
+  // Also "orders_dues_idx" ON (delivered_at) WHERE status = 'DELIVERED' AND paid_paise < total_paise AND dues_waived_at IS NULL,
+  // for the dues list and the reminder job. A partial index, so it lives in raw SQL in the migration (as the other partial indexes do).
   /// Deliveries due on a day (dashboard, partner and admin day lists).
   @@index([deliveryDate])
   /// Promo usage counts at quote and booking time.
@@ -778,6 +798,8 @@ model BusinessSettings {
   /// Cash handovers count partners' cash collected from this moment: set to the time the delivery-features migration ran,
   /// so cash from before handovers existed is not asked for again. Null counts all of it.
   cashHandoverFrom            DateTime?    @default(now()) @map("cash_handover_from")
+  /// A partner holding more cash than this is asked to hand it over (a warning, not a lock). 0 = off. CHECK >= 0.
+  cashSoftCapPaise            Int          @default(500000) @map("cash_soft_cap_paise")
   updatedAt                   DateTime     @updatedAt @map("updated_at")
 
   singlePartner User? @relation("SinglePartner", fields: [singlePartnerId], references: [id], onDelete: SetNull)
@@ -1111,6 +1133,8 @@ model CashHandover {
   /// Sum of the cash payments it covers.
   amountPaise         Int                @map("amount_paise")
   status              CashHandoverStatus @default(PENDING)
+  /// How the partner gave the money to the shop. A UPI handover is the same amount sent to the shop's UPI.
+  method              CashHandoverMethod @default(CASH)
   /// What staff counted. Null while PENDING.
   receivedAmountPaise Int?               @map("received_amount_paise")
   receivedById        String?            @map("received_by_id") @db.Uuid

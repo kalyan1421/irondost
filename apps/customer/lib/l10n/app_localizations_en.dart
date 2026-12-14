@@ -67,11 +67,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountAddPhoneTitle => 'Add mobile number';
 
   @override
-  String get accountAddPhoneBody => 'So the pickup partner can call you.';
+  String get accountAddPhoneBody => 'We call this number if needed.';
 
   @override
   String get accountAddPhoneSemantics =>
-      'Add mobile number. So the pickup partner can call you.';
+      'Add mobile number. We call this number if needed.';
 
   @override
   String get deleteAccountOffline =>
@@ -126,8 +126,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalContentCancellation => 'Cancellation & refunds';
 
   @override
-  String get editProfileNameError =>
-      'Enter your name, as your partner should call you.';
+  String get editProfileNameError => 'Enter your name.';
 
   @override
   String get editProfileEmailError =>
@@ -163,11 +162,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editProfileNoPhone =>
-      'Not added yet. Your pickup partner calls this number, so it is needed before you book.';
+      'Not added yet. We call this number at pickup, so it is needed before you book.';
 
   @override
-  String get editProfilePartnerCalls =>
-      'Your pickup partner calls this number.';
+  String get editProfilePartnerCalls => 'We call this number if needed.';
 
   @override
   String get editProfileAddMobile => 'Add mobile number';
@@ -193,6 +191,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String helpFaqReturnA(int hours) {
     return 'You choose an available delivery window at checkout. Delivery slots allow at least $hours hours after pickup.';
+  }
+
+  @override
+  String helpFaqReturnByService(String note) {
+    return 'It depends on the service. $note You pick the delivery window at checkout.';
   }
 
   @override
@@ -324,7 +327,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressFormLandmark => 'Landmark (optional)';
 
   @override
-  String get addressFormLandmarkHelp => 'Helps your partner find you faster.';
+  String get addressFormLandmarkHelp => 'Helps us find you faster.';
 
   @override
   String get addressFormIncomplete =>
@@ -485,10 +488,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeCareTitle => 'Choose your pickup and delivery times.';
 
   @override
-  String get welcomeCareBody => 'Pay online or in cash at delivery.';
+  String get welcomeCareBody => 'Pay online, or after delivery in cash or UPI.';
 
   @override
   String get welcomeGetStarted => 'Get started';
+
+  @override
+  String get welcomeSeePrices => 'See prices without signing in';
 
   @override
   String get googleSignInUnavailable =>
@@ -499,7 +505,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t sign you in with Google. Try again, or use your mobile number.';
 
   @override
-  String get googleSignInContinue => 'Continue with Google';
+  String get googleSignInContinue => 'Sign in with Google';
 
   @override
   String get googleSignInOr => 'or';
@@ -518,8 +524,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneScreenSubtitle => 'We\'ll send a 6-digit code to verify it.';
 
   @override
-  String get phoneScreenHelp =>
-      'Your pickup partner will call this number if needed.';
+  String get phoneScreenFromBasketSubtitle =>
+      'Sign in to book your pickup. Your basket is saved.';
+
+  @override
+  String get phoneScreenHelp => 'We call this number if needed.';
 
   @override
   String get phoneScreenSendCode => 'Send code';
@@ -593,8 +602,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addPhoneAddTitle => 'Add your mobile number';
 
   @override
-  String get addPhoneSubtitle =>
-      'Your pickup partner calls this number if needed.';
+  String get addPhoneSubtitle => 'We call this number if needed.';
 
   @override
   String get addPhoneSave => 'Save number';
@@ -606,7 +614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameScreenTitle => 'What should we call you?';
 
   @override
-  String get nameScreenSubtitle => 'Your partner uses your name at pickup.';
+  String get nameScreenSubtitle => 'We use your name at pickup.';
 
   @override
   String get nameScreenEmailHelp =>
@@ -916,7 +924,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get careNoteSectionIntro =>
-      'This is for the team who clean them. The pickup note below is for your pickup partner.';
+      'This is for the team who clean them. The pickup note below is for whoever picks them up.';
 
   @override
   String careNoteSectionAddPhrase(String phrase) {
@@ -1070,8 +1078,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutScreenAddNumberFirst => 'Add a number before booking';
 
   @override
-  String get checkoutScreenPartnerCalls =>
-      'Your pickup partner calls this number.';
+  String get checkoutScreenPartnerCalls => 'We call this number if needed.';
 
   @override
   String get checkoutScreenAddContactNumber => 'Add contact number';
@@ -1132,7 +1139,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutScreenPayOnline => 'Pay online';
 
   @override
-  String get checkoutScreenCashOnDelivery => 'Cash on delivery';
+  String get checkoutScreenCashOnDelivery => 'Pay after delivery (cash or UPI)';
 
   @override
   String get checkoutScreenPay => 'Pay';
@@ -1166,7 +1173,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutScreenCashNote =>
-      'You pay in cash when your clothes are delivered';
+      'You pay when your clothes are delivered, in cash or by UPI';
 
   @override
   String scheduleAboutHours(int hours) {
@@ -1214,7 +1221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleScreenWindowNote =>
-      'Your partner arrives within the window you pick.';
+      'We arrive within the window you pick.';
 
   @override
   String get scheduleScreenPickupDate => 'Pickup date';
@@ -1346,11 +1353,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentScreenCashSnack =>
-      'OK. You\'ll pay in cash when your clothes are delivered.';
+      'OK. You\'ll pay after delivery, in cash or by UPI.';
 
   @override
   String get paymentScreenCashFailed =>
-      'Couldn\'t switch to cash on delivery. Please try again.';
+      'Couldn\'t switch to pay after delivery. Please try again.';
 
   @override
   String get paymentScreenSecureRazorpay => 'Secure payment by Razorpay';
@@ -1408,7 +1415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentScreenUnavailableBody =>
-      'You can pay cash at delivery instead, or try again a little later.';
+      'You can pay after delivery (cash or UPI) instead, or try again a little later.';
 
   @override
   String get paymentScreenOrderCancelledTitle => 'This order was cancelled';
@@ -1421,7 +1428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentScreenOtherBody =>
-      'If money was debited, contact support before trying again. You can try again or pay cash at delivery.';
+      'If money was debited, contact support before trying again. You can try again or pay after delivery (cash or UPI).';
 
   @override
   String get paymentScreenBackToOrder => 'Back to order';
@@ -1435,7 +1442,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paymentScreenPayCash => 'Pay cash at delivery instead';
+  String get paymentScreenPayCash => 'Pay after delivery (cash or UPI) instead';
 
   @override
   String paymentScreenStillBookedToday(String window, String order) {
@@ -1633,10 +1640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeScreenChooseAnotherAddress =>
-      'Choose another address to book a pickup.';
-
-  @override
   String get homeScreenChangeAddress => 'Change address';
 
   @override
@@ -1796,10 +1799,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Book a pickup. Doorstep laundry, the price is shown first.';
 
   @override
-  String get homeScreenDoorstepLaundry => 'DOORSTEP LAUNDRY';
+  String get homeScreenDoorstepLaundry => 'Doorstep laundry';
 
   @override
-  String get homeScreenPriceShownFirst => '@ price shown first!';
+  String get homeScreenPriceShownFirst => 'Price shown first';
+
+  @override
+  String get homeScreenBookPickup => 'Book a pickup';
 
   @override
   String get homeScreenOpensExplanation => 'Opens the full explanation';
@@ -1940,7 +1946,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howItWorksPickupBody =>
-      'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.';
+      'We collect your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.';
 
   @override
   String get howItWorksWorkTitle => 'We do the work';
@@ -1954,7 +1960,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String howItWorksBackBody(int hours) {
-    return 'A partner brings them back in the window you picked. Delivery takes about $hours hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.';
+    return 'We bring them back in the window you picked. Delivery takes about $hours hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.';
   }
 
   @override
@@ -2013,7 +2019,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogueScreenPartnerConfirms =>
-      'Your partner confirms it at pickup.';
+      'We confirm the count at pickup.';
 
   @override
   String get catalogueStatesLoading => 'Loading prices';
@@ -2428,7 +2434,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderBillTravelCharge => 'Travel charge';
 
   @override
-  String get orderBillTravelKept => 'Kept: partner had already travelled';
+  String get orderBillTravelKept => 'Kept: we had already travelled';
 
   @override
   String get orderBillTotal => 'Total';
@@ -2513,7 +2519,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderDetailTravelKept =>
-      'Travel charge kept: partner had already travelled';
+      'Travel charge kept: we had already travelled';
 
   @override
   String get orderDetailWasBookedFor => 'Was booked for';
@@ -2530,10 +2536,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetailKeptForTravel => 'Kept for travel';
 
   @override
-  String get orderDetailDeliveryPartner => 'Delivery partner';
+  String get orderDetailDeliveryPartner => 'Delivery team';
 
   @override
-  String get orderDetailPickupPartner => 'Pickup partner';
+  String get orderDetailPickupPartner => 'Pickup team';
 
   @override
   String get orderDetailPartnerComing => 'Coming to pick up your clothes';
@@ -2549,16 +2555,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderDetailDueSwitchToCash =>
-      'Not paid yet. You can also switch to cash on delivery.';
+      'Not paid yet. You can also pay after delivery (cash or UPI).';
+
+  @override
+  String orderDetailDuePartPaid(String paid) {
+    return '$paid paid. You can also pay the rest after delivery (cash or UPI).';
+  }
 
   @override
   String orderDetailDuePayDriver(String name) {
-    return 'Or pay $name in cash at the door.';
+    return 'Or pay $name at the door, in cash or by UPI.';
   }
 
   @override
   String get orderDetailDuePayPartner =>
-      'Or pay the partner in cash when your clothes come back.';
+      'Or pay when your clothes come back, in cash or by UPI.';
 
   @override
   String orderDetailCancelledSnack(String number) {
@@ -2648,12 +2659,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderDetailDelayedNear(String time, String day) {
-    return 'All our partners nearby are busy. We\'re still trying and will call you if we can\'t make it by $time $day.';
+    return 'We\'re running late. We\'ll call you if we can\'t make it by $time $day.';
   }
 
   @override
   String orderDetailDelayedFar(String time, String day) {
-    return 'All our partners nearby are busy. We\'re still trying and will call you if we can\'t make it by $time on $day.';
+    return 'We\'re running late. We\'ll call you if we can\'t make it by $time on $day.';
   }
 
   @override
@@ -2666,11 +2677,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderDetailMissedCanReschedule =>
-      'Sorry, no partner reached you in time. Pick a new time and we\'ll come then.';
+      'Sorry, we couldn\'t reach you in time. Pick a new time and we\'ll come then.';
 
   @override
   String get orderDetailMissedNoReschedule =>
-      'Sorry, no partner reached you in time. Message or call us and we\'ll sort it out.';
+      'Sorry, we couldn\'t reach you in time. Message or call us and we\'ll sort it out.';
 
   @override
   String get orderDetailPickNewTime => 'Pick a new time';
@@ -2684,11 +2695,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderDetailWhatsAppUs => 'WhatsApp us';
 
   @override
-  String get orderDetailYourPartner => 'Your partner';
+  String get orderDetailYourPartner => 'IronDost team';
 
   @override
   String get orderDetailPartnerPendingBody =>
-      'You\'ll see your partner\'s name and number here once they accept.';
+      'Our team handles your pickup and delivery.';
 
   @override
   String orderDetailCallPartner(String name) {
@@ -2864,7 +2875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rescheduleOrderPartnerAssigned =>
-      'A partner is already assigned. We\'ll tell them and find a partner for the new time.';
+      'Our team is already scheduled for this pickup. We\'ll update them for the new time.';
 
   @override
   String get rescheduleOrderLastChange =>
@@ -3001,12 +3012,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderConfirmedWhenToday(String window) {
-    return 'A partner will come today between $window. We\'ll tell you when they\'re on the way.';
+    return 'Our team will come today between $window. We\'ll tell you when we\'re on the way.';
   }
 
   @override
   String orderConfirmedWhenDay(String day, String window) {
-    return 'A partner will come on $day between $window. We\'ll tell you when they\'re on the way.';
+    return 'Our team will come on $day between $window. We\'ll tell you when we\'re on the way.';
   }
 
   @override
@@ -3031,7 +3042,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderConfirmedStep1Body =>
-      'Your partner collects your clothes in the window you picked.';
+      'We collect your clothes in the window you picked.';
 
   @override
   String get orderConfirmedStep2Title => 'Ironed at our workshop';
@@ -3043,8 +3054,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderConfirmedStep3Title => 'Brought back to you';
 
   @override
-  String get orderConfirmedStep3Body =>
-      'A partner delivers in the window you chose.';
+  String get orderConfirmedStep3Body => 'We deliver in the window you chose.';
 
   @override
   String get orderConfirmedNextTitle => 'What happens next';
@@ -3056,7 +3066,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderConfirmedPayAtDelivery(String amount) {
-    return 'Pay $amount at delivery';
+    return 'Pay $amount after delivery (cash or UPI)';
   }
 
   @override
@@ -3233,7 +3243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payDueCashOk(String amount) {
-    return 'OK. Pay $amount in cash when your clothes are delivered.';
+    return 'OK. Pay $amount after delivery, in cash or by UPI.';
   }
 
   @override
@@ -3241,7 +3251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payDueErrorCash =>
-      'Couldn\'t switch to cash on delivery. Please try again.';
+      'Couldn\'t switch to pay after delivery. Please try again.';
 
   @override
   String payDueTitle(String amount, String orderNumber) {
@@ -3260,10 +3270,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payDueOnlineBody => 'UPI, cards and netbanking';
 
   @override
-  String get payDueCashTitle => 'Cash at delivery';
+  String get payDueCashTitle => 'Pay after delivery (cash or UPI)';
 
   @override
-  String get payDueCashBody => 'Pay your partner when the clothes come back';
+  String get payDueCashBody => 'Pay our team when the clothes come back';
 
   @override
   String payDuePayOnline(String amount) {
@@ -3272,7 +3282,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payDuePayCash(String amount) {
-    return 'Pay $amount in cash at delivery';
+    return 'Pay $amount after delivery';
   }
 
   @override
@@ -3280,7 +3290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payDueCashNote =>
-      'You pay in cash when your clothes are delivered';
+      'You pay when your clothes are delivered, in cash or by UPI';
 
   @override
   String get quantitiesPerPiece => 'per piece';
@@ -3344,7 +3354,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderStatusBooked => 'Booked';
 
   @override
-  String get orderStatusPartnerAssigned => 'Partner assigned';
+  String get orderStatusPartnerAssigned => 'Team assigned';
 
   @override
   String get orderStatusPickedUp => 'Picked up';
@@ -3499,14 +3509,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderTimelineLookingSince(String time) {
-    return 'Looking for a partner since $time';
+    return 'Scheduling your pickup since $time';
   }
 
   @override
-  String get orderTimelineFindingPartner => 'Finding a partner near you';
+  String get orderTimelineFindingPartner => 'Scheduling your pickup';
 
   @override
-  String get orderTimelinePartnerAssigned => 'Partner assigned';
+  String get orderTimelinePartnerAssigned => 'Team assigned';
 
   @override
   String orderTimelineCounted(String pieces) {
@@ -3530,7 +3540,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderTimelineYourPartnerLeftAt(String time) {
-    return 'Your partner left at $time';
+    return 'Our team left at $time';
   }
 
   @override
@@ -3540,50 +3550,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderTimelineNowMissed(String day) {
-    return 'We missed your pickup on $day';
+    return 'We missed your pickup on $day.';
   }
 
   @override
   String get orderTimelineNowStillFinding =>
-      'We\'re still finding a partner for your pickup';
+      'We\'re still arranging your pickup.';
 
   @override
-  String get orderTimelineNowLiningUp =>
-      'We\'re lining up a partner to collect your clothes';
+  String get orderTimelineNowLiningUp => 'We\'re lining up your pickup.';
 
   @override
   String get orderTimelineNowPartnerOnWay =>
-      'Your partner is on the way to collect your clothes';
+      'Our team is on the way to collect your clothes.';
 
   @override
   String get orderTimelineNowToWorkshop =>
-      'Your clothes are on their way to our workshop';
+      'Your clothes are on their way to our workshop.';
 
   @override
   String get orderTimelineNowBeingWashed =>
-      'Your clothes are being washed, ironed and cared for';
+      'Your clothes are being washed, ironed and cared for.';
 
   @override
   String get orderTimelineNowCheckedPacked =>
-      'Every piece has been checked by hand and packed';
+      'Every piece has been checked by hand and packed.';
 
   @override
   String get orderTimelineNowBringingBack =>
-      'A partner will bring your clothes back soon';
+      'Our team will bring your clothes back soon.';
 
   @override
   String get orderTimelineNowOnWayBack =>
-      'Your clothes are on their way back to you';
+      'Your clothes are on their way back to you.';
 
   @override
   String get orderTimelineNowDelivered =>
-      'Delivered: fresh clothes, ready to wear';
+      'Delivered: fresh clothes, ready to wear.';
 
   @override
-  String get orderTimelineNowCancelled => 'This order was cancelled';
+  String get orderTimelineNowCancelled => 'This order was cancelled.';
 
   @override
-  String get orderTimelineNowUpdating => 'We\'re updating this order';
+  String get orderTimelineNowUpdating => 'We\'re updating this order.';
 
   @override
   String get addressCardDefault => 'Default';
@@ -3681,7 +3690,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get orderCardPayAtDelivery => 'Pay at delivery';
+  String get orderCardPayAtDelivery => 'Pay after delivery';
 
   @override
   String get orderTimelineProgressComplete => 'Order progress, complete';
@@ -3750,7 +3759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get issuesBilling => 'Bill or payment';
 
   @override
-  String get issuesPartner => 'Pickup or delivery partner';
+  String get issuesPartner => 'Pickup or delivery team';
 
   @override
   String get issuesOther => 'Something else';
@@ -4017,7 +4026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationPermissionPreviewBody =>
-      'Your partner is on the way to collect your clothes.';
+      'Our team is on the way to collect your clothes.';
 
   @override
   String get appShellHome => 'Home';
@@ -4130,6 +4139,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeScreenQuiltsSofa => 'Quilts, sofa covers, soft toys';
 
   @override
+  String get homeScreenShirtsKurtas => 'Shirts, trousers, kurtas';
+
+  @override
+  String get homeScreenEverydayClothes => 'Everyday clothes, towels';
+
+  @override
+  String get homeScreenShirtsSarees => 'Shirts, sarees, trousers';
+
+  @override
   String get homeScreenSareesSuits => 'Sarees, suits, sherwanis';
 
   @override
@@ -4183,11 +4201,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryCodeTitle => 'Delivery code';
 
   @override
-  String get deliveryCodeHint => 'Share it with the partner at the door.';
+  String get deliveryCodeHint => 'Share it with our team at the door.';
 
   @override
   String deliveryCodeSemantics(String digits) {
-    return 'Delivery code $digits. Share it with the partner at the door.';
+    return 'Delivery code $digits. Share it with our team at the door.';
   }
 
   @override
@@ -4208,7 +4226,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveryPhotoHint =>
-      'Taken by the partner when they handed over your clothes.';
+      'Taken by our team when handing over your clothes.';
 
   @override
   String deliveryPhotoLabel(int index, int total) {
@@ -4230,4 +4248,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountUpdateAvailable => 'Update available';
+
+  @override
+  String get basketScreenWhen => 'Pickup and delivery';
+
+  @override
+  String get basketScreenContinueCheckout => 'Continue to checkout';
+
+  @override
+  String get basketScreenPickTimeHint => 'Choose a pickup time to continue';
+
+  @override
+  String bookingStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String duesBannerOne(String amount, String orderNumber) {
+    return '$amount is due for order $orderNumber';
+  }
+
+  @override
+  String duesBannerMany(String amount, int count) {
+    return '$amount is due across $count orders';
+  }
+
+  @override
+  String get duesBannerBody => 'Please pay before booking a new pickup.';
+
+  @override
+  String get duesBannerPayNow => 'Pay now';
+
+  @override
+  String get duesBlockTitle => 'Payment due';
+
+  @override
+  String duesBlockBody(String amount, String orderNumber) {
+    return 'Please pay $amount for order $orderNumber before booking a new pickup';
+  }
+
+  @override
+  String get paymentReceiptScreenUpi => 'UPI';
+
+  @override
+  String get orderTextPaidByUpi => 'Paid by UPI';
+
+  @override
+  String get appleSignInUnavailable =>
+      'Apple sign-in isn\'t set up in this build yet. Sign in with your mobile number.';
+
+  @override
+  String get appleSignInFailed =>
+      'Couldn\'t sign in with Apple. Try again, or use your mobile number.';
+
+  @override
+  String get appleSignInContinue => 'Sign in with Apple';
 }

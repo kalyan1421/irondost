@@ -1,8 +1,8 @@
-import type { CashHandoverStatus, DispatchLeg, OrderStatus, RefundMethod, RefundStatus, Role, TimeSlot } from './generated/prisma/enums.js';
+import type { OrderStatus, RefundMethod, RefundStatus, Role, TimeSlot } from './generated/prisma/enums.js';
 
 /**
  * In-process domain events (via @nestjs/event-emitter). Emitted after the
- * database transaction commits; listeners handle push, realtime and dispatch.
+ * database transaction commits; listeners handle push and realtime updates.
  */
 export const Events = {
   IssueChanged: 'issue.changed',
@@ -11,16 +11,13 @@ export const Events = {
   OrderStatusChanged: 'order.status_changed',
   OrderUpdated: 'order.updated',
   OrderRescheduled: 'order.rescheduled',
-  OffersCreated: 'dispatch.offers_created',
-  OffersClosed: 'dispatch.offers_closed',
-  DispatchFailed: 'dispatch.failed',
   PaymentCaptured: 'payment.captured',
   RefundCreated: 'refund.created',
   RefundProcessed: 'refund.processed',
   RefundFailed: 'refund.failed',
   IntakeRecorded: 'order.intake_recorded',
   ReferralRewarded: 'referral.rewarded',
-  CashHandoverDecided: 'cash.handover_decided',
+  DuesReminder: 'dues.reminder',
 } as const;
 
 export interface OrderRef {
@@ -85,28 +82,17 @@ export interface OrderRescheduledEvent extends OrderRef {
   removedDriverId: string | null;
 }
 
-export interface OffersCreatedEvent {
-  orderId: string;
-  orderNumber: string;
-  leg: DispatchLeg;
-  offers: { offerId: string; driverId: string; expiresAt: Date }[];
-}
-
-export interface OffersClosedEvent {
-  orderId: string;
-  leg: DispatchLeg;
-  driverIds: string[];
-}
-
-export interface DispatchFailedEvent {
-  orderId: string;
-  orderNumber: string;
-  leg: DispatchLeg;
-}
-
 export interface PaymentCapturedEvent extends OrderRef {
   amountPaise: number;
-  provider: 'RAZORPAY' | 'CASH';
+  provider: 'RAZORPAY' | 'CASH' | 'UPI_SHOP';
+  /** The Payment row, so the emailed receipt is sent once per payment. Absent only in old tests. */
+  paymentId?: string;
+}
+
+/** A delivered order is still unpaid 24 h or 72 h after delivery. */
+export interface DuesReminderEvent extends OrderRef {
+  amountPaise: number;
+  stage: 24 | 72;
 }
 
 interface RefundEventBase extends OrderRef {
@@ -135,8 +121,6 @@ export interface RefundFailedEvent extends RefundEventBase {
 export interface IntakeRecordedEvent extends OrderRef {
   count: number;
   photoCount: number;
-  /** Saved by the pickup partner at the door (photos only, nobody counted), not by staff counting at the workshop. */
-  byPartner: boolean;
   /** The first save for this order; the customer is told only then. */
   first: boolean;
 }
@@ -148,15 +132,4 @@ export interface ReferralRewardedEvent {
   rewardCode: string;
   rewardPaise: number;
   validTo: Date;
-}
-
-/** Staff counted a partner's cash handover: RECEIVED (the same amount) or DISPUTED. */
-export interface CashHandoverDecidedEvent {
-  handoverId: string;
-  driverId: string;
-  status: CashHandoverStatus;
-  amountPaise: number;
-  receivedAmountPaise: number;
-  /** IST date it was handed over (YYYY-MM-DD). */
-  businessDate: string;
 }

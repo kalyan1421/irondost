@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const METHOD_LABEL: Record<LedgerMethod, string> = {
   RAZORPAY: "Razorpay",
   CASH: "Cash",
+  UPI_SHOP: "UPI to the shop QR",
   BANK_TRANSFER: "Bank transfer / UPI",
 };
 

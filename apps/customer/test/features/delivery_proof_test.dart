@@ -37,7 +37,7 @@ void main() {
     await pump(tester, testOrder(status: OrderStatus.delivered, pickedUpAt: at, deliveredAt: at, delivery: delivery()));
     expect(find.byType(DeliveryProof), findsOneWidget);
     expect(find.textContaining('Delivery photo ·'), findsOneWidget);
-    expect(find.text('Taken by the partner when they handed over your clothes.'), findsOneWidget);
+    expect(find.text('Taken by our team when handing over your clothes.'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Delivery photo 1 of 1')), findsOneWidget);
 
     await tester.tap(find.descendant(of: find.byType(DeliveryProof), matching: find.byType(PhotoThumbnail)));

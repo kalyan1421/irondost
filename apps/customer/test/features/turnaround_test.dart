@@ -6,7 +6,6 @@ import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/catalogue/catalogue.dart';
 import 'package:irondost_customer/features/catalogue/catalogue_screen.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 
 import '../helpers.dart';
 
@@ -76,7 +75,7 @@ void main() {
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final fake = FakeScheduleRepository()..categoryHours.addAll({'dry-clean': 72});
-    await tester.pumpWidget(themed(const ScheduleScreen(), overrides: [
+    await tester.pumpWidget(themed(const SchedulePage(), overrides: [
       scheduleRepositoryProvider.overrideWithValue(fake),
       ...await basketOverrides(saved: mixed, catalog: catalog()),
     ]));
