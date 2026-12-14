@@ -924,7 +924,8 @@ export interface paths {
         put?: never;
         /**
          * Mark the order delivered while money is still due, with a reason: it then shows in dues. The delivery code rules are
-         *     those of any delivery by staff (the code, or `withoutCodeReason`). 409 NOTHING_DUE when nothing is due.
+         *     those of any delivery by staff (the code, or `withoutCodeReason`), and so are handover photos (`photoKeys`, 0 to 3).
+         *     409 NOTHING_DUE when nothing is due.
          */
         post: operations["AdminOrdersController_deliverWithDues"];
         delete?: never;
@@ -2901,6 +2902,8 @@ export interface components {
             code?: string;
             /** @description With no code: why it is delivered without it (kept on the order and in the audit log). */
             withoutCodeReason?: string;
+            /** @description 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff member in the last 12 hours and not on another order (as on the ordinary delivery). */
+            photoKeys?: string[];
         };
         UpdateItemsDto: {
             /** @description Revision displayed when this edit was started. A stale edit returns ORDER_CHANGED. */
