@@ -45,6 +45,7 @@ class DeliveryRepository {
     required String duesReason,
     String? code,
     String? withoutCodeReason,
+    List<String>? photoKeys,
   }) {
     final trimmedNoCode = withoutCodeReason?.trim();
     return _api.openapi.adminOrdersControllerDeliverWithDues(
@@ -55,6 +56,7 @@ class DeliveryRepository {
         withoutCodeReason: (trimmedNoCode == null || trimmedNoCode.isEmpty)
             ? null
             : trimmedNoCode,
+        photoKeys: (photoKeys == null || photoKeys.isEmpty) ? null : photoKeys,
       ),
     );
   }

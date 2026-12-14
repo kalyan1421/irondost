@@ -420,5 +420,125 @@ void main() {
         });
       },
     );
+
+    testWidgets(
+      '5. Delivering with money still due sends the proof photos too',
+      (tester) async {
+        final auth = FakeAuthRepository.signedIn();
+        addTearDown(auth.dispose);
+
+        final picker = _FakePhotoPicker()
+          ..queue.add(<PickedPhoto>[
+            PickedPhoto(name: 'door.jpg', bytes: _kValidPng),
+          ]);
+
+        var status = 'OUT_FOR_DELIVERY';
+        Map<String, Object?>? duesBody;
+        var statusEndpointCalled = false;
+
+        Map<String, Object?> order() => testOrderJson(
+          id: 'ord-dues-proof',
+          orderNumber: 'ID00500',
+          status: status,
+          totalPaise: 32000,
+          paidPaise: 0,
+          amountDuePaise: 32000,
+          dueState: status == 'DELIVERED'
+              ? 'DUE_AFTER_DELIVERY'
+              : 'PAY_AT_DELIVERY',
+        );
+
+        final adapter = FakeHttpClientAdapter((options) {
+          final path = options.uri.path;
+          if (path == '/v1/admin/orders/ord-dues-proof' &&
+              options.method == 'GET') {
+            return FakeHttpClientAdapter.json(order());
+          }
+          if (path == '/v1/admin/uploads/delivery-photos' &&
+              options.method == 'POST') {
+            return FakeHttpClientAdapter.json(<String, Object?>{
+              'key': 'delivery/admin-1/dues-proof.webp',
+              'url': 'https://cdn.irondost.in/delivery/admin-1/dues-proof.webp',
+            }, statusCode: 201);
+          }
+          if (path == '/v1/admin/orders/ord-dues-proof/status') {
+            statusEndpointCalled = true;
+            return FakeHttpClientAdapter.json(null, statusCode: 500);
+          }
+          if (path == '/v1/admin/orders/ord-dues-proof/deliver-with-dues' &&
+              options.method == 'POST') {
+            duesBody =
+                jsonDecode(jsonEncode(options.data)) as Map<String, Object?>;
+            status = 'DELIVERED';
+            return FakeHttpClientAdapter.json(order());
+          }
+          return FakeHttpClientAdapter.json(null, statusCode: 404);
+        });
+
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: noAutomaticRetry,
+            overrides: [
+              authRepositoryProvider.overrideWithValue(auth),
+              httpClientAdapterProvider.overrideWithValue(adapter),
+              photoPickerProvider.overrideWithValue(picker),
+            ],
+            child: MaterialApp(
+              theme: buildTheme(Brightness.light),
+              locale: englishLocale,
+              supportedLocales: supportedAppLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const OrderDetailScreen(orderId: 'ord-dues-proof'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('order-detail-next-step-button')),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('delivery-code-input')),
+          '4821',
+        );
+        await tester.pump();
+
+        final takePhotoBtn = find.byKey(
+          const ValueKey<String>('photo-add-camera'),
+        );
+        await tester.ensureVisible(takePhotoBtn);
+        await tester.tap(takePhotoBtn);
+        await tester.pumpAndSettle();
+
+        final unpaidOption = find.byKey(
+          const ValueKey<String>('delivery-pay-unpaid'),
+        );
+        await tester.ensureVisible(unpaidOption);
+        await tester.tap(unpaidOption);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('not attached'), findsNothing);
+
+        final duesReasonInput = find.byKey(
+          const ValueKey<String>('delivery-dues-reason-input'),
+        );
+        await tester.ensureVisible(duesReasonInput);
+        await tester.enterText(duesReasonInput, 'Pays at the shop on Friday');
+        await tester.pump();
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('delivery-confirm-button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(statusEndpointCalled, isFalse);
+        expect(duesBody, <String, Object?>{
+          'reason': 'Pays at the shop on Friday',
+          'code': '4821',
+          'photoKeys': <Object?>['delivery/admin-1/dues-proof.webp'],
+        });
+      },
+    );
   });
 }
