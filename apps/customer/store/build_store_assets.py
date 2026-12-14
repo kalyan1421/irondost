@@ -8,20 +8,21 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
 STORE = ROOT / "apps/customer/store"
-CAPTURES = ROOT / "docs/ui-ux-audit/after"
+CAPTURES = ROOT / "docs/store-captures/2026-12-05"
 BRAND = ROOT / "packages/brand/icons"
 FONT_DISPLAY = ROOT / "docs/ui-ux-audit/fonts/Outfit.ttf"
 FONT_BODY = ROOT / "docs/ui-ux-audit/fonts/Figtree.ttf"
 
+# 2.4.1 captures: `xcrun simctl io <iPhone 17 Pro Max> screenshot`, 1320x2868, status bar overridden to 9:41.
 SCREEN_SET = [
-    ("01-services", "native-catalogue.png"),
-    ("02-basket", "native-basket.png"),
-    ("03-pickup", "native-schedule.png"),
-    ("04-checkout", "native-checkout.png"),
-    ("05-search", "native-search.png"),
+    ("01-welcome", "01-welcome.png"),
+    ("02-wash-fold", "02-wash-fold.png"),
+    ("03-dry-cleaning", "03-dry-cleaning.png"),
+    ("04-ironing", "04-ironing.png"),
+    ("05-home-bulky", "05-home-bulky.png"),
 ]
 
-APPLE_SIZE = (1260, 2736)
+APPLE_SIZE = (1320, 2868)  # App Store 6.9-inch display
 PLAY_SIZE = (1080, 1920)
 MIST = (230, 238, 248)
 
@@ -36,6 +37,9 @@ def font(path: Path, size: int, variation: str | None = None) -> ImageFont.FreeT
 def crop_simulator_frame(path: Path) -> Image.Image:
     """Remove macOS Simulator chrome and the outer phone bezel from a capture."""
     image = Image.open(path).convert("RGB")
+    if image.size == APPLE_SIZE:
+        # A full-resolution simctl capture: already just the display, nothing to crop.
+        return image
     # The Oct 5 iPhone 17 Pro captures are 782x1684. This rectangle contains
     # the full display, including the status bar, dynamic island and bottom nav.
     image = image.crop((60, 193, 722, 1628))

@@ -76,9 +76,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
     if (state.locked) {
       return Scaffold(
-        backgroundColor: c.surface,
+        backgroundColor: context.plainPage,
         appBar: AppBar(
-          backgroundColor: appBarFill(c.surface),
+          backgroundColor: appBarFill(context.plainPage),
           leading: BackButton(onPressed: _changeNumber),
         ),
         body: StateView(
@@ -105,9 +105,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     };
 
     return Scaffold(
-      backgroundColor: c.surface,
+      backgroundColor: context.plainPage,
       appBar: AppBar(
-        backgroundColor: appBarFill(c.surface),
+        backgroundColor: appBarFill(context.plainPage),
         leading: BackButton(onPressed: _changeNumber),
       ),
       body: SafeArea(
@@ -204,13 +204,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 IdSpace.s5,
                 IdSpace.s4,
               ),
-              child: IdButton(
-                label: context.l10n.otpScreenVerify,
-                expand: true,
-                loading: state.busy,
-                onPressed: () {
-                  if (_code.text.length == 6) _verify(_code.text);
-                },
+              // Disabled until all six digits are in, so it never looks ready with nothing typed.
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _code,
+                builder: (context, code, _) => IdButton(
+                  label: context.l10n.otpScreenVerify,
+                  expand: true,
+                  loading: state.busy,
+                  onPressed: code.text.length == 6 ? () => _verify(code.text) : null,
+                ),
               ),
             ),
           ],

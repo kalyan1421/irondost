@@ -141,7 +141,7 @@ void main() {
   });
   const config = PublicConfigDto(
     appName: 'IronDost',
-    supportPhone: '+919063290012',
+    supportPhone: '+917993434932',
     supportEmail: 'help@irondost.test',
     minOrderPaise: 0,
     deliveryFeePaise: 0,
@@ -659,7 +659,7 @@ void main() {
       textScale: s,
     ),
     'Schedule': (b, s) async => auditThemed(
-      const ScheduleScreen(),
+      const SchedulePage(),
       overrides: [
         scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()),
         startup,
@@ -670,7 +670,7 @@ void main() {
     ),
     // Pickup windows with no place left: disabled, with the word Full, beside the ones that are open.
     'Schedule full windows': (b, s) async => auditThemed(
-      const ScheduleScreen(),
+      const SchedulePage(),
       overrides: [
         scheduleRepositoryProvider.overrideWithValue(
           FakeScheduleRepository(
@@ -686,7 +686,7 @@ void main() {
     ),
     // Nothing left today: the last window is full and the others closed.
     'Schedule nothing left today': (b, s) async => auditThemed(
-      const ScheduleScreen(),
+      const SchedulePage(),
       overrides: [
         scheduleRepositoryProvider.overrideWithValue(
           FakeScheduleRepository(full: {(date: testToday, slot: TimeSlot.evening)}),

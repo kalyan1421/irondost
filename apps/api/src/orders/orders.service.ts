@@ -3,17 +3,19 @@ import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/comm
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { formatAddress } from '../addresses/address.dto.js';
 import { AddressesService } from '../addresses/addresses.service.js';
+import { DuesService } from '../dues/dues.service.js';
+import { duePaise, isInDues } from '../dues/dues-rules.js';
 import { JobScheduler } from '../jobs/job-scheduler.js';
 import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { pageArgs, type Page } from '../common/pagination.js';
+import { rupees } from '../common/money.js';
 import { customerPhone } from '../common/phone.js';
 import { addDays, istDate, istInstant, slotEnd, SLOT_ORDER, toDbDate } from '../common/time.js';
 import { APP_ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import {
   Events,
-  type OffersClosedEvent,
   type OrderCreatedEvent,
   type OrderRef,
   type OrderRescheduledEvent,
@@ -23,7 +25,7 @@ import {
   type IntakeRecordedEvent,
 } from '../events.js';
 import { Prisma, type Address, type BusinessSettings, type Order, type User } from '../generated/prisma/client.js';
-import { DispatchLeg, OfferStatus, OrderSource, OrderStatus, PaymentMethod, PromotionKind, ReferralStatus, Role, type TimeSlot } from '../generated/prisma/enums.js';
+import { OfferStatus, OrderSource, OrderStatus, PaymentMethod, PromotionKind, ReferralStatus, Role, type TimeSlot } from '../generated/prisma/enums.js';
 import { ReferralsService, type ReferralCheck, type ReferralMatch } from '../referrals/referrals.service.js';
 import type { ReferralError } from '../referrals/referral-codes.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
@@ -33,9 +35,11 @@ import { categoriesForItems, orderTurnaround, turnaroundForItems, type BasketCat
 import { checkServiceArea } from '../settings/service-area.js';
 import { staffAreaOverrideReason } from './staff-area.js';
 import { SettingsService } from '../settings/settings.service.js';
+import type { DeliverWithDuesDto } from '../dues/dues.dto.js';
 import type { AdminOrdersQuery, OrderLineInput, OrderScope, OrderWithRelations, PlaceOrderDto, QuoteDto, RecordIntakeDto, RescheduleOrderDto } from './order.dto.js';
 import { INTAKE_STATUSES } from './intake.js';
-import { newDeliveryCode } from './delivery-code.js';
+import { attemptsLeft, newDeliveryCode } from './delivery-code.js';
+import { DELIVERY_PHOTO_MAX_AGE_MS, unusableDeliveryPhotos } from './delivery-photos.js';
 import { careNoteOf, carePhotoKey, CARE_PHOTOS_PER_ORDER } from './care-note.js';
 import { canTransition, FINAL_STATUSES, ITEMS_EDITABLE, type ActorKind } from './order-state.js';
 import { keptTravelPaise, refundDueOrderIds } from './refund-due.js';
@@ -64,6 +68,10 @@ export const ORDER_INCLUDE = {
   rating: true,
   intakePhotos: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
   intakeBy: { select: { id: true, name: true } },
+  deliveryPhotos: {
+    select: { key: true, createdAt: true, uploadedBy: { select: { id: true, name: true } } },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  },
 } as const satisfies Prisma.OrderInclude;
 
 /** A person on a list row: what PersonRefDto shows (name and phone), not the whole user row. */
@@ -108,7 +116,7 @@ export interface TransitionActor {
 export const SYSTEM_ACTOR: TransitionActor = { id: null, role: null, kind: 'SYSTEM' };
 
 /** Added to the history line of a cancellation that keeps the travel charge. */
-export const TRAVEL_KEPT_NOTE = 'Travel charge kept: partner had already travelled';
+export const TRAVEL_KEPT_NOTE = 'Travel charge kept: our team had already travelled';
 
 export function actorFor(user: User, kind: ActorKind): TransitionActor {
   return { id: user.id, role: user.role, kind };
@@ -133,6 +141,15 @@ export interface TransitionOptions {
 export interface PlaceOverrides {
   outsideAreaReason?: string;
   capacityOverrideReason?: string;
+  /** Staff book for a customer who still owes money on a delivered order (the dues block is not applied). */
+  ignoreDues?: boolean;
+}
+
+/** The customer's oldest unpaid delivered order. */
+export interface DuesInfo {
+  orderId: string;
+  orderNumber: string;
+  duePaise: number;
 }
 
 export interface RescheduleResult {
@@ -177,6 +194,7 @@ export class OrdersService implements OnModuleInit {
     @Inject(APP_ENV) private readonly env: Env,
     @Optional() private readonly jobs?: JobScheduler,
     @Optional() private readonly referrals?: ReferralsService,
+    @Optional() private readonly dues?: DuesService,
   ) {}
 
   onModuleInit(): void {
@@ -292,6 +310,21 @@ export class OrdersService implements OnModuleInit {
     return { quote, promoError, referralApplied, expressAvailable: canExpress };
   }
 
+  /**
+   * Pay after delivery: a customer who still owes money on a delivered order cannot book another until it is paid (or
+   * staff waive it). 409 DUES_OUTSTANDING with the oldest such order. Returns it when it exists and `allow` is set (staff).
+   */
+  async assertNoDues(customerId: string, allow = false): Promise<DuesInfo | null> {
+    const oldest = (await this.dues?.oldestInDues(customerId)) ?? null;
+    if (!oldest) return null;
+    if (allow) return oldest;
+    throw AppError.conflict(
+      'DUES_OUTSTANDING',
+      `Please pay ${rupees(oldest.duePaise)} for order ${oldest.orderNumber} before booking a new pickup.`,
+      { ...oldest },
+    );
+  }
+
   private async activeCustomer(customerId: string): Promise<User> {
     const customer = await this.prisma.user.findUnique({ where: { id: customerId } });
     if (!customer || customer.role !== Role.CUSTOMER || customer.deletedAt) throw AppError.notFound('Customer');
@@ -312,7 +345,7 @@ export class OrdersService implements OnModuleInit {
     createdBy: User,
     idempotencyKey?: string,
     overrides: PlaceOverrides = {},
-  ): Promise<{ order: OrderWithRelations; replayed: boolean }> {
+  ): Promise<{ order: OrderWithRelations; replayed: boolean; ignoredDues?: DuesInfo }> {
     const idempotency = idempotencyKey ? { key: idempotencyKey, hash: placeRequestHash(dto) } : null;
     if (idempotency) {
       const prior = await this.priorAttempt(customerId, idempotency);
@@ -324,6 +357,8 @@ export class OrdersService implements OnModuleInit {
     if (!customerPhone(customer)) {
       throw AppError.badRequest('PHONE_REQUIRED', 'Add your mobile number to place an order');
     }
+    // Pay after delivery: unpaid delivered orders block a new booking. Staff booking by phone must say they know (ignoreDues).
+    const ignoredDues = (await this.assertNoDues(customerId, source === OrderSource.ADMIN && overrides.ignoreDues === true)) ?? undefined;
     const careNote = careNoteOf(dto);
     const carePhotoIds = await this.ownCarePhotos(customerId, source, dto.carePhotoUrls ?? []);
 
@@ -494,7 +529,7 @@ export class OrdersService implements OnModuleInit {
 
     const order = await this.prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
     this.events.emit(Events.OrderCreated, { ...orderRef(order), status: order.status } satisfies OrderCreatedEvent);
-    return { order, replayed: false };
+    return { order, replayed: false, ...(ignoredDues ? { ignoredDues } : {}) };
   }
 
   private async priorAttempt(customerId: string, idem: { key: string; hash: string }): Promise<OrderWithRelations | null> {
@@ -673,19 +708,15 @@ export class OrdersService implements OnModuleInit {
         },
       });
 
-      // Offers still open were made for the old window: a partner must not accept one and land on the new time.
-      let closed: { driverId: string; leg: DispatchLeg }[] = [];
+      // Any historical open offers for the old pickup window are cancelled.
       if (movesPickup) {
-        closed = await tx.dispatchOffer.findMany({ where: { orderId, status: OfferStatus.PENDING }, select: { driverId: true, leg: true } });
-        if (closed.length) {
-          await tx.dispatchOffer.updateMany({ where: { orderId, status: OfferStatus.PENDING }, data: { status: OfferStatus.CANCELLED, respondedAt: now } });
-        }
+        await tx.dispatchOffer.updateMany({ where: { orderId, status: OfferStatus.PENDING }, data: { status: OfferStatus.CANCELLED, respondedAt: now } });
       }
       const updated = await tx.order.findUniqueOrThrow({
         where: { id: orderId },
         include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } },
       });
-      return { order: updated, replayed: false as const, previous, next, before: order, to, movesPickup, closed };
+      return { order: updated, replayed: false as const, previous, next, before: order, to, movesPickup };
     });
 
     if (done.replayed) return { order: done.order, replayed: true, previous: done.previous, next: done.next };
@@ -700,13 +731,6 @@ export class OrdersService implements OnModuleInit {
       deliveryChanged: deliveryChanged(done.previous, done.next),
       removedDriverId: done.to === OrderStatus.PENDING && done.before.status === OrderStatus.PICKUP_ASSIGNED ? done.before.pickupDriverId : null,
     } satisfies OrderRescheduledEvent);
-    if (done.closed.length) {
-      this.events.emit(Events.OffersClosed, {
-        orderId,
-        leg: done.closed[0].leg,
-        driverIds: done.closed.map((c) => c.driverId),
-      } satisfies OffersClosedEvent);
-    }
     return { order: done.order, replayed: false, previous: done.previous, next: done.next };
   }
 
@@ -746,8 +770,6 @@ export class OrdersService implements OnModuleInit {
       } } : {}),
       ...(q.status?.length ? { status: { in: q.status } } : {}),
       ...(q.customerId ? { customerId: q.customerId } : {}),
-      ...(q.driverId ? { OR: [{ pickupDriverId: q.driverId }, { deliveryDriverId: q.driverId }] } : {}),
-      ...(q.dispatchFailed ? { dispatchFailedAt: { not: null } } : {}),
       ...(q.express ? { isExpress: true } : {}),
       ...(q.pickupFrom || q.pickupTo
         ? {
@@ -837,6 +859,10 @@ export class OrdersService implements OnModuleInit {
         break;
       case OrderStatus.PICKED_UP:
         data.pickedUpAt = now;
+        data.dispatchFailedAt = null;
+        break;
+      case OrderStatus.OUT_FOR_DELIVERY:
+        data.dispatchFailedAt = null;
         break;
       case OrderStatus.DELIVERED:
         data.deliveredAt = now;
@@ -852,7 +878,7 @@ export class OrdersService implements OnModuleInit {
         break;
     }
 
-    const { order, closed } = await this.prisma.$transaction(async (tx) => {
+    const order = await this.prisma.$transaction(async (tx) => {
       const res = await tx.order.updateMany({ where, data });
       if (res.count === 0) {
         throw AppError.conflict('ORDER_CHANGED', 'The order was just updated by someone else. Refresh and try again.');
@@ -876,22 +902,20 @@ export class OrdersService implements OnModuleInit {
       });
       if (opts.inTx) await opts.inTx(tx, before);
 
-      // Once a leg is taken (or the order is cancelled), outstanding offers are void.
-      let closed: { driverId: string; leg: DispatchLeg }[] = [];
-      if (to === OrderStatus.PICKUP_ASSIGNED || to === OrderStatus.DELIVERY_ASSIGNED || to === OrderStatus.CANCELLED) {
-        closed = await tx.dispatchOffer.findMany({
+      // Cancel any historical pending dispatch offers once the leg is handled or the order is cancelled.
+      if (
+        to === OrderStatus.PICKUP_ASSIGNED ||
+        to === OrderStatus.PICKED_UP ||
+        to === OrderStatus.DELIVERY_ASSIGNED ||
+        to === OrderStatus.OUT_FOR_DELIVERY ||
+        to === OrderStatus.CANCELLED
+      ) {
+        await tx.dispatchOffer.updateMany({
           where: { orderId, status: OfferStatus.PENDING },
-          select: { driverId: true, leg: true },
+          data: { status: OfferStatus.CANCELLED, respondedAt: now },
         });
-        if (closed.length) {
-          await tx.dispatchOffer.updateMany({
-            where: { orderId, status: OfferStatus.PENDING },
-            data: { status: OfferStatus.CANCELLED, respondedAt: now },
-          });
-        }
       }
-      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
-      return { order, closed };
+      return tx.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
     });
 
     this.events.emit(Events.OrderStatusChanged, {
@@ -910,14 +934,118 @@ export class OrdersService implements OnModuleInit {
       refundedPaise: order.refundedPaise,
       keptPaise: keptTravelPaise(order),
     } satisfies OrderStatusChangedEvent);
-    if (closed.length) {
-      this.events.emit(Events.OffersClosed, {
-        orderId,
-        leg: closed[0].leg,
-        driverIds: closed.map((c) => c.driverId),
-      } satisfies OffersClosedEvent);
-    }
     return order;
+  }
+
+  /**
+   * Claims the uploader's fresh, unused handover photos for an order inside the delivery transaction.
+   * Returns the number of distinct photos attached. 400 INVALID_PHOTO if any key is missing, another user's,
+   * already on an order, or older than DELIVERY_PHOTO_MAX_AGE_MS.
+   */
+  async claimDeliveryPhotosInTx(tx: Tx, orderId: string, uploaderId: string, photoKeys: readonly string[]): Promise<number> {
+    const keys = [...new Set(photoKeys)];
+    if (keys.length === 0) return 0;
+    const uploads = await tx.orderDeliveryPhoto.findMany({
+      where: { key: { in: keys } },
+      select: { key: true, uploadedById: true, orderId: true, createdAt: true },
+    });
+    const freshFrom = new Date(this.clock.now().getTime() - DELIVERY_PHOTO_MAX_AGE_MS);
+    if (unusableDeliveryPhotos(keys, uploads, uploaderId, freshFrom).length > 0) {
+      throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
+    }
+    const claimed = await tx.orderDeliveryPhoto.updateMany({
+      where: { key: { in: keys }, uploadedById: uploaderId, orderId: null },
+      data: { orderId },
+    });
+    if (claimed.count !== keys.length) {
+      throw AppError.badRequest('INVALID_PHOTO', 'Take the handover photo again: use a photo you took for this delivery.');
+    }
+    return keys.length;
+  }
+
+  // ───────────── Pay after delivery: staff overrides ─────────────
+
+  /**
+   * Staff let go of what a delivered order still owes: it is no longer in dues and stops blocking the customer. Writes an
+   * order history line (same status) with the reason; the caller writes the audit log. 409 NOT_IN_DUES otherwise.
+   */
+  async waiveDues(orderId: string, reason: string, actor: User): Promise<{ order: OrderWithRelations; waivedPaise: number }> {
+    const now = this.clock.now();
+    const waivedPaise = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+      const order = await tx.order.findUnique({ where: { id: orderId } });
+      if (!order) throw AppError.notFound('Order');
+      if (!isInDues(order)) {
+        throw AppError.conflict('NOT_IN_DUES', 'Only a delivered order with money still due, not already waived, can be waived', {
+          status: order.status,
+          duePaise: duePaise(order),
+          waived: order.duesWaivedAt !== null,
+        });
+      }
+      const due = duePaise(order);
+      await tx.order.update({
+        where: { id: orderId },
+        data: { duesWaivedAt: now, duesWaivedById: actor.id, duesWaivedReason: reason },
+      });
+      await tx.orderEvent.create({
+        data: {
+          orderId,
+          fromStatus: OrderStatus.DELIVERED,
+          toStatus: OrderStatus.DELIVERED,
+          actorId: actor.id,
+          actorRole: actor.role,
+          note: `Dues of ${rupees(due)} waived: ${reason}`,
+        },
+      });
+      return due;
+    });
+    const order = await this.getById(orderId);
+    this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'payment_changed', actorRole: actor.role } satisfies OrderUpdatedEvent);
+    return { order, waivedPaise };
+  }
+
+  /**
+   * Staff mark an order delivered while money is still due (the customer will pay later), with a reason. The delivery
+   * code rules stay as for any delivery by staff: the customer's code, or a typed reason for going without it. Handover
+   * photos are attached in the same transaction, with the same rules as the ordinary delivery. The order becomes in dues.
+   * 409 NOTHING_DUE when nothing is due (use the ordinary status change).
+   */
+  async deliverWithDues(
+    orderId: string,
+    dto: DeliverWithDuesDto,
+    actor: User,
+  ): Promise<{ order: OrderWithRelations; duePaise: number; deliveryPhotos: number }> {
+    const withoutCodeReason = dto.code === undefined ? (dto.withoutCodeReason?.trim() ?? '') : null;
+    const reason = dto.reason.trim();
+    const pre = await this.prisma.order.findUnique({ where: { id: orderId }, select: { totalPaise: true, paidPaise: true } });
+    if (!pre) throw AppError.notFound('Order');
+    let due = 0;
+    let deliveryPhotos = 0;
+    const order = await this.transition(orderId, OrderStatus.DELIVERED, actorFor(actor, 'ADMIN'), {
+      note: [
+        `Delivered with ${rupees(duePaise(pre))} still due: ${reason}`,
+        withoutCodeReason ? `Delivered without code: ${withoutCodeReason}` : null,
+      ]
+        .filter(Boolean)
+        .join('. '),
+      deliveredWithoutCodeReason: withoutCodeReason ?? undefined,
+      inTx: async (tx, before) => {
+        if (withoutCodeReason !== null && withoutCodeReason.length < 3) {
+          throw AppError.badRequest('REASON_REQUIRED', "Enter the customer's delivery code, or say why it is delivered without it");
+        }
+        // A wrong code from staff is refused but not counted, as in the ordinary status change.
+        if (dto.code !== undefined && before.deliveryCode !== dto.code) {
+          throw AppError.unprocessable('DELIVERY_CODE_WRONG', 'That code is not right. Check it with the customer, or deliver without it and give a reason.', {
+            attemptsLeft: attemptsLeft(before.deliveryCodeAttempts),
+          });
+        }
+        // The status change above holds the order row, so this is the amount the delivery commits with.
+        due = duePaise(await tx.order.findUniqueOrThrow({ where: { id: orderId } }));
+        if (due <= 0) throw AppError.conflict('NOTHING_DUE', 'Nothing is due on this order: mark it delivered the usual way');
+        if (dto.photoKeys) deliveryPhotos = await this.claimDeliveryPhotosInTx(tx, orderId, actor.id, dto.photoKeys);
+      },
+    });
+    return { order, duePaise: due, deliveryPhotos };
   }
 
   // ───────────── Intake receipt ─────────────
@@ -936,7 +1064,7 @@ export class OrdersService implements OnModuleInit {
       const before = await tx.order.findUnique({ where: { id: orderId } });
       if (!before) throw AppError.notFound('Order');
       if (!INTAKE_STATUSES.includes(before.status)) {
-        throw AppError.conflict('INTAKE_NOT_ALLOWED', 'The pickup count can be recorded from pickup assignment until processing');
+        throw AppError.conflict('INTAKE_NOT_ALLOWED', 'The pickup count can be recorded from booking until processing');
       }
       // Each photo must be an intake upload that is free or already on this order.
       const photos = await tx.orderIntakePhoto.findMany({
@@ -967,7 +1095,7 @@ export class OrdersService implements OnModuleInit {
       const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { ...ORDER_INCLUDE, events: { orderBy: { createdAt: 'asc' } } } });
       return { order, first: before.intakeAt === null };
     });
-    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, byPartner: actor.role === Role.DRIVER, first } satisfies IntakeRecordedEvent);
+    this.events.emit(Events.IntakeRecorded, { ...orderRef(order), count: dto.count, photoCount: keys.length, first } satisfies IntakeRecordedEvent);
     this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
     return order;
   }

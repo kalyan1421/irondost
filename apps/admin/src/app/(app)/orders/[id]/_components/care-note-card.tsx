@@ -9,7 +9,7 @@ export function hasCareNote(order: Pick<Order, "careNote" | "carePhotoUrls">): b
 
 /**
  * Shown only when the customer left a note or photos. Photos are full size and open in a new tab, like report photos.
- * Separate from the pickup instructions, which are for the pickup partner.
+ * Separate from the pickup instructions, which are for whoever does the pickup.
  */
 export function CareNoteCard({ order }: { order: Order }) {
   if (!hasCareNote(order)) return null;

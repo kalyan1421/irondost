@@ -11,7 +11,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { calendarDate, dateTime } from "@/lib/format";
 import { LapsedCard } from "./_components/lapsed";
 import { DateRange, presetRange, rangeError } from "./_components/range";
-import { FunnelCard, LapsedSummary, LocalitiesCard, LowRatingsCard, OnTimeCard, RatingsCard, StatTiles } from "./_components/sections";
+import { FunnelCard, LapsedSummary, LocalitiesCard, LowRatingsCard, RatingsCard, StatTiles } from "./_components/sections";
 
 function InsightsView() {
   const params = useSearchParams();
@@ -72,13 +72,12 @@ function InsightsView() {
             <StatTiles data={d} />
             <div className="grid gap-6 xl:grid-cols-2">
               <FunnelCard funnel={d.funnel} />
-              <OnTimeCard onTime={d.onTime} />
+              <LocalitiesCard localities={d.localities} />
             </div>
             <div className="grid gap-6 xl:grid-cols-2">
               <RatingsCard ratings={d.ratings} />
               <LowRatingsCard low={d.ratings.low} />
             </div>
-            <LocalitiesCard localities={d.localities} />
             <section className="grid gap-3" aria-labelledby="lapsed-heading">
               <h2 id="lapsed-heading" className="text-sm font-medium">
                 Customers who have not ordered lately

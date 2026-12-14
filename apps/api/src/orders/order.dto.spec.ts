@@ -94,3 +94,35 @@ describe('intake photos by viewer', () => {
     expect(toOrderDto(order, 'ADMIN', date).intake).toMatchObject({ photoKeys: ['intake/a.webp', 'intake/b.webp'], recordedBy: { name: 'Ravi' } });
   });
 });
+
+describe('delivery photos by viewer', () => {
+  const date = new Date('2026-12-06T09:00:00Z');
+  const order = (over: Record<string, unknown> = {}) =>
+    ({
+      id: 'order',
+      status: 'DELIVERED',
+      pickupDriverId: 'p1',
+      deliveryDriverId: 'p2',
+      pickupDate: date,
+      deliveryDate: date,
+      pickupSlot: 'MORNING',
+      deliverySlot: 'EVENING',
+      items: [],
+      paidPaise: 5000,
+      totalPaise: 5000,
+      deliveryPhotos: [{ key: 'delivery/a.webp', createdAt: date, uploadedBy: { id: 'p2', name: 'Lakshmi' } }],
+      ...over,
+    }) as unknown as OrderWithRelations;
+
+  it('shows the customer and the delivery partner the photo, and staff who took it', () => {
+    expect(toOrderDto(order(), 'CUSTOMER', date).delivery).toEqual({ photos: [{ url: expect.stringContaining('delivery/a.webp'), takenAt: date }] });
+    expect(toOrderDto(order(), 'DRIVER', date, { driverId: 'p2' }).delivery?.photos).toHaveLength(1);
+    expect(toOrderDto(order(), 'ADMIN', date).delivery?.photos[0].takenBy).toEqual({ id: 'p2', name: 'Lakshmi' });
+  });
+
+  it('keeps it from the pickup partner, and is null without photos and absent on list rows', () => {
+    expect(toOrderDto(order(), 'DRIVER', date, { driverId: 'p1' }).delivery).toBeNull();
+    expect(toOrderDto(order({ deliveryPhotos: [] }), 'CUSTOMER', date).delivery).toBeNull();
+    expect('delivery' in toOrderDto(order({ deliveryPhotos: undefined }), 'CUSTOMER', date)).toBe(false);
+  });
+});

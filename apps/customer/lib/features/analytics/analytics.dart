@@ -21,6 +21,13 @@ abstract final class Funnel {
   static const secondOrder = 'second_order';
 }
 
+/// Analytics events for the optional in-app update prompt.
+abstract final class UpdateEvents {
+  static const shown = 'update_prompt_shown';
+  static const tapped = 'update_prompt_tapped';
+  static const dismissed = 'update_prompt_dismissed';
+}
+
 /// Where analytics events go. Firebase in the app; tests record them.
 abstract class AnalyticsSink {
   Future<void> log(String name, [Map<String, Object> params = const {}]);

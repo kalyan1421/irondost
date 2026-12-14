@@ -4,6 +4,7 @@ const BASE = 'https://project.supabase.co/storage/v1/object/public/uploads';
 const API = 'https://api.example.com';
 const CARE = 'care/11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222.webp';
 const INTAKE = 'intake/33333333-3333-3333-3333-333333333333.webp';
+const ADMIN_DELIVERY = 'delivery/11111111-1111-1111-1111-111111111111/44444444-4444-4444-4444-444444444444.webp';
 const NOW = Date.UTC(2026, 11, 2, 10, 1, 0);
 const signed = () => configurePhotoLinks({ STORAGE_PUBLIC_BASE_URL: BASE }, { apiBaseUrl: `${API}/`, secret: Buffer.from('s3cret'), ttlSeconds: 600 });
 
@@ -26,6 +27,10 @@ describe('photo links', () => {
     // The same link for a few minutes, so image caches keep working.
     expect(photoUrl(CARE, NOW + 60_000)).toBe(url.toString());
     expect(photoUrl('catalog/2026/10/x.webp', NOW)).toBe(`${BASE}/catalog/2026/10/x.webp`);
+    // Handover photos show the customer's door: private like pickup photos.
+    expect(photoUrl('delivery/44444444-4444-4444-4444-444444444444.webp', NOW)).toContain(`${API}/v1/photos/delivery/`);
+    expect(photoUrl(ADMIN_DELIVERY, NOW)).toContain(`${API}/v1/photos/${ADMIN_DELIVERY}`);
+    expect(photoKeyFromUrl(photoUrl(ADMIN_DELIVERY, NOW))).toBe(ADMIN_DELIVERY);
   });
 
   it('accepts its own signature only, for that photo, until it expires', () => {
@@ -54,6 +59,9 @@ describe('photo links', () => {
   it('knows a private photo key when it sees one', () => {
     expect(isValidPrivatePhotoKey(CARE)).toBe(true);
     expect(isValidPrivatePhotoKey(INTAKE)).toBe(true);
+    expect(isValidPrivatePhotoKey('delivery/44444444-4444-4444-4444-444444444444.webp')).toBe(true);
+    expect(isValidPrivatePhotoKey(ADMIN_DELIVERY)).toBe(true);
+    expect(isValidPrivatePhotoKey('delivery/44444444-4444-4444-4444-444444444444/x.webp')).toBe(false);
     expect(isValidPrivatePhotoKey(`issues/11111111-1111-1111-1111-111111111111/../${INTAKE}`)).toBe(false);
     expect(isValidPrivatePhotoKey('banner/2026/10/22222222-2222-2222-2222-222222222222.webp')).toBe(false);
     expect(isValidPrivatePhotoKey(`${INTAKE}.png`)).toBe(false);

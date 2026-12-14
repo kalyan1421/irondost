@@ -200,7 +200,7 @@ abstract class AppLocalizations {
   /// **'Stay signed in'**
   String get accountStaySignedIn;
 
-  /// Banner for Google sign-ins with no phone number.
+  /// Banner for social sign-ins with no phone number.
   ///
   /// In en, this message translates to:
   /// **'Add mobile number'**
@@ -209,13 +209,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountAddPhoneBody.
   ///
   /// In en, this message translates to:
-  /// **'So the pickup partner can call you.'**
+  /// **'We call this number if needed.'**
   String get accountAddPhoneBody;
 
   /// Screen-reader label of the add-mobile banner: its title and line together.
   ///
   /// In en, this message translates to:
-  /// **'Add mobile number. So the pickup partner can call you.'**
+  /// **'Add mobile number. We call this number if needed.'**
   String get accountAddPhoneSemantics;
 
   /// No description provided for @deleteAccountOffline.
@@ -296,10 +296,10 @@ abstract class AppLocalizations {
   /// **'Cancellation & refunds'**
   String get legalContentCancellation;
 
-  /// Error under the name field; 'partner' is the pickup partner.
+  /// Error under the name field.
   ///
   /// In en, this message translates to:
-  /// **'Enter your name, as your partner should call you.'**
+  /// **'Enter your name.'**
   String get editProfileNameError;
 
   /// No description provided for @editProfileEmailError.
@@ -365,13 +365,13 @@ abstract class AppLocalizations {
   /// No description provided for @editProfileNoPhone.
   ///
   /// In en, this message translates to:
-  /// **'Not added yet. Your pickup partner calls this number, so it is needed before you book.'**
+  /// **'Not added yet. We call this number at pickup, so it is needed before you book.'**
   String get editProfileNoPhone;
 
   /// No description provided for @editProfilePartnerCalls.
   ///
   /// In en, this message translates to:
-  /// **'Your pickup partner calls this number.'**
+  /// **'We call this number if needed.'**
   String get editProfilePartnerCalls;
 
   /// No description provided for @editProfileAddMobile.
@@ -415,6 +415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You choose an available delivery window at checkout. Delivery slots allow at least {hours} hours after pickup.'**
   String helpFaqReturnA(int hours);
+
+  /// note: the per-service turnaround note, e.g. "Ironing takes about 20 hours, laundry 48 hours. Delivery times start after the slowest service in your basket."
+  ///
+  /// In en, this message translates to:
+  /// **'It depends on the service. {note} You pick the delivery window at checkout.'**
+  String helpFaqReturnByService(String note);
 
   /// No description provided for @helpFaqChangeQ.
   ///
@@ -653,7 +659,7 @@ abstract class AppLocalizations {
   /// No description provided for @addressFormLandmarkHelp.
   ///
   /// In en, this message translates to:
-  /// **'Helps your partner find you faster.'**
+  /// **'Helps us find you faster.'**
   String get addressFormLandmarkHelp;
 
   /// No description provided for @addressFormIncomplete.
@@ -947,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeCareBody.
   ///
   /// In en, this message translates to:
-  /// **'Pay online or in cash at delivery.'**
+  /// **'Pay online, or after delivery in cash or UPI.'**
   String get welcomeCareBody;
 
   /// No description provided for @welcomeGetStarted.
@@ -955,6 +961,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get started'**
   String get welcomeGetStarted;
+
+  /// No description provided for @welcomeSeePrices.
+  ///
+  /// In en, this message translates to:
+  /// **'See prices without signing in'**
+  String get welcomeSeePrices;
 
   /// No description provided for @googleSignInUnavailable.
   ///
@@ -971,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @googleSignInContinue.
   ///
   /// In en, this message translates to:
-  /// **'Continue with Google'**
+  /// **'Sign in with Google'**
   String get googleSignInContinue;
 
   /// Small divider between signing in with a mobile number and with Google.
@@ -1004,10 +1016,16 @@ abstract class AppLocalizations {
   /// **'We\'ll send a 6-digit code to verify it.'**
   String get phoneScreenSubtitle;
 
+  /// No description provided for @phoneScreenFromBasketSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to book your pickup. Your basket is saved.'**
+  String get phoneScreenFromBasketSubtitle;
+
   /// No description provided for @phoneScreenHelp.
   ///
   /// In en, this message translates to:
-  /// **'Your pickup partner will call this number if needed.'**
+  /// **'We call this number if needed.'**
   String get phoneScreenHelp;
 
   /// No description provided for @phoneScreenSendCode.
@@ -1133,7 +1151,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPhoneSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your pickup partner calls this number if needed.'**
+  /// **'We call this number if needed.'**
   String get addPhoneSubtitle;
 
   /// No description provided for @addPhoneSave.
@@ -1157,7 +1175,7 @@ abstract class AppLocalizations {
   /// No description provided for @nameScreenSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your partner uses your name at pickup.'**
+  /// **'We use your name at pickup.'**
   String get nameScreenSubtitle;
 
   /// No description provided for @nameScreenEmailHelp.
@@ -1672,7 +1690,7 @@ abstract class AppLocalizations {
   /// No description provided for @careNoteSectionIntro.
   ///
   /// In en, this message translates to:
-  /// **'This is for the team who clean them. The pickup note below is for your pickup partner.'**
+  /// **'This is for the team who clean them. The pickup note below is for whoever picks them up.'**
   String get careNoteSectionIntro;
 
   /// Screen-reader label of a prompt chip.
@@ -1930,7 +1948,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutScreenPartnerCalls.
   ///
   /// In en, this message translates to:
-  /// **'Your pickup partner calls this number.'**
+  /// **'We call this number if needed.'**
   String get checkoutScreenPartnerCalls;
 
   /// Screen-reader label of the row action.
@@ -2044,7 +2062,7 @@ abstract class AppLocalizations {
   /// Payment method card (half width).
   ///
   /// In en, this message translates to:
-  /// **'Cash on delivery'**
+  /// **'Pay after delivery (cash or UPI)'**
   String get checkoutScreenCashOnDelivery;
 
   /// No description provided for @checkoutScreenPay.
@@ -2098,7 +2116,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutScreenCashNote.
   ///
   /// In en, this message translates to:
-  /// **'You pay in cash when your clothes are delivered'**
+  /// **'You pay when your clothes are delivered, in cash or by UPI'**
   String get checkoutScreenCashNote;
 
   /// How long a service takes.
@@ -2158,7 +2176,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleScreenWindowNote.
   ///
   /// In en, this message translates to:
-  /// **'Your partner arrives within the window you pick.'**
+  /// **'We arrive within the window you pick.'**
   String get scheduleScreenWindowNote;
 
   /// No description provided for @scheduleScreenPickupDate.
@@ -2344,13 +2362,13 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenCashSnack.
   ///
   /// In en, this message translates to:
-  /// **'OK. You\'ll pay in cash when your clothes are delivered.'**
+  /// **'OK. You\'ll pay after delivery, in cash or by UPI.'**
   String get paymentScreenCashSnack;
 
   /// No description provided for @paymentScreenCashFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t switch to cash on delivery. Please try again.'**
+  /// **'Couldn\'t switch to pay after delivery. Please try again.'**
   String get paymentScreenCashFailed;
 
   /// No description provided for @paymentScreenSecureRazorpay.
@@ -2452,7 +2470,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'You can pay cash at delivery instead, or try again a little later.'**
+  /// **'You can pay after delivery (cash or UPI) instead, or try again a little later.'**
   String get paymentScreenUnavailableBody;
 
   /// No description provided for @paymentScreenOrderCancelledTitle.
@@ -2476,7 +2494,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenOtherBody.
   ///
   /// In en, this message translates to:
-  /// **'If money was debited, contact support before trying again. You can try again or pay cash at delivery.'**
+  /// **'If money was debited, contact support before trying again. You can try again or pay after delivery (cash or UPI).'**
   String get paymentScreenOtherBody;
 
   /// No description provided for @paymentScreenBackToOrder.
@@ -2500,7 +2518,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentScreenPayCash.
   ///
   /// In en, this message translates to:
-  /// **'Pay cash at delivery instead'**
+  /// **'Pay after delivery (cash or UPI) instead'**
   String get paymentScreenPayCash;
 
   /// window: "4 – 8 PM"; order: order number, shown in bold.
@@ -2839,12 +2857,6 @@ abstract class AppLocalizations {
   /// **'We’re not in {place} yet'**
   String homeScreenNotInAreaYet(String place);
 
-  /// No description provided for @homeScreenChooseAnotherAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose another address to book a pickup.'**
-  String get homeScreenChooseAnotherAddress;
-
   /// No description provided for @homeScreenChangeAddress.
   ///
   /// In en, this message translates to:
@@ -3096,17 +3108,23 @@ abstract class AppLocalizations {
   /// **'Book a pickup. Doorstep laundry, the price is shown first.'**
   String get homeScreenDoorstepSemantics;
 
-  /// Big all-caps banner heading on Home.
+  /// Heading of the Home promise card.
   ///
   /// In en, this message translates to:
-  /// **'DOORSTEP LAUNDRY'**
+  /// **'Doorstep laundry'**
   String get homeScreenDoorstepLaundry;
 
   /// Line under DOORSTEP LAUNDRY: you see the price before you book.
   ///
   /// In en, this message translates to:
-  /// **'@ price shown first!'**
+  /// **'Price shown first'**
   String get homeScreenPriceShownFirst;
+
+  /// Pill button on the Home promise card that starts a booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a pickup'**
+  String get homeScreenBookPickup;
 
   /// Screen reader hint on the How it works card.
   ///
@@ -3339,7 +3357,7 @@ abstract class AppLocalizations {
   /// No description provided for @howItWorksPickupBody.
   ///
   /// In en, this message translates to:
-  /// **'Your partner collects your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.'**
+  /// **'We collect your clothes. If the workshop finds a different number of pieces, you approve the new bill in the app.'**
   String get howItWorksPickupBody;
 
   /// No description provided for @howItWorksWorkTitle.
@@ -3363,7 +3381,7 @@ abstract class AppLocalizations {
   /// Restates the Terms of service; keep the meaning exact. hours is the minimum turnaround, e.g. 20.
   ///
   /// In en, this message translates to:
-  /// **'A partner brings them back in the window you picked. Delivery takes about {hours} hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.'**
+  /// **'We bring them back in the window you picked. Delivery takes about {hours} hours or more from pickup, depending on the service and our workload. The window is our target, not a guarantee.'**
   String howItWorksBackBody(int hours);
 
   /// No description provided for @howItWorksCareHeading.
@@ -3459,7 +3477,7 @@ abstract class AppLocalizations {
   /// No description provided for @catalogueScreenPartnerConfirms.
   ///
   /// In en, this message translates to:
-  /// **'Your partner confirms it at pickup.'**
+  /// **'We confirm the count at pickup.'**
   String get catalogueScreenPartnerConfirms;
 
   /// No description provided for @catalogueStatesLoading.
@@ -3912,7 +3930,7 @@ abstract class AppLocalizations {
   /// **'Close photo'**
   String get careNoteViewClosePhoto;
 
-  /// Number of clothes the pickup partner counted.
+  /// Number of clothes counted at pickup.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 piece} other{{count} pieces}}'**
@@ -3924,7 +3942,7 @@ abstract class AppLocalizations {
   /// **'Counted at pickup · {pieces} · {time}'**
   String intakeReceiptHeadline(String pieces, String time);
 
-  /// Screen-reader label of a photo the pickup partner took.
+  /// Screen-reader label of a photo our team took at pickup.
   ///
   /// In en, this message translates to:
   /// **'Pickup photo {index} of {total}'**
@@ -4041,7 +4059,7 @@ abstract class AppLocalizations {
   /// Under the travel charge of a cancelled order.
   ///
   /// In en, this message translates to:
-  /// **'Kept: partner had already travelled'**
+  /// **'Kept: we had already travelled'**
   String get orderBillTravelKept;
 
   /// Bill total line.
@@ -4191,7 +4209,7 @@ abstract class AppLocalizations {
   /// Notice on a cancelled order.
   ///
   /// In en, this message translates to:
-  /// **'Travel charge kept: partner had already travelled'**
+  /// **'Travel charge kept: we had already travelled'**
   String get orderDetailTravelKept;
 
   /// Label of a summary line on a cancelled order; the value is the pickup day and window.
@@ -4221,34 +4239,34 @@ abstract class AppLocalizations {
   /// No description provided for @orderDetailDeliveryPartner.
   ///
   /// In en, this message translates to:
-  /// **'Delivery partner'**
+  /// **'Delivery team'**
   String get orderDetailDeliveryPartner;
 
   /// No description provided for @orderDetailPickupPartner.
   ///
   /// In en, this message translates to:
-  /// **'Pickup partner'**
+  /// **'Pickup team'**
   String get orderDetailPickupPartner;
 
-  /// Under the partner's name.
+  /// Under the team member's name.
   ///
   /// In en, this message translates to:
   /// **'Coming to pick up your clothes'**
   String get orderDetailPartnerComing;
 
-  /// Under the partner's name.
+  /// Under the team member's name.
   ///
   /// In en, this message translates to:
   /// **'Will bring your clothes back'**
   String get orderDetailPartnerWillBring;
 
-  /// Under the partner's name.
+  /// Under the team member's name.
   ///
   /// In en, this message translates to:
   /// **'Bringing your clothes back'**
   String get orderDetailPartnerBringing;
 
-  /// Under the partner's name.
+  /// Under the team member's name.
   ///
   /// In en, this message translates to:
   /// **'Picked up your clothes'**
@@ -4257,19 +4275,25 @@ abstract class AppLocalizations {
   /// Under the Pay button of an online order.
   ///
   /// In en, this message translates to:
-  /// **'Not paid yet. You can also switch to cash on delivery.'**
+  /// **'Not paid yet. You can also pay after delivery (cash or UPI).'**
   String get orderDetailDueSwitchToCash;
 
-  /// Under the Pay button. name: the delivery partner's first name.
+  /// No description provided for @orderDetailDuePartPaid.
   ///
   /// In en, this message translates to:
-  /// **'Or pay {name} in cash at the door.'**
+  /// **'{paid} paid. You can also pay the rest after delivery (cash or UPI).'**
+  String orderDetailDuePartPaid(String paid);
+
+  /// Under the Pay button. name: the delivery team member's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Or pay {name} at the door, in cash or by UPI.'**
   String orderDetailDuePayDriver(String name);
 
   /// Under the Pay button.
   ///
   /// In en, this message translates to:
-  /// **'Or pay the partner in cash when your clothes come back.'**
+  /// **'Or pay when your clothes come back, in cash or by UPI.'**
   String get orderDetailDuePayPartner;
 
   /// Snackbar. number: 'HYD-1042'.
@@ -4326,7 +4350,7 @@ abstract class AppLocalizations {
   /// **'Delivered'**
   String get orderDetailDelivered;
 
-  /// After the delivery time: who delivered. name: the partner's full name.
+  /// After the delivery time: who delivered. name: the team member's full name.
   ///
   /// In en, this message translates to:
   /// **'by {name}'**
@@ -4380,7 +4404,7 @@ abstract class AppLocalizations {
   /// **'Arriving {day}, {window}'**
   String orderDetailArriving(String day, String window);
 
-  /// When the clothes come back. day: 'Today' or 'Sat 3 Oct'; window: '4 – 8 PM'.
+  /// When the clothes come back. day: 'today', 'tomorrow' or 'Sat 3 Oct' (in-sentence); window: '4 – 8 PM'.
   ///
   /// In en, this message translates to:
   /// **'Back by {day}, {window}'**
@@ -4401,13 +4425,13 @@ abstract class AppLocalizations {
   /// Late pickup notice. time: '4 PM' (end of the window); day: 'today' or 'tomorrow'.
   ///
   /// In en, this message translates to:
-  /// **'All our partners nearby are busy. We\'re still trying and will call you if we can\'t make it by {time} {day}.'**
+  /// **'We\'re running late. We\'ll call you if we can\'t make it by {time} {day}.'**
   String orderDetailDelayedNear(String time, String day);
 
   /// Late pickup notice. time: '4 PM' (end of the window); day: 'Wed 4 Nov'.
   ///
   /// In en, this message translates to:
-  /// **'All our partners nearby are busy. We\'re still trying and will call you if we can\'t make it by {time} on {day}.'**
+  /// **'We\'re running late. We\'ll call you if we can\'t make it by {time} on {day}.'**
   String orderDetailDelayedFar(String time, String day);
 
   /// No description provided for @orderDetailMissedTitle.
@@ -4425,13 +4449,13 @@ abstract class AppLocalizations {
   /// No description provided for @orderDetailMissedCanReschedule.
   ///
   /// In en, this message translates to:
-  /// **'Sorry, no partner reached you in time. Pick a new time and we\'ll come then.'**
+  /// **'Sorry, we couldn\'t reach you in time. Pick a new time and we\'ll come then.'**
   String get orderDetailMissedCanReschedule;
 
   /// No description provided for @orderDetailMissedNoReschedule.
   ///
   /// In en, this message translates to:
-  /// **'Sorry, no partner reached you in time. Message or call us and we\'ll sort it out.'**
+  /// **'Sorry, we couldn\'t reach you in time. Message or call us and we\'ll sort it out.'**
   String get orderDetailMissedNoReschedule;
 
   /// No description provided for @orderDetailPickNewTime.
@@ -4452,19 +4476,19 @@ abstract class AppLocalizations {
   /// **'WhatsApp us'**
   String get orderDetailWhatsAppUs;
 
-  /// Partner card heading before anyone accepted, and the name when none is recorded.
+  /// Fallback name on the team card when no person's name is recorded.
   ///
   /// In en, this message translates to:
-  /// **'Your partner'**
+  /// **'IronDost team'**
   String get orderDetailYourPartner;
 
   /// No description provided for @orderDetailPartnerPendingBody.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll see your partner\'s name and number here once they accept.'**
+  /// **'Our team handles your pickup and delivery.'**
   String get orderDetailPartnerPendingBody;
 
-  /// Tooltip of the call button. name: the partner's first name.
+  /// Tooltip of the call button. name: the team member's first name.
   ///
   /// In en, this message translates to:
   /// **'Call {name}'**
@@ -4704,10 +4728,10 @@ abstract class AppLocalizations {
   /// **'Delivery stays {when}.'**
   String rescheduleOrderDeliveryStays(String when);
 
-  /// Partner = the pickup partner who collects the clothes.
+  /// Shown when our team is already scheduled to collect the clothes.
   ///
   /// In en, this message translates to:
-  /// **'A partner is already assigned. We\'ll tell them and find a partner for the new time.'**
+  /// **'Our team is already scheduled for this pickup. We\'ll update them for the new time.'**
   String get rescheduleOrderPartnerAssigned;
 
   /// No description provided for @rescheduleOrderLastChange.
@@ -4935,13 +4959,13 @@ abstract class AppLocalizations {
   /// After booking. window is orderConfirmedWindow, e.g. '4 and 8 PM'.
   ///
   /// In en, this message translates to:
-  /// **'A partner will come today between {window}. We\'ll tell you when they\'re on the way.'**
+  /// **'Our team will come today between {window}. We\'ll tell you when we\'re on the way.'**
   String orderConfirmedWhenToday(String window);
 
   /// After booking a later day.
   ///
   /// In en, this message translates to:
-  /// **'A partner will come on {day} between {window}. We\'ll tell you when they\'re on the way.'**
+  /// **'Our team will come on {day} between {window}. We\'ll tell you when we\'re on the way.'**
   String orderConfirmedWhenDay(String day, String window);
 
   /// A pickup time window inside orderConfirmedWhen…: '4 and 8 PM', '11 AM and 4 PM'.
@@ -4983,7 +5007,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderConfirmedStep1Body.
   ///
   /// In en, this message translates to:
-  /// **'Your partner collects your clothes in the window you picked.'**
+  /// **'We collect your clothes in the window you picked.'**
   String get orderConfirmedStep1Body;
 
   /// No description provided for @orderConfirmedStep2Title.
@@ -5007,7 +5031,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderConfirmedStep3Body.
   ///
   /// In en, this message translates to:
-  /// **'A partner delivers in the window you chose.'**
+  /// **'We deliver in the window you chose.'**
   String get orderConfirmedStep3Body;
 
   /// No description provided for @orderConfirmedNextTitle.
@@ -5025,7 +5049,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderConfirmedPayAtDelivery.
   ///
   /// In en, this message translates to:
-  /// **'Pay {amount} at delivery'**
+  /// **'Pay {amount} after delivery (cash or UPI)'**
   String orderConfirmedPayAtDelivery(String amount);
 
   /// No description provided for @orderConfirmedPaymentPending.
@@ -5307,7 +5331,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDueCashOk.
   ///
   /// In en, this message translates to:
-  /// **'OK. Pay {amount} in cash when your clothes are delivered.'**
+  /// **'OK. Pay {amount} after delivery, in cash or by UPI.'**
   String payDueCashOk(String amount);
 
   /// No description provided for @payDueErrorOffline.
@@ -5319,7 +5343,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDueErrorCash.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t switch to cash on delivery. Please try again.'**
+  /// **'Couldn\'t switch to pay after delivery. Please try again.'**
   String get payDueErrorCash;
 
   /// Sheet title; the order number is shown in the order-ID style.
@@ -5349,13 +5373,13 @@ abstract class AppLocalizations {
   /// No description provided for @payDueCashTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cash at delivery'**
+  /// **'Pay after delivery (cash or UPI)'**
   String get payDueCashTitle;
 
   /// No description provided for @payDueCashBody.
   ///
   /// In en, this message translates to:
-  /// **'Pay your partner when the clothes come back'**
+  /// **'Pay our team when the clothes come back'**
   String get payDueCashBody;
 
   /// No description provided for @payDuePayOnline.
@@ -5367,7 +5391,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDuePayCash.
   ///
   /// In en, this message translates to:
-  /// **'Pay {amount} in cash at delivery'**
+  /// **'Pay {amount} after delivery'**
   String payDuePayCash(String amount);
 
   /// Razorpay is a brand name; keep it in English.
@@ -5379,7 +5403,7 @@ abstract class AppLocalizations {
   /// No description provided for @payDueCashNote.
   ///
   /// In en, this message translates to:
-  /// **'You pay in cash when your clothes are delivered'**
+  /// **'You pay when your clothes are delivered, in cash or by UPI'**
   String get payDueCashNote;
 
   /// Price unit after a rate: ₹15 per piece.
@@ -5448,10 +5472,10 @@ abstract class AppLocalizations {
   /// **'Booked'**
   String get orderStatusBooked;
 
-  /// Order status: a pickup partner has been given the order.
+  /// Order status: our pickup team is assigned to the order.
   ///
   /// In en, this message translates to:
-  /// **'Partner assigned'**
+  /// **'Team assigned'**
   String get orderStatusPartnerAssigned;
 
   /// Order status.
@@ -5472,7 +5496,7 @@ abstract class AppLocalizations {
   /// **'Checked and ready'**
   String get orderStatusCheckedAndReady;
 
-  /// Order status: a delivery partner is assigned.
+  /// Order status: our delivery team is assigned.
   ///
   /// In en, this message translates to:
   /// **'Out for delivery soon'**
@@ -5664,7 +5688,7 @@ abstract class AppLocalizations {
   /// **'Nothing charged'**
   String get orderTextNothingCharged;
 
-  /// Money note on a cancelled order: the partner had already travelled.
+  /// Money note on a cancelled order: our team had already travelled.
   ///
   /// In en, this message translates to:
   /// **'Travel charge kept'**
@@ -5733,19 +5757,19 @@ abstract class AppLocalizations {
   /// time is like "Thu 1 Oct, 9:12 AM".
   ///
   /// In en, this message translates to:
-  /// **'Looking for a partner since {time}'**
+  /// **'Scheduling your pickup since {time}'**
   String orderTimelineLookingSince(String time);
 
   /// No description provided for @orderTimelineFindingPartner.
   ///
   /// In en, this message translates to:
-  /// **'Finding a partner near you'**
+  /// **'Scheduling your pickup'**
   String get orderTimelineFindingPartner;
 
-  /// Timeline note: a partner has been given the order.
+  /// Timeline note: our team is assigned to the order.
   ///
   /// In en, this message translates to:
-  /// **'Partner assigned'**
+  /// **'Team assigned'**
   String get orderTimelinePartnerAssigned;
 
   /// pieces is like "17 items".
@@ -5772,7 +5796,7 @@ abstract class AppLocalizations {
   /// **'Checked by hand {time}'**
   String orderTimelineCheckedAt(String time);
 
-  /// Timeline note: the delivery partner is coming.
+  /// Timeline note: our team is on the way.
   ///
   /// In en, this message translates to:
   /// **'On the way'**
@@ -5781,10 +5805,10 @@ abstract class AppLocalizations {
   /// time is a clock time like "9:12 AM".
   ///
   /// In en, this message translates to:
-  /// **'Your partner left at {time}'**
+  /// **'Our team left at {time}'**
   String orderTimelineYourPartnerLeftAt(String time);
 
-  /// name is the partner's first name; time like "9:12 AM".
+  /// name is the team member's first name; time like "9:12 AM".
   ///
   /// In en, this message translates to:
   /// **'{name} left at {time}'**
@@ -5793,73 +5817,73 @@ abstract class AppLocalizations {
   /// day is like "Wed 4 Nov".
   ///
   /// In en, this message translates to:
-  /// **'We missed your pickup on {day}'**
+  /// **'We missed your pickup on {day}.'**
   String orderTimelineNowMissed(String day);
 
   /// No description provided for @orderTimelineNowStillFinding.
   ///
   /// In en, this message translates to:
-  /// **'We\'re still finding a partner for your pickup'**
+  /// **'We\'re still arranging your pickup.'**
   String get orderTimelineNowStillFinding;
 
   /// No description provided for @orderTimelineNowLiningUp.
   ///
   /// In en, this message translates to:
-  /// **'We\'re lining up a partner to collect your clothes'**
+  /// **'We\'re lining up your pickup.'**
   String get orderTimelineNowLiningUp;
 
   /// No description provided for @orderTimelineNowPartnerOnWay.
   ///
   /// In en, this message translates to:
-  /// **'Your partner is on the way to collect your clothes'**
+  /// **'Our team is on the way to collect your clothes.'**
   String get orderTimelineNowPartnerOnWay;
 
   /// No description provided for @orderTimelineNowToWorkshop.
   ///
   /// In en, this message translates to:
-  /// **'Your clothes are on their way to our workshop'**
+  /// **'Your clothes are on their way to our workshop.'**
   String get orderTimelineNowToWorkshop;
 
   /// No description provided for @orderTimelineNowBeingWashed.
   ///
   /// In en, this message translates to:
-  /// **'Your clothes are being washed, ironed and cared for'**
+  /// **'Your clothes are being washed, ironed and cared for.'**
   String get orderTimelineNowBeingWashed;
 
   /// No description provided for @orderTimelineNowCheckedPacked.
   ///
   /// In en, this message translates to:
-  /// **'Every piece has been checked by hand and packed'**
+  /// **'Every piece has been checked by hand and packed.'**
   String get orderTimelineNowCheckedPacked;
 
   /// No description provided for @orderTimelineNowBringingBack.
   ///
   /// In en, this message translates to:
-  /// **'A partner will bring your clothes back soon'**
+  /// **'Our team will bring your clothes back soon.'**
   String get orderTimelineNowBringingBack;
 
   /// No description provided for @orderTimelineNowOnWayBack.
   ///
   /// In en, this message translates to:
-  /// **'Your clothes are on their way back to you'**
+  /// **'Your clothes are on their way back to you.'**
   String get orderTimelineNowOnWayBack;
 
   /// No description provided for @orderTimelineNowDelivered.
   ///
   /// In en, this message translates to:
-  /// **'Delivered: fresh clothes, ready to wear'**
+  /// **'Delivered: fresh clothes, ready to wear.'**
   String get orderTimelineNowDelivered;
 
   /// No description provided for @orderTimelineNowCancelled.
   ///
   /// In en, this message translates to:
-  /// **'This order was cancelled'**
+  /// **'This order was cancelled.'**
   String get orderTimelineNowCancelled;
 
   /// No description provided for @orderTimelineNowUpdating.
   ///
   /// In en, this message translates to:
-  /// **'We\'re updating this order'**
+  /// **'We\'re updating this order.'**
   String get orderTimelineNowUpdating;
 
   /// Chip on the customer's main saved address.
@@ -6015,7 +6039,7 @@ abstract class AppLocalizations {
   /// Payment chip on a cash order.
   ///
   /// In en, this message translates to:
-  /// **'Pay at delivery'**
+  /// **'Pay after delivery'**
   String get orderCardPayAtDelivery;
 
   /// Screen reader label of the timeline when all steps are done.
@@ -6129,7 +6153,7 @@ abstract class AppLocalizations {
   /// Problem type.
   ///
   /// In en, this message translates to:
-  /// **'Pickup or delivery partner'**
+  /// **'Pickup or delivery team'**
   String get issuesPartner;
 
   /// Problem type.
@@ -6597,7 +6621,7 @@ abstract class AppLocalizations {
   /// Text of an example notification.
   ///
   /// In en, this message translates to:
-  /// **'Your partner is on the way to collect your clothes.'**
+  /// **'Our team is on the way to collect your clothes.'**
   String get notificationPermissionPreviewBody;
 
   /// Bottom tab.
@@ -6780,6 +6804,24 @@ abstract class AppLocalizations {
   /// **'Quilts, sofa covers, soft toys'**
   String get homeScreenQuiltsSofa;
 
+  /// No description provided for @homeScreenShirtsKurtas.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirts, trousers, kurtas'**
+  String get homeScreenShirtsKurtas;
+
+  /// No description provided for @homeScreenEverydayClothes.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday clothes, towels'**
+  String get homeScreenEverydayClothes;
+
+  /// No description provided for @homeScreenShirtsSarees.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirts, sarees, trousers'**
+  String get homeScreenShirtsSarees;
+
   /// Home service tile text (Wash & Fold and Dry Cleaning lead).
   ///
   /// In en, this message translates to:
@@ -6858,16 +6900,16 @@ abstract class AppLocalizations {
   /// **'Delivery code'**
   String get deliveryCodeTitle;
 
-  /// Under the delivery code: the delivery partner types this code in to finish the delivery.
+  /// Under the delivery code: our team enters this code to finish the delivery.
   ///
   /// In en, this message translates to:
-  /// **'Share it with the partner at the door.'**
+  /// **'Share it with our team at the door.'**
   String get deliveryCodeHint;
 
   /// Screen reader label of the delivery code card; digits are read one by one.
   ///
   /// In en, this message translates to:
-  /// **'Delivery code {digits}. Share it with the partner at the door.'**
+  /// **'Delivery code {digits}. Share it with our team at the door.'**
   String deliveryCodeSemantics(String digits);
 
   /// One line on the Home active-order card while the order is on its way back.
@@ -6875,6 +6917,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivery code {code} · share it at the door'**
   String deliveryCodeCompact(String code);
+
+  /// Heading of the card on a delivered order with the photo our team took at handover. time: '7:42 PM' or 'Sat 3 Oct, 7:42 PM'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delivery photo} other{Delivery photos}} · {time}'**
+  String deliveryPhotoHeadline(int count, String time);
+
+  /// Under the delivery photo heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken by our team when handing over your clothes.'**
+  String get deliveryPhotoHint;
+
+  /// Screen-reader label of a photo our team took at handover.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery photo {index} of {total}'**
+  String deliveryPhotoLabel(int index, int total);
+
+  /// Heading of the dismissible Home card shown when a newer app version is available in the store.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get updatePromptTitle;
+
+  /// Default body on the Home update card when the server does not send a custom message. Keep IronDost in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Update IronDost for the latest fixes and features.'**
+  String get updatePromptBody;
+
+  /// Primary button on the Home update card that opens the app store.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updatePromptAction;
+
+  /// Screen-reader label and tooltip for the close button on the Home update card.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss update notice'**
+  String get updatePromptDismiss;
+
+  /// Shown beside the installed app version on the Account tab when a newer version is in the store.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get accountUpdateAvailable;
+
+  /// Basket section header above the pickup and delivery time pickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and delivery'**
+  String get basketScreenWhen;
+
+  /// Basket footer button, step 1 of 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to checkout'**
+  String get basketScreenContinueCheckout;
+
+  /// Muted line above the basket button until a pickup time is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pickup time to continue'**
+  String get basketScreenPickTimeHint;
+
+  /// Small caption under the basket and checkout titles.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String bookingStepOf(int step, int total);
+
+  /// Banner on Home, Orders and the order: money still to pay after delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is due for order {orderNumber}'**
+  String duesBannerOne(String amount, String orderNumber);
+
+  /// Banner when more than one delivered order is unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is due across {count} orders'**
+  String duesBannerMany(String amount, int count);
+
+  /// No description provided for @duesBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pay before booking a new pickup.'**
+  String get duesBannerBody;
+
+  /// Button on the dues banner and the booking-blocked dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get duesBannerPayNow;
+
+  /// Title of the dialog shown when a new pickup cannot be booked until dues are paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due'**
+  String get duesBlockTitle;
+
+  /// Dialog and basket message when dues block booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pay {amount} for order {orderNumber} before booking a new pickup'**
+  String duesBlockBody(String amount, String orderNumber);
+
+  /// Label of a payment made by UPI to our team or shop.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get paymentReceiptScreenUpi;
+
+  /// What happened to the money on an order paid by UPI.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by UPI'**
+  String get orderTextPaidByUpi;
+
+  /// Snackbar when Sign in with Apple is not available or not configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple sign-in isn\'t set up in this build yet. Sign in with your mobile number.'**
+  String get appleSignInUnavailable;
+
+  /// Snackbar when Sign in with Apple fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with Apple. Try again, or use your mobile number.'**
+  String get appleSignInFailed;
+
+  /// Sign in with Apple button on Welcome and the mobile number screen (iPhone).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get appleSignInContinue;
 }
 
 class _AppLocalizationsDelegate

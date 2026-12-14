@@ -64,8 +64,13 @@ describe('RealtimeGateway.handleConnection', () => {
     expect(findUnique).not.toHaveBeenCalled();
   });
 
-  it('rejects a valid token for an unknown, disabled or deleted user', async () => {
-    for (const row of [null, user({ isActive: false }), user({ deletedAt: new Date('2026-11-01T00:00:00Z') })]) {
+  it('rejects a valid token for an unknown, disabled, deleted or retired driver user', async () => {
+    for (const row of [
+      null,
+      user({ isActive: false }),
+      user({ deletedAt: new Date('2026-11-01T00:00:00Z') }),
+      user({ role: Role.DRIVER }),
+    ]) {
       const { gateway, findUnique } = setup(row);
       const s = fakeSocket({ token: GOOD_TOKEN });
       await gateway.handleConnection(s.asSocket);
@@ -74,15 +79,13 @@ describe('RealtimeGateway.handleConnection', () => {
     }
   });
 
-  it("puts a customer and a partner in their own room only", async () => {
-    for (const role of [Role.CUSTOMER, Role.DRIVER]) {
-      const { gateway } = setup(user({ id: 'u7', role }));
-      const s = fakeSocket({ token: GOOD_TOKEN });
-      await gateway.handleConnection(s.asSocket);
-      expect(s.joined).toEqual(['user:u7']);
-      expect(s.socket.emit).not.toHaveBeenCalled();
-      expect(s.socket.disconnect).not.toHaveBeenCalled();
-    }
+  it('puts a customer in their own room only', async () => {
+    const { gateway } = setup(user({ id: 'u7', role: Role.CUSTOMER }));
+    const s = fakeSocket({ token: GOOD_TOKEN });
+    await gateway.handleConnection(s.asSocket);
+    expect(s.joined).toEqual(['user:u7']);
+    expect(s.socket.emit).not.toHaveBeenCalled();
+    expect(s.socket.disconnect).not.toHaveBeenCalled();
   });
 
   it('puts admins and super admins in their own room and the admin room', async () => {
@@ -101,5 +104,32 @@ describe('RealtimeGateway.handleConnection', () => {
     const s = fakeSocket({ token: GOOD_TOKEN });
     await gateway.handleConnection(s.asSocket);
     expectRejected(s);
+  });
+});
+
+describe('RealtimeGateway order broadcasts', () => {
+  it('sends order updates only to admins and the customer, never to historical driver rooms', () => {
+    const { gateway } = setup(user());
+    const emit = vi.fn();
+    const to = vi.fn(() => ({ emit }));
+    gateway.server = { to } as unknown as typeof gateway.server;
+
+    gateway.onCreated({
+      orderId: 'o1',
+      orderNumber: 'ID0001',
+      customerId: 'c1',
+      pickupDriverId: 'd1',
+      deliveryDriverId: 'd2',
+      status: 'PENDING',
+    });
+
+    expect(to).toHaveBeenCalledTimes(1);
+    expect(to).toHaveBeenCalledWith(['admins', 'user:c1']);
+    expect(emit).toHaveBeenCalledWith('order.updated', {
+      orderId: 'o1',
+      orderNumber: 'ID0001',
+      status: 'PENDING',
+      reason: 'created',
+    });
   });
 });

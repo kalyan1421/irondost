@@ -12,7 +12,7 @@ import 'package:irondost_customer/features/startup/startup.dart';
 void main() {
   const config = PublicConfigDto(
     appName: 'IronDost',
-    supportPhone: '+919063290012',
+    supportPhone: '+917993434932',
     supportEmail: null,
     minOrderPaise: 0,
     deliveryFeePaise: 0,
@@ -131,6 +131,28 @@ void main() {
     expect(go(Routes.home, session: const AsyncData(SignedOut())), Routes.welcome);
     expect(go(Routes.login, session: const AsyncData(SignedOut())), isNull);
     expect(go(Routes.loginCode, session: const AsyncData(SignedOut())), isNull);
+  });
+
+  test('signed-out visitors can browse prices without an account (App Review 5.1.1(v))', () {
+    const out = AsyncData<Session>(SignedOut());
+    expect(go(Routes.book, session: out), isNull);
+    expect(go(Routes.bookSearch, session: out), isNull);
+    // Booking itself still needs an account.
+    expect(go(Routes.basket, session: out), Routes.welcome);
+    expect(go(Routes.schedule, session: out), Routes.welcome);
+    expect(go(Routes.checkout, session: out), Routes.welcome);
+    expect(go(Routes.orders, session: out), Routes.welcome);
+  });
+
+  test('booking is two steps: the basket, then /basket/checkout; the old schedule path is only a redirect target', () {
+    expect(Routes.checkout, '/basket/checkout');
+    expect(Routes.guestRoutes, isNot(contains(Routes.checkout)));
+    const signedIn = AsyncData<Session>(SignedIn(complete));
+    expect(go(Routes.checkout, session: signedIn, addresses: const AsyncData([home])), isNull);
+  });
+
+  test('a signed-in customer browsing prices stays there', () {
+    expect(go(Routes.book, session: const AsyncData(SignedIn(complete)), addresses: const AsyncData([home])), isNull);
   });
 
   test('stays on the code screen while the session starts', () {

@@ -52,7 +52,8 @@ class IdNotice extends StatelessWidget {
     final bg = background;
     if (bg == null) return body;
     return Container(
-      padding: EdgeInsetsDirectional.fromSTEB(IdSpace.s3, IdSpace.s3, action == null ? IdSpace.s3 : IdSpace.s1, IdSpace.s3),
+      // Even padding on every side, so an action never sits on the right edge.
+      padding: const EdgeInsets.all(IdSpace.s3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(IdRadius.md)),
       child: body,
     );
