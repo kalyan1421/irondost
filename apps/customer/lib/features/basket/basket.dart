@@ -68,9 +68,10 @@ class BasketController extends Notifier<Basket> {
 
   @override
   Basket build() {
-    // The next customer on a shared phone starts with an empty basket.
-    ref.listen(sessionProvider, (_, next) {
-      if (next.value is SignedOut) clear();
+    // The next customer on a shared phone starts with an empty basket. Only a real sign-out clears it: a guest is
+    // already signed out, and the loading step of signing in still carries that old value, so the guest's basket must survive.
+    ref.listen(sessionProvider, (previous, next) {
+      if (!next.isLoading && next.value is SignedOut && previous?.value is SignedIn) clear();
     });
     // Items the admin has since hidden would make every quote fail: drop them once the price list is known.
     ref.listen(servicesProvider, (_, next) {

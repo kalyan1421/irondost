@@ -14,7 +14,7 @@ export const LEDGER_STATUS_FILTERS = [...LEDGER_STATUSES, 'problem'] as const;
 export type LedgerStatusFilter = (typeof LEDGER_STATUS_FILTERS)[number];
 
 /** The gateway or channel: a payment's provider (RAZORPAY, CASH) or a refund's method (RAZORPAY, CASH, BANK_TRANSFER). */
-export const LEDGER_METHODS = ['RAZORPAY', 'CASH', 'BANK_TRANSFER'] as const;
+export const LEDGER_METHODS = ['RAZORPAY', 'CASH', 'UPI_SHOP', 'BANK_TRANSFER'] as const;
 export type LedgerMethod = (typeof LEDGER_METHODS)[number];
 
 const IST_DATE = /^\d{4}-\d{2}-\d{2}$/;

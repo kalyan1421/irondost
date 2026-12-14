@@ -22,10 +22,12 @@ export class OrdersController {
     private readonly audit: AuditService,
   ) {}
 
-  /** Server-side price for a basket, including promo validation. Call before placing. */
+  /** Server-side price for a basket, including promo validation. Call before placing. 409 DUES_OUTSTANDING while a delivered order is unpaid. */
   @Post('quote')
   @HttpCode(200)
-  quote(@CurrentUser() user: User, @Body() dto: QuoteRequestDto): Promise<QuoteDto> {
+  async quote(@CurrentUser() user: User, @Body() dto: QuoteRequestDto): Promise<QuoteDto> {
+    // Pay after delivery: no quote while a delivered order is still unpaid (409 DUES_OUTSTANDING), as for booking.
+    await this.orders.assertNoDues(user.id);
     return this.orders.quote(user.id, dto.items, dto.promoCode, dto.referralCode, dto.express);
   }
 

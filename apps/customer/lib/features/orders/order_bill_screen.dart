@@ -16,6 +16,7 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_pill.dart';
 import '../../design/widgets/surfaces.dart';
 import 'care_note_view.dart';
+import 'order_detail_screen.dart' show orderPayFooter;
 import 'order_repository.dart';
 import 'receipt_pdf.dart';
 import 'refund_list.dart';
@@ -44,6 +45,8 @@ class OrderBillScreen extends ConsumerWidget {
         ),
         title: Text(context.l10n.orderBillTitle, style: t.titleLg),
       ),
+      // Money still owed: pay from the bill itself, the same button as on Order detail.
+      bottomNavigationBar: order == null ? null : orderPayFooter(context, order),
       body: order == null
           ? async.hasError ? StateView(icon: LucideIcons.circleAlert, title: context.l10n.orderBillLoadFailed,
               body: context.l10n.commonCheckConnection, primary: IdButton(label: context.l10n.commonTryAgain, onPressed: () => ref.invalidate(orderProvider(orderId))))
@@ -173,7 +176,10 @@ class _Head extends StatelessWidget {
               Expanded(child: Text(order.orderNumber, style: t.orderId)),
               // Wraps rather than overflowing next to a long order number at large text.
               Flexible(
-                child: IdPill(
+                // The Row splits its width between the number and the pill: keep the pill at the right edge of its half.
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: IdPill(
                   label: paid
                       ? l10n.orderBillPaid
                       : order.paymentStatus == PaymentStatus.refunded
@@ -182,6 +188,7 @@ class _Head extends StatelessWidget {
                   background: paid ? c.successSoft : c.warningSoft,
                   foreground: paid ? c.success : c.warning,
                   icon: paid ? LucideIcons.check : null,
+                  ),
                 ),
               ),
             ],

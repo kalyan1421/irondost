@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/surfaces.dart';
+
+/// Overridable for offline renders; production decodes the remote photo to thumbnail width.
+final orderPhotoProvider = Provider.family<ImageProvider<Object>, String>(
+  (ref, url) => ResizeImage(NetworkImage(url), width: 264),
+);
 
 /// Whether the customer left the workshop a note or photos when booking.
 bool hasCareNote(OrderDto order) => (order.careNote?.trim().isNotEmpty ?? false) || order.carePhotoUrls.isNotEmpty;
@@ -44,14 +50,14 @@ class OrderCareNote extends StatelessWidget {
 }
 
 /// An 88 dp photo that opens full screen (pinch to zoom) when tapped.
-class PhotoThumbnail extends StatelessWidget {
+class PhotoThumbnail extends ConsumerWidget {
   const PhotoThumbnail({super.key, required this.url, required this.label});
 
   final String url;
   final String label;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Semantics(
       button: true,
       image: true,
@@ -66,7 +72,11 @@ class PhotoThumbnail extends StatelessWidget {
             dimension: 88,
             child: ColoredBox(
               color: context.colors.surfaceSoft,
-              child: Image.network(url, fit: BoxFit.cover, cacheWidth: 264, errorBuilder: (_, _, _) => const _PhotoMissing()),
+              child: Image(
+                image: ref.watch(orderPhotoProvider(url)),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const _PhotoMissing(),
+              ),
             ),
           ),
         ),

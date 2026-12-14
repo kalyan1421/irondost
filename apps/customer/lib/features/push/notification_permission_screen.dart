@@ -43,7 +43,7 @@ class _NotificationPermissionScreenState
         if (!didPop && !_asking) _notNow();
       },
       child: Scaffold(
-        backgroundColor: c.surface,
+        backgroundColor: context.plainPage,
         body: SafeArea(
           child: Column(
             children: [

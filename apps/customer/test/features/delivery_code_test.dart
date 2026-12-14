@@ -56,10 +56,10 @@ void main() {
       expect(find.byType(DeliveryCodeCard), findsOneWidget);
       expect(find.text('Delivery code'), findsOneWidget);
       expect(find.text('4821'), findsOneWidget);
-      expect(find.text('Share it with the partner at the door.'), findsOneWidget);
+      expect(find.text('Share it with our team at the door.'), findsOneWidget);
       final digits = tester.widget<Text>(find.byKey(const ValueKey('delivery-code-digits')));
       expect(digits.style!.fontSize, greaterThanOrEqualTo(28));
-      expect(find.bySemanticsLabel('Delivery code 4 8 2 1. Share it with the partner at the door.'), findsOneWidget);
+      expect(find.bySemanticsLabel('Delivery code 4 8 2 1. Share it with our team at the door.'), findsOneWidget);
       semantics.dispose();
     });
 

@@ -14,7 +14,7 @@ The suffix is fixed when a service is created; renaming a service does not chang
 | Part | Where | Notes |
 |---|---|---|
 | API (Docker web service `irondost-api`) | Render, `free` plan | Sleeps after 15 minutes idle and takes about a minute to wake, so order jobs and push notifications stall while asleep. The keep-alive job (below) stops that. |
-| Admin console (Node web service `irondost-admin`) | Render, `free` plan | Next.js, built on Render. Sleeps when idle like the API, and is left to sleep on purpose (see the keep-alive section). |
+| Admin console (Node web service `irondost-admin`) | Render, `free` plan | Next.js, built on Render (primary web admin is on Vercel; pickups and deliveries are done in the IronDost Admin phone app, `apps/admin_app`). Sleeps when idle like the API, and is left to sleep on purpose (see the keep-alive section). |
 | PostgreSQL | Supabase project `gsqcgqgsatppgccuiqbb` (`ap-southeast-1`) | Reached through the session pooler. A free Supabase project pauses after a week without activity. |
 | Uploaded images | Same Supabase project, public bucket `irondost-uploads` | See "Storage on Supabase" below. |
 
@@ -146,9 +146,9 @@ change of host (or plan) does not need a new app release. Order matters, because
 1. Render → irondost-api → Settings → Custom Domains → add `api.irondost.in`. At the DNS provider for irondost.in add the
    `CNAME api → irondost-api-8nwz.onrender.com` record Render shows. Wait for Render to issue the certificate.
 2. Check `https://api.irondost.in/v1/health` returns `{"status":"ok",...}`. The `onrender.com` address keeps working.
-3. Point new builds at it: `apps/customer/env/prod.json` (`API_BASE_URL`), the admin's `NEXT_PUBLIC_API_URL` in Vercel,
-   the partner app's `PARTNER_API_URL` repository variable, and `API` in the `deploy-api` smoke test in
-   `.github/workflows/ci.yml`. CORS needs no change (it lists browser origins, not the API's own host).
+3. Point new builds at it: `apps/customer/env/prod.json` (`API_BASE_URL`), `apps/admin_app` (`API_BASE_URL`), the admin's
+   `NEXT_PUBLIC_API_URL` in Vercel, and `API` in the `deploy-api` smoke test in `.github/workflows/ci.yml`. CORS needs no
+   change (it lists browser origins, not the API's own host).
 4. Razorpay webhook (if one is set): change it to `https://api.irondost.in/v1/webhooks/razorpay`.
 5. Keep the `onrender.com` address working until the last app version that uses it is below the forced-update floor.
 
@@ -158,9 +158,9 @@ Browser and mobile API keys are public by design (they ship inside the app or th
 public), so their protection is the restrictions set on them. Check each in Google Cloud console → project
 `irondost-app` → APIs & Services → Credentials, after any new key, new app or new domain:
 
-- [ ] **Firebase web key** (admin, partner, website): Application restrictions → Websites, listing only
+- [ ] **Firebase web key** (admin, website): Application restrictions → Websites, listing only
       `irondost.in/*`, `*.irondost.in/*`, `irondost-app.web.app/*`, `irondost-app.firebaseapp.com/*`,
-      `irondost-partner.web.app/*`, `irondost-admin-peach.vercel.app/*`, `irondost-admin-sayn.onrender.com/*`
+      `irondost-admin-peach.vercel.app/*`, `irondost-admin-sayn.onrender.com/*`
       (drop the last two once retired), and `localhost` only if needed for development.
       API restrictions → only the Firebase APIs it uses (Identity Toolkit, Token Service, Installations, FCM).
 - [ ] **Android keys** (Firebase and Maps): Application restrictions → Android apps, package `com.irondost.customer`

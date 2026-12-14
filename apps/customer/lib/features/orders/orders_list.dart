@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
 import '../auth/session.dart';
+import 'dues.dart';
 import 'order_repository.dart';
 
 /// The orders loaded so far for one tab, and how many exist.
@@ -68,8 +69,10 @@ class OrdersListController extends AsyncNotifier<OrderList> {
 /// Same as [refreshOrders], for code that may run after its widget is gone (read the container before the await).
 void refreshOrdersIn(ProviderContainer container) => container
   ..invalidate(ordersListProvider(Scope.active))
-  ..invalidate(ordersListProvider(Scope.past));
+  ..invalidate(ordersListProvider(Scope.past))
+  ..invalidate(duesProvider);
 
 void refreshOrders(WidgetRef ref) => ref
   ..invalidate(ordersListProvider(Scope.active))
-  ..invalidate(ordersListProvider(Scope.past));
+  ..invalidate(ordersListProvider(Scope.past))
+  ..invalidate(duesProvider);

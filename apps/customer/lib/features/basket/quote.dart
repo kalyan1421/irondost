@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/money.dart';
 import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
+import '../orders/dues.dart';
 import '../referral/referral.dart';
 import '../schedule/express.dart';
 import 'basket.dart';
@@ -66,6 +67,11 @@ final quoteProvider = FutureProvider.autoDispose<QuoteDto?>((ref) async {
       for (final id in gone) {
         ref.read(basketProvider.notifier).delete('$id');
       }
+      return null;
+    }
+    // Unpaid dues: the basket says so and offers Pay now; there is no quote to show until they are paid.
+    if (DuesBlock.fromFailure(e) case final block?) {
+      ref.read(serverDuesBlockProvider.notifier).set(block);
       return null;
     }
     // Express was switched off (or a service stopped allowing it) since the app loaded: book as standard instead.

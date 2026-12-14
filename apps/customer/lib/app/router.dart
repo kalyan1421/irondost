@@ -21,6 +21,7 @@ import '../features/auth/add_phone_screen.dart';
 import '../features/auth/name_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/phone_screen.dart';
+import '../features/catalogue/review_basket.dart' show fromBasketSignIn;
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/basket/basket_screen.dart';
@@ -34,7 +35,6 @@ import '../features/orders/order_detail_screen.dart';
 import '../features/payment/payment_receipt_screen.dart';
 import '../features/payment/payment_screen.dart';
 import '../features/referral/invite_screen.dart';
-import '../features/schedule/schedule_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
@@ -77,7 +77,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
       GoRoute(
         path: Routes.login,
-        builder: (_, _) => const PhoneScreen(),
+        builder: (_, state) => PhoneScreen(fromBasket: state.extra == fromBasketSignIn),
         routes: [GoRoute(path: 'code', builder: (_, _) => const OtpScreen())],
       ),
       GoRoute(path: Routes.addPhone, builder: (_, _) => const AddPhoneScreen()),
@@ -108,12 +108,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             return link.route;
           },
         ),
-      // Choosing a time and paying open over the tabs, full screen, from the Basket tab.
-      GoRoute(
-        path: Routes.schedule,
-        builder: (_, _) => const ScheduleScreen(),
-        routes: [GoRoute(path: 'checkout', builder: (_, _) => const CheckoutScreen())],
-      ),
+      // Paying opens over the tabs, full screen, from the Basket tab (which holds the address and the times).
+      GoRoute(path: Routes.checkout, builder: (_, _) => const CheckoutScreen()),
+      // The old time-picker page: old links land on the basket, where the times are now.
+      GoRoute(path: Routes.schedule, redirect: (_, _) => Routes.basket),
       GoRoute(
         path: Routes.orderConfirmed,
         builder: (_, state) => OrderConfirmedScreen(orderId: state.pathParameters['id']!, initial: state.extra as OrderDto?),

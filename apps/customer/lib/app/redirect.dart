@@ -17,6 +17,7 @@ String? redirectFor({
   required String location,
 }) {
   // Policies remain readable before sign-in, including during an API outage.
+  // (Prices are open to guests too: see [Routes.guestRoutes] below.)
   if (Routes.publicLegalRoutes.contains(location)) return null;
 
   String? to(String target) => location == target ? null : target;
@@ -43,7 +44,7 @@ String? redirectFor({
 
   return switch (s) {
     SignedOut() || WrongApp() =>
-      Routes.signedOutRoutes.contains(location) ? null : Routes.welcome,
+      Routes.signedOutRoutes.contains(location) || Routes.guestRoutes.contains(location) ? null : Routes.welcome,
     AccountPaused() => to(Routes.paused),
     SignedIn(:final profile) when !profile.isComplete => to(Routes.setupName),
     SignedIn() => _signedIn(addresses, location),

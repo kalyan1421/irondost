@@ -70,7 +70,7 @@ class _GoogleSession extends _Session {
 
 const _config = PublicConfigDto(
   appName: 'IronDost',
-  supportPhone: '+919063290012',
+  supportPhone: '+917993434932',
   supportEmail: 'help@irondost.test',
   minOrderPaise: 0,
   deliveryFeePaise: 0,
@@ -308,6 +308,37 @@ void main() {
 
       expect(find.textContaining("It's still active"), findsOneWidget);
       expect(sessionOf(c), isA<SignedIn>());
+    });
+
+    testWidgets('for an Apple user, revokes the Apple token before calling server delete', (tester) async {
+      final c = await openAccount(tester);
+      final steps = <String>[];
+      auth.onRevokeApple = () => steps.add('revoke');
+      account.onDelete = () => steps.add('delete');
+
+      await openDelete(tester);
+      await tester.tap(inSheet('Delete account'));
+      await tester.pumpAndSettle();
+
+      expect(steps, ['revoke', 'delete']);
+      expect(auth.appleRevokes, 1);
+      expect(account.deleted, 1);
+      expect(sessionOf(c), isA<SignedOut>());
+    });
+
+    testWidgets('cancelling the Apple prompt during deletion aborts without deleting or showing an error', (tester) async {
+      final c = await openAccount(tester);
+      auth.revokeAppleFailure = const AuthFailure(AuthFailureKind.appleCancelled);
+
+      await openDelete(tester);
+      await tester.tap(inSheet('Delete account'));
+      await tester.pumpAndSettle();
+
+      expect(auth.appleRevokes, 1);
+      expect(account.deleted, 0);
+      expect(sessionOf(c), isA<SignedIn>());
+      expect(auth.signedIn, isTrue);
+      expect(find.textContaining("Couldn't delete"), findsNothing);
     });
   });
 

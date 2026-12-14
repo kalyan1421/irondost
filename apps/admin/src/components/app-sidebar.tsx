@@ -6,6 +6,7 @@ import {
   ChartNoAxesCombined,
   ChevronsUpDown,
   Gift,
+  HandCoins,
   GalleryHorizontalEnd,
   IndianRupee,
   LayoutDashboard,
@@ -20,7 +21,6 @@ import {
   ShieldCheck,
   Shirt,
   Sun,
-  Truck,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -67,10 +67,10 @@ const NAV: { label: string; items: NavItem[] }[] = [
       { href: "/insights", label: "Insights", icon: ChartNoAxesCombined },
       { href: "/orders", label: "Orders", icon: PackageSearch },
       { href: "/payments", label: "Payments", icon: IndianRupee },
+      { href: "/dues", label: "Dues", icon: HandCoins },
       { href: "/customers", label: "Customers", icon: Users },
       { href: "/issues", label: "Customer reports", icon: ScrollText },
       { href: "/notification-deliveries", label: "Undelivered alerts", icon: BellOff },
-      { href: "/drivers", label: "Delivery partners", icon: Truck },
       { href: "/outside-area", label: "Outside the area", icon: MapPinOff },
     ],
   },

@@ -21,11 +21,13 @@ import 'package:irondost_customer/features/catalogue/catalogue.dart';
 import 'package:irondost_customer/features/offers/promotions.dart';
 import 'package:irondost_customer/features/home/banners.dart';
 import 'package:irondost_customer/features/notifications/notifications.dart';
+import 'package:irondost_customer/features/orders/dues.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
 import 'package:irondost_customer/features/payment/razorpay_checkout.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
+import 'package:irondost_customer/features/schedule/schedule_screen.dart' show ScheduleSection;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wraps [child] in the IronDost theme (no font downloads) and a ProviderScope.
@@ -79,8 +81,15 @@ class FakeAuth implements AuthRepository {
   AuthFailure? sendFailure;
   AuthFailure? confirmFailure;
   AuthFailure? googleFailure;
+  AuthFailure? appleFailure;
+  AuthFailure? revokeAppleFailure;
+  Completer<void>? googleHold;
+  Completer<void>? appleHold;
+  void Function()? onRevokeApple;
   final sentTo = <String>[];
   int googleSignIns = 0;
+  int appleSignIns = 0;
+  int appleRevokes = 0;
 
   @override
   Future<bool> hasCredentials() async => signedIn;
@@ -104,8 +113,24 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> signInWithGoogle() async {
     googleSignIns++;
+    if (googleHold != null) await googleHold!.future;
     if (googleFailure != null) throw googleFailure!;
     signedIn = true;
+  }
+
+  @override
+  Future<void> signInWithApple() async {
+    appleSignIns++;
+    if (appleHold != null) await appleHold!.future;
+    if (appleFailure != null) throw appleFailure!;
+    signedIn = true;
+  }
+
+  @override
+  Future<void> revokeAppleIfNeeded() async {
+    appleRevokes++;
+    onRevokeApple?.call();
+    if (revokeAppleFailure != null) throw revokeAppleFailure!;
   }
 
   @override
@@ -575,10 +600,12 @@ OrderDto testOrder({
   OrderRatingDto? rating,
   bool canRate = false,
   OrderIntakeDto? intake,
+  OrderDeliveryDto? delivery,
   int? turnaroundHours,
   bool isExpress = false,
   int expressFeePaise = 0,
   String? deliveryCode,
+  DueState dueState = DueState.none,
 }) =>
     OrderDto(
       id: id,
@@ -638,7 +665,9 @@ OrderDto testOrder({
       rating: rating,
       canRate: canRate,
       intake: intake,
+      delivery: delivery,
       deliveryCode: deliveryCode,
+      dueState: dueState,
       events: events,
       createdAt: DateTime.utc(2026, 10, 3, 12),
       updatedAt: DateTime.utc(2026, 10, 3, 12),
@@ -921,10 +950,12 @@ class FakeNotificationRepository implements NotificationRepository {
 /// Deleting the account: succeeds, or fails as told.
 class FakeAccountRepository implements AccountRepository {
   ApiFailure? failure;
+  void Function()? onDelete;
   int deleted = 0;
 
   @override
   Future<void> deleteAccount() async {
+    onDelete?.call();
     if (failure != null) throw failure!;
     deleted++;
   }
@@ -945,3 +976,36 @@ class RecordingAnalytics implements AnalyticsSink {
   @override
   Future<void> setUserProperty(String name, String? value) async => properties[name] = value;
 }
+
+
+/// The pickup and delivery pickers on their own page, for tests of the picker (the basket embeds them in its list).
+class SchedulePage extends StatelessWidget {
+  const SchedulePage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(context.l10n.basketScreenWhen)),
+        body: ListView(padding: const EdgeInsets.all(20), children: const [ScheduleSection()]),
+      );
+}
+
+// ── Dues (pay after delivery) ──────────────────────────────────────────────
+
+/// A [DuesRepository] with the dues the test sets. [failure] makes the call fail (the server is down).
+class FakeDuesRepository implements DuesRepository {
+  FakeDuesRepository([List<CustomerDueDto> items = const []]) : items = [...items];
+
+  List<CustomerDueDto> items;
+  ApiFailure? failure;
+  int calls = 0;
+
+  @override
+  Future<CustomerDuesDto> mine() async {
+    calls++;
+    if (failure != null) throw failure!;
+    return CustomerDuesDto(items: [...items], totalDuePaise: items.fold<num>(0, (a, d) => a + d.duePaise));
+  }
+}
+
+CustomerDueDto testDue({String orderId = 'o-1', String number = 'ID001046', int duePaise = 24800}) =>
+    CustomerDueDto(orderId: orderId, orderNumber: number, duePaise: duePaise, deliveredAt: DateTime.utc(2026, 10, 2, 12), waived: false);

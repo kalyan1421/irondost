@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/uuid.dart';
 import '../../data/api_client.dart';
 import '../basket/basket.dart';
+import '../orders/dues.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
 import '../referral/referral.dart';
@@ -36,6 +37,9 @@ enum CheckoutProblem {
 
   /// The customer signed in with Google and has not added a verified mobile number yet.
   phoneRequired,
+
+  /// Delivered orders are still unpaid: pay them before booking another pickup (the oldest is in [serverDuesBlockProvider]).
+  duesOutstanding,
 
   /// The API would not take the care note photos (one was already on another order, say). They were taken off the booking.
   photosRefused,
@@ -139,6 +143,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     } catch (error) {
       // Anything, not only an ApiFailure: an unexpected error must not leave the button spinning for good.
       final e = ApiFailure.from(error);
+      if (DuesBlock.fromFailure(e) case final block?) ref.read(serverDuesBlockProvider.notifier).set(block);
       final problem = _problemFor(e);
       if (e.code == 'IDEMPOTENCY_KEY_REUSED') _signature = null;
       state = state.copyWith(placing: false, problem: problem);
@@ -209,6 +214,8 @@ class CheckoutController extends Notifier<CheckoutState> {
         return CheckoutProblem.itemsChanged;
       case 'PROMO_INVALID' || 'BELOW_MIN_ORDER':
         return CheckoutProblem.basketChanged;
+      case 'DUES_OUTSTANDING':
+        return CheckoutProblem.duesOutstanding;
       case 'CUSTOMER_INACTIVE':
         return CheckoutProblem.paused;
       case 'PHONE_REQUIRED':

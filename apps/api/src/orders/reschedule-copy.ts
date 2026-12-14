@@ -14,14 +14,6 @@ export interface RescheduleCopy {
   body: string;
 }
 
-/** To the partner who had accepted the pickup: it moved, and it is not theirs any more. */
-export function partnerRescheduleCopy(orderNumber: string): RescheduleCopy {
-  return {
-    title: 'Pickup time changed',
-    body: `The customer changed the pickup time for order ${orderNumber}. It is no longer assigned to you.`,
-  };
-}
-
 /** To staff: what moved, and what that did to the assignment. */
 export function staffRescheduleCopy({ orderNumber, previous, next, partnerReleased }: RescheduleCopyInput): RescheduleCopy {
   const pickup = pickupChanged(previous, next);

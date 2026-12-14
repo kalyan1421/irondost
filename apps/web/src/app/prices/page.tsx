@@ -64,7 +64,7 @@ export default function PricesPage() {
       {priceList.map((c) => (
         <section key={c.slug} className="mt-12" aria-labelledby={`prices-${c.slug}`}>
           <h2 id={`prices-${c.slug}`} className="font-display text-2xl font-semibold">
-            {c.slug === "wash-and-iron" ? "Laundry: wash and iron prices" : `${c.name.replace("&", "and")} prices`}
+            {c.slug === "wash-and-iron" ? "Laundry: wash and iron prices" : `${c.name.replaceAll("&", "and")} prices`}
           </h2>
           <table className="mt-4 w-full overflow-hidden rounded-2xl text-left text-lg ring-1 ring-ring">
             <thead className="bg-mist text-base">

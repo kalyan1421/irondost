@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Download, Search } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { EmptyState, ErrorState, PageBody, PageHeader, Pager, TableSkeleton } from "@/components/page";
@@ -41,6 +42,7 @@ const STATUSES: { value: LedgerStatusFilter; label: string }[] = [
 const METHODS: { value: LedgerMethod; label: string }[] = [
   { value: "RAZORPAY", label: "Razorpay" },
   { value: "CASH", label: "Cash" },
+  { value: "UPI_SHOP", label: "UPI to the shop QR" },
   { value: "BANK_TRANSFER", label: "Bank transfer / UPI" },
 ];
 
@@ -116,9 +118,14 @@ function PaymentsLedger() {
         title="Payments"
         description="Every payment and refund, newest first."
         actions={
-          <Button variant="outline" disabled={exportCsv.isPending || total === 0} onClick={() => exportCsv.mutate(filters)}>
-            <Download /> {exportCsv.isPending ? "Exporting…" : "Export CSV"}
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/payments/mix">Payment mix</Link>
+            </Button>
+            <Button variant="outline" disabled={exportCsv.isPending || total === 0} onClick={() => exportCsv.mutate(filters)}>
+              <Download /> {exportCsv.isPending ? "Exporting…" : "Export CSV"}
+            </Button>
+          </>
         }
       />
       <PageBody className="gap-4">

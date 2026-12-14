@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:irondost_customer/design/widgets/item_photo.dart';
+import 'package:irondost_customer/design/widgets/service_art.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +15,6 @@ import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/orders/receipt_pdf.dart';
 import 'package:irondost_customer/features/schedule/express.dart';
 import 'package:irondost_customer/features/schedule/schedule.dart';
-import 'package:irondost_customer/features/schedule/schedule_screen.dart';
 import 'package:irondost_customer/features/startup/startup.dart';
 
 import '../helpers.dart';
@@ -22,7 +23,7 @@ import '../helpers.dart';
 void main() {
   PublicConfigDto config({bool enabled = true}) => PublicConfigDto(
         appName: 'IronDost',
-        supportPhone: '+919063290012',
+        supportPhone: '+917993434932',
         supportEmail: null,
         minOrderPaise: 0,
         deliveryFeePaise: 0,
@@ -194,7 +195,7 @@ void main() {
       addTearDown(tester.view.reset);
       final schedule = FakeScheduleRepository()..categoryHours.addAll({'wash-and-iron': 48, 'dry-clean': 96});
       await tester.pumpWidget(themed(
-        const ScheduleScreen(),
+        const SchedulePage(),
         locale: locale,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(schedule),
@@ -215,7 +216,7 @@ void main() {
       await tester.tap(find.byKey(const Key('express-switch')));
       await tester.pumpAndSettle();
 
-      final container = ProviderScope.containerOf(tester.element(find.byType(ScheduleScreen)));
+      final container = ProviderScope.containerOf(tester.element(find.byType(SchedulePage)));
       expect(container.read(isExpressProvider), isTrue);
       expect(tester.widget<Switch>(find.byKey(const Key('express-switch'))).value, isTrue);
     });
@@ -254,6 +255,16 @@ void main() {
     expect(find.text('Express'), findsNothing);
     expect(receiptTotals(testOrder()).map((r) => r.$1), isNot(contains('Express charge')));
   });
+
+  testWidgets('an order card shows the item photo when there is one, the drawing otherwise', (tester) async {
+    await tester.pumpWidget(themed(Scaffold(body: SingleChildScrollView(child: OrderCard(order: testOrder(), onOpen: () {}, photoUrl: 'https://example.com/shirt.png')))));
+    expect(find.byType(ItemPhoto), findsOneWidget);
+    expect(find.byType(ServiceArtTile), findsNothing);
+
+    await tester.pumpWidget(themed(Scaffold(body: SingleChildScrollView(child: OrderCard(order: testOrder(), onOpen: () {})))));
+    expect(find.byType(ItemPhoto), findsNothing);
+    expect(find.byType(ServiceArtTile), findsOneWidget);
+  });
 }
 
 /// Refuses an Express quote, as the API does when Express was switched off after the app loaded.
@@ -266,4 +277,5 @@ class _RefusingQuotes extends FakeQuoteRepository {
     if (express) throw const ApiFailure(ApiFailureKind.rejected, statusCode: 400, code: 'EXPRESS_NOT_AVAILABLE', message: 'Express is not available');
     return super.quote(items, promoCode, referralCode: referralCode, express: express);
   }
+
 }

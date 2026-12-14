@@ -3,7 +3,6 @@ name: CI
 # Checks run on every pull request and push to main. On main, each app that changed is deployed after its own
 # checks pass: website to Firebase Hosting, API to Render (deploy hook). "Run workflow" deploys both.
 # The admin deploys through Vercel's own GitHub link (production from main, a preview for every pull request).
-# The partner app (apps/partner) deploys to Firebase Hosting site irondost-partner after its checks pass (deploy-partner).
 # Secrets and setup: docs/ci-cd.md.
 
 on:
@@ -34,11 +33,11 @@ jobs:
     outputs:
       web: ${{ steps.filter.outputs.web }}
       admin: ${{ steps.filter.outputs.admin }}
+      admin_app: ${{ steps.filter.outputs.admin_app }}
       api: ${{ steps.filter.outputs.api }}
-      partner: ${{ steps.filter.outputs.partner }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -51,31 +50,28 @@ jobs:
               - 'apps/admin/**'
               - 'packages/contracts/**'
               - 'pnpm-lock.yaml'
-            partner:
-              - 'apps/partner/**'
-              - 'packages/contracts/**'
-              - 'packages/brand/**'
-              - 'pnpm-lock.yaml'
             api:
               - 'apps/api/**'
               - 'packages/contracts/**'
               - 'pnpm-lock.yaml'
+            admin_app:
+              - 'apps/admin_app/**'
+              - 'packages/contracts/**'
 
   audit:
     name: Dependency audit (production, high and critical)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      # Reads only the lockfile, so no install. Report-only for now: the step is allowed to fail and the counts go to
-      # the run summary. Once the backlog is cleared, delete `continue-on-error` to make new high/critical advisories
-      # block the merge.
+      # Reads only the lockfile, so no install. Blocking since 4 Dec 2026 (#50 cleared the backlog): a new high or
+      # critical advisory in a production dependency fails the merge. Fix it with a version bump or a scoped
+      # `overrides` entry in pnpm-workspace.yaml; the counts still go to the run summary.
       - name: pnpm audit --prod --audit-level high
         id: audit
-        continue-on-error: true
         run: pnpm audit --prod --audit-level high
       - name: Summary
         if: always()
@@ -86,7 +82,7 @@ jobs:
             if [ "${{ steps.audit.outcome }}" = "success" ]; then
               echo "No high or critical advisories."
             else
-              echo "High or critical advisories found (not blocking yet). Counts by severity:"
+              echo "High or critical advisories found. Counts by severity:"
               echo
               echo '```'
               pnpm audit --prod --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.stringify(JSON.parse(s).metadata.vulnerabilities,null,2))}catch{console.log("(could not read pnpm audit --json)")}})'
@@ -113,9 +109,9 @@ jobs:
       # The e2e run creates and drops its own throwaway database on this server.
       TEST_DATABASE_SERVER_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -147,9 +143,9 @@ jobs:
       # variable to exist; it never connects. A placeholder, as in apps/api/Dockerfile.
       DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -165,31 +161,6 @@ jobs:
       - run: pnpm --filter @laundry/admin test
       - run: pnpm --filter @laundry/admin build
 
-  partner:
-    name: Partner app (typed client, typecheck, lint, tests, build)
-    runs-on: ubuntu-latest
-    env:
-      # Same placeholder as the admin job: pnpm install runs apps/api's postinstall (prisma generate).
-      DATABASE_URL: postgresql://build:build@localhost:5432/build
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: The typed API client matches the contract
-        run: |
-          pnpm --filter @laundry/partner gen:api
-          git diff --exit-code apps/partner/src/lib/api/schema.d.ts
-      - name: Generate Next's route types (LayoutProps, PageProps) for a fresh checkout
-        run: pnpm --filter @laundry/partner exec next typegen
-      - run: pnpm --filter @laundry/partner exec tsc --noEmit
-      - run: pnpm --filter @laundry/partner lint
-      - run: pnpm --filter @laundry/partner test
-      - run: pnpm --filter @laundry/partner build
-
   customer:
     name: Customer app (analyze, API client, tests, coverage)
     runs-on: ubuntu-latest
@@ -197,7 +168,7 @@ jobs:
       run:
         working-directory: apps/customer
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.47.2
@@ -210,9 +181,52 @@ jobs:
           dart run swagger_parser
           dart run build_runner build -d
           git diff --exit-code -- lib/data/api || { echo "::error::lib/data/api is out of date with packages/contracts/openapi.json. Run: dart run swagger_parser && dart run build_runner build -d"; exit 1; }
-      - run: flutter test --coverage
+      - run: flutter test --exclude-tags golden --coverage
       - name: Coverage floor (hand-written code)
         run: dart run tool/check_coverage.dart 82
+      - name: Golden screenshot tests
+        id: goldens
+        run: flutter test --tags golden
+      - name: Upload golden test failures
+        if: failure() && steps.goldens.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: customer-golden-failures
+          path: apps/customer/test/goldens/failures/
+
+  admin-app:
+    name: Admin app (gen-l10n, analyze, tests)
+    needs: [changes]
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.admin_app == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin_app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.2
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: API client is up to date with the contract
+        run: |
+          dart run swagger_parser
+          dart run build_runner build -d
+          git diff --exit-code -- lib/data/api || { echo "::error::lib/data/api is out of date with packages/contracts/openapi.json. Run: dart run swagger_parser && dart run build_runner build -d"; exit 1; }
+      - run: flutter analyze
+      - run: flutter test --exclude-tags golden
+      - name: Golden screenshot tests
+        id: goldens
+        run: flutter test --tags golden
+      - name: Upload golden test failures
+        if: failure() && steps.goldens.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: admin-app-golden-failures
+          path: apps/admin_app/test/goldens/failures/
 
   web:
     name: Website (typecheck, lint, build)
@@ -220,9 +234,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -242,9 +256,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -271,46 +285,6 @@ jobs:
             [ -n "$ok" ] || { echo "::error::$url did not return 200 with the text IronDost"; exit 1; }
             echo "$url OK"
           done
-
-  deploy-partner:
-    name: Deploy partner app to Firebase Hosting
-    needs: [changes, partner]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && needs.changes.outputs.partner == 'true'))
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      DATABASE_URL: postgresql://build:build@localhost:5432/build
-      # Public web config baked into the static site, from repository variables.
-      NEXT_PUBLIC_API_URL: ${{ vars.PARTNER_API_URL }}
-      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.PARTNER_FIREBASE_API_KEY }}
-      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.PARTNER_FIREBASE_AUTH_DOMAIN }}
-      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.PARTNER_FIREBASE_PROJECT_ID }}
-      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.PARTNER_FIREBASE_APP_ID }}
-      NEXT_PUBLIC_AUTH_DEV_BYPASS: "false"
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @laundry/partner build
-      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IRONDOST_APP }}
-          projectId: irondost-app
-          entryPoint: apps/partner
-          channelId: live
-      - name: Smoke test the live partner app
-        run: |
-          url=https://irondost-partner.web.app/
-          for attempt in 1 2 3 4 5 6; do
-            body=$(curl --silent --show-error --fail --location --max-time 30 "$url") && echo "$body" | grep -q "IronDost Partner" && { echo "$url OK"; exit 0; }
-            echo "Attempt $attempt: $url not ready yet"; sleep 10
-          done
-          echo "::error::$url did not return 200 with the text IronDost Partner"; exit 1
 
   deploy-api:
     name: Deploy API to Render

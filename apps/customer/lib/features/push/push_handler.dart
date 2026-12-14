@@ -8,6 +8,7 @@ import '../../data/api_client.dart';
 import '../basket/basket.dart';
 import '../issues/issues.dart';
 import '../notifications/notifications.dart';
+import '../orders/dues.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
 import 'device_registrar.dart';
@@ -80,6 +81,11 @@ final pushHandlerProvider = Provider<void>((ref) {
       if (id != null) {
         ref.invalidate(orderProvider(id));
         ref.invalidate(ordersListProvider(Scope.active));
+      }
+      // Money owed changed (a reminder, a payment taken at the door or the shop): look again.
+      if (m.type == 'dues_reminder' || m.type == 'payment_received') {
+        ref.invalidate(duesProvider);
+        ref.invalidate(ordersListProvider(Scope.past));
       }
       ref.read(inAppPushProvider.notifier).show(m);
     }),

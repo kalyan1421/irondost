@@ -9,6 +9,7 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -23,7 +24,19 @@ import { PageQueryDto } from '../common/pagination.js';
 import { MaxCodePoints } from '../common/validators.js';
 import { customerPhone } from '../common/phone.js';
 import { fromDbDate } from '../common/time.js';
-import type { Order, OrderAdjustment, OrderCarePhoto, OrderEvent, OrderIntakePhoto, OrderItem, OrderRating, Payment, Refund, User } from '../generated/prisma/client.js';
+import type {
+  Order,
+  OrderAdjustment,
+  OrderCarePhoto,
+  OrderDeliveryPhoto,
+  OrderEvent,
+  OrderIntakePhoto,
+  OrderItem,
+  OrderRating,
+  Payment,
+  Refund,
+  User,
+} from '../generated/prisma/client.js';
 import {
   ItemUnit,
   AdjustmentStatus,
@@ -43,11 +56,14 @@ import { INTAKE_NOTE_MAX, INTAKE_PHOTOS_PER_ORDER, intakePhotoUrl } from './inta
 import { REFERRAL_CODE_PATTERN, REFERRAL_ERRORS, type ReferralError } from '../referrals/referral-codes.js';
 import { nextStatuses, type ActorKind } from './order-state.js';
 import { refundablePaise } from './refund-due.js';
+import { DUE_STATES, dueStateOf, type DueState } from '../dues/dues-rules.js';
 import { canReschedule, reschedulesRemaining } from './reschedule.js';
 import { canRate } from '../ratings/rating-rules.js';
+import { photoUrl } from '../uploads/photo-links.js';
 import { deliveryTooSoon } from '../scheduling/turnaround.js';
 import { adjustmentExpressFeePaise } from './express.js';
 import { DELIVERY_CODE_PATTERN, deliveryCodeLocked, visibleDeliveryCode } from './delivery-code.js';
+import { DELIVERY_PHOTOS_PER_ORDER } from './delivery-photos.js';
 
 // ───────────── Requests ─────────────
 
@@ -196,33 +212,6 @@ export class RecordIntakeDto {
   photoKeys!: string[];
 }
 
-/**
- * The pickup partner's photos of the clothes at the door (1 to 5, keys from POST /v1/driver/uploads/pickup-photos).
- * Saving again replaces the photos and note. They are recorded as the order's intake, with the booked pieces as the count.
- */
-export class PickupPhotosDto {
-  @ApiProperty({
-    type: [String],
-    minItems: 1,
-    maxItems: INTAKE_PHOTOS_PER_ORDER,
-    description: 'Keys returned by POST /v1/driver/uploads/pickup-photos, not yet on another order. Replaces the saved photos.',
-  })
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(INTAKE_PHOTOS_PER_ORDER)
-  @ArrayUnique()
-  @IsString({ each: true })
-  @MaxLength(200, { each: true })
-  photoKeys!: string[];
-
-  @ApiPropertyOptional({ maxLength: INTAKE_NOTE_MAX, example: '1 shirt has a torn pocket' })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @MaxCodePoints(INTAKE_NOTE_MAX)
-  note?: string;
-}
-
 export class OrderDeliverySlotsQuery {
   @ApiProperty({ example: '2026-10-05', description: 'The (new) pickup date the delivery must follow' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
@@ -249,6 +238,26 @@ export class AdminPlaceOrderDto extends OmitType(PlaceOrderDto, ['carePhotoUrls'
   @ApiProperty()
   @IsUUID()
   customerId!: string;
+
+  @ApiPropertyOptional({
+    description:
+      'The customer has a delivered order still unpaid: without this the order is refused (409 DUES_OUTSTANDING). Set it to book ' +
+      'anyway; it is written to the audit log.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  ignoreDues?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'Pays monthly in cash',
+    description: 'Why staff booked past unpaid dues. Written to the audit log with ignoreDues; ignored when nothing is due.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  ignoreDuesReason?: string;
 
   @ApiPropertyOptional({
     example: 'Regular customer, our partner passes that way daily',
@@ -323,6 +332,18 @@ export class UpdateItemsDto {
   note?: string;
 }
 
+export class CollectedUpiDto {
+  @ApiPropertyOptional({
+    description: 'The UPI transaction reference (4 to 40 letters, digits, - or _), when noted.',
+    example: '432198765012',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || undefined : value))
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{4,40}$/, { message: 'reference must be 4 to 40 letters, digits, - or _' })
+  reference?: string;
+}
+
 export class ChangeStatusDto {
   @ApiProperty({ enum: OrderStatus, enumName: 'OrderStatus' })
   @IsEnum(OrderStatus)
@@ -340,6 +361,18 @@ export class ChangeStatusDto {
   @IsOptional()
   @IsBoolean()
   collectedCash?: boolean;
+
+  @ApiPropertyOptional({
+    type: CollectedUpiDto,
+    description:
+      'With status DELIVERED: staff received the balance by UPI at the door, so record it as captured with the delivery. ' +
+      'Cannot be combined with collectedCash.',
+  })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CollectedUpiDto)
+  collectedUpi?: CollectedUpiDto;
 
   @ApiPropertyOptional({
     description:
@@ -369,6 +402,20 @@ export class ChangeStatusDto {
   @MinLength(3)
   @MaxLength(300)
   reason?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: DELIVERY_PHOTOS_PER_ORDER,
+    description:
+      'With status DELIVERED: 0 to 3 handover photo keys from POST /v1/admin/uploads/delivery-photos, uploaded by this staff ' +
+      'member in the last 12 hours and not on another order.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(DELIVERY_PHOTOS_PER_ORDER)
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  photoKeys?: string[];
 }
 
 export const ORDER_SCOPES = ['active', 'past'] as const;
@@ -417,16 +464,6 @@ export class AdminOrdersQuery extends PageQueryDto {
   @IsOptional()
   @IsUUID()
   customerId?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsUUID()
-  driverId?: string;
-
-  @ApiPropertyOptional({ description: 'Only orders where automatic dispatch found no driver' })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => value === 'true' || value === true)
-  dispatchFailed?: boolean;
 
   @ApiPropertyOptional({ description: 'Only orders where the customer is owed money back (cancelled after paying, or overpaid)' })
   @IsOptional()
@@ -564,6 +601,21 @@ export class OrderIntakeDto {
   @ApiPropertyOptional({ type: StaffRefDto, nullable: true }) recordedBy?: StaffRefDto | null;
 }
 
+/** A photo the delivery partner took at the handover. */
+export class DeliveryPhotoDto {
+  /** Full-size URL: a short-lived signed link when photos are private. */
+  @ApiProperty() url!: string;
+  @ApiProperty() takenAt!: Date;
+  /** The partner who took it. Admin view only. */
+  @ApiPropertyOptional({ type: StaffRefDto, nullable: true }) takenBy?: StaffRefDto | null;
+}
+
+/** Proof of the handover at the customer's door. */
+export class OrderDeliveryDto {
+  /** Oldest first; at least one on every order a partner marked delivered since photos were required. */
+  @ApiProperty({ type: [DeliveryPhotoDto] }) photos!: DeliveryPhotoDto[];
+}
+
 export class OrderDto {
   @ApiPropertyOptional() revision?: number;
   @ApiPropertyOptional({ type: () => [OrderAdjustmentDto] }) adjustments?: OrderAdjustmentDto[];
@@ -605,6 +657,18 @@ export class OrderDto {
   /** Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded. */
   @ApiProperty() travelChargeKept!: boolean;
   @ApiProperty() amountDuePaise!: number;
+  @ApiProperty({
+    enum: DUE_STATES,
+    enumName: 'DueState',
+    description:
+      'NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. ' +
+      'DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.',
+  })
+  dueState!: DueState;
+  /** When staff waived the money still due on this delivered order. Admin view only. */
+  @ApiPropertyOptional({ nullable: true, type: Date }) duesWaivedAt?: Date | null;
+  /** Why staff waived it. Admin view only. */
+  @ApiPropertyOptional({ nullable: true, type: String }) duesWaivedReason?: string | null;
   @ApiProperty({ nullable: true, type: String }) promoCode!: string | null;
   @ApiProperty({ enum: PaymentMethod, enumName: 'PaymentMethod' }) paymentMethod!: PaymentMethod;
   @ApiProperty({ enum: PaymentStatus, enumName: 'PaymentStatus' }) paymentStatus!: PaymentStatus;
@@ -653,6 +717,11 @@ export class OrderDto {
   @ApiProperty() canRate!: boolean;
   /** Pieces and photos recorded at pickup. Null until staff record them. */
   @ApiProperty({ type: OrderIntakeDto, nullable: true }) intake!: OrderIntakeDto | null;
+  /**
+   * The handover photos the delivery partner took. On a single order (not list rows) for the customer who owns it, staff
+   * and the order's delivery partner; null when there are none (staff deliveries and orders delivered before photos).
+   */
+  @ApiPropertyOptional({ type: OrderDeliveryDto, nullable: true }) delivery?: OrderDeliveryDto | null;
   /**
    * The customer's 4-digit delivery code, which the partner types in to mark the order delivered. Admin: always.
    * Customer: only while the order is READY_FOR_DELIVERY, DELIVERY_ASSIGNED or OUT_FOR_DELIVERY (null otherwise).
@@ -739,6 +808,7 @@ export type OrderWithRelations = Order & {
   rating?: OrderRating | null;
   intakePhotos?: Pick<OrderIntakePhoto, 'key'>[];
   intakeBy?: { id: string; name: string | null } | null;
+  deliveryPhotos?: (Pick<OrderDeliveryPhoto, 'key' | 'createdAt'> & { uploadedBy?: { id: string; name: string | null } })[];
   refunds?: (Refund & { createdBy?: { id: string; name: string | null } | null })[];
 };
 
@@ -773,6 +843,23 @@ function toIntakeDto(o: OrderWithRelations, viewer: ActorKind): OrderIntakeDto |
   };
 }
 
+/**
+ * The handover photos, for a viewer allowed to see them: the customer (only their own orders reach here), staff, and the
+ * order's delivery partner (not its pickup partner). Undefined when the photos were not read (list rows).
+ */
+function toDeliveryDto(o: OrderWithRelations, viewer: ActorKind, driverId?: string): OrderDeliveryDto | null | undefined {
+  if (!o.deliveryPhotos) return undefined;
+  if (viewer === 'DRIVER' && (driverId === undefined || o.deliveryDriverId !== driverId)) return null;
+  if (o.deliveryPhotos.length === 0) return null;
+  return {
+    photos: o.deliveryPhotos.map((p) => ({
+      url: photoUrl(p.key),
+      takenAt: p.createdAt,
+      ...(viewer === 'ADMIN' ? { takenBy: p.uploadedBy ? { id: p.uploadedBy.id, name: p.uploadedBy.name } : null } : {}),
+    })),
+  };
+}
+
 /** Statuses in which a partner's leg is still to do: they need to reach and call the customer. */
 const DRIVER_ACTIVE_LEG: Record<'pickup' | 'delivery', readonly OrderStatus[]> = {
   pickup: [OrderStatus.PICKUP_ASSIGNED, OrderStatus.PICKED_UP],
@@ -784,7 +871,7 @@ const DRIVER_ACTIVE_LEG: Record<'pickup' | 'delivery', readonly OrderStatus[]> =
  * without it, any active leg does.
  */
 export function driverJobActive(o: Pick<Order, 'status' | 'pickupDriverId' | 'deliveryDriverId'>, driverId?: string): boolean {
-  const mine = (id: string | null) => driverId === undefined || id === driverId;
+  const mine = (id: string | null) => id !== null && (driverId === undefined || id === driverId);
   return (
     (mine(o.pickupDriverId) && DRIVER_ACTIVE_LEG.pickup.includes(o.status)) ||
     (mine(o.deliveryDriverId) && DRIVER_ACTIVE_LEG.delivery.includes(o.status))
@@ -810,6 +897,15 @@ function areaOnly(a: OrderAddressDto): OrderAddressDto {
     contactName: null,
     contactPhone: '',
   };
+}
+
+function paymentReferenceOf(p: Pick<Payment, 'provider' | 'razorpayPaymentId' | 'raw'>): string | null {
+  if (p.razorpayPaymentId) return p.razorpayPaymentId;
+  if (p.provider === PaymentProvider.UPI_SHOP && typeof p.raw === 'object' && p.raw !== null && !Array.isArray(p.raw)) {
+    const ref = (p.raw as Record<string, unknown>).reference;
+    return typeof ref === 'string' ? ref : null;
+  }
+  return null;
 }
 
 export interface OrderDtoOptions {
@@ -869,6 +965,8 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     ...(viewer === 'ADMIN' ? { refundablePaise: refundablePaise(o) } : {}),
     travelChargeKept: o.travelChargeKept,
     amountDuePaise: Math.max(0, o.totalPaise - o.paidPaise),
+    dueState: dueStateOf(o),
+    ...(viewer === 'ADMIN' ? { duesWaivedAt: o.duesWaivedAt, duesWaivedReason: o.duesWaivedReason } : {}),
     promoCode: o.promoCode,
     paymentMethod: o.paymentMethod,
     paymentStatus: o.paymentStatus,
@@ -907,13 +1005,14 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
         : null,
     canRate: viewer === 'CUSTOMER' && canRate(o.status, o.deliveredAt, now),
     intake: toIntakeDto(o, viewer),
+    ...(o.deliveryPhotos ? { delivery: toDeliveryDto(o, viewer, opts.driverId) } : {}),
     deliveryCode: visibleDeliveryCode(o, viewer),
     ...(viewer === 'ADMIN' || viewer === 'DRIVER' ? { deliveryCodeLocked: deliveryCodeLocked(o) } : {}),
     ...(viewer === 'ADMIN' ? { deliveredWithoutCodeReason: o.deliveredWithoutCodeReason } : {}),
     ...(showRefunds && o.refunds ? { refunds: o.refunds.map((r) => toRefundDto(r, viewer)) } : {}),
     ...(showRefunds && o.payments ? { payments: o.payments.filter((p) => p.status === 'CAPTURED').map((p) => ({
       id: p.id, provider: p.provider, amountPaise: p.amountPaise,
-      reference: p.razorpayPaymentId, capturedAt: p.capturedAt ?? p.updatedAt,
+      reference: paymentReferenceOf(p), capturedAt: p.capturedAt ?? p.updatedAt,
     })) } : {}),
   };
 }
