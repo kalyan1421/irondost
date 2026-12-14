@@ -34,9 +34,14 @@ class DeviceRegistrar {
           settings.authorizationStatus != AuthorizationStatus.provisional) {
         return;
       }
+      // firebase_messaging 17 deprecates getToken/onTokenRefresh in favour of register()/onRegistered, which yield a
+      // Firebase Installation ID (FID) instead of an FCM registration token. The API sends pushes to FCM tokens
+      // (firebase-admin `token` target), so switching needs the server to accept and send to FIDs first.
+      // ignore: deprecated_member_use
       final token = await messaging.getToken();
       if (token == null) return;
       await _send(token);
+      // ignore: deprecated_member_use
       _refresh ??= messaging.onTokenRefresh.listen(_send);
     } catch (e) {
       // No APNs on the simulator, no Play services on some emulators: push is optional.
