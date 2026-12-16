@@ -2295,6 +2295,35 @@
         ]
       }
     },
+    "/v1/orders/{id}/abandon-payment": {
+      "post": {
+        "operationId": "OrdersController_abandonPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The customer left the payment of an order that is not placed yet (holdUntilPaid) and went back to the basket: the order\nis dropped quietly. 409 ORDER_PLACED once it is paid or switched to pay after delivery.",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
     "/v1/orders/{id}/cancel": {
       "post": {
         "operationId": "OrdersController_cancel",
@@ -7624,6 +7653,10 @@
               }
             ]
           },
+          "holdUntilPaid": {
+            "type": "boolean",
+            "description": "With paymentMethod ONLINE: the order is not placed until the payment is captured (or the customer switches to pay after delivery). Until then it is hidden from staff and lists and nobody is notified (awaitingPayment true); POST /orders/{id}/abandon-payment drops it, and one left unpaid is dropped after a while. Older apps leave it out."
+          },
           "instructions": {
             "type": "string",
             "example": "Please call before arriving"
@@ -8367,6 +8400,10 @@
           "amountDuePaise": {
             "type": "number"
           },
+          "awaitingPayment": {
+            "type": "boolean",
+            "description": "An online order that is not placed yet: it waits for its payment (see PlaceOrderDto.holdUntilPaid)."
+          },
           "dueState": {
             "description": "NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.",
             "allOf": [
@@ -8603,6 +8640,7 @@
           "refundedPaise",
           "travelChargeKept",
           "amountDuePaise",
+          "awaitingPayment",
           "dueState",
           "promoCode",
           "paymentMethod",
@@ -8759,6 +8797,10 @@
                 "$ref": "#/components/schemas/PaymentMethod"
               }
             ]
+          },
+          "holdUntilPaid": {
+            "type": "boolean",
+            "description": "With paymentMethod ONLINE: the order is not placed until the payment is captured (or the customer switches to pay after delivery). Until then it is hidden from staff and lists and nobody is notified (awaitingPayment true); POST /orders/{id}/abandon-payment drops it, and one left unpaid is dropped after a while. Older apps leave it out."
           },
           "instructions": {
             "type": "string",

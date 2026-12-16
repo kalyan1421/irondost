@@ -4,7 +4,7 @@ import '../../data/api_client.dart';
 import 'catalogue.dart';
 
 /// Laundry is IronDost's main service: the category that washes clothes (a slug or name with "laundry" or "wash",
-/// never dry cleaning). Booking opens on it and Home leads with it.
+/// never dry cleaning). Booking used to open on it; dry cleaning comes first now (see `bookable`).
 bool isLaundry(CatalogCategoryDto category) {
   final s = '${category.slug} ${category.name}'.toLowerCase();
   return !mentionsDryCleaning(s) && (s.contains('laundry') || s.contains('wash'));

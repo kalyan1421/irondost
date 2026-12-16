@@ -62,6 +62,8 @@ void main() {
 
   test('a successful order starts the next basket from scratch', () async {
     await setUp();
+    // Cash: placed at once (an online order is placed only once it is paid; see 'an online order keeps the basket until it is paid').
+    checkout().chooseMethod(PaymentMethod.cod);
     container.read(scheduleChoiceProvider.notifier).pickDate('2026-10-05');
 
     await checkout().place(schedule: schedule, address: address);
@@ -109,6 +111,40 @@ void main() {
     expect(container.read(checkoutProvider).problem, CheckoutProblem.failed);
   });
 
+  test('an online order keeps the basket until it is paid, then starts the next basket from scratch', () async {
+    await setUp();
+    checkout().chooseMethod(PaymentMethod.online);
+
+    final order = await checkout().place(schedule: schedule, address: address);
+
+    expect(orders.placed.single.$1.holdUntilPaid, isTrue);
+    expect(order!.awaitingPayment, isTrue);
+    expect(container.read(basketProvider).isEmpty, isFalse, reason: 'not placed yet: going back from the payment finds it');
+    expect(container.read(checkoutProvider).placing, isFalse);
+    expect(container.read(awaitingBookingProvider).orderId, order.id);
+
+    // Paid: the order is placed now, so its basket is done with.
+    checkout().paidFor(testOrder(id: order.id, method: PaymentMethod.online));
+    expect(container.read(basketProvider).isEmpty, isTrue);
+    expect(container.read(awaitingBookingProvider).orderId, isNull);
+  });
+
+  test('paying for some other order never empties the basket', () async {
+    await setUp();
+    checkout().chooseMethod(PaymentMethod.online);
+    await checkout().place(schedule: schedule, address: address);
+    checkout().paidFor(testOrder(id: 'someone-else', method: PaymentMethod.online));
+    expect(container.read(basketProvider).isEmpty, isFalse);
+  });
+
+  test('a retry after going back from the payment is a new request, with a new key', () async {
+    await setUp();
+    checkout().chooseMethod(PaymentMethod.online);
+    await checkout().place(schedule: schedule, address: address);
+    await checkout().place(schedule: schedule, address: address);
+    expect(orders.placed[0].$2, isNot(orders.placed[1].$2), reason: 'the first order was dropped; replaying its key would bring it back');
+  });
+
   test('changing anything about the request gets a new key', () async {
     await setUp();
     orders.failures.add(const ApiFailure(ApiFailureKind.server));
@@ -141,6 +177,7 @@ void main() {
 
     test('editing it after a failure gets a new key; the note is gone once the order exists', () async {
       await setUp();
+      checkout().chooseMethod(PaymentMethod.cod);
       orders.failures.add(const ApiFailure(ApiFailureKind.server));
       checkout().setInstructions('Gate code 4321');
       await checkout().place(schedule: schedule, address: address);

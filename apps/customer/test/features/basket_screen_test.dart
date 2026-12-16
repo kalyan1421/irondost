@@ -73,7 +73,7 @@ void main() {
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout')).onPressed, isNotNull);
   });
 
-  group('booking step 1: address and times', () {
+  group('booking step 1: the basket', () {
     Future<GoRouter> open(WidgetTester tester, {List<AddressDto>? addresses, FakeScheduleRepository? schedule, double textScale = 1, FakeDuesRepository? dues, FakeQuoteRepository? quotes, Locale locale = english}) async {
       tester.view
         ..physicalSize = const Size(390 * 2, 3200 * 2)
@@ -101,28 +101,19 @@ void main() {
 
     FilledButton continueButton(WidgetTester tester) => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue to checkout'));
 
-    testWidgets('shows the address, the times and the bill on one screen, under "Step 1 of 2"', (tester) async {
+    testWidgets('is only the items and the bill, under "Step 1 of 2": the address and the times are on checkout', (tester) async {
       await open(tester);
       expect(find.text('Step 1 of 2'), findsOneWidget);
-      expect(find.text('Pickup address'), findsOneWidget);
-      expect(find.text('Pickup and delivery'), findsOneWidget);
-      expect(find.text('When should we collect?'), findsOneWidget);
-      expect(find.text('Delivery'), findsOneWidget);
       expect(find.text('To pay'), findsOneWidget);
-      expect(find.text('Change'), findsNWidgets(2), reason: 'the address and the delivery time');
+      expect(find.text('Pickup address'), findsNothing);
+      expect(find.text('Pickup and delivery'), findsNothing);
+      expect(find.text('When should we collect?'), findsNothing);
     });
 
-    testWidgets('Continue waits for a pickup time, then opens checkout', (tester) async {
-      // Every window today is over: nothing is chosen until the customer takes one.
+    testWidgets('Continue opens checkout straight away, even before a pickup time is chosen', (tester) async {
+      // Every window today is over: no time is chosen yet. That is picked on checkout now.
       final today = {for (final s in [TimeSlot.morning, TimeSlot.noon, TimeSlot.evening]) (date: testToday, slot: s)};
       final router = await open(tester, schedule: FakeScheduleRepository(closed: today));
-      await tester.tap(find.text('Today'));
-      await settle(tester);
-      expect(continueButton(tester).onPressed, isNull);
-      expect(find.text('Choose a pickup time to continue'), findsOneWidget);
-
-      await tester.tap(find.text('Pick Sun, 7 – 11 AM'));
-      await settle(tester);
       expect(continueButton(tester).onPressed, isNotNull);
       expect(find.text('Choose a pickup time to continue'), findsNothing);
 
@@ -169,39 +160,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a tap on the waiting button brings the times into view', (tester) async {
-      final today = {for (final s in [TimeSlot.morning, TimeSlot.noon, TimeSlot.evening]) (date: testToday, slot: s)};
-      final router = await open(tester, schedule: FakeScheduleRepository(closed: today));
-      await tester.tap(find.text('Today'));
-      await settle(tester);
-      // Now a short phone: the times are far below the items.
-      tester.view
-        ..physicalSize = const Size(390 * 2, 600 * 2)
-        ..devicePixelRatio = 2;
-      await tester.pumpAndSettle();
-      await tester.drag(find.byKey(const Key('basket-list')), const Offset(0, 5000));
-      await tester.pumpAndSettle();
-      expect(find.text('Pickup and delivery'), findsNothing, reason: 'below the fold');
-
-      await tester.tap(find.text('Continue to checkout'));
-      await tester.pumpAndSettle();
-      expect(find.text('Pickup and delivery'), findsOneWidget);
-      expect(router.state.matchedLocation, Routes.basket, reason: 'nothing opened');
-    });
-
-    testWidgets('an address we do not serve says so and blocks Continue', (tester) async {
+    testWidgets('an address we do not serve does not block the basket (checkout says so)', (tester) async {
       await open(tester, addresses: [testAddress(serviceable: false, area: 'Gachibowli')]);
-      expect(find.textContaining('Gachibowli'), findsWidgets);
-      expect(continueButton(tester).onPressed, isNull);
-    });
-
-    testWidgets('without an address it offers to add one', (tester) async {
-      final router = await open(tester, addresses: const []);
-      expect(find.text('Add an address'), findsOneWidget);
-      expect(continueButton(tester).onPressed, isNull);
-      await tester.tap(find.text('Add an address'));
-      await tester.pumpAndSettle();
-      expect(router.state.matchedLocation, Routes.addresses);
+      expect(continueButton(tester).onPressed, isNotNull);
     });
 
     testWidgets('reads at 200% text without overflowing', (tester) async {

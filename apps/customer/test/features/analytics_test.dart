@@ -105,6 +105,7 @@ void main() {
       c.read(basketProvider.notifier).add('shirt');
       final pickup = testSlot('2026-12-01', TimeSlot.morning);
       final schedule = Schedule(pickupSlots: [pickup], pickupDate: pickup.date, pickup: pickup, delivery: testSlot('2026-12-02', TimeSlot.evening));
+      c.read(checkoutProvider.notifier).chooseMethod(PaymentMethod.cod); // an online order is logged once it is paid
       final placed = await c.read(checkoutProvider.notifier).place(schedule: schedule, address: testAddress());
       expect(placed, isNotNull);
       expect(analytics.names, [Funnel.basketStarted, Funnel.orderPlaced, Funnel.secondOrder]);

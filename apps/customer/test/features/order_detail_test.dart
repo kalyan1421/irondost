@@ -948,6 +948,7 @@ extension on OrderDto {
   );
 
   OrderDto withCancelReason(String reason) => OrderDto(
+    awaitingPayment: awaitingPayment,
     instructions: instructions,
     careNote: careNote,
     carePhotoUrls: carePhotoUrls,

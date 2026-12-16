@@ -91,6 +91,13 @@ abstract class OrdersClient {
     @Header('Idempotency-Key') String? idempotencyKey,
   });
 
+  /// The customer left the payment of an order that is not placed yet (holdUntilPaid) and went back to the basket: the order.
+  /// is dropped quietly. 409 ORDER_PLACED once it is paid or switched to pay after delivery.
+  @POST('/v1/orders/{id}/abandon-payment')
+  Future<void> ordersControllerAbandonPayment({
+    @Path('id') required String id,
+  });
+
   /// Allowed until the clothes are picked up.
   @POST('/v1/orders/{id}/cancel')
   Future<OrderDto> ordersControllerCancel({

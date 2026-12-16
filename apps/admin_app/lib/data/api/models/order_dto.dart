@@ -26,7 +26,7 @@ part 'order_dto.g.dart';
 @JsonSerializable()
 class OrderDto {
   const OrderDto({
-    required this.isExpress,
+    required this.expressFeePaise,
     required this.id,
     required this.orderNumber,
     required this.status,
@@ -46,12 +46,13 @@ class OrderDto {
     required this.subtotalPaise,
     required this.discountPaise,
     required this.deliveryFeePaise,
-    required this.expressFeePaise,
+    required this.isExpress,
     required this.totalPaise,
     required this.paidPaise,
     required this.refundedPaise,
     required this.travelChargeKept,
     required this.amountDuePaise,
+    required this.awaitingPayment,
     required this.dueState,
     required this.pickedUpAt,
     required this.promoCode,
@@ -71,9 +72,9 @@ class OrderDto {
     required this.createdAt,
     required this.updatedAt,
     required this.deliveryCode,
-    required this.intake,
-    required this.turnaroundHours,
     required this.canRate,
+    required this.turnaroundHours,
+    required this.intake,
     required this.rating,
     required this.referralCode,
     this.refunds,
@@ -139,6 +140,9 @@ class OrderDto {
   /// Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded.
   final bool travelChargeKept;
   final num amountDuePaise;
+
+  /// An online order that is not placed yet: it waits for its payment (see PlaceOrderDto.holdUntilPaid).
+  final bool awaitingPayment;
 
   /// NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid.
   final DueState dueState;

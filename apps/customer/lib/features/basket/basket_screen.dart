@@ -19,13 +19,9 @@ import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../l10n/l10n.dart';
-import '../addresses/addresses_controller.dart';
 import '../addresses/addresses_screen.dart';
 import '../catalogue/catalogue.dart';
-import '../checkout/not_served.dart';
 import '../orders/dues.dart';
-import '../schedule/schedule.dart';
-import '../schedule/schedule_screen.dart';
 import '../catalogue/item_row.dart';
 import 'basket.dart';
 import 'promo_sheet.dart';
@@ -33,8 +29,8 @@ import 'quote.dart';
 import '../referral/referral.dart';
 import 'quote_bill.dart';
 
-/// Booking, step 1 of 2: the items, a promo code, the pickup address, the pickup and delivery times, and the server's bill.
-/// "Continue to checkout" is offered once the basket can be booked, the address is served and a time is chosen.
+/// Booking, step 1 of 2: the items, a promo code and the server's bill, nothing else (like the carts of the big shopping
+/// apps). "Continue to checkout" is offered once the basket can be booked; the address and the times are chosen there.
 class BasketScreen extends ConsumerStatefulWidget {
   const BasketScreen({super.key});
 
@@ -43,35 +39,6 @@ class BasketScreen extends ConsumerStatefulWidget {
 }
 
 class _BasketScreenState extends ConsumerState<BasketScreen> {
-  /// The "Pickup and delivery" section, so a tap on the waiting button can bring it into view.
-  final _whenKey = GlobalKey();
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  /// Brings the times into view. The list builds only what is near the screen, so when the section has not been built yet
-  /// (a long basket) the list is moved down a screen at a time until it is.
-  Future<void> _showTimes() async {
-    final reduce = MediaQuery.disableAnimationsOf(context);
-    for (var i = 0; i < 20 && _whenKey.currentContext == null && _scroll.hasClients; i++) {
-      final p = _scroll.position;
-      if (p.pixels >= p.maxScrollExtent) break;
-      _scroll.jumpTo((p.pixels + p.viewportDimension).clamp(0, p.maxScrollExtent));
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    final ctx = _whenKey.currentContext;
-    if (!mounted || ctx == null || !ctx.mounted) return;
-    await Scrollable.ensureVisible(
-      ctx,
-      duration: reduce ? Duration.zero : const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final basket = ref.watch(basketProvider);
@@ -79,7 +46,6 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
     final q = quote.value;
     final loading = quote.isLoading;
     final failed = quote.hasError && !loading;
-    final address = ref.watch(selectedAddressProvider);
     // A booking the server refused for unpaid dues explains itself once; when they are paid the quote is asked again.
     ref
       ..listen(serverDuesBlockProvider, (prev, next) {
@@ -112,7 +78,6 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
           ? const _EmptyBasket()
           : ListView(
               key: const Key('basket-list'),
-              controller: _scroll,
               padding: FooterInset.padding(context),
               children: [
                 _Items(basket: basket, quote: q),
@@ -125,22 +90,6 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
                     minOrderPaise: q!.subtotalPaise + short,
                   ),
                 ],
-                const SizedBox(height: IdSpace.s6),
-                _PickupAddress(address: address),
-                if (address != null && !address.serviceable) ...[
-                  const SizedBox(height: IdSpace.s3),
-                  NotServed(address: address),
-                ],
-                const SizedBox(height: IdSpace.s6),
-                _KeepAlive(
-                  child: Semantics(
-                    key: _whenKey,
-                    header: true,
-                    child: Text(context.l10n.basketScreenWhen, style: context.text.titleLg),
-                  ),
-                ),
-                const SizedBox(height: IdSpace.s3),
-                const ScheduleSection(),
                 const SizedBox(height: IdSpace.s6),
                 if (failed)
                   QuoteFailureCard(onRetry: () => ref.invalidate(quoteProvider))
@@ -162,21 +111,22 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
             ),
       bottomNavigationBar: basket.isEmpty
           ? null
-          : _Footer(quote: q, loading: loading, address: address, onNeedTime: _showTimes),
+          : _Footer(quote: q, loading: loading),
     ));
   }
 }
 
 /// Keeps its child built once the list has built it, so the basket can scroll back to it from anywhere.
-class _KeepAlive extends StatefulWidget {
-  const _KeepAlive({required this.child});
+/// Keeps its child built once a list has built it, so the screen can scroll back to it from anywhere.
+class KeepAliveItem extends StatefulWidget {
+  const KeepAliveItem({super.key, required this.child});
   final Widget child;
 
   @override
-  State<_KeepAlive> createState() => _KeepAliveState();
+  State<KeepAliveItem> createState() => _KeepAliveState();
 }
 
-class _KeepAliveState extends State<_KeepAlive> with AutomaticKeepAliveClientMixin {
+class _KeepAliveState extends State<KeepAliveItem> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -200,8 +150,8 @@ class BookingStepCaption extends StatelessWidget {
 }
 
 /// Where the pickup partner comes: the chosen address with Change, or an Add address button when there is none.
-class _PickupAddress extends StatelessWidget {
-  const _PickupAddress({required this.address});
+class PickupAddressSection extends StatelessWidget {
+  const PickupAddressSection({super.key, required this.address});
   final AddressDto? address;
 
   @override
@@ -711,14 +661,10 @@ class _MinOrderNotice extends StatelessWidget {
 
 
 class _Footer extends ConsumerWidget {
-  const _Footer({required this.quote, required this.loading, required this.address, required this.onNeedTime});
+  const _Footer({required this.quote, required this.loading});
 
   final QuoteDto? quote;
   final bool loading;
-  final AddressDto? address;
-
-  /// The button was tapped while no time is chosen: scroll the times into view.
-  final VoidCallback onNeedTime;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -726,13 +672,11 @@ class _Footer extends ConsumerWidget {
     final t = context.text;
     final q = quote;
     final short = q?.minOrderShortfallPaise;
-    final timeChosen = ref.watch(scheduleProvider.select((s) => s.value?.isComplete ?? false));
     // With large text the total and the button no longer fit side by side: the button goes below,
     // full width (the same rule as the catalogue's cart bar).
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final block = ref.watch(bookingBlockProvider);
     final IdButton button;
-    var waitingForTime = false;
     if (short != null && !loading) {
       button = IdButton(
         label: context.l10n.basketScreenAddMore(rupees(short)),
@@ -741,18 +685,14 @@ class _Footer extends ConsumerWidget {
             context.canPop() ? context.pop() : context.push(Routes.book),
       );
     } else {
-      final ready = block == null && q != null && q.canPlaceOrder && !loading && address != null && address!.serviceable;
-      waitingForTime = ready && !timeChosen;
+      final ready = block == null && q != null && q.canPlaceOrder && !loading;
       button = IdButton(
         label: context.l10n.basketScreenContinueCheckout,
         expand: stacked,
-        // Dimmed until a time is chosen; a tap on it then brings the times into view (see the wrapper below).
-        onPressed: ready && timeChosen ? () => context.push(Routes.checkout) : null,
+        onPressed: ready ? () => context.push(Routes.checkout) : null,
       );
     }
-    final tappable = waitingForTime
-        ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: onNeedTime, child: button)
-        : button;
+    final tappable = button;
     // Always shown, so the button does not change width while a new price is on its way: the last
     // total stays, muted, until the server answers.
     final total = q == null ? '—' : rupees(q.totalPaise);
@@ -802,13 +742,6 @@ class _Footer extends ConsumerWidget {
                   ),
                 ),
                 IdButton.text(label: context.l10n.duesBannerPayNow, onPressed: () => payDueOrder(context, block.orderId)),
-                const SizedBox(height: IdSpace.s2),
-              ],
-              if (waitingForTime) ...[
-                Text(
-                  context.l10n.basketScreenPickTimeHint,
-                  style: t.caption.copyWith(color: c.textMuted),
-                ),
                 const SizedBox(height: IdSpace.s2),
               ],
               if (stacked)

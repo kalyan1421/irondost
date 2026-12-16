@@ -155,6 +155,7 @@ void main() {
       c.read(expressChoiceProvider.notifier).set(express);
       c.listen(scheduleProvider, (_, _) {});
       final schedule = await settled(c, scheduleProvider);
+      c.read(checkoutProvider.notifier).chooseMethod(PaymentMethod.cod); // placed at once
       await c.read(checkoutProvider.notifier).place(schedule: schedule, address: address);
       return (c, orders);
     }

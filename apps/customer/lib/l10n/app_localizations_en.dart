@@ -1437,6 +1437,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentScreenBackToHome => 'Back to home';
 
   @override
+  String get paymentScreenBackToBasket => 'Back to basket';
+
+  @override
+  String get paymentScreenNotPlacedTitle => 'Payment not completed';
+
+  @override
+  String get paymentScreenNotPlacedBody =>
+      'Your order isn\'t placed yet. Try again, pay after delivery instead, or go back to your basket. If money was debited, contact support.';
+
+  @override
+  String get paymentScreenNotPlacedExpiredBody =>
+      'This order wasn\'t placed because the payment wasn\'t completed. Your basket is ready to book again.';
+
+  @override
   String paymentScreenTryAgainAmount(String amount) {
     return 'Try again · $amount';
   }

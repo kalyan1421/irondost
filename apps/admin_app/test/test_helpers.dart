@@ -473,6 +473,7 @@ Map<String, Object?> testOrderJson({
     'refundedPaise': refundedPaise,
     'refundablePaise': refundablePaise,
     'travelChargeKept': travelChargeKept,
+    'awaitingPayment': false,
     'amountDuePaise': amountDuePaise,
     'dueState': dueState,
     'pickedUpAt': null,

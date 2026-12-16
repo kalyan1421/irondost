@@ -7,7 +7,7 @@ part of 'order_dto.dart';
 // **************************************************************************
 
 OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
-  isExpress: json['isExpress'] as bool,
+  expressFeePaise: json['expressFeePaise'] as num,
   id: json['id'] as String,
   orderNumber: json['orderNumber'] as String,
   status: OrderStatus.fromJson(json['status'] as String),
@@ -35,12 +35,13 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
   subtotalPaise: json['subtotalPaise'] as num,
   discountPaise: json['discountPaise'] as num,
   deliveryFeePaise: json['deliveryFeePaise'] as num,
-  expressFeePaise: json['expressFeePaise'] as num,
+  isExpress: json['isExpress'] as bool,
   totalPaise: json['totalPaise'] as num,
   paidPaise: json['paidPaise'] as num,
   refundedPaise: json['refundedPaise'] as num,
   travelChargeKept: json['travelChargeKept'] as bool,
   amountDuePaise: json['amountDuePaise'] as num,
+  awaitingPayment: json['awaitingPayment'] as bool,
   dueState: DueState.fromJson(json['dueState'] as String),
   pickedUpAt: json['pickedUpAt'] == null
       ? null
@@ -76,11 +77,11 @@ OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => OrderDto(
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
   deliveryCode: json['deliveryCode'] as String?,
+  canRate: json['canRate'] as bool,
+  turnaroundHours: json['turnaroundHours'] as num?,
   intake: json['intake'] == null
       ? null
       : OrderIntakeDto.fromJson(json['intake'] as Map<String, dynamic>),
-  turnaroundHours: json['turnaroundHours'] as num?,
-  canRate: json['canRate'] as bool,
   rating: json['rating'] == null
       ? null
       : OrderRatingDto.fromJson(json['rating'] as Map<String, dynamic>),
@@ -143,6 +144,7 @@ Map<String, dynamic> _$OrderDtoToJson(OrderDto instance) => <String, dynamic>{
   'refundablePaise': instance.refundablePaise,
   'travelChargeKept': instance.travelChargeKept,
   'amountDuePaise': instance.amountDuePaise,
+  'awaitingPayment': instance.awaitingPayment,
   'dueState': instance.dueState,
   'duesWaivedAt': instance.duesWaivedAt?.toIso8601String(),
   'duesWaivedReason': instance.duesWaivedReason,

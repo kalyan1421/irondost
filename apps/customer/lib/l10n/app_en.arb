@@ -1062,6 +1062,10 @@
   "paymentScreenOtherBody": "If money was debited, contact support before trying again. You can try again or pay after delivery (cash or UPI).",
   "paymentScreenBackToOrder": "Back to order",
   "paymentScreenBackToHome": "Back to home",
+  "paymentScreenBackToBasket": "Back to basket",
+  "paymentScreenNotPlacedTitle": "Payment not completed",
+  "paymentScreenNotPlacedBody": "Your order isn't placed yet. Try again, pay after delivery instead, or go back to your basket. If money was debited, contact support.",
+  "paymentScreenNotPlacedExpiredBody": "This order wasn't placed because the payment wasn't completed. Your basket is ready to book again.",
   "paymentScreenTryAgainAmount": "Try again · {amount}",
   "@paymentScreenTryAgainAmount": {
     "placeholders": {

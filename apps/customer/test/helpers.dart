@@ -606,8 +606,10 @@ OrderDto testOrder({
   int expressFeePaise = 0,
   String? deliveryCode,
   DueState dueState = DueState.none,
+  bool awaitingPayment = false,
 }) =>
     OrderDto(
+      awaitingPayment: awaitingPayment,
       id: id,
       orderNumber: number,
       revision: 0,
@@ -714,6 +716,8 @@ class FakeOrderRepository implements OrderRepository {
       careNote: dto.careNote,
       carePhotoUrls: dto.carePhotoUrls ?? const [],
       isExpress: dto.express,
+      // As the API: an online order the app asks to hold is not placed until it is paid.
+      awaitingPayment: dto.holdUntilPaid == true && dto.paymentMethod == PaymentMethod.online,
     );
     orders[order.id] = order;
     return order;
@@ -827,6 +831,15 @@ class FakeOrderRepository implements OrderRepository {
     final order = testOrder(id: id, method: PaymentMethod.cod);
     orders[id] = order;
     return order;
+  }
+
+  final abandoned = <String>[];
+  Object? abandonFailure;
+
+  @override
+  Future<void> abandonPayment(String id) async {
+    if (abandonFailure != null) throw abandonFailure!;
+    abandoned.add(id);
   }
 }
 

@@ -50,6 +50,7 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
     refundablePaise: 0,
     travelChargeKept: false,
     amountDuePaise: 6000,
+    awaitingPayment: false,
     promoCode: null,
     paymentMethod: "COD",
     paymentStatus: "UNPAID",

@@ -9,6 +9,7 @@ import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/basket/basket.dart';
+import 'package:irondost_customer/features/checkout/checkout.dart';
 import 'package:irondost_customer/features/orders/order_repository.dart';
 import 'package:irondost_customer/features/payment/payment.dart';
 import 'package:irondost_customer/features/payment/payment_repository.dart';
@@ -49,6 +50,7 @@ void main() {
         Routes.orderConfirmed: () => const Text('CONFIRMED PAGE'),
         Routes.home: () => const Text('HOME PAGE'),
         Routes.orders: () => const Text('ORDERS PAGE'),
+        Routes.basket: () => const Text('BASKET PAGE'),
       },
       initial: Routes.pay(placed.id),
       initialExtra: placed,
@@ -105,6 +107,61 @@ void main() {
     expect(find.textContaining(keepWindowTogether('Your pickup is still booked for today, 4 – 8 PM. Order ID001046.')), findsOneWidget);
     expect(find.text('Try again · ₹248'), findsOneWidget);
     expect(find.text('Pay after delivery (cash or UPI) instead'), findsOneWidget);
+  });
+
+  group('an order placed only once it is paid (holdUntilPaid)', () {
+    OrderDto waiting() => testOrder(method: PaymentMethod.online, pickupDate: istTodayForTest(), awaitingPayment: true);
+
+    testWidgets('cancelling says it is not placed, never that the pickup is booked, and offers the basket', (tester) async {
+      await pump(tester, results: [const CheckoutCancelled()], order: waiting());
+
+      expect(find.text('Payment not completed'), findsOneWidget);
+      expect(find.textContaining("Your order isn't placed yet"), findsOneWidget);
+      expect(find.textContaining('still booked'), findsNothing);
+      expect(find.text('Try again · ₹248'), findsOneWidget);
+      expect(find.text('Pay after delivery (cash or UPI) instead'), findsOneWidget);
+      expect(find.text('Back to basket'), findsOneWidget);
+      expect(find.text('Back to home'), findsNothing);
+    });
+
+    testWidgets('Back to basket drops the unplaced order and opens the basket', (tester) async {
+      final (router, orders, _, _) = await pump(tester, results: [const CheckoutCancelled()], order: waiting());
+      final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+      container.read(awaitingBookingProvider).save('o-1');
+
+      await tester.tap(find.text('Back to basket'));
+      await tester.pumpAndSettle();
+
+      expect(orders.abandoned, ['o-1']);
+      expect(router.state.matchedLocation, Routes.basket);
+      expect(container.read(awaitingBookingProvider).orderId, isNull);
+    });
+
+    testWidgets('the system Back does the same as Back to basket', (tester) async {
+      final (router, orders, _, _) = await pump(tester, results: [const CheckoutCancelled()], order: waiting());
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(orders.abandoned, ['o-1']);
+      expect(router.state.matchedLocation, Routes.basket);
+    });
+
+    testWidgets('offline while going back still opens the basket (the server drops it later)', (tester) async {
+      final (router, orders, _, _) = await pump(tester, results: [const CheckoutCancelled()], order: waiting());
+      orders.abandonFailure = const ApiFailure(ApiFailureKind.offline);
+      await tester.tap(find.text('Back to basket'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.basket);
+    });
+
+    testWidgets('a good payment confirms the order and only then empties the basket it came from', (tester) async {
+      SharedPreferences.setMockInitialValues({'basket.v1': '{"lines":{"shirt":2},"promoCode":null}', 'awaiting_booking_v1': 'o-1'});
+      prefs = await SharedPreferences.getInstance();
+      final (router, _, _, _) = await pump(tester, results: [paid], order: waiting());
+      final container = ProviderScope.containerOf(tester.element(find.byType(Text).first));
+      expect(router.state.matchedLocation, Routes.confirmed('o-1'));
+      expect(container.read(basketProvider).isEmpty, isTrue);
+      expect(container.read(awaitingBookingProvider).orderId, isNull);
+    });
   });
 
   testWidgets('Try again opens the payment again and a good payment finishes it', (tester) async {

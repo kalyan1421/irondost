@@ -125,6 +125,16 @@ export class OrdersController {
     return toOrderDto(order, 'CUSTOMER');
   }
 
+  /**
+   * The customer left the payment of an order that is not placed yet (holdUntilPaid) and went back to the basket: the order
+   * is dropped quietly. 409 ORDER_PLACED once it is paid or switched to pay after delivery.
+   */
+  @Post(':id/abandon-payment')
+  @HttpCode(204)
+  async abandonPayment(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.orders.abandonUnpaid(user, id);
+  }
+
   /** Allowed until the clothes are picked up. */
   @Post(':id/cancel')
   @HttpCode(200)
@@ -133,7 +143,12 @@ export class OrdersController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CancelOrderDto,
   ): Promise<OrderDto> {
-    await this.orders.getForCustomer(user.id, id); // ownership check
+    const existing = await this.orders.getForCustomer(user.id, id); // ownership check
+    if (existing.awaitingPayment) {
+      // Never placed: dropped quietly, with no "order cancelled" message.
+      await this.orders.abandonUnpaid(user, id);
+      return toOrderDto(await this.orders.getForCustomer(user.id, id), 'CUSTOMER');
+    }
     const order = await this.orders.transition(id, OrderStatus.CANCELLED, actorFor(user, 'CUSTOMER'), {
       cancelReason: dto.reason ?? 'Cancelled by customer',
     });

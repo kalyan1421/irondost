@@ -477,6 +477,10 @@ model Order {
   idempotencyKey  String? @map("idempotency_key")
   /// SHA-256 of the request the key was first used with, to refuse a reused key with a different basket.
   idempotencyHash String? @map("idempotency_hash")
+  /// An app order paid online is saved before the customer pays, but it is not placed until the payment is captured (or the
+  /// customer switches to pay after delivery). Until then staff never see it and nobody is notified; it only holds its pickup
+  /// place. A cancelled or abandoned payment cancels it quietly (it stays true), so it never shows anywhere.
+  awaitingPayment Boolean @default(false) @map("awaiting_payment")
 
   /// How many times the customer moved the booked pickup or delivery time (the limit is in code; CHECK 0..10 in migration).
   rescheduleCount     Int       @default(0) @map("reschedule_count")
@@ -552,6 +556,7 @@ model Order {
 
   @@unique([customerId, idempotencyKey])
   @@index([customerId, createdAt(sort: Desc)])
+  @@index([awaitingPayment, createdAt])
   @@index([status, pickupDate])
   @@index([pickupDriverId, status])
   @@index([deliveryDriverId, status])

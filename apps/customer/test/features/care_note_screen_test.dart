@@ -128,7 +128,7 @@ void main() {
   }
 
   testWidgets(
-    'asks about the clothes between the review rows and the pickup note, and says what it is for',
+    'asks about the clothes between the contact number and the pickup note, and says what it is for',
     (tester) async {
       await pump(tester);
 
@@ -151,12 +151,16 @@ void main() {
         findsOneWidget,
       );
 
+      // A tall screen, so the three sections are on it together (the times above make checkout longer now).
+      tester.view.physicalSize = Size(tester.view.physicalSize.width, 4000 * tester.view.devicePixelRatio);
+      await tester.pumpAndSettle();
       final order = [
-        find.text('Delivery'),
+        // The pickup and delivery times are chosen higher up now; the contact number sits right above the care note.
+        find.text('Contact number'),
         header,
         find.text('Note for your pickup (optional)'),
       ].map((f) => tester.getTopLeft(f.first).dy).toList();
-      expect(order[0], lessThan(order[1]), reason: 'after the review rows');
+      expect(order[0], lessThan(order[1]), reason: 'after the contact number');
       expect(order[1], lessThan(order[2]), reason: 'before the pickup note');
     },
   );
@@ -317,7 +321,10 @@ void main() {
         expect(find.text('Silk saree: stain on the pallu'), findsOneWidget);
         expect(find.byTooltip('Remove Photo 1'), findsOneWidget);
 
-        await tester.tap(find.text('Pay ₹30'));
+        // Cash: placed at once. (An online order is placed only once it is paid, so its draft waits till then.)
+        await tester.tap(find.text('Pay after delivery (cash or UPI)'));
+        await tester.pump();
+        await tester.tap(find.text('Place order ₹30'));
         await settle(tester);
         final prefs = await SharedPreferences.getInstance();
         expect(

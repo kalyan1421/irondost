@@ -590,6 +590,7 @@ void main() {
 
     test('the draft is gone once the order is placed, and the next booking starts clean', () async {
       await open();
+      checkout().chooseMethod(PaymentMethod.cod); // placed at once
       care().setNote('Stain on the collar');
       await settle();
       await checkout().place(schedule: schedule, address: address);
