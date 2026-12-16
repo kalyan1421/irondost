@@ -4,10 +4,10 @@ import { BrandLogo } from "./brand-logo";
 
 const links = [
   { href: "/laundry", label: "Laundry" },
-  { href: "/#how-it-works", label: "How it works" },
+  { href: "/ironing", label: "Ironing" },
+  { href: "/dry-cleaning", label: "Dry cleaning" },
   { href: "/#services", label: "Services" },
   { href: "/#areas", label: "Areas" },
-  { href: "/#faq", label: "Questions" },
   { href: "/prices", label: "Prices" },
   { href: "/blog", label: "Guides" },
   { href: "/support", label: "Support" },

@@ -38,6 +38,16 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/ironing" className="text-white/80 hover:text-white">
+                Ironing
+              </Link>
+            </li>
+            <li>
+              <Link href="/dry-cleaning" className="text-white/80 hover:text-white">
+                Dry cleaning
+              </Link>
+            </li>
+            <li>
               <Link href="/prices" className="text-white/80 hover:text-white">
                 Prices
               </Link>

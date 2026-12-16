@@ -40,6 +40,8 @@ export function llmsTxt() {
     "## Help and policies",
     "",
     `- [Laundry](${site.url}/laundry): wash and iron, Wash & Fold, how we wash, rate card, areas`,
+    `- [Ironing](${site.url}/ironing): doorstep ironing and saree roll press, per-piece prices, back the next day`,
+    `- [Dry cleaning](${site.url}/dry-cleaning): sarees, suits, sherwanis and lehengas, per-piece prices, about 4 days`,
     `- [Prices](${site.url}/prices): the full rate card`,
     `- [Get the app](${site.url}/get): store links and the launch offer for new customers`,
     `- [Support](${site.url}/support): phone and email, what to have ready`,
