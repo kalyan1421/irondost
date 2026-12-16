@@ -13,7 +13,9 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import '../checkout/checkout.dart';
 import '../orders/order_repository.dart';
+import 'pending_payment.dart';
 import 'payment.dart';
 
 /// Pays an order online: opens Razorpay, then waits for the server to confirm. It stays on screen
@@ -64,6 +66,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               next.phase == PaymentPhase.cash) &&
           prev?.phase != next.phase) {
         if (!widget.due) {
+          // The order was waiting for this payment: it is placed now, so its basket is done with.
+          if (next.order case final placed?) ref.read(checkoutProvider.notifier).paidFor(placed);
           context.go(Routes.confirmed(id), extra: next.order);
         } else if (next.phase == PaymentPhase.paid) {
           context.pushReplacement(Routes.paid(id), extra: next.order);
@@ -91,6 +95,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         if (didPop || payment.busy) return;
         if (widget.due) {
           context.pop();
+        } else if (order?.awaitingPayment ?? false) {
+          unawaited(_backToBasket());
         } else {
           context.go(Routes.home);
         }
@@ -104,6 +110,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               due: widget.due,
               onRetry: () => controller.start(due: widget.due),
               onCash: () => _cash(controller),
+              onBackToBasket: _backToBasket,
             ),
             PaymentPhase.unconfirmed => _Unconfirmed(
               order: payment.order ?? order,
@@ -115,6 +122,28 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         ),
       ),
     );
+  }
+
+  bool _leaving = false;
+
+  /// The payment was not completed and the customer goes back to the basket: the order that was waiting for it is
+  /// dropped (never placed, nobody told), and the basket is still as it was. If it was paid meanwhile, show that instead.
+  Future<void> _backToBasket() async {
+    if (_leaving) return;
+    _leaving = true;
+    try {
+      await ref.read(orderRepositoryProvider).abandonPayment(widget.orderId);
+    } catch (error) {
+      if (ApiFailure.from(error).code == 'ORDER_PLACED') {
+        _leaving = false;
+        if (mounted) await ref.read(paymentProvider(widget.orderId).notifier).checkAgain();
+        return;
+      }
+      // Offline, say: the server drops an order left unpaid on its own, so the customer is not held here.
+    }
+    ref.read(pendingPaymentStoreProvider).clear();
+    if (ref.read(awaitingBookingProvider).orderId == widget.orderId) ref.read(awaitingBookingProvider).clear();
+    if (mounted) context.go(Routes.basket);
   }
 
   Future<void> _cash(PaymentController controller) async {
@@ -349,6 +378,7 @@ class _Failed extends StatelessWidget {
     required this.due,
     required this.onRetry,
     required this.onCash,
+    required this.onBackToBasket,
   });
 
   final PaymentFailure failure;
@@ -356,6 +386,7 @@ class _Failed extends StatelessWidget {
   final bool due;
   final VoidCallback onRetry;
   final VoidCallback onCash;
+  final VoidCallback onBackToBasket;
 
   @override
   Widget build(BuildContext context) {
@@ -373,6 +404,29 @@ class _Failed extends StatelessWidget {
     final cancelled = failure == PaymentFailure.orderCancelled;
     // Delivered and still owed: the clothes are home, so there is no "pay after delivery" left to switch to.
     final delivered = o != null && (o.status == OrderStatus.delivered || o.dueState == DueState.dueAfterDelivery);
+    // A booking that is placed only once it is paid: nothing is booked yet, and the way back is the basket.
+    final notPlaced = !due && (o?.awaitingPayment ?? false);
+    if (notPlaced) {
+      final back = IdButton.text(label: context.l10n.paymentScreenBackToBasket, onPressed: onBackToBasket);
+      return _Layout(
+        icon: Icon(failure == PaymentFailure.offline ? LucideIcons.wifiOff : LucideIcons.circleX, size: 32, color: c.danger),
+        tone: c.dangerSoft,
+        title: context.l10n.paymentScreenNotPlacedTitle,
+        body: cancelled
+            ? context.l10n.paymentScreenNotPlacedExpiredBody
+            : failure == PaymentFailure.offline
+                ? context.l10n.paymentScreenOfflineBody
+                : context.l10n.paymentScreenNotPlacedBody,
+        actions: cancelled
+            ? [IdButton(label: context.l10n.paymentScreenBackToBasket, onPressed: onBackToBasket)]
+            : [
+                if (failure != PaymentFailure.unavailable)
+                  IdButton(label: amount == null ? context.l10n.commonTryAgain : context.l10n.paymentScreenTryAgainAmount(amount), onPressed: onRetry),
+                IdButton.outline(label: context.l10n.paymentScreenPayCash, onPressed: onCash),
+                back,
+              ],
+      );
+    }
 
     return _Layout(
       icon: Icon(

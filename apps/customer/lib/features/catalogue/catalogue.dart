@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/api_client.dart';
 import '../../l10n/l10n.dart';
+import 'laundry.dart';
 
 /// The price list as the API serves it: categories with their items.
 final catalogProvider = FutureProvider<List<CatalogCategoryDto>>((ref) => ref.watch(apiProvider).catalog.catalogControllerList());
@@ -19,7 +20,8 @@ final catalogItemsProvider = Provider<Map<String, CatalogItemDto>>((ref) {
   };
 });
 
-/// Active categories with their active items, both sorted by the admin's order.
+/// Active categories with their active items, both sorted by the admin's order, except that dry cleaning always comes
+/// first (Kalyan, 17 Dec 2026): it leads Home and is the first tab, and the one booking opens on.
 List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
   final categories = <CatalogCategoryDto>[];
   for (final c in all.where((c) => c.isActive)) {
@@ -40,7 +42,11 @@ List<CatalogCategoryDto> bookable(List<CatalogCategoryDto> all) {
       ),
     );
   }
-  return categories..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  int rank(CatalogCategoryDto c) => mentionsDryCleaning('${c.slug} ${c.name}') ? 0 : 1;
+  return categories..sort((a, b) {
+    final byService = rank(a).compareTo(rank(b));
+    return byService != 0 ? byService : a.sortOrder.compareTo(b.sortOrder);
+  });
 }
 
 /// "per piece", "per pair", "per set", "per kg".

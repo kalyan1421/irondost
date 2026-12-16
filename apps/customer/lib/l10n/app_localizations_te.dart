@@ -1447,6 +1447,20 @@ class AppLocalizationsTe extends AppLocalizations {
   String get paymentScreenBackToHome => 'హోమ్‌కి వెనక్కి';
 
   @override
+  String get paymentScreenBackToBasket => 'బాస్కెట్‌కి వెనక్కి';
+
+  @override
+  String get paymentScreenNotPlacedTitle => 'పేమెంట్ పూర్తి కాలేదు';
+
+  @override
+  String get paymentScreenNotPlacedBody =>
+      'మీ ఆర్డర్ ఇంకా ప్లేస్ కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా డెలివరీ తర్వాత చెల్లించండి, లేదా బాస్కెట్‌కి వెనక్కి వెళ్ళండి. డబ్బు కట్ అయితే సపోర్ట్‌ని సంప్రదించండి.';
+
+  @override
+  String get paymentScreenNotPlacedExpiredBody =>
+      'పేమెంట్ పూర్తి కాలేదు కాబట్టి ఈ ఆర్డర్ ప్లేస్ కాలేదు. మీ బాస్కెట్ మళ్ళీ బుక్ చేయడానికి సిద్ధంగా ఉంది.';
+
+  @override
   String paymentScreenTryAgainAmount(String amount) {
     return 'మళ్ళీ ప్రయత్నించండి · $amount';
   }

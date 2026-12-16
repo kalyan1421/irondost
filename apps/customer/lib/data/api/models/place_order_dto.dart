@@ -24,6 +24,7 @@ class PlaceOrderDto {
     this.promoCode,
     this.referralCode,
     this.deliveryAddressId,
+    this.holdUntilPaid,
     this.instructions,
     this.careNote,
     this.carePhotoUrls,
@@ -50,6 +51,9 @@ class PlaceOrderDto {
   /// Defaults to the pickup address
   final String? deliveryAddressId;
   final PaymentMethod paymentMethod;
+
+  /// With paymentMethod ONLINE: the order is not placed until the payment is captured (or the customer switches to pay after delivery). Until then it is hidden from staff and lists and nobody is notified (awaitingPayment true); POST /orders/{id}/abandon-payment drops it, and one left unpaid is dropped after a while. Older apps leave it out.
+  final bool? holdUntilPaid;
   final String? instructions;
 
   /// What the workshop should know about the clothes (stains, delicate fabric). Separate from instructions, which are for the pickup partner.

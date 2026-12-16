@@ -153,6 +153,16 @@ export class PlaceOrderDto extends QuoteRequestDto {
   @IsEnum(PaymentMethod)
   paymentMethod!: PaymentMethod;
 
+  @ApiPropertyOptional({
+    description:
+      'With paymentMethod ONLINE: the order is not placed until the payment is captured (or the customer switches to pay ' +
+      'after delivery). Until then it is hidden from staff and lists and nobody is notified (awaitingPayment true); ' +
+      'POST /orders/{id}/abandon-payment drops it, and one left unpaid is dropped after a while. Older apps leave it out.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  holdUntilPaid?: boolean;
+
   @ApiPropertyOptional({ example: 'Please call before arriving' })
   @IsOptional()
   @IsString()
@@ -657,6 +667,8 @@ export class OrderDto {
   /** Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded. */
   @ApiProperty() travelChargeKept!: boolean;
   @ApiProperty() amountDuePaise!: number;
+  /** An online order that is not placed yet: it waits for its payment (see PlaceOrderDto.holdUntilPaid). */
+  @ApiProperty() awaitingPayment!: boolean;
   @ApiProperty({
     enum: DUE_STATES,
     enumName: 'DueState',
@@ -965,6 +977,7 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     ...(viewer === 'ADMIN' ? { refundablePaise: refundablePaise(o) } : {}),
     travelChargeKept: o.travelChargeKept,
     amountDuePaise: Math.max(0, o.totalPaise - o.paidPaise),
+    awaitingPayment: o.awaitingPayment,
     dueState: dueStateOf(o),
     ...(viewer === 'ADMIN' ? { duesWaivedAt: o.duesWaivedAt, duesWaivedReason: o.duesWaivedReason } : {}),
     promoCode: o.promoCode,

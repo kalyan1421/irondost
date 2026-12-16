@@ -2509,6 +2509,30 @@ abstract class AppLocalizations {
   /// **'Back to home'**
   String get paymentScreenBackToHome;
 
+  /// No description provided for @paymentScreenBackToBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to basket'**
+  String get paymentScreenBackToBasket;
+
+  /// No description provided for @paymentScreenNotPlacedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not completed'**
+  String get paymentScreenNotPlacedTitle;
+
+  /// No description provided for @paymentScreenNotPlacedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order isn\'t placed yet. Try again, pay after delivery instead, or go back to your basket. If money was debited, contact support.'**
+  String get paymentScreenNotPlacedBody;
+
+  /// No description provided for @paymentScreenNotPlacedExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This order wasn\'t placed because the payment wasn\'t completed. Your basket is ready to book again.'**
+  String get paymentScreenNotPlacedExpiredBody;
+
   /// No description provided for @paymentScreenTryAgainAmount.
   ///
   /// In en, this message translates to:

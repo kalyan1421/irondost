@@ -810,6 +810,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{id}/abandon-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The customer left the payment of an order that is not placed yet (holdUntilPaid) and went back to the basket: the order
+         *     is dropped quietly. 409 ORDER_PLACED once it is paid or switched to pay after delivery.
+         */
+        post: operations["OrdersController_abandonPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{id}/cancel": {
         parameters: {
             query?: never;
@@ -2495,6 +2515,8 @@ export interface components {
             /** @description Defaults to the pickup address */
             deliveryAddressId?: string;
             paymentMethod: components["schemas"]["PaymentMethod"];
+            /** @description With paymentMethod ONLINE: the order is not placed until the payment is captured (or the customer switches to pay after delivery). Until then it is hidden from staff and lists and nobody is notified (awaitingPayment true); POST /orders/{id}/abandon-payment drops it, and one left unpaid is dropped after a while. Older apps leave it out. */
+            holdUntilPaid?: boolean;
             /** @example Please call before arriving */
             instructions?: string;
             /**
@@ -2696,6 +2718,8 @@ export interface components {
             /** @description Staff cancelled after the partner had already travelled, so the travel charge (deliveryFeePaise) was kept, not refunded. */
             travelChargeKept: boolean;
             amountDuePaise: number;
+            /** @description An online order that is not placed yet: it waits for its payment (see PlaceOrderDto.holdUntilPaid). */
+            awaitingPayment: boolean;
             /** @description NONE: nothing to pay now. PAY_AT_DELIVERY: a pay-on-delivery order that is not delivered yet and has money due. DUE_AFTER_DELIVERY: delivered and still unpaid (and not waived); booking a new order is refused until it is paid. */
             dueState: components["schemas"]["DueState"];
             /**
@@ -2827,6 +2851,8 @@ export interface components {
             /** @description Defaults to the pickup address */
             deliveryAddressId?: string;
             paymentMethod: components["schemas"]["PaymentMethod"];
+            /** @description With paymentMethod ONLINE: the order is not placed until the payment is captured (or the customer switches to pay after delivery). Until then it is hidden from staff and lists and nobody is notified (awaitingPayment true); POST /orders/{id}/abandon-payment drops it, and one left unpaid is dropped after a while. Older apps leave it out. */
+            holdUntilPaid?: boolean;
             /** @example Please call before arriving */
             instructions?: string;
             /**
@@ -5059,6 +5085,25 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrderDto"];
                 };
+            };
+        };
+    };
+    OrdersController_abandonPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

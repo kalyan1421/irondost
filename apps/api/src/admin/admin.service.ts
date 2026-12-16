@@ -314,22 +314,24 @@ export class AdminService implements OnModuleInit {
 
     // Small batches, one after another: firing all 13 at once queued them on the pool and starved other requests.
     const [byStatus, pickupsToday, deliveriesToday] = await Promise.all([
-      this.prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
+      this.prisma.order.groupBy({ by: ['status'], where: { awaitingPayment: false }, _count: { _all: true } }),
       this.prisma.order.count({
         where: {
           pickupDate: toDbDate(today),
+          awaitingPayment: false,
           status: { not: OrderStatus.CANCELLED },
         },
       }),
       this.prisma.order.count({
         where: {
           deliveryDate: toDbDate(today),
+          awaitingPayment: false,
           status: { not: OrderStatus.CANCELLED },
         },
       }),
     ]);
     const [ordersToday, refundsDue] = await Promise.all([
-      this.prisma.order.count({ where: { createdAt: { gte: startOfToday } } }),
+      this.prisma.order.count({ where: { createdAt: { gte: startOfToday }, awaitingPayment: false } }),
       refundDueOrderIds(this.prisma).then((ids) => ids.length),
     ]);
     const [c1, c7, c30] = await Promise.all([collected(startOfToday), collected(since(7)), collected(since(30))]);
@@ -340,7 +342,7 @@ export class AdminService implements OnModuleInit {
                count(*) AS orders,
                sum(total_paise) AS value
         FROM orders
-        WHERE created_at >= ${since(14)} AND status <> 'CANCELLED'
+        WHERE created_at >= ${since(14)} AND status <> 'CANCELLED' AND NOT awaiting_payment
         GROUP BY 1 ORDER BY 1`;
     const [openIssues, overdueIssues] = await Promise.all([
       this.prisma.orderIssue.count({ where: { status: 'OPEN' } }),

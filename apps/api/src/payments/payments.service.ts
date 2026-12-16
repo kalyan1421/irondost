@@ -4,7 +4,7 @@ import { Clock } from '../common/clock.js';
 import { AppError } from '../common/errors.js';
 import { rupees } from '../common/money.js';
 import { customerPhone } from '../common/phone.js';
-import { Events, type PaymentCapturedEvent } from '../events.js';
+import { Events, type OrderCreatedEvent, type PaymentCapturedEvent } from '../events.js';
 import type { Payment, Prisma, User } from '../generated/prisma/client.js';
 import { OrderStatus, PaymentProvider, PaymentRecordStatus } from '../generated/prisma/enums.js';
 import { orderRef } from '../orders/orders.service.js';
@@ -177,10 +177,19 @@ export class PaymentsService {
         data: { status: PaymentRecordStatus.CAPTURED, razorpayPaymentId, amountPaise, raw, capturedAt: this.clock.now() },
       });
       if (res.count === 0) {
-        return { order: await tx.order.findUniqueOrThrow({ where: { id: payment.orderId } }), captured: false };
+        return { order: await tx.order.findUniqueOrThrow({ where: { id: payment.orderId } }), captured: false, placed: false };
       }
-      return { order: await this.addPaid(tx, payment.orderId, amountPaise), captured: true };
+      const waiting = await tx.order.findUniqueOrThrow({ where: { id: payment.orderId }, select: { awaitingPayment: true } });
+      const order = await this.addPaid(tx, payment.orderId, amountPaise);
+      if (!waiting.awaitingPayment) return { order, captured: true, placed: false };
+      // The order was waiting for this payment: it is placed now. One already dropped (the payment came in late) stays
+      // cancelled but shows to staff, on the refund-due list.
+      const placed = await tx.order.update({ where: { id: order.id }, data: { awaitingPayment: false } });
+      return { order: placed, captured: true, placed: placed.status !== OrderStatus.CANCELLED };
     });
+    if (result.placed) {
+      this.events.emit(Events.OrderCreated, { ...orderRef(result.order), status: result.order.status } satisfies OrderCreatedEvent);
+    }
     if (result.captured) {
       this.events.emit(Events.PaymentCaptured, {
         ...orderRef(result.order),

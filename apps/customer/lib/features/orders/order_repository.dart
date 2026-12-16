@@ -19,6 +19,10 @@ abstract class OrderRepository {
   /// An unpaid online order becomes cash on delivery (after a failed or abandoned payment).
   Future<OrderDto> payOnDelivery(String id);
 
+  /// Drops an online order that was never placed because its payment was not completed (the customer went back to the
+  /// basket). The API refuses (409 ORDER_PLACED) once it is paid or switched to pay after delivery.
+  Future<void> abandonPayment(String id);
+
   /// Moves the pickup and delivery time, until the clothes are picked up and a limited number of times. [idempotencyKey]:
   /// one value per change; retrying the same change with the same key returns the order as it is now and uses up nothing.
   Future<OrderDto> reschedule(String id, RescheduleOrderDto dto, {required String idempotencyKey});
@@ -44,6 +48,9 @@ class ApiOrderRepository implements OrderRepository {
 
   @override
   Future<OrderDto> payOnDelivery(String id) => _guard(() => _api.orders.ordersControllerPayOnDelivery(id: id));
+
+  @override
+  Future<void> abandonPayment(String id) => _guard(() => _api.orders.ordersControllerAbandonPayment(id: id));
 
   @override
   Future<OrderDto> reschedule(String id, RescheduleOrderDto dto, {required String idempotencyKey}) =>

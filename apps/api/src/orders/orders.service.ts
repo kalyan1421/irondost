@@ -172,6 +172,10 @@ const ASSIGNED_TO_DRIVER: Partial<Record<OrderStatus, 'pickupDriverId' | 'delive
   [OrderStatus.OUT_FOR_DELIVERY]: 'deliveryDriverId',
 };
 
+/** How long an online order may wait for its payment before it is dropped (UPI apps can take a few minutes). */
+export const UNPAID_HOLD_MS = 45 * 60_000;
+const UNPAID_SWEEP_QUEUE = 'orders-unpaid-sweep';
+
 export function orderRef(o: Order): OrderRef {
   return {
     orderId: o.id,
@@ -201,6 +205,7 @@ export class OrdersService implements OnModuleInit {
     if (!this.jobs) return;
     this.jobs.register<{ adjustmentId: string }>('adjustments-expire', (data) => this.expireAdjustment(data.adjustmentId));
     this.jobs.whenReady('adjustments-expire recovery', () => this.requeueAdjustmentExpiry());
+    this.jobs.register(UNPAID_SWEEP_QUEUE, () => this.dropStaleUnpaid().then(() => undefined), { cron: '*/10 * * * *', pollSeconds: 300 });
   }
 
   /** Boot recovery: every price request still waiting for the customer gets its expiry job (same id, so never twice). */
@@ -410,6 +415,11 @@ export class OrdersService implements OnModuleInit {
       });
     }
 
+    // An app order paid online is placed only once the payment is captured (or the customer switches to pay after delivery):
+    // until then it is hidden from staff and lists, and nobody is told about it. See `placeAwaitingOrder`.
+    const awaitingPayment =
+      source === OrderSource.CUSTOMER_APP && dto.holdUntilPaid === true && dto.paymentMethod === PaymentMethod.ONLINE && quote.totalPaise > 0;
+
     // The transaction holds the pickup window's lock, so it does only what must be atomic with taking the place: the count,
     // the referral re-check, the order row and its photos. The full order (with its relations) is read after the commit.
     const create = () => this.prisma.$transaction(async (tx): Promise<string> => {
@@ -473,6 +483,7 @@ export class OrdersService implements OnModuleInit {
           capacityOverrideReason: place.overrode ? capacityOverrideReason : null,
           idempotencyKey: idempotency?.key ?? null,
           idempotencyHash: idempotency?.hash ?? null,
+          awaitingPayment,
           items: {
             create: quote.lines.map((l) => ({
               catalogItemId: l.catalogItemId,
@@ -528,7 +539,7 @@ export class OrdersService implements OnModuleInit {
     }
 
     const order = await this.prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: ORDER_INCLUDE });
-    this.events.emit(Events.OrderCreated, { ...orderRef(order), status: order.status } satisfies OrderCreatedEvent);
+    if (!order.awaitingPayment) this.events.emit(Events.OrderCreated, { ...orderRef(order), status: order.status } satisfies OrderCreatedEvent);
     return { order, replayed: false, ...(ignoredDues ? { ignoredDues } : {}) };
   }
 
@@ -572,6 +583,7 @@ export class OrdersService implements OnModuleInit {
     const pageSize = Math.min(requestedPageSize, ORDER_PAGE_MAX);
     const where: Prisma.OrderWhereInput = {
       customerId,
+      awaitingPayment: false,
       ...(scope === 'active' && { status: { notIn: [...FINAL_STATUSES] } }),
       ...(scope === 'past' && { status: { in: [...FINAL_STATUSES] } }),
     };
@@ -615,7 +627,8 @@ export class OrdersService implements OnModuleInit {
     await this.prisma.$transaction(async (tx) => {
       const res = await tx.order.updateMany({
         where: { id: orderId, paymentMethod: PaymentMethod.ONLINE, paidPaise: 0, status: order.status },
-        data: { paymentMethod: PaymentMethod.COD },
+        // Choosing to pay after delivery places an order that was waiting for its online payment.
+        data: { paymentMethod: PaymentMethod.COD, awaitingPayment: false },
       });
       if (res.count === 0) throw AppError.conflict('ORDER_CHANGED', 'The order was just updated. Refresh and try again.');
       await tx.orderEvent.create({
@@ -629,7 +642,57 @@ export class OrdersService implements OnModuleInit {
         },
       });
     });
-    return this.getForCustomer(customer.id, orderId);
+    const placed = await this.getForCustomer(customer.id, orderId);
+    if (order.awaitingPayment) this.events.emit(Events.OrderCreated, { ...orderRef(placed), status: placed.status } satisfies OrderCreatedEvent);
+    return placed;
+  }
+
+  /**
+   * The customer left the payment of an order that was never placed (they went back to the basket): it is dropped quietly.
+   * It frees its pickup place, its photos and any first-order referral, nobody is told, and it never shows in a list.
+   * An order that is placed (or has money on it) is not touched: 409 ORDER_PLACED.
+   */
+  async abandonUnpaid(customer: User, orderId: string): Promise<void> {
+    const order = await this.getForCustomer(customer.id, orderId);
+    if (order.status === OrderStatus.CANCELLED && order.awaitingPayment) return;
+    if (!order.awaitingPayment) throw AppError.conflict('ORDER_PLACED', 'This order is already placed');
+    const dropped = await this.dropUnpaid(orderId, customer.id, customer.role, 'Payment not completed');
+    if (!dropped) throw AppError.conflict('ORDER_PLACED', 'This order is already placed');
+  }
+
+  /** Drops orders left waiting for their online payment for longer than UNPAID_HOLD_MS (the app was closed, say). */
+  async dropStaleUnpaid(): Promise<number> {
+    const stale = await this.prisma.order.findMany({
+      where: { awaitingPayment: true, status: OrderStatus.PENDING, paidPaise: 0, createdAt: { lt: new Date(this.clock.now().getTime() - UNPAID_HOLD_MS) } },
+      select: { id: true },
+      take: 200,
+    });
+    let dropped = 0;
+    for (const { id } of stale) {
+      if (await this.dropUnpaid(id, null, null, 'Payment not completed in time')) dropped++;
+    }
+    if (dropped) this.logger.log(`Dropped ${dropped} order(s) left unpaid`);
+    return dropped;
+  }
+
+  /** True when this call dropped the order; false when it was placed or paid meanwhile. Emits no event on purpose. */
+  private async dropUnpaid(orderId: string, actorId: string | null, actorRole: Role | null, note: string): Promise<boolean> {
+    const now = this.clock.now();
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+      const res = await tx.order.updateMany({
+        where: { id: orderId, awaitingPayment: true, status: OrderStatus.PENDING, paidPaise: 0 },
+        data: { status: OrderStatus.CANCELLED, cancelledAt: now, cancelReason: note },
+      });
+      if (res.count === 0) return false;
+      await tx.referral.deleteMany({ where: { firstOrderId: orderId, status: ReferralStatus.PENDING } });
+      // The photos go back to the customer, so the same care note can go on the order they place next.
+      await tx.orderCarePhoto.updateMany({ where: { orderId }, data: { orderId: null } });
+      await tx.orderEvent.create({
+        data: { orderId, fromStatus: OrderStatus.PENDING, toStatus: OrderStatus.CANCELLED, actorId, actorRole, note },
+      });
+      return true;
+    });
   }
 
   // ───────────── Rescheduling ─────────────
@@ -757,6 +820,7 @@ export class OrdersService implements OnModuleInit {
     const search = q.search?.trim();
     const refundDueIds = q.refundDue ? await refundDueOrderIds(this.prisma) : null;
     const where: Prisma.OrderWhereInput = {
+      awaitingPayment: false,
       ...(refundDueIds ? { id: { in: refundDueIds } } : {}),
       ...(q.excludeCancelled ? { NOT: { status: OrderStatus.CANCELLED } } : {}),
       ...(q.approvalPending ? { adjustments: { some: { status: 'PENDING_CUSTOMER', expiresAt: { gt: this.clock.now() } } } } : {}),

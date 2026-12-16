@@ -1,3 +1,4 @@
+import { OrdersService } from '../src/orders/orders.service.js';
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -584,6 +585,102 @@ describe('Laundry API (e2e)', () => {
       await payInFull(paid.id, 'pay_2');
       const refused = await http.post(`/v1/orders/${paid.id}/pay-on-delivery`).set(bearer(PHONES.customer)).expect(409);
       expect(refused.body.code).toBe('ALREADY_PAID');
+    });
+
+    describe('held until paid (holdUntilPaid)', () => {
+      const placeHeld = async () => {
+        const res = await http
+          .post('/v1/orders')
+          .set(bearer(PHONES.customer))
+          .send({
+            items: [{ catalogItemId: sareeId, quantity: 1 }],
+            pickupDate: tomorrow,
+            pickupSlot: 'MORNING',
+            deliveryDate: dayAfter,
+            deliverySlot: 'EVENING',
+            pickupAddressId: addressId,
+            paymentMethod: 'ONLINE',
+            holdUntilPaid: true,
+          })
+          .expect(201);
+        return res.body as { id: string; orderNumber: string; awaitingPayment: boolean };
+      };
+      const customerSees = async (id: string) => {
+        const list = await http.get('/v1/orders?scope=active&pageSize=50').set(bearer(PHONES.customer)).expect(200);
+        return list.body.items.some((o: { id: string }) => o.id === id);
+      };
+      const staffSees = async (id: string) => {
+        const list = await http.get('/v1/admin/orders?pageSize=100').set(bearer(PHONES.admin)).expect(200);
+        return list.body.items.some((o: { id: string }) => o.id === id);
+      };
+
+      it('is not placed until it is paid: hidden from lists and staff, then placed by the payment', async () => {
+        const held = await placeHeld();
+        expect(held.awaitingPayment).toBe(true);
+        expect(await customerSees(held.id)).toBe(false);
+        expect(await staffSees(held.id)).toBe(false);
+        // The payment screen can still read it.
+        await http.get(`/v1/orders/${held.id}`).set(bearer(PHONES.customer)).expect(200);
+
+        await payInFull(held.id, 'pay_held_1');
+        const after = await http.get(`/v1/orders/${held.id}`).set(bearer(PHONES.customer)).expect(200);
+        expect(after.body).toMatchObject({ awaitingPayment: false, status: 'PENDING', paymentStatus: 'PAID' });
+        expect(await customerSees(held.id)).toBe(true);
+        expect(await staffSees(held.id)).toBe(true);
+        // Too late to abandon a placed order.
+        const placed = await http.post(`/v1/orders/${held.id}/abandon-payment`).set(bearer(PHONES.customer)).expect(409);
+        expect(placed.body.code).toBe('ORDER_PLACED');
+      });
+
+      it('a cancelled payment and Back to basket drop it quietly; it never shows anywhere', async () => {
+        const held = await placeHeld();
+        await http.post(`/v1/orders/${held.id}/abandon-payment`).set(bearer(PHONES.otherCustomer)).expect(404);
+        await http.post(`/v1/orders/${held.id}/abandon-payment`).set(bearer(PHONES.customer)).expect(204);
+        // Asking again is fine (a retried request).
+        await http.post(`/v1/orders/${held.id}/abandon-payment`).set(bearer(PHONES.customer)).expect(204);
+        const after = await http.get(`/v1/orders/${held.id}`).set(bearer(PHONES.customer)).expect(200);
+        expect(after.body).toMatchObject({ status: 'CANCELLED', awaitingPayment: true });
+        expect(await customerSees(held.id)).toBe(false);
+        expect(await staffSees(held.id)).toBe(false);
+        const past = await http.get('/v1/orders?scope=past&pageSize=50').set(bearer(PHONES.customer)).expect(200);
+        expect(past.body.items.some((o: { id: string }) => o.id === held.id)).toBe(false);
+        // Nothing can be paid on it any more.
+        const pay = await http.post(`/v1/orders/${held.id}/payments/razorpay`).set(bearer(PHONES.customer)).expect(409);
+        expect(pay.body.code).toBe('ORDER_CANCELLED');
+      });
+
+      it('switching to pay after delivery places it', async () => {
+        const held = await placeHeld();
+        const switched = await http.post(`/v1/orders/${held.id}/pay-on-delivery`).set(bearer(PHONES.customer)).expect(200);
+        expect(switched.body).toMatchObject({ paymentMethod: 'COD', awaitingPayment: false });
+        expect(await customerSees(held.id)).toBe(true);
+        expect(await staffSees(held.id)).toBe(true);
+      });
+
+      it('cancel on a held order drops it the same quiet way', async () => {
+        const held = await placeHeld();
+        const res = await http.post(`/v1/orders/${held.id}/cancel`).set(bearer(PHONES.customer)).send({}).expect(200);
+        expect(res.body).toMatchObject({ status: 'CANCELLED', awaitingPayment: true });
+      });
+
+      it('one left unpaid for 45 minutes is dropped by the sweep; a newer one is left alone', async () => {
+        const stale = await placeHeld();
+        const fresh = await placeHeld();
+        await prisma.order.update({ where: { id: stale.id }, data: { createdAt: new Date(Date.now() - 46 * 60_000) } });
+        await app.get(OrdersService).dropStaleUnpaid();
+        const s = await http.get(`/v1/orders/${stale.id}`).set(bearer(PHONES.customer)).expect(200);
+        const f = await http.get(`/v1/orders/${fresh.id}`).set(bearer(PHONES.customer)).expect(200);
+        expect(s.body.status).toBe('CANCELLED');
+        expect(f.body.status).toBe('PENDING');
+        await http.post(`/v1/orders/${fresh.id}/abandon-payment`).set(bearer(PHONES.customer)).expect(204);
+      });
+
+      it('an older app (no holdUntilPaid) still gets an order placed at once', async () => {
+        const order = await placeOnline();
+        const read = await http.get(`/v1/orders/${order.id}`).set(bearer(PHONES.customer)).expect(200);
+        expect(read.body.awaitingPayment).toBe(false);
+        expect(await customerSees(order.id)).toBe(true);
+      });
     });
 
     it('tells staff a refund is owed when a paid order is cancelled', async () => {

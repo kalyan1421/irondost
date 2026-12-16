@@ -103,6 +103,7 @@ void main() {
 
     test('the order carries the code, and a placed order forgets it', () async {
       await setUp(referral: 'FRIEND1');
+      container.read(checkoutProvider.notifier).chooseMethod(PaymentMethod.cod); // placed at once
 
       final order = await container.read(checkoutProvider.notifier).place(schedule: schedule, address: address);
 

@@ -6,10 +6,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/routes.dart';
 import '../../core/money.dart';
 import '../../core/phone.dart';
-import '../../core/slots.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
-import '../../design/widgets/address_card.dart' show addressLabelText;
 import '../../design/widgets/footer_inset.dart';
 import '../../design/widgets/alert_sheet.dart';
 import '../../design/widgets/choice_card.dart';
@@ -24,7 +22,7 @@ import '../addresses/addresses_controller.dart';
 import '../auth/session.dart';
 import '../addresses/addresses_screen.dart';
 import '../basket/basket.dart';
-import '../basket/basket_screen.dart' show BookingStepCaption;
+import '../basket/basket_screen.dart' show BookingStepCaption, KeepAliveItem, PickupAddressSection;
 import '../basket/quote.dart';
 import '../basket/quote_bill.dart';
 import '../payment/payment_flow.dart';
@@ -35,10 +33,41 @@ import 'not_served.dart';
 import 'care_note_section.dart';
 import 'checkout.dart';
 
-/// Checkout: where from, when, how to pay, and the bill. One tap places the order; online payment
-/// then opens Razorpay, cash on delivery goes straight to the confirmation.
-class CheckoutScreen extends ConsumerWidget {
+/// Booking, step 2 of 2 (after the basket): where from, when (the pickup and delivery pickers are right here, no screen
+/// of their own), the contact number, notes, the bill and how to pay. One tap places the order; online payment then opens
+/// Razorpay (the order is placed only once it is paid), cash on delivery goes straight to the confirmation.
+class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
+
+  @override
+  ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
+  /// The "Pickup and delivery" heading, so a tap on the waiting button can bring the times into view.
+  final _whenKey = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Brings the times into view. The list builds only what is near the screen, so when the section has not been built yet
+  /// the list is moved down a screen at a time until it is.
+  Future<void> _showTimes() async {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    for (var i = 0; i < 20 && _whenKey.currentContext == null && _scroll.hasClients; i++) {
+      final p = _scroll.position;
+      if (p.pixels >= p.maxScrollExtent) break;
+      _scroll.jumpTo((p.pixels + p.viewportDimension).clamp(0, p.maxScrollExtent));
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    final ctx = _whenKey.currentContext;
+    if (!mounted || ctx == null || !ctx.mounted) return;
+    await Scrollable.ensureVisible(ctx, duration: reduce ? Duration.zero : const Duration(milliseconds: 250), curve: Curves.easeOut);
+  }
 
   /// A customer who signed in with Google has no number yet. The pickup partner calls it, so ask for it now (typed, no SMS
   /// code) and carry on with the order once it is saved.
@@ -50,7 +79,7 @@ class CheckoutScreen extends ConsumerWidget {
     return true;
   }
 
-  Future<void> _place(
+  static Future<void> _place(
     BuildContext context,
     WidgetRef ref,
     Schedule schedule,
@@ -65,10 +94,11 @@ class CheckoutScreen extends ConsumerWidget {
   }
 
   /// Explains what went wrong and sends the customer where it can be fixed.
-  Future<void> _explain(
+  static Future<void> _explain(
     BuildContext context,
     WidgetRef ref,
     CheckoutProblem problem,
+    Future<void> Function() showTimes,
   ) async {
     // Offline and unexpected failures stay as the line above the button until the next attempt.
     if (problem != CheckoutProblem.offline &&
@@ -85,7 +115,8 @@ class CheckoutScreen extends ConsumerWidget {
           primaryLabel: context.l10n.checkoutScreenPickAnotherTime,
           secondaryLabel: context.l10n.commonClose,
         );
-        if (change == true && context.mounted) context.pop();
+        // The times are on this screen: bring them into view (the closed window now shows as closed).
+        if (change == true && context.mounted) await showTimes();
       case CheckoutProblem.slotFull:
         final change = await showIdAlert(
           context,
@@ -95,7 +126,7 @@ class CheckoutScreen extends ConsumerWidget {
           primaryLabel: context.l10n.checkoutScreenPickAnotherTime,
           secondaryLabel: context.l10n.commonClose,
         );
-        if (change == true && context.mounted) context.pop();
+        if (change == true && context.mounted) await showTimes();
       case CheckoutProblem.notServiceable:
         final address = ref.read(selectedAddressProvider);
         final change = await showIdAlert(
@@ -163,9 +194,9 @@ class CheckoutScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     ref.listen(checkoutProvider.select((s) => s.problem), (prev, next) {
-      if (next != null && next != prev) _explain(context, ref, next);
+      if (next != null && next != prev) _explain(context, ref, next, _showTimes);
     });
 
     final basket = ref.watch(basketProvider);
@@ -206,25 +237,11 @@ class CheckoutScreen extends ConsumerWidget {
         ),
       );
     }
-    if (schedule == null || !schedule.isComplete || address == null) {
-      return Scaffold(
-        appBar: appBar,
-        body: StateView(
-          icon: LucideIcons.clock,
-          title: context.l10n.checkoutScreenNoScheduleTitle,
-          body: context.l10n.checkoutScreenNoScheduleBody,
-          primary: IdButton(
-            label: context.l10n.checkoutScreenChoosePickupTime,
-            onPressed: () =>
-                context.canPop() ? context.pop() : context.go(Routes.basket),
-          ),
-        ),
-      );
-    }
-
-    final servable = address.serviceable;
+    final timeChosen = schedule != null && schedule.isComplete;
+    final servable = address != null && address.serviceable;
     final total = q?.totalPaise;
     final canPlace =
+        timeChosen &&
         servable &&
         q != null &&
         q.canPlaceOrder &&
@@ -237,9 +254,33 @@ class CheckoutScreen extends ConsumerWidget {
     return Scaffold(
       appBar: appBar,
       body: ListView(
+        controller: _scroll,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: FooterInset.padding(context),
         children: [
+          // Where and when come first, as in the big shopping apps' checkouts: the address, then the times.
+          PickupAddressSection(address: address),
+          if (address != null && !servable) ...[
+            const SizedBox(height: IdSpace.s3),
+            NotServed(address: address),
+          ],
+          const SizedBox(height: IdSpace.s6),
+          KeepAliveItem(
+            child: Semantics(
+              key: _whenKey,
+              header: true,
+              child: Text(context.l10n.basketScreenWhen, style: context.text.titleLg),
+            ),
+          ),
+          const SizedBox(height: IdSpace.s3),
+          const ScheduleSection(),
+          const SizedBox(height: IdSpace.s6),
+          const _ContactNumber(),
+          const SizedBox(height: IdSpace.s6),
+          const CareNoteSection(),
+          const SizedBox(height: IdSpace.s6),
+          const _Note(),
+          const SizedBox(height: IdSpace.s6),
           Semantics(
             header: true,
             child: Text(context.l10n.checkoutScreenEstimate, style: context.text.titleLg),
@@ -254,17 +295,6 @@ class CheckoutScreen extends ConsumerWidget {
               color: context.colors.textMuted,
             ),
           ),
-          const SizedBox(height: IdSpace.s6),
-          const _ContactNumber(),
-          _Where(address: address, schedule: schedule),
-          if (!servable) ...[
-            const SizedBox(height: IdSpace.s3),
-            NotServed(address: address),
-          ],
-          const SizedBox(height: IdSpace.s6),
-          const CareNoteSection(),
-          const SizedBox(height: IdSpace.s6),
-          const _Note(),
         ],
       ),
       bottomNavigationBar: _Footer(
@@ -275,7 +305,12 @@ class CheckoutScreen extends ConsumerWidget {
         offline: checkout.problem == CheckoutProblem.offline,
         failed: checkout.problem == CheckoutProblem.failed,
         onChooseMethod: ref.read(checkoutProvider.notifier).chooseMethod,
-        onPlace: () => _place(context, ref, schedule, address),
+        // Dimmed until a time is chosen; a tap on it then brings the times into view.
+        needsTime: !timeChosen,
+        onNeedTime: _showTimes,
+        onPlace: () {
+          if (schedule != null && address != null) _place(context, ref, schedule, address);
+        },
       ),
     );
   }
@@ -320,63 +355,6 @@ class _ContactNumber extends ConsumerWidget {
                   : () => context.push<bool>(Routes.addPhone),
             )
           : null,
-    );
-  }
-}
-
-class _Where extends ConsumerWidget {
-  const _Where({required this.address, required this.schedule});
-  final AddressDto address;
-  final Schedule schedule;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.text;
-    void changePickup() =>
-        context.canPop() ? context.pop() : context.go(Routes.basket);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ReviewRow(
-          label: context.l10n.checkoutScreenPickupAddress,
-          value: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(addressLabelText(context.l10n, address.label), style: t.title),
-              Text(
-                [
-                  address.formatted,
-                  if (address.landmark?.isNotEmpty ?? false) address.landmark!,
-                ].join(' · '),
-                style: t.body,
-              ),
-            ],
-          ),
-          action: IdButton.text(
-            label: context.l10n.checkoutScreenChange,
-            onPressed: () => showAddressPicker(context),
-          ),
-        ),
-        ReviewRow(
-          label: context.l10n.checkoutScreenPickup,
-          value: Text(
-            slotSummary(schedule.pickup!, today: schedule.today),
-            style: t.body,
-          ),
-          action: IdButton.text(label: context.l10n.checkoutScreenChange, onPressed: changePickup),
-        ),
-        ReviewRow(
-          label: context.l10n.checkoutScreenDelivery,
-          value: Text(
-            slotSummary(schedule.delivery!, today: schedule.today),
-            style: t.body,
-          ),
-          action: IdButton.text(
-            label: context.l10n.checkoutScreenChange,
-            onPressed: () => showDeliverySheet(context),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -544,6 +522,8 @@ class _Footer extends StatelessWidget {
     required this.failed,
     required this.onChooseMethod,
     required this.onPlace,
+    this.needsTime = false,
+    this.onNeedTime,
   });
 
   final bool online;
@@ -554,6 +534,10 @@ class _Footer extends StatelessWidget {
   final bool failed;
   final ValueChanged<PaymentMethod> onChooseMethod;
   final VoidCallback onPlace;
+
+  /// No pickup time is chosen yet: the button is dimmed, a hint says why, and a tap brings the times into view.
+  final bool needsTime;
+  final VoidCallback? onNeedTime;
 
   @override
   Widget build(BuildContext context) {
@@ -628,11 +612,24 @@ class _Footer extends StatelessWidget {
                   ),
                 const SizedBox(height: IdSpace.s3),
               ],
-              IdButton(
-                label: label,
-                expand: true,
-                loading: placing,
-                onPressed: enabled ? onPlace : null,
+              if (needsTime) ...[
+                Text(
+                  context.l10n.basketScreenPickTimeHint,
+                  key: const Key('checkout-pick-time-hint'),
+                  style: t.caption.copyWith(color: c.textMuted),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: IdSpace.s2),
+              ],
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: needsTime ? onNeedTime : null,
+                child: IdButton(
+                  label: label,
+                  expand: true,
+                  loading: placing,
+                  onPressed: enabled ? onPlace : null,
+                ),
               ),
               const SizedBox(height: IdSpace.s2),
               Row(

@@ -339,8 +339,9 @@ void main() {
           tester.getSemantics(find.byWidget(e.widget)).label,
       ];
       expect(labels, [
-        'Shirt / T-shirt / Kurta, ₹25, Wash & Fold',
+        // Dry cleaning leads (17 Dec 2026), then the admin's order.
         'Saree, silk / pattu, ₹250, Dry Cleaning',
+        'Shirt / T-shirt / Kurta, ₹25, Wash & Fold',
         'Bedsheet (single), ₹55, Wash & Iron',
         'Blanket (single), ₹280, Home & Bulky',
       ]);

@@ -1,7 +1,9 @@
 import '../analytics/analytics.dart';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/uuid.dart';
 import '../../data/api_client.dart';
@@ -74,6 +76,20 @@ class CheckoutState {
 
 final checkoutProvider = NotifierProvider<CheckoutController, CheckoutState>(CheckoutController.new);
 
+/// Remembers the online order made from the current basket while it waits for its payment, across app restarts, so the
+/// basket is cleared when (and only when) that order is paid.
+class AwaitingBooking {
+  const AwaitingBooking(this._prefs);
+  static const _key = 'awaiting_booking_v1';
+  final SharedPreferences _prefs;
+
+  String? get orderId => _prefs.getString(_key);
+  void save(String orderId) => unawaited(_prefs.setString(_key, orderId));
+  void clear() => unawaited(_prefs.remove(_key));
+}
+
+final awaitingBookingProvider = Provider<AwaitingBooking>((ref) => AwaitingBooking(ref.watch(sharedPreferencesProvider)));
+
 class CheckoutController extends Notifier<CheckoutState> {
   /// The request the current idempotency key belongs to. A retry of the same request reuses the key,
   /// so a timeout that hid a successful placement can never become a second order.
@@ -127,6 +143,8 @@ class CheckoutController extends Notifier<CheckoutState> {
       pickupAddressId: address.id,
       paymentMethod: state.method,
       express: ref.read(isExpressProvider),
+      // An online order is placed only once it is paid: a cancelled payment leaves no order behind.
+      holdUntilPaid: state.method == PaymentMethod.online ? true : null,
     );
     final signature = jsonEncode(dto.toJson());
     if (signature != _signature) {
@@ -149,9 +167,27 @@ class CheckoutController extends Notifier<CheckoutState> {
       state = state.copyWith(placing: false, problem: problem);
       return null;
     }
+    if (order.awaitingPayment) {
+      // Not placed until it is paid: the basket stays, so going back from the payment finds it as it was.
+      ref.read(awaitingBookingProvider).save(order.id);
+      _signature = null;
+      _key = null;
+      state = state.copyWith(placing: false);
+      return order;
+    }
     _logPlaced(order, earlier);
     _placed();
     return order;
+  }
+
+  /// The order that was waiting for its payment is placed now (paid, or switched to pay after delivery): the basket it
+  /// came from is done with. Does nothing for any other order.
+  void paidFor(OrderDto order) {
+    final waiting = ref.read(awaitingBookingProvider);
+    if (waiting.orderId != order.id) return;
+    waiting.clear();
+    _logPlaced(order, null);
+    _placed();
   }
 
   /// Orders the customer had before this one, as far as the loaded lists know. Null when they have not loaded.
