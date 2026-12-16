@@ -14,6 +14,7 @@ const shirtNow = currentPrice(shirtItem);
 const shirtLine = shirtItem.offer ? `₹${shirtItem.offer} on the current offer (₹${shirtItem.price} regular)` : `₹${shirtNow}`;
 const washShirtNow = priceOf("wash-and-iron", "shirt");
 const suitNow = priceOf("dry-cleaning", "suit");
+const p = priceOf;
 
 export type PostSection = {
   heading: string;
@@ -96,7 +97,7 @@ export const posts: Post[] = [
       },
       {
         q: "Can I send towels or home clothes?",
-        a: "Yes, as Wash & Fold: washed and folded, no ironing. Its prices are not on the rate card yet, so ask us before you book.",
+        a: "Yes, as Wash & Fold: washed and folded, no ironing. It costs less than Wash & Iron, and every Wash & Fold price is on our rate card at irondost.in/prices.",
       },
     ],
   },
@@ -104,11 +105,11 @@ export const posts: Post[] = [
     slug: "wash-and-iron-or-dry-clean-which-fabric",
     image: { src: "saree-zari", alt: "Hands folding a maroon silk saree with a gold zari border, the kind of piece that goes to dry cleaning." },
     related: ["how-to-pack-your-laundry-bag-for-pickup", "silk-saree-dry-cleaning-what-to-tell-us"],
-    title: "Wash & iron or dry clean: which does this fabric need?",
+    title: "Wash or dry clean? A fabric-by-fabric guide",
     description:
       "Cotton, denim and everyday synthetics usually go in the wash. Silk, wool suits and anything with zari or embroidery go to dry cleaning. Check the care label first.",
     published: "2026-11-20",
-    updated: "2026-11-20",
+    updated: "2026-12-17",
     answer:
       "Everyday cotton, polycotton, denim and most synthetic clothes can be washed and ironed. Silk sarees, wool suits and blazers, and anything with zari, embroidery, beadwork or sequins should be dry-cleaned. The care label inside the garment is the first thing to check, and when it is missing or unclear, ask us before pickup.",
     sections: [
@@ -474,6 +475,178 @@ export const posts: Post[] = [
       {
         q: "What if something is missing or damaged?",
         a: "Tell us within 48 hours of delivery with your order number, and we will sort it out.",
+      },
+    ],
+  },
+  {
+    slug: "ironing-price-per-piece-hyderabad",
+    image: { src: "finished-bed", alt: "Pressed shirts and folded clothes laid out on a bed after ironing." },
+    related: ["how-doorstep-ironing-pickup-works", "ironing-for-pg-and-hostel-residents-dilsukhnagar", "will-laundry-bill-change-after-pickup"],
+    title: "Ironing price per piece in Hyderabad (2026)",
+    description: `Shirt ironing ₹${p("ironing", "shirt")}, trousers ₹${p("ironing", "trousers")}, saree ₹${p("ironing", "saree")}: IronDost's per-piece ironing prices around LB Nagar, what a typical week costs, and free pickup on ₹200+.`,
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    answer: `At IronDost, ironing is priced per piece: a shirt or T-shirt is ${shirtLine}, trousers or jeans ₹${p("ironing", "trousers")}, a kurta ₹${p("ironing", "kurta")} and a saree ₹${p("ironing", "saree")}. Pickup and drop are free on orders of ₹200 or more around LB Nagar, Hyderabad, and ironed clothes come back the next day.`,
+    sections: [
+      {
+        heading: "Ironing prices at a glance",
+        bullets: [
+          `Shirt / T-shirt: ₹${p("ironing", "shirt")}`,
+          `Trousers / jeans: ₹${p("ironing", "trousers")}`,
+          `Kurta: ₹${p("ironing", "kurta")}`,
+          `Pyjama / salwar: ₹${p("ironing", "pyjama")}`,
+          `Dupatta: ₹${p("ironing", "dupatta")}`,
+          `Saree: ₹${p("ironing", "saree")}`,
+          `Silk / zari saree, roll press: ₹${p("ironing", "silk")}`,
+          `Bedsheet: ₹${p("ironing", "bedsheet (single)")} single, ₹${p("ironing", "bedsheet (double)")} double`,
+        ],
+        paragraphs: ["These come from our rate card, which is the same one the app uses. The full list, with laundry and dry cleaning, is on the prices page."],
+      },
+      {
+        heading: "Ironing only, or wash and iron?",
+        paragraphs: [
+          `Choose ironing only when the clothes are already clean and just creased. If they have been worn, choose wash and iron: a shirt is ₹${washShirtNow}, washed in our own machines and pressed. Mixing the two in one order is fine; each piece is priced by the service you pick.`,
+        ],
+      },
+      {
+        heading: "What a typical week costs",
+        paragraphs: [
+          `Five office shirts and three trousers come to ₹${5 * p("ironing", "shirt") + 3 * p("ironing", "trousers")} for ironing. Add two sarees and it is ₹${5 * p("ironing", "shirt") + 3 * p("ironing", "trousers") + 2 * p("ironing", "saree")}. Orders of ₹200 or more get free pickup and drop; below that there is a ₹30 pickup charge, so many people send a full week at once.`,
+        ],
+      },
+      {
+        heading: "What changes the price",
+        bullets: [
+          "The type of piece: a saree or a double bedsheet takes longer than a shirt.",
+          "Silk and zari: these need a roll press and a lower heat, so they are priced separately.",
+          "The count: you enter your pieces in the app. If we count a different number, the app shows the change and you approve it before work starts.",
+        ],
+      },
+      {
+        heading: "How pickup works",
+        steps: [
+          { title: "Book a window", body: "Pick 7–11 am, 11 am–4 pm or 4–8 pm in the app, or call or WhatsApp us." },
+          { title: "Hand over the bag", body: "Our partner collects from your door anywhere within about 6 km of LB Nagar Circle." },
+          { title: "Get it back pressed", body: "Ironing comes back the next day. Pay by UPI, card or cash at delivery." },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Is ironing charged per piece or per kg?",
+        a: "Per piece. You see each piece's price and the total in the app before you confirm.",
+      },
+      {
+        q: "Do you iron clothes I washed at home?",
+        a: "Yes. That is what ironing only is for: send clean, dry clothes and we press them.",
+      },
+      {
+        q: "Which areas do you pick up from?",
+        a: `Homes, PGs and offices within about 6 km of LB Nagar Circle, including ${areas}.`,
+      },
+    ],
+  },
+  {
+    slug: "saree-ironing-roll-press-dry-cleaning-price",
+    image: { src: "saree-zari", alt: "A maroon silk saree with a gold zari border being folded by hand." },
+    related: ["silk-saree-dry-cleaning-what-to-tell-us", "wash-and-iron-or-dry-clean-which-fabric", "ironing-price-per-piece-hyderabad"],
+    title: "Saree ironing, roll press and dry cleaning prices",
+    description: `Saree ironing ₹${p("ironing", "saree")}, silk roll press ₹${p("ironing", "silk")}, cotton starch ₹${p("wash-and-iron", "cotton saree")}, silk dry cleaning ₹${p("dry-cleaning", "saree, silk")}. Which one your saree needs, and how long it takes.`,
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    answer: `A clean saree that only needs pressing is ₹${p("ironing", "saree")} to iron, or ₹${p("ironing", "silk")} for a silk or zari saree on the roll press. A cotton saree washed, starched and roll pressed is ₹${p("wash-and-iron", "cotton saree")}. Dry cleaning is ₹${p("dry-cleaning", "saree, plain")} for a plain or cotton saree, ₹${p("dry-cleaning", "saree, silk")} for silk or pattu and ₹${p("dry-cleaning", "saree, heavy")} for heavy work.`,
+    sections: [
+      {
+        heading: "Saree prices at a glance",
+        bullets: [
+          `Ironing, any saree: ₹${p("ironing", "saree")}`,
+          `Silk / zari saree roll press: ₹${p("ironing", "silk")}`,
+          `Cotton saree, wash, starch and roll press: ₹${p("wash-and-iron", "cotton saree")}`,
+          `Dry cleaning, plain / cotton saree: ₹${p("dry-cleaning", "saree, plain")}`,
+          `Dry cleaning, silk / pattu saree: ₹${p("dry-cleaning", "saree, silk")}`,
+          `Dry cleaning, heavy work / designer saree: ₹${p("dry-cleaning", "saree, heavy")}`,
+        ],
+      },
+      {
+        heading: "Which service does your saree need?",
+        bullets: [
+          "Clean but creased: ironing. A roll press if it is silk or has zari, so the border lies flat.",
+          "Worn cotton saree: wash, starch and roll press. It comes back crisp.",
+          "Silk, pattu, or anything with heavy work that has been worn: dry cleaning. Water can dull silk and pull zari.",
+          "Not sure: check the care label, or see our fabric guide.",
+        ],
+      },
+      {
+        heading: "How long each one takes",
+        paragraphs: [
+          "Ironing comes back the next day. Washed laundry, including the starched cotton saree, takes 2 days. Dry cleaning takes 4 days, so for a wedding or a function, book it at least a week ahead.",
+        ],
+      },
+      {
+        heading: "Before you hand it over",
+        paragraphs: [
+          "Point out stains, zari and embroidery, and say if the colour has run before. A photo on WhatsApp helps. Our silk saree guide lists the four things worth telling us.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What is a roll press?",
+        a: "A heated roller that presses the full length of the saree evenly. It suits silk and zari better than a hand iron.",
+      },
+    ],
+  },
+  {
+    slug: "wedding-wear-dry-cleaning-price-hyderabad",
+    image: { src: "hero-suit-cover", alt: "A dark suit in a clear protective cover, back from dry cleaning." },
+    related: ["silk-saree-dry-cleaning-what-to-tell-us", "saree-ironing-roll-press-dry-cleaning-price", "wash-and-iron-or-dry-clean-which-fabric"],
+    title: "Dry cleaning prices for wedding wear, Hyderabad",
+    description: `Sherwani ₹${p("dry-cleaning", "sherwani")}, lehenga from ₹${p("dry-cleaning", "lehenga, plain")}, 2-piece suit ₹${suitNow}, silk saree ₹${p("dry-cleaning", "saree, silk")}. Per-piece dry cleaning prices and how many days to allow before the function.`,
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    answer: `At IronDost, dry cleaning a sherwani is ₹${p("dry-cleaning", "sherwani")}, a 2-piece suit ₹${suitNow}, a 3-piece suit ₹${p("dry-cleaning", "suit (3")}, a plain lehenga ₹${p("dry-cleaning", "lehenga, plain")} and a heavy-work lehenga ₹${p("dry-cleaning", "lehenga, heavy")}. Dry cleaning takes 4 days, so book at least a week before the function.`,
+    sections: [
+      {
+        heading: "Wedding wear prices at a glance",
+        bullets: [
+          `Sherwani: ₹${p("dry-cleaning", "sherwani")}`,
+          `Suit: ₹${suitNow} for 2 pieces, ₹${p("dry-cleaning", "suit (3")} for 3`,
+          `Blazer / coat: ₹${p("dry-cleaning", "blazer")}`,
+          `Waistcoat: ₹${p("dry-cleaning", "waistcoat")}`,
+          `Kurta pyjama set: ₹${p("dry-cleaning", "kurta pyjama")}`,
+          `Lehenga: ₹${p("dry-cleaning", "lehenga, plain")} plain, ₹${p("dry-cleaning", "lehenga, heavy")} heavy work`,
+          `Saree: ₹${p("dry-cleaning", "saree, silk")} silk or pattu, ₹${p("dry-cleaning", "saree, heavy")} heavy work`,
+          `Dress / gown: ₹${p("dry-cleaning", "dress")}`,
+          `Dupatta: ₹${p("dry-cleaning", "dupatta")}`,
+        ],
+      },
+      {
+        heading: "How many days to allow",
+        paragraphs: [
+          "Dry cleaning takes 4 days from pickup. For a wedding, book at least a week ahead so there is time to check the piece and fix anything before the day. In the busy season, earlier is better.",
+        ],
+      },
+      {
+        heading: "Clean it after the function too",
+        paragraphs: [
+          "Food, sweat and mehndi set into silk and zari if the outfit goes into the cupboard as it is. Send it within a few days of the function, and point out every mark when you hand it over.",
+        ],
+      },
+      {
+        heading: "Heavy work, zari and stones",
+        paragraphs: [
+          "Tell us where the embroidery, stones or zari are, and if anything is already loose. We handle those parts gently, but we cannot promise that a loose stone survives cleaning, and we would rather say so before.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Can you do it faster for a wedding?",
+        a: "Ask us when you book. Standard dry cleaning is 4 days; tell us the date of the function and we will say honestly what is possible.",
+      },
+      {
+        q: "Do you pick up wedding wear from home?",
+        a: `Yes, from anywhere within about 6 km of LB Nagar Circle, including ${areas}. Pickup is free on orders of ₹200 or more.`,
       },
     ],
   },

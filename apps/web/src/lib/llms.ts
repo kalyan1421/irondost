@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 const facts = [
   `${site.name} is a doorstep laundry service run by ${site.company}. Laundry (wash and iron) is the main service; ironing and dry cleaning are also offered.`,
   "Laundry is washed in IronDost's own machines, and the owner checks every load by hand before it goes back. It is priced per piece, not by weight.",
-  "Wash & Fold (washed and folded, no ironing) is new; its prices are not published yet.",
+  "Wash & Fold (washed and folded, no ironing) is priced per piece and costs less than Wash & Iron; its prices are on the rate card below and at /prices.",
   `Service area: within 6 km of LB Nagar Circle, Hyderabad, Telangana, India, in PIN codes ${localities.map((l) => l.pin).join(", ")} (${localities.map((l) => `${l.pin}: ${l.names.join(", ")}`).join("; ")}).`,
   "Pickup windows, every day: 7 am to 11 am, 11 am to 4 pm, 4 pm to 8 pm (India time).",
   "Pickup and drop is free on orders of ₹200 or more; orders below ₹200 pay a ₹30 pickup charge.",
