@@ -650,6 +650,66 @@ export const posts: Post[] = [
       },
     ],
   },
+  {
+    slug: "blanket-quilt-cleaning-price-hyderabad",
+    image: { src: "finished-bed", alt: "A made bed with clean folded bedding, ready for guests." },
+    related: ["how-to-pack-your-laundry-bag-for-pickup", "wash-and-iron-or-dry-clean-which-fabric", "ironing-price-per-piece-hyderabad"],
+    title: "Blanket and quilt cleaning price before Sankranti",
+    description: `Blanket cleaning from ₹${p("home-and-bulky", "blanket (single)")}, quilt from ₹${p("home-and-bulky", "quilt / comforter (single)")}, curtains from ₹${p("home-and-bulky", "curtain (window")}. Per-piece prices, about 3 days, and the date to book by before Sankranti.`,
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    answer: `At IronDost, cleaning a single blanket is ₹${p("home-and-bulky", "blanket (single)")} and a double ₹${p("home-and-bulky", "blanket (double)")}; a quilt or comforter is ₹${p("home-and-bulky", "quilt / comforter (single)")} single and ₹${p("home-and-bulky", "quilt / comforter (double)")} double. Blankets and quilts take about 3 days, so for Bhogi and Sankranti book a pickup by Friday 8 January.`,
+    sections: [
+      {
+        heading: "Blanket, quilt and curtain prices",
+        bullets: [
+          `Blanket: ₹${p("home-and-bulky", "blanket (single)")} single, ₹${p("home-and-bulky", "blanket (double)")} double`,
+          `Quilt / comforter: ₹${p("home-and-bulky", "quilt / comforter (single)")} single, ₹${p("home-and-bulky", "quilt / comforter (double)")} double`,
+          `Curtain: ₹${p("home-and-bulky", "curtain (window")} a window panel, ₹${p("home-and-bulky", "curtain (door")} a door panel`,
+          `Sofa cover: ₹${p("home-and-bulky", "sofa cover")} a seat`,
+          `Soft toy, medium: ₹${p("home-and-bulky", "soft toy")}`,
+        ],
+        paragraphs: ["These come from our rate card, the same one the app uses. Prices are per piece, not by weight."],
+      },
+      {
+        heading: "When to book before Sankranti",
+        paragraphs: [
+          "Blankets and quilts take about 3 days. Book a pickup by Friday 8 January and they are back before Bhogi, with a day to spare. The app shows your exact delivery slot before you confirm, so you can check it fits.",
+          "The week before the festival is when everyone cleans out cupboards and gets ready for guests, so pickup windows fill up. Booking a week or two earlier is easier.",
+        ],
+      },
+      {
+        heading: "Why send them out instead of washing at home",
+        bullets: [
+          "A double blanket or quilt is too big and heavy for most home machines, and it is hard to rinse fully.",
+          "A thick quilt can take days to dry on a balcony in winter, and a damp one starts to smell.",
+          "Ours are washed in our own machines and dried properly before they are folded and packed.",
+        ],
+      },
+      {
+        heading: "Before you hand them over",
+        steps: [
+          { title: "Check the label", body: "If it says dry clean only, or it is wool or silk, tell us when you book." },
+          { title: "Point out stains", body: "Show the partner any stain and say what it is. We will try, but cannot promise every mark comes out." },
+          { title: "Count by type in the app", body: "Enter single and double separately. If we count differently, the app shows the change and you approve it first." },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "How long does blanket cleaning take?",
+        a: "About 3 days. The app shows the delivery slot for your order before you confirm.",
+      },
+      {
+        q: "Is pickup free for blankets?",
+        a: "Yes, on orders of ₹200 or more, which one blanket already crosses. Pickup is from homes within about 6 km of LB Nagar Circle.",
+      },
+      {
+        q: "Can I send blankets with my regular laundry?",
+        a: "Yes. Add them to the same order. A mixed order comes back when its slowest piece is ready.",
+      },
+    ],
+  },
 ];
 
 export const getPost = (slug: string) => posts.find((p) => p.slug === slug);
