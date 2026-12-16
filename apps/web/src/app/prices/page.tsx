@@ -12,7 +12,7 @@ const washShirt = priceItem("wash-and-iron", "shirt");
 const suit = priceItem("dry-cleaning", "suit (2");
 
 export const metadata: Metadata = {
-  title: "Laundry and ironing prices in LB Nagar, Hyderabad",
+  title: "Ironing & laundry price list per piece, LB Nagar",
   description: `Laundry (wash and iron) from ₹${now(washShirt)} a shirt, shirt ironing ₹${now(shirt)}, saree ₹${now(saree)}, suit dry cleaning ₹${now(suit)}. The full IronDost rate card, with doorstep pickup around LB Nagar.`,
   alternates: { canonical: "/prices" },
 };
