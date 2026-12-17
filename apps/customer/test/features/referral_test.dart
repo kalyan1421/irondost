@@ -230,7 +230,7 @@ void main() {
       }
     });
 
-    testWidgets('copies the code', (tester) async {
+    testWidgets('the code chip is the one way to copy the code', (tester) async {
       String? copied;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
         if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
@@ -239,7 +239,8 @@ void main() {
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
       await pump(tester, _Referrals());
 
-      await tester.tap(find.text('Copy code'));
+      expect(find.text('Copy code'), findsNothing, reason: 'no second copy control under Share');
+      await tester.tap(find.text('PRIYA7K2Q'));
       await tester.pump();
       expect(copied, 'PRIYA7K2Q');
       expect(find.text('Code PRIYA7K2Q copied'), findsOneWidget);

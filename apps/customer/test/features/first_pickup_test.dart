@@ -107,12 +107,11 @@ void main() {
       expect(find.bySemanticsLabel('Care note, optional, not done yet'), findsOneWidget);
     });
 
-    testWidgets('a started basket is ticked, and the time row opens the basket, where the times are', (tester) async {
-      final router = await pump(tester, saved: {'basket.v1': '{"lines":{"shirt":2}}'});
-      expect(ticked(tester, 'Basket started'), isTrue);
-      await tester.tap(find.text('Time window picked'));
-      await tester.pumpAndSettle();
-      expect(router.state.matchedLocation, Routes.basket);
+    testWidgets('a started basket already has the earliest window chosen, so the time is not left to do', (tester) async {
+      await pump(tester, saved: {'basket.v1': '{"lines":{"shirt":2}}'});
+      expect(find.text('3 of 4 ready for your first pickup'), findsOneWidget);
+      expect(find.text('Pick a time'), findsNothing);
+      expect(find.text('Turn on'), findsOneWidget, reason: 'notifications are what is left');
     });
 
     testWidgets('each row opens its screen', (tester) async {
@@ -155,14 +154,14 @@ void main() {
       expect(find.textContaining('ready for your first pickup'), findsNothing);
     });
 
-    testWidgets('with 3 of 4 steps done it folds to one line with the next step', (tester) async {
+    testWidgets('with the required steps done it folds to one line, offering the care note on checkout', (tester) async {
       final router = await pump(tester, push: PushPermission.granted, saved: {'basket.v1': '{"lines":{"shirt":2}}'});
       expect(find.text('Ready for your first pickup?'), findsNothing, reason: 'no long list of ticks');
-      expect(find.text('3 of 4 ready for your first pickup'), findsOneWidget);
+      expect(find.text('Ready for your first pickup'), findsOneWidget);
       expect(find.text('Address saved'), findsNothing);
-      await tester.tap(find.text('Pick a time'));
+      await tester.tap(find.text('Add care note'));
       await tester.pumpAndSettle();
-      expect(router.state.matchedLocation, Routes.basket);
+      expect(router.state.matchedLocation, Routes.checkout);
     });
 
     testWidgets('gone after the first delivery', (tester) async {

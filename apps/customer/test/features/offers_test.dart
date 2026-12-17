@@ -39,14 +39,26 @@ void main() {
         'Up to ₹100 · Min. order ₹299 · Once per customer',
       );
       expect(
-        promoTerms(flat, withLimit: true, withValidity: true),
-        'Min. order ₹400 · Twice per customer · Valid till 31 Dec',
+        promoTerms(flat, withLimit: true, withValidity: true, now: DateTime(2026, 12, 1)),
+        'Twice per customer · Valid till 31 Dec', // the title already says above ₹400
       );
       expect(
         promoTerms(testPromo('X', 'x', limit: 5), withLimit: true),
         '5 times per customer',
       );
       expect(promoTerms(testPromo('FREE', 'x')), '');
+    });
+
+    test('the minimum is not repeated when the title already names it', () {
+      final save10 = testPromo('SAVE10', 'Your ₹500+ order is 10% off', value: 10, minOrderPaise: 50000, maxDiscountPaise: 5000);
+      expect(promoTerms(save10), 'Up to ₹50');
+      expect(promoTerms(fresh), 'Up to ₹150', reason: '"above ₹500" already says the minimum');
+    });
+
+    test('an end date next year says the year', () {
+      final save10 = testPromo('SAVE10', '10% off', value: 10, validTo: DateTime(2027, 1, 16));
+      expect(promoTerms(save10, withValidity: true, now: DateTime(2026, 12, 17)), 'Valid till 16 Jan 2027');
+      expect(promoTerms(save10, withValidity: true, now: DateTime(2027, 1, 2)), 'Valid till 16 Jan');
     });
 
     test('the badge reads as a percentage or rupees off', () {

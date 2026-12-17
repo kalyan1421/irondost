@@ -647,7 +647,7 @@ abstract class AppLocalizations {
   /// No description provided for @addressFormBuilding.
   ///
   /// In en, this message translates to:
-  /// **'Building or apartment'**
+  /// **'Building or apartment (optional)'**
   String get addressFormBuilding;
 
   /// No description provided for @addressFormLandmark.
@@ -1702,7 +1702,7 @@ abstract class AppLocalizations {
   /// No description provided for @careNoteSectionLabel.
   ///
   /// In en, this message translates to:
-  /// **'Care note'**
+  /// **'Care note (optional)'**
   String get careNoteSectionLabel;
 
   /// No description provided for @careNoteSectionHint.

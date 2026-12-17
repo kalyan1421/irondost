@@ -106,7 +106,7 @@ void main() {
 
   final careField = find.descendant(
     of: find.byWidgetPredicate(
-      (w) => w is IdTextField && w.label == 'Care note',
+      (w) => w is IdTextField && w.label == 'Care note (optional)',
     ),
     matching: find.byType(TextField),
   );
@@ -136,7 +136,7 @@ void main() {
       await show(tester, header);
       expect(header, findsOneWidget);
       expect(
-        find.text('Care note'),
+        find.text('Care note (optional)'),
         findsOneWidget,
         reason: 'the label sits above the field',
       );
@@ -268,7 +268,7 @@ void main() {
   group('the note', () {
     testWidgets('stops at 500 characters', (tester) async {
       final (_, container) = await pump(tester);
-      await show(tester, find.text('Care note'));
+      await show(tester, find.text('Care note (optional)'));
       await tester.enterText(careField, 'a' * 600);
       await tester.pump();
       expect(container.read(careNoteProvider).note.length, careNoteMaxLength);
@@ -278,7 +278,7 @@ void main() {
       tester,
     ) async {
       final (orders, _) = await pump(tester);
-      await show(tester, find.text('Care note'));
+      await show(tester, find.text('Care note (optional)'));
       await tester.enterText(
         careField,
         '  Stain on the collar of the white shirt  ',
@@ -317,7 +317,7 @@ void main() {
             }),
           },
         );
-        await show(tester, find.text('Care note'));
+        await show(tester, find.text('Care note (optional)'));
         expect(find.text('Silk saree: stain on the pallu'), findsOneWidget);
         expect(find.byTooltip('Remove Photo 1'), findsOneWidget);
 
@@ -339,7 +339,7 @@ void main() {
       tester,
     ) async {
       final (_, container) = await pump(tester);
-      await show(tester, find.text('Care note'));
+      await show(tester, find.text('Care note (optional)'));
       await tester.enterText(careField, 'Stain on the collar');
       await tester.pump();
       container.read(careNoteProvider.notifier).clear();
@@ -493,7 +493,7 @@ void main() {
         await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
         expect(container.read(careNoteProvider).photos, isEmpty);
-        await show(tester, find.text('Care note'));
+        await show(tester, find.text('Care note (optional)'));
         expect(find.byTooltip('Remove Photo 1'), findsNothing);
       },
     );
