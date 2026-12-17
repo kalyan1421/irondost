@@ -62,6 +62,38 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('a running offer adds no blue code panel at the top of Home', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390 * 2, 1800 * 2)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final router = testRouter({
+      Routes.home: () => const HomeScreen(),
+    }, initial: Routes.home);
+    await tester.pumpWidget(
+      themedRouter(
+        router,
+        overrides: [
+          ...await basketOverrides(
+            promotions: [testPromo('SAVE10', 'Your ₹500+ order is 10% off', value: 10, minOrderPaise: 50000, maxDiscountPaise: 5000)],
+          ),
+          addressRepositoryProvider.overrideWithValue(
+            FakeAddressRepository([testAddress()]),
+          ),
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Everything for your clothes'), findsOneWidget);
+    expect(find.text('USE\nCODE'), findsNothing);
+    expect(find.text('just for you'), findsNothing);
+    expect(find.text('Your ₹500+ order is 10% off'), findsNothing);
+  });
+
   testWidgets('Home lists the services before the offers carousel', (
     tester,
   ) async {
