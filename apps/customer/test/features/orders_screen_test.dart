@@ -211,7 +211,7 @@ void main() {
         ]),
       );
       expect(
-        find.text('No active orders'),
+        find.text('Nothing on its way right now'),
         findsOneWidget,
         reason: 'nothing active',
       );
@@ -306,7 +306,7 @@ void main() {
     'empty active orders explains how to start a pickup and opens Home',
     (tester) async {
       await pump(tester);
-      expect(find.text('No active orders'), findsOneWidget);
+      expect(find.text('Nothing on its way right now'), findsOneWidget);
       expect(
         find.text(
           'Your ongoing pickups appear here. Start a new pickup from Home.',

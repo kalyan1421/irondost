@@ -350,6 +350,47 @@ void main() {
       expect(find.text('Shirt / T-shirt / Kurta'), findsNothing);
       expect(find.text('Saree, silk'), findsOneWidget);
 
+      // QA 17 Dec 2026: prices sat on uneven lines (a two-line name pushed its price down) and were the faintest text
+      // on the card, the same grey as the service name under them.
+      Finder price(String amount) => find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText() == amount,
+      );
+      final tops = {
+        for (final a in ['₹25', '₹250', '₹55', '₹280'])
+          a: tester.getTopLeft(price(a)).dy,
+      };
+      expect(
+        tester.getSize(find.text('Bedsheet (single)')).height,
+        greaterThan(tester.getSize(find.text('Shirt')).height),
+        reason: 'the test needs one name that wraps',
+      );
+      expect(
+        tops.values.toSet(),
+        hasLength(1),
+        reason: 'every price on one line: $tops',
+      );
+      TextStyle styleOf(Finder f) =>
+          (tester.widget<RichText>(f).text as TextSpan).style!;
+      final priceStyle = styleOf(price('₹55'));
+      final serviceStyle = styleOf(
+        find.descendant(
+          of: find.bySemanticsLabel('Bedsheet (single), ₹55, Wash & Iron'),
+          matching: find.byWidgetPredicate(
+            (w) => w is RichText && w.text.toPlainText() == 'Wash & Iron',
+          ),
+        ),
+      );
+      expect(
+        priceStyle.fontWeight!.value,
+        greaterThan(serviceStyle.fontWeight!.value),
+        reason: 'the price outweighs the service name',
+      );
+      expect(
+        priceStyle.color,
+        isNot(serviceStyle.color),
+        reason: 'the price is not the muted service grey',
+      );
+
       await tester.ensureVisible(
         find.bySemanticsLabel('Saree, silk / pattu, ₹250, Dry Cleaning'),
       );

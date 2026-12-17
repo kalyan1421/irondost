@@ -3114,7 +3114,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersScreenTryLater => 'Please try again in a moment.';
 
   @override
-  String get ordersScreenNoActiveTitle => 'No active orders';
+  String get ordersScreenNoActiveTitle => 'Nothing on its way right now';
 
   @override
   String get ordersScreenNoActiveBody =>
@@ -4188,7 +4188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scheduleExpressTitle(int percent) {
-    return 'Express · back tomorrow · +$percent%';
+    return 'Express · back the next day · +$percent%';
   }
 
   @override

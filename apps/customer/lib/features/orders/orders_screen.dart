@@ -164,7 +164,7 @@ class _OrdersState extends ConsumerState<_Orders> {
           if (list.items.isEmpty) {
             return scope == Scope.active
                 ? ListStateView(
-                    icon: LucideIcons.package,
+                    art: 'assets/services/wash-and-iron-3d.png',
                     title: l10n.ordersScreenNoActiveTitle,
                     body: l10n.ordersScreenNoActiveBody,
                     action: IdButton(
@@ -173,7 +173,7 @@ class _OrdersState extends ConsumerState<_Orders> {
                     ),
                   )
                 : ListStateView(
-                    icon: LucideIcons.package,
+                    art: 'assets/services/ironing-3d.png',
                     title: l10n.ordersScreenNoPastTitle,
                     body: l10n.ordersScreenNoPastBody,
                     action: IdButton.outline(

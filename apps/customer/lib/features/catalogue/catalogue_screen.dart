@@ -80,7 +80,8 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
         ),
         data: (_) => selected == null
             ? CatalogueEmpty(onRetry: () => ref.invalidate(catalogProvider))
-            : _Items(category: selected),
+            // Keyed by service: each service's list starts at its top, not where the last one was scrolled to.
+            : _Items(key: ValueKey(selected.id), category: selected),
       ),
       bottomNavigationBar: CartBar(
         quantityLabel: ref.watch(basketQuantityLabelProvider),
@@ -187,7 +188,7 @@ class _ServiceTabs extends StatelessWidget implements PreferredSizeWidget {
 }
 
 class _Items extends StatelessWidget {
-  const _Items({required this.category});
+  const _Items({super.key, required this.category});
   final CatalogCategoryDto category;
 
   @override

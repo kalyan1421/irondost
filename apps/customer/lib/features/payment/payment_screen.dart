@@ -17,6 +17,7 @@ import '../checkout/checkout.dart';
 import '../orders/order_repository.dart';
 import 'pending_payment.dart';
 import 'payment.dart';
+import '../../design/haptics.dart';
 
 /// Pays an order online: opens Razorpay, then waits for the server to confirm. It stays on screen
 /// through the whole thing (preparing, the Razorpay window, confirming) and ends at the confirmation
@@ -68,6 +69,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         if (!widget.due) {
           // The order was waiting for this payment: it is placed now, so its basket is done with.
           if (next.order case final placed?) ref.read(checkoutProvider.notifier).paidFor(placed);
+          IdHaptics.success();
           context.go(Routes.confirmed(id), extra: next.order);
         } else if (next.phase == PaymentPhase.paid) {
           context.pushReplacement(Routes.paid(id), extra: next.order);
