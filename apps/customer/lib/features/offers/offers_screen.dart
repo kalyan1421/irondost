@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../app/routes.dart';
+
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -16,7 +20,14 @@ class OffersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final promos = ref.watch(promotionsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.offersScreenTitle)),
+      appBar: AppBar(
+        // A link can open Offers with nothing behind it: Back then goes Home rather than out of the app.
+        leading: BackButton(
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go(Routes.home),
+        ),
+        title: Text(context.l10n.offersScreenTitle),
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref
             .refresh(promotionsProvider.future)

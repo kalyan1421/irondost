@@ -20,6 +20,8 @@ Build 2.4.3+115 and the polish branch `feat/welcome-onboarding-polish`, tested o
 | 12 | Invite friends | The code chip copies, and a "Copy code" button did the same. | Kept the chip (as on Offers), removed the button. | `referral_test.dart` |
 | 13 | Home checklist | "Time window picked, not done yet" while checkout already held the earliest window. | A started basket counts the time as picked; the row opens checkout, where the times now are. | `first_pickup_test.dart` |
 | 14 | Offers terms | "Your ₹500+ order is 10% off · Min. order ₹500" said ₹500 twice; "Valid till 16 Jan" had no year. | The minimum is left out when the title names it; an end date in another year shows the year. | `offers_test.dart` |
+| 15 | Offers | Opened from a Home offer banner or an offer notification, Offers replaced the screen: no back arrow, no tab bar, and Android back closed the app. Every other screen already had its back arrow. | Offers opens on top, and its back arrow falls back to Home when there is nothing behind it. | `banners_test.dart`, `notifications_test.dart`, `offers_test.dart` |
+| 16 | Home | The blue "₹25* washed & ironed · SAVE10" panel repeated the offer shown lower down and quoted the Wash & Fold price. | Removed at the owner's request; the offer stays in the Offers banners and on the Offers screen. | `home_screen_test.dart` |
 
 Earlier on the same branch: the welcome screen redesign, a press dip on buttons, haptics, an animated count in the stepper, empty-state art on Orders, and `compileSdk = 37` (Android builds from `main` fail without it since the `flutter_local_notifications` 23 bump).
 
@@ -27,8 +29,6 @@ Earlier on the same branch: the welcome screen redesign, a press dip on buttons,
 
 | Where | What we saw | Suggestion |
 |---|---|---|
-| Home banner | "₹25* washed & ironed" is the Wash & Fold shirt price. A Wash & Iron shirt is ₹35. | Change the banner image to ₹35, or say "washed & folded". Banner art is server content, not app code. |
-| Home | SAVE10 shows twice: in the hero banner and again under Offers. | Keep it in one place. |
 | Home | Service tile says "Blankets & curtains"; the price list tab and Popular prices say "Home & Bulky". | Use one name. |
 | Home, first-pickup checklist | "Notifications on" counts as a required step, and the card fills almost half the first screen when a basket is already started. | Make notifications optional; shrink the card to one row once the basket has items. |
 | Onboarding, map | The Android location prompt appears with no explanation first. | Show one line of why before asking. |

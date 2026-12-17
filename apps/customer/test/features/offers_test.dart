@@ -1,3 +1,5 @@
+import 'package:irondost_customer/app/routes.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/data/api_client.dart';
@@ -157,6 +159,20 @@ void main() {
         find.text('Code FRESH15 copied. Apply it in your basket.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('opened with nothing behind it, Offers still has Back, to Home', (tester) async {
+      final router = testRouter({
+        Routes.home: () => const Text('HOME PAGE'),
+        Routes.offers: () => const OffersScreen(),
+      }, initial: Routes.offers);
+      await tester.pumpWidget(
+        themedRouter(router, overrides: [promotionsProvider.overrideWith((ref) async => [welcome])]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('HOME PAGE'), findsOneWidget);
     });
 
     testWidgets('no offers says so kindly', (tester) async {
