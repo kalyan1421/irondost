@@ -8,9 +8,9 @@ import { areaServed, localities } from "@/lib/areas";
 import { priceCategory } from "@/lib/prices";
 import { site } from "@/lib/site";
 
-const title = "Dry Cleaning and Wash & Fold Pickup in LB Nagar, Hyderabad";
+const title = "Laundry, Ironing & Dry Cleaning Pickup in LB Nagar";
 const description =
-  "Dry cleaning for sarees, suits and sherwanis, and Wash & Fold laundry from ₹25 a piece, picked up from your door in LB Nagar, Dilsukhnagar, Nagole, Vanasthalipuram and nearby. Wash & Iron and ironing too. Book a pickup in the app.";
+  "Ironing from ₹15, Wash & Fold from ₹25 and dry cleaning, picked up from your door in LB Nagar, Dilsukhnagar and Nagole. Free pickup on ₹200+.";
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | ${site.name}` },
@@ -123,12 +123,13 @@ const jsonLd = {
     name: "Services",
     itemListElement: [
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Laundry: wash and iron", url: `${site.url}/laundry` } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Ironing", url: `${site.url}/prices` } },
-      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Dry cleaning", url: `${site.url}/prices` } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Ironing", url: `${site.url}/ironing` } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Dry cleaning", url: `${site.url}/dry-cleaning` } },
     ],
   },
-  // TODO: add the Google Business Profile maps URL here once it is known (no public share URL yet).
-  sameAs: [site.playStoreUrl, site.appStoreUrl, site.instagramUrl, site.youtubeUrl].filter(Boolean),
+  priceRange: "₹10–₹600",
+  hasMap: site.mapsUrl,
+  sameAs: [site.mapsUrl, site.playStoreUrl, site.appStoreUrl, site.instagramUrl, site.youtubeUrl].filter(Boolean),
   parentOrganization: { "@type": "Organization", name: site.company },
 };
 

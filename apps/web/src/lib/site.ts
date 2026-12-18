@@ -28,10 +28,10 @@ export const site = {
     postalCode: "500097",
     addressCountry: "IN",
   },
-  /** Approximate map position of the shop in Jillalguda. Replace with the Google Business Profile pin when known. */
-  // Map pin for structured data: add the shop's real coordinates here (from its Google Maps pin). Left out until then,
-  // because a guessed pin is worse than none; the street address is enough for Google.
-  geo: null as { latitude: number; longitude: number } | null,
+  /** Map pin for structured data, copied from the Google Business Profile (18 Dec 2026). */
+  geo: { latitude: 17.331456, longitude: 78.5260431 } as { latitude: number; longitude: number } | null,
+  /** The Google Business Profile on Maps. Used in the homepage JSON-LD (hasMap, sameAs). */
+  mapsUrl: "https://maps.google.com/maps?cid=9118670919417665076",
   /**
    * Where the site is served, used for sharing previews, robots.txt and the sitemap. Unset, a build uses the live
    * domain, so a plain `next build` can never publish localhost links; only `next dev` falls back to localhost.

@@ -22,7 +22,7 @@ const shirt = priceItem("wash-and-iron", "shirt");
 
 const copy = (name: string, pin: string) => ({
   title: `Laundry and ironing pickup in ${name}, Hyderabad ${pin}`,
-  description: `IronDost picks up laundry, ironing and dry cleaning from your door in ${name} (${pin})${shirt ? `: wash and iron from ${rupees(now(shirt))} a shirt` : ""}. Priced per piece. Laundry back in 2 days, dry cleaning in 4, ironing the next day.`,
+  description: `Laundry, ironing and dry cleaning picked up from your door in ${name} (${pin})${shirt ? `, wash and iron from ${rupees(now(shirt))} a shirt` : ""}. Ironing back the next day. Free pickup on ₹200+.`,
 });
 
 export async function generateMetadata(props: PageProps<"/laundry/[area]">): Promise<Metadata> {
