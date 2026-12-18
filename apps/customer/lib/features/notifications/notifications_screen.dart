@@ -58,7 +58,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (orderId != null) {
       context.push(Routes.order(orderId));
     } else if (n.type.contains('offer') || n.type.contains('promo')) {
-      context.go(Routes.offers);
+      context.push(Routes.offers);
     }
   }
 

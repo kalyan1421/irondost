@@ -12,6 +12,7 @@ import '../../design/widgets/screen_backdrop.dart';
 import '../../design/widgets/state_view.dart';
 import '../../design/widgets/surfaces.dart';
 import '../../l10n/l10n.dart';
+import '../basket/basket.dart';
 import '../catalogue/booking_entry.dart';
 import '../catalogue/catalogue.dart';
 import 'dues.dart';
@@ -40,58 +41,63 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
     return ScreenBackdrop(
       child: Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
-        children: [
-          DecoratedBox(
-            decoration: const BoxDecoration(),
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  IdSpace.s5,
-                  IdSpace.s2,
-                  IdSpace.s5,
-                  IdSpace.s3,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(l10n.ordersScreenTitle, style: t.pageTitle),
-                    ),
-                    const SizedBox(height: IdSpace.s3),
-                    SegmentedTabs(
-                      label: l10n.ordersScreenFilterLabel,
-                      options: [
-                        activeTotal > 0 ? l10n.ordersScreenActiveCount(activeTotal) : l10n.ordersScreenActive,
-                        l10n.ordersScreenPast,
-                      ],
-                      selected: _scope == Scope.active ? 0 : 1,
-                      onSelect: (i) => setState(
-                        () => _scope = i == 0 ? Scope.active : Scope.past,
+        backgroundColor: Colors.transparent,
+        body: Column(
+          children: [
+            DecoratedBox(
+              decoration: const BoxDecoration(),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    IdSpace.s5,
+                    IdSpace.s2,
+                    IdSpace.s5,
+                    IdSpace.s3,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(l10n.ordersScreenTitle, style: t.pageTitle),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: IdSpace.s3),
+                      SegmentedTabs(
+                        label: l10n.ordersScreenFilterLabel,
+                        options: [
+                          activeTotal > 0
+                              ? l10n.ordersScreenActiveCount(activeTotal)
+                              : l10n.ordersScreenActive,
+                          l10n.ordersScreenPast,
+                        ],
+                        selected: _scope == Scope.active ? 0 : 1,
+                        onSelect: (i) => setState(
+                          () => _scope = i == 0 ? Scope.active : Scope.past,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          // Large text must never push the list off the screen: the banner scrolls inside a share of it.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
-            child: const SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: IdSpace.s5),
-              child: DuesBanner(bottomGap: IdSpace.s3),
+            // Large text must never push the list off the screen: the banner scrolls inside a share of it.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+              ),
+              child: const SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: IdSpace.s5),
+                child: DuesBanner(bottomGap: IdSpace.s3),
+              ),
             ),
-          ),
-          Expanded(
-            child: _Orders(key: ValueKey(_scope), scope: _scope),
-          ),
-        ],
+            Expanded(
+              child: _Orders(key: ValueKey(_scope), scope: _scope),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
 }
 
@@ -128,7 +134,8 @@ class _OrdersState extends ConsumerState<_Orders> {
     final orders = ref.watch(ordersListProvider(scope));
     // Price-list photos by item id, so a card can show the first item's photo.
     final photos = {
-      for (final c in ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[])
+      for (final c
+          in ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[])
         for (final i in c.items)
           if (i.imageUrl != null) i.id: i.imageUrl,
     };
@@ -162,24 +169,35 @@ class _OrdersState extends ConsumerState<_Orders> {
         ),
         data: (list) {
           if (list.items.isEmpty) {
+            // Clothes already in the basket: the next step is to book them, from either tab.
+            final review = ref.watch(basketProvider).isEmpty
+                ? null
+                : IdButton(
+                    label: l10n.cartBarReviewBasket,
+                    onPressed: () => context.go(Routes.basket),
+                  );
             return scope == Scope.active
                 ? ListStateView(
-                    icon: LucideIcons.package,
+                    art: 'assets/services/wash-and-iron-3d.png',
                     title: l10n.ordersScreenNoActiveTitle,
                     body: l10n.ordersScreenNoActiveBody,
-                    action: IdButton(
-                      label: l10n.ordersScreenGoHome,
-                      onPressed: () => context.go(Routes.home),
-                    ),
+                    action:
+                        review ??
+                        IdButton(
+                          label: l10n.ordersScreenGoHome,
+                          onPressed: () => context.go(Routes.home),
+                        ),
                   )
                 : ListStateView(
-                    icon: LucideIcons.package,
+                    art: 'assets/services/ironing-3d.png',
                     title: l10n.ordersScreenNoPastTitle,
                     body: l10n.ordersScreenNoPastBody,
-                    action: IdButton.outline(
-                      label: l10n.homeScreenBookPickup,
-                      onPressed: () => startBooking(context, ref),
-                    ),
+                    action:
+                        review ??
+                        IdButton.outline(
+                          label: l10n.homeScreenBookPickup,
+                          onPressed: () => startBooking(context, ref),
+                        ),
                   );
           }
           return ListView.separated(
@@ -210,7 +228,8 @@ class _OrdersState extends ConsumerState<_Orders> {
                     context.push(Routes.order(order.id), extra: order),
                 onPay: () => showPayDueSheet(context, order),
                 onRepeat: () => bookAgain(context, ref, order),
-                onReschedule: () => context.push(Routes.reschedule(order.id), extra: order),
+                onReschedule: () =>
+                    context.push(Routes.reschedule(order.id), extra: order),
               );
             },
           );

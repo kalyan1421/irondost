@@ -110,4 +110,34 @@ void main() {
     expect(state().place?.street, 'Road No. 36');
     expect(addresses.checked, hasLength(1));
   });
+
+  test('the map coming to rest where it started is not a choice: nothing is looked up or flagged', () async {
+    await pin().pinMoved(MapPinController.startLatitude, MapPinController.startLongitude);
+    expect(state().place, isNull, reason: 'the customer has not picked anywhere yet');
+    expect(state().area, isNull);
+    expect(addresses.checked, isEmpty);
+  });
+
+  test('moving the map away from where it started is a choice', () async {
+    await pin().pinMoved(17.35, 78.55);
+    expect(state().place, isNotNull);
+    expect(addresses.checked, hasLength(1));
+  });
+
+  test('once a place is chosen, the starting view can be chosen too (the customer moved back to it)', () async {
+    await pin().choose(const Place(latitude: 17.35, longitude: 78.55, street: 'LB Nagar', pincode: '500074'));
+    await pin().pinMoved(MapPinController.startLatitude, MapPinController.startLongitude);
+    expect(addresses.checked, hasLength(2));
+  });
+
+  test('tapping "use my location" while it is blocked is remembered, so the screen can say why nothing happened', () async {
+    await pin().choose(const Place(latitude: 17.35, longitude: 78.55, street: 'LB Nagar', pincode: '500074'));
+    location.access = LocationAccess.deniedForever;
+    expect(await pin().useCurrentLocation(), isNull);
+    expect(state().place?.street, 'LB Nagar', reason: 'the chosen place stays');
+    expect(state().locateFailed, isTrue);
+
+    await pin().choose(const Place(latitude: 17.36, longitude: 78.56, street: 'Kothapet', pincode: '500035'));
+    expect(state().locateFailed, isFalse, reason: 'choosing another place clears it');
+  });
 }

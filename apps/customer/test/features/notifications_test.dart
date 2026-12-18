@@ -166,11 +166,14 @@ void main() {
       expect(router.state.matchedLocation, Routes.order('o-1'));
     });
 
-    testWidgets('an offer opens the Offers tab', (tester) async {
+    testWidgets('an offer opens Offers on top, so Back returns to the inbox', (tester) async {
       final (router, _) = await pump(tester, (r) => r.inbox.add(testNotification('n1', type: 'offer', title: '20% off', data: null, createdAt: now)));
       await tester.tap(find.text('20% off'));
       await tester.pumpAndSettle();
       expect(router.state.matchedLocation, Routes.offers);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.notifications);
     });
 
     testWidgets('a campaign shows its picture and opens its link', (tester) async {

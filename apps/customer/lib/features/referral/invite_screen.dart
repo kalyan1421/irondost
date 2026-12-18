@@ -83,8 +83,6 @@ class _Invite extends ConsumerWidget {
                 expand: true,
                 onPressed: () => ref.read(referralSharerProvider)(r.shareText),
               ),
-              const SizedBox(height: IdSpace.s2),
-              IdButton.outline(label: l.inviteScreenCopyCode, icon: LucideIcons.copy, expand: true, onPressed: copy),
             ],
           ),
         ),

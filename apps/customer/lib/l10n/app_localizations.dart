@@ -647,7 +647,7 @@ abstract class AppLocalizations {
   /// No description provided for @addressFormBuilding.
   ///
   /// In en, this message translates to:
-  /// **'Building or apartment'**
+  /// **'Building or apartment (optional)'**
   String get addressFormBuilding;
 
   /// No description provided for @addressFormLandmark.
@@ -1702,7 +1702,7 @@ abstract class AppLocalizations {
   /// No description provided for @careNoteSectionLabel.
   ///
   /// In en, this message translates to:
-  /// **'Care note'**
+  /// **'Care note (optional)'**
   String get careNoteSectionLabel;
 
   /// No description provided for @careNoteSectionHint.
@@ -5133,7 +5133,7 @@ abstract class AppLocalizations {
   /// No description provided for @ordersScreenNoActiveTitle.
   ///
   /// In en, this message translates to:
-  /// **'No active orders'**
+  /// **'Nothing on its way right now'**
   String get ordersScreenNoActiveTitle;
 
   /// No description provided for @ordersScreenNoActiveBody.
@@ -6879,7 +6879,7 @@ abstract class AppLocalizations {
   /// Switch on the schedule step: book the order as Express (next day) for an extra charge.
   ///
   /// In en, this message translates to:
-  /// **'Express · back tomorrow · +{percent}%'**
+  /// **'Express · back the next day · +{percent}%'**
   String scheduleExpressTitle(int percent);
 
   /// Under the Express switch: how soon it comes back and what it costs.

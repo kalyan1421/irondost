@@ -16,6 +16,7 @@ import '../realtime/realtime.dart';
 import 'open_target.dart';
 import 'offline_banner.dart';
 import '../../l10n/l10n.dart';
+import '../../design/haptics.dart';
 
 /// Bottom navigation: Home, Orders, Basket, Profile. Each tab keeps its own back stack;
 /// tapping the current tab returns it to its first screen.
@@ -181,7 +182,10 @@ class _PillTab extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(IdRadius.full),
-        onTap: onTap,
+        onTap: () {
+          if (!selected) IdHaptics.select();
+          onTap();
+        },
         child: AnimatedContainer(
           duration: animate ? const Duration(milliseconds: 200) : Duration.zero,
           curve: Curves.easeOut,

@@ -152,7 +152,10 @@ class IdButton extends StatelessWidget {
       enabled: onPressed != null && !loading,
       label: loading ? context.l10n.idButtonLoading(label) : null,
       excludeSemantics: loading,
-      child: KeyedSubtree(key: ValueKey((variant, label)), child: button),
+      child: KeyedSubtree(
+        key: ValueKey((variant, label)),
+        child: _PressScale(enabled: onTap != null, child: button),
+      ),
     );
     return expand
         ? SizedBox(width: double.infinity, child: semantic)
@@ -174,4 +177,40 @@ class _Spinnered extends StatelessWidget {
           child: child,
         )
       : child;
+}
+
+/// Buttons react to the finger: a quick 3% dip while pressed and back on release, on top of the ripple. Off when the
+/// button is disabled or the phone asks for less motion. A [Listener], so it never takes the tap from the button.
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _down = false;
+
+  void _set(bool down) {
+    if (_down != down) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = !widget.enabled || MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      onPointerDown: still ? null : (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down && !still ? 0.97 : 1,
+        duration: Duration(milliseconds: _down ? 90 : 160),
+        curve: Curves.easeOutQuart,
+        child: widget.child,
+      ),
+    );
+  }
 }

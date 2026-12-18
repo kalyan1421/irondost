@@ -9,13 +9,20 @@ import '../../l10n/l10n.dart';
 final promotionsProvider = FutureProvider<List<PromotionDto>>((ref) => ref.watch(apiProvider).promotions.promotionsControllerActive());
 
 /// "Up to ₹100 · Min. order ₹299", plus "Once per customer" when [withLimit] and "Valid till 31 Oct" when [withValidity].
-String promoTerms(PromotionDto promo, {bool withValidity = false, bool withLimit = false}) => [
-      if (promo.maxDiscountPaise != null) appStrings.promotionsUpTo(rupees(promo.maxDiscountPaise!)),
-      if (promo.minOrderPaise > 0) appStrings.promotionsMinOrder(rupees(promo.minOrderPaise)),
-      if (withLimit && promo.perCustomerLimit != null)
-        appStrings.promotionsPerCustomer(promo.perCustomerLimit!.toInt()),
-      if (withValidity) appStrings.promotionsValidTill(DateFormat('d MMM').format(promo.validTo.toLocal())),
-    ].join(' · ');
+/// The minimum is left out when the title already names it ("Your ₹500+ order is 10% off"), and the end date gets its
+/// year when it is not this year's.
+String promoTerms(PromotionDto promo, {bool withValidity = false, bool withLimit = false, DateTime? now}) {
+  final minimum = rupees(promo.minOrderPaise);
+  final titleSaysMinimum = RegExp('${RegExp.escape(minimum)}(?![\\d,])').hasMatch(promo.title);
+  final end = promo.validTo.toLocal();
+  final sameYear = end.year == (now ?? DateTime.now()).year;
+  return [
+    if (promo.maxDiscountPaise != null) appStrings.promotionsUpTo(rupees(promo.maxDiscountPaise!)),
+    if (promo.minOrderPaise > 0 && !titleSaysMinimum) appStrings.promotionsMinOrder(minimum),
+    if (withLimit && promo.perCustomerLimit != null) appStrings.promotionsPerCustomer(promo.perCustomerLimit!.toInt()),
+    if (withValidity) appStrings.promotionsValidTill(DateFormat(sameYear ? 'd MMM' : 'd MMM y').format(end)),
+  ].join(' · ');
+}
 
 /// The short label on an offer: "20% off" or "₹50 off".
 String promoBadge(PromotionDto promo) {

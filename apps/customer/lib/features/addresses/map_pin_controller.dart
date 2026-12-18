@@ -15,6 +15,7 @@ class MapPinState {
     this.areaCheckFailed = false,
     this.access = LocationAccess.unknown,
     this.locating = false,
+    this.locateFailed = false,
   });
 
   /// The address under the pin.
@@ -31,6 +32,10 @@ class MapPinState {
   final LocationAccess access;
   final bool locating;
 
+  /// The customer tapped "use my location" and it could not be used (permission or location off). The chosen place
+  /// stays; the screen says why nothing moved. Cleared when another place is chosen.
+  final bool locateFailed;
+
   bool get outsideArea => area != null && !area!.serviceable;
   bool get locationBlocked => access == LocationAccess.denied || access == LocationAccess.deniedForever || access == LocationAccess.serviceOff;
 
@@ -41,6 +46,7 @@ class MapPinState {
     bool? areaCheckFailed,
     LocationAccess? access,
     bool? locating,
+    bool? locateFailed,
   }) =>
       MapPinState(
         place: identical(place, _keep) ? this.place : place as Place?,
@@ -49,6 +55,7 @@ class MapPinState {
         areaCheckFailed: areaCheckFailed ?? this.areaCheckFailed,
         access: access ?? this.access,
         locating: locating ?? this.locating,
+        locateFailed: locateFailed ?? this.locateFailed,
       );
 }
 
@@ -56,6 +63,10 @@ final mapPinProvider = NotifierProvider.autoDispose<MapPinController, MapPinStat
 
 /// Which place the pin is on, whether IronDost serves it, and whether the phone's location is usable.
 class MapPinController extends Notifier<MapPinState> {
+  /// Where the map opens when there is no saved place or location: central Hyderabad. Resting there is not a choice.
+  static const startLatitude = 17.385;
+  static const startLongitude = 78.4867;
+
   int _request = 0;
 
   @override
@@ -77,7 +88,7 @@ class MapPinController extends Notifier<MapPinState> {
     // The customer may have left the screen while the permission prompt or GPS fix was pending.
     if (!ref.mounted) return null;
     if (access != LocationAccess.granted) {
-      state = state.copyWith(access: access, locating: false);
+      state = state.copyWith(access: access, locating: false, locateFailed: true);
       return null;
     }
     final place = await _location.currentPlace();
@@ -89,6 +100,9 @@ class MapPinController extends Notifier<MapPinState> {
 
   /// The map stopped moving: describe the spot under the pin.
   Future<void> pinMoved(double latitude, double longitude) async {
+    // Android reports the map settling on its opening view before anyone touches it: that is not the customer
+    // choosing central Hyderabad (which then showed "We're not in Kachiguda yet" to people who had picked nothing).
+    if (state.place == null && _atStart(latitude, longitude)) return;
     final request = ++_request;
     state = state.copyWith(resolving: true);
     final place = await _location.reverse(latitude, longitude);
@@ -99,7 +113,7 @@ class MapPinController extends Notifier<MapPinState> {
   /// A search result, a saved address, or the customer's location.
   Future<void> choose(Place place) async {
     final request = ++_request;
-    state = state.copyWith(place: place, resolving: true, area: null, areaCheckFailed: false);
+    state = state.copyWith(place: place, resolving: true, area: null, areaCheckFailed: false, locateFailed: false);
     await _resolved(place, request);
   }
 
@@ -116,3 +130,6 @@ class MapPinController extends Notifier<MapPinState> {
     state = state.copyWith(place: place, resolving: false, area: area, areaCheckFailed: failed);
   }
 }
+
+bool _atStart(double latitude, double longitude) =>
+    (latitude - MapPinController.startLatitude).abs() < 1e-4 && (longitude - MapPinController.startLongitude).abs() < 1e-4;
