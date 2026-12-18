@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api/export.dart';
+import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/features/auth/auth_repository.dart';
 import 'package:irondost_customer/features/auth/session.dart';
 import 'package:irondost_customer/features/push/device_registrar.dart';
@@ -44,11 +47,28 @@ class _FakeActivities implements LiveActivities {
   @override
   Future<void> sync(List<OrderProgress> orders) async => synced.add(orders);
 
+  final _tokens = StreamController<(String, String)>.broadcast();
+
   @override
-  Stream<(String, String)> get tokens => const Stream.empty();
+  Stream<(String, String)> get tokens => _tokens.stream;
+
+  void giveToken(String orderId, String token) => _tokens.add((orderId, token));
 }
 
 class _Registrar implements DeviceRegistrar {
+  final _registered = StreamController<String>.broadcast();
+
+  @override
+  String? token;
+
+  @override
+  Stream<String> get registered => _registered.stream;
+
+  void accept(String fcmToken) {
+    token = fcmToken;
+    _registered.add(fcmToken);
+  }
+
   @override
   Future<void> unregister() async {}
 
@@ -110,12 +130,21 @@ void main() {
     late _FakeActivities activities;
     late _QuietPush push;
     late FakeOrderRepository orders;
+    late _Registrar registrar;
+    late List<String> sent;
 
     Future<ProviderContainer> open() async {
       display = _FakeDisplay();
       activities = _FakeActivities();
       push = _QuietPush();
       orders = FakeOrderRepository();
+      registrar = _Registrar();
+      sent = [];
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example'));
+      dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+        sent.add('${o.method} ${o.path} ${o.data}');
+        h.resolve(Response(requestOptions: o, statusCode: 204));
+      }));
       final c = ProviderContainer(
         overrides: [
           ...await basketOverrides(),
@@ -123,7 +152,8 @@ void main() {
           orderRepositoryProvider.overrideWithValue(orders),
           orderProgressDisplayProvider.overrideWithValue(display),
           liveActivitiesProvider.overrideWithValue(activities),
-          deviceRegistrarProvider.overrideWithValue(_Registrar()),
+          deviceRegistrarProvider.overrideWithValue(registrar),
+          dioProvider.overrideWithValue(dio),
           authRepositoryProvider.overrideWithValue(FakeAuth()),
         ],
       );
@@ -180,6 +210,20 @@ void main() {
       c.listen(pushHandlerProvider, (_, _) {});
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(c.read(pushTapProvider), Routes.order(_orderId));
+    });
+
+    test('a Live Activity token that comes before the phone is registered is sent once it is', () async {
+      final c = await open();
+      orders.listed.add(testOrder(id: _orderId, status: OrderStatus.processing));
+      c.listen(liveOrderSyncProvider, (_, _) {});
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      activities.giveToken(_orderId, 'act-token-1');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(sent, isEmpty, reason: 'no device on the server yet');
+      registrar.accept('fcm-token-1');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(sent.single, startsWith('PUT /v1/orders/$_orderId/live-activity'));
+      expect(sent.single, contains('act-token-1'));
     });
 
     test('keeps one Live Activity per placed active order and clears the ended ones', () async {

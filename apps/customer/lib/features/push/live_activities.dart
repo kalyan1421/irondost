@@ -114,7 +114,12 @@ final liveOrderSyncProvider = Provider<void>((ref) {
     pending[t.$1] = t.$2;
     unawaited(sendTokens());
   });
-  ref.onDispose(sub.cancel);
+  // A token that came before the phone was registered (the API answered 404) goes as soon as it is.
+  final registered = ref.read(deviceRegistrarProvider).registered.listen((_) => unawaited(sendTokens()));
+  ref.onDispose(() {
+    sub.cancel();
+    registered.cancel();
+  });
 
   ref.listen(ordersListProvider(Scope.active), (_, next) {
     final list = next.value;
