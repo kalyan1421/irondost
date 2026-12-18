@@ -19,9 +19,11 @@ const now = (i: PriceItem) => i.offer ?? i.price;
 const rupees = (n: number) => `₹${n}`;
 const shown = priceList.filter((c) => c.slug === "wash-and-iron" || c.slug === "ironing");
 const shirt = priceItem("wash-and-iron", "shirt");
+const ironShirt = priceItem("ironing", "shirt");
+const ironSaree = priceItem("ironing", "saree");
 
 const copy = (name: string, pin: string) => ({
-  title: `Laundry and ironing pickup in ${name}, Hyderabad ${pin}`,
+  title: `Laundry & ironing pickup in ${name} ${pin}`,
   description: `Laundry, ironing and dry cleaning picked up from your door in ${name} (${pin})${shirt ? `, wash and iron from ${rupees(now(shirt))} a shirt` : ""}. Ironing back the next day. Free pickup on ₹200+.`,
 });
 
@@ -40,6 +42,35 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
   const { description } = copy(a.name, a.pin);
   const url = `${site.url}/laundry/${a.slug}`;
   const others = areaPages.filter((o) => o.slug !== a.slug);
+  const faq = [
+    {
+      q: `Do you pick up laundry in ${a.name}?`,
+      a: `Yes. ${a.name} is in PIN ${a.pin}${a.samePin.length ? `, with ${a.samePin.join(" and ")}` : ""}, inside our 6 km area around LB Nagar Circle. Pickup is free on orders of ₹200 or more, otherwise ₹30.`,
+    },
+    ...(ironShirt && ironSaree
+      ? [
+          {
+            q: `How much does ironing cost in ${a.name}?`,
+            a: `${rupees(now(ironShirt))} a shirt and ${rupees(now(ironSaree))} a saree, the same per-piece prices as everywhere we serve. Ironing comes back the next day.`,
+          },
+        ]
+      : []),
+    {
+      q: `When will my clothes come back to ${a.name}?`,
+      a: "Ironing the next day, Wash & Iron and Wash & Fold in about 2 days, dry cleaning in about 4 days, and blankets and curtains in about 3 days.",
+    },
+    {
+      q: "Which pickup times can I choose?",
+      a: "Every day: 7 am to 11 am, 11 am to 4 pm or 4 pm to 8 pm. Pick the window in the app when you book.",
+    },
+  ];
+  const pinNote =
+    a.pin === "500068"
+      ? `${a.name} is PIN 500068, not LB Nagar's 500074. People often mix the two up; both are inside our area.`
+      : a.pin === "500074"
+        ? "LB Nagar is PIN 500074. Nagole, Mansoorabad and Bandlaguda nearby are 500068; we cover both."
+        : null;
+  const pgGuide = a.pin === "500060";
 
   const jsonLd = [
     {
@@ -74,6 +105,11 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
         { "@type": "ListItem", position: 3, name: a.name, item: url },
       ],
     },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
   ];
 
   return (
@@ -106,7 +142,22 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
           app and it tells you straight away.
         </p>
         <p className="mt-3 text-lg leading-relaxed">Pickup windows every day: 7 am to 11 am, 11 am to 4 pm and 4 pm to 8 pm.</p>
+        {pinNote ? <p className="mt-3 text-lg leading-relaxed">{pinNote}</p> : null}
       </section>
+
+      {pgGuide ? (
+        <section className="mt-12" aria-labelledby="area-pg">
+          <h2 id="area-pg" className="font-display text-2xl font-semibold">
+            Ironing for PGs and hostels in {a.name}
+          </h2>
+          <p className="mt-3 text-lg leading-relaxed">
+            No iron in your room? Send shirts and trousers for ironing and get them back pressed the next day.{" "}
+            <Link href="/blog/ironing-for-pg-and-hostel-residents-dilsukhnagar" className="font-semibold text-royal underline-offset-4 hover:underline">
+              Ironing for PG and hostel residents
+            </Link>
+          </p>
+        </section>
+      ) : null}
 
       <section className="mt-12" aria-labelledby="area-prices">
         <h2 id="area-prices" className="font-display text-2xl font-semibold">
@@ -150,6 +201,34 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
         <p className="mt-3 text-muted">
           <Link href="/prices" className="font-semibold text-royal underline-offset-4 hover:underline">
             Full rate card, with dry cleaning
+          </Link>
+        </p>
+      </section>
+
+      <section className="mt-12" aria-labelledby="area-faq">
+        <h2 id="area-faq" className="font-display text-2xl font-semibold">
+          Questions from {a.name}
+        </h2>
+        <dl className="mt-4 space-y-5">
+          {faq.map((f) => (
+            <div key={f.q}>
+              <dt className="text-lg font-semibold">{f.q}</dt>
+              <dd className="mt-1 text-lg leading-relaxed">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-5 text-muted">
+          More:{" "}
+          <Link href="/ironing" className="font-semibold text-royal underline-offset-4 hover:underline">
+            Ironing
+          </Link>{" "}
+          ·{" "}
+          <Link href="/dry-cleaning" className="font-semibold text-royal underline-offset-4 hover:underline">
+            Dry cleaning
+          </Link>{" "}
+          ·{" "}
+          <Link href="/blog/areas-we-serve-around-lb-nagar" className="font-semibold text-royal underline-offset-4 hover:underline">
+            All areas and PIN codes
           </Link>
         </p>
       </section>
