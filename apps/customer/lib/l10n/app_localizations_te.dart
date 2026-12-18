@@ -4342,4 +4342,51 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get appleSignInContinue => 'Appleతో సైన్ ఇన్ చేయండి';
+
+  @override
+  String cartBarFreePickupShortfall(String amount) {
+    return 'ఇంకా $amount తో ట్రావెల్ ఫ్రీ';
+  }
+
+  @override
+  String get homeScreenBasketWaiting => 'మీ బాస్కెట్ సిద్ధంగా ఉంది';
+
+  @override
+  String get homeScreenBookSameAgain => 'అదే మళ్ళీ బుక్ చేయండి';
+
+  @override
+  String get homeScreenBookAgainAction => 'బుక్';
+
+  @override
+  String get ratingCardPickTags => 'వర్తించేవి ఎంచుకోండి';
+
+  @override
+  String get ratingTagOnTime => 'సమయానికి';
+
+  @override
+  String get ratingTagWellPressed => 'బాగా ఇస్త్రీ';
+
+  @override
+  String get ratingTagClean => 'శుభ్రంగా';
+
+  @override
+  String get ratingTagFriendly => 'మర్యాదగా';
+
+  @override
+  String get ratingTagLate => 'ఆలస్యం';
+
+  @override
+  String get ratingTagStainLeft => 'మరక పోలేదు';
+
+  @override
+  String get ratingTagWrongCount => 'లెక్క తప్పు';
+
+  @override
+  String get ratingTagDamaged => 'పాడైంది';
+
+  @override
+  String get ratingTagCreased => 'ఇంకా ముడతలు';
+
+  @override
+  String get ratingCardWhatsApp => 'వాట్సాప్‌లో చెప్పండి';
 }

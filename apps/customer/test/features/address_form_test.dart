@@ -106,6 +106,21 @@ void main() {
     expect(dto.latitude, 17.4126);
   });
 
+  testWidgets('keeps every character of a flat number typed one key at a time (W05)', (tester) async {
+    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    final flat = find.byType(TextField).at(0);
+    await tester.tap(flat);
+    await tester.pump();
+    for (var i = 1; i <= '2-45'.length; i++) {
+      tester.testTextInput.enterText('2-45'.substring(0, i));
+      await tester.pump();
+    }
+    await tester.enterText(find.byType(TextField).at(1), 'Sai Residency');
+    await tester.tap(find.text('Save address'));
+    await tester.pumpAndSettle();
+    expect(repo.created.single.houseNo, '2-45');
+  });
+
   testWidgets('asks for what the geocoder could not read', (tester) async {
     await pumpForm(
       tester,

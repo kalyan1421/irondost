@@ -17,7 +17,13 @@ import UIKit
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
+  /// Order progress on the lock screen; kept for the app's lifetime.
+  private var liveActivities: LiveActivityChannel?
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "IronDostLiveActivity") {
+      liveActivities = LiveActivityChannel(messenger: registrar.messenger())
+    }
   }
 }

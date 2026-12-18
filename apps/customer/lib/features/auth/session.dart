@@ -7,6 +7,8 @@ import '../../data/api_client.dart';
 import '../../data/wake_retry.dart';
 import '../payment/pending_payment.dart';
 import '../push/device_registrar.dart';
+import '../push/live_activities.dart';
+import '../push/live_progress.dart';
 import 'auth_repository.dart';
 import 'login_controller.dart' show loginProvider;
 
@@ -139,6 +141,7 @@ class SessionController extends AsyncNotifier<Session> {
   /// The account was deleted on the server: sign this phone out without asking the API to unregister
   /// the device (the server already removed it, and the token no longer belongs to anyone).
   Future<void> accountDeleted() async {
+    await _clearLockScreen();
     await ref.read(authRepositoryProvider).signOut();
     ref.read(pendingPaymentStoreProvider).clear();
     // "Use a different account" must start from an empty number box, not the last customer's number.
@@ -147,11 +150,22 @@ class SessionController extends AsyncNotifier<Session> {
   }
 
   Future<void> signOut() async {
+    await _clearLockScreen();
     await ref.read(deviceRegistrarProvider).unregister();
     await ref.read(authRepositoryProvider).signOut();
     ref.read(pendingPaymentStoreProvider).clear();
     // "Use a different account" must start from an empty number box, not the last customer's number.
     ref.invalidate(loginProvider);
     state = const AsyncData(SignedOut());
+  }
+
+  /// This account's orders leave the lock screen and the notification shade with it, before someone else signs in.
+  Future<void> _clearLockScreen() async {
+    try {
+      await ref.read(liveActivitiesProvider).sync(const []);
+      await ref.read(orderProgressDisplayProvider).clearExcept(const {});
+    } catch (_) {
+      // Never stands in the way of signing out.
+    }
   }
 }

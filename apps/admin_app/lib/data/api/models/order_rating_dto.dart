@@ -4,6 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'rating_tag.dart';
+
 part 'order_rating_dto.g.dart';
 
 @JsonSerializable()
@@ -11,6 +13,7 @@ class OrderRatingDto {
   const OrderRatingDto({
     required this.stars,
     required this.comment,
+    required this.tags,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -19,6 +22,7 @@ class OrderRatingDto {
   
   final num stars;
   final String? comment;
+  final List<RatingTag> tags;
   final DateTime createdAt;
   final DateTime updatedAt;
 

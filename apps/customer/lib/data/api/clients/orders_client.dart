@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../models/cancel_order_dto.dart';
+import '../models/live_activity_token_dto.dart';
 import '../models/order_dto.dart';
 import '../models/order_page_dto.dart';
 import '../models/order_rating_dto.dart';
@@ -103,6 +104,15 @@ abstract class OrdersClient {
   Future<OrderDto> ordersControllerCancel({
     @Path('id') required String id,
     @Body() required CancelOrderDto body,
+  });
+
+  /// The iPhone app started a Live Activity for this order (lock screen progress): status changes will update it until.
+  /// the order is delivered or cancelled. Calling again with a new token replaces the old one. 409 ORDER_FINISHED once.
+  /// the order has ended; 404 when the order or the phone is not the caller's.
+  @PUT('/v1/orders/{id}/live-activity')
+  Future<void> liveActivitiesControllerRegister({
+    @Path('id') required String id,
+    @Body() required LiveActivityTokenDto body,
   });
 
   /// Rates a delivered order 1–5 stars, or changes the rating, for 14 days after delivery. NOT_FOUND for someone else's.

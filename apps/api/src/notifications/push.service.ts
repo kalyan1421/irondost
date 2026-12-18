@@ -1,9 +1,43 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { FirebaseService } from '../auth/firebase.service.js';
 import type { PushDelivery } from '../generated/prisma/client.js';
-import { ClientApp } from '../generated/prisma/enums.js';
+import { ClientApp, DevicePlatform, OrderStatus } from '../generated/prisma/enums.js';
+import { isFinalStatus, LIVE_STEPS, liveProgressStep } from './live-progress.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { deriveDelivery, thrownErrorCode, type DeliveryOutcome, type DeviceResult } from './push-delivery.js';
+
+/**
+ * How a phone groups an order's status pushes: each newer status for the same order replaces the last one on the lock
+ * screen (Android notification tag, iOS apns-collapse-id) instead of stacking. Only order_status pushes: a price to
+ * approve, a reply to a report or a staff alert must never be replaced by a later status.
+ */
+export function orderThread(data: Record<string, string> | undefined): { tag?: string; collapseId?: string } {
+  if (data?.type !== 'order_status') return {};
+  const id = data.orderId?.trim();
+  // apns-collapse-id allows 64 bytes; an order id is a 36-character UUID.
+  if (!id || Buffer.byteLength(id, 'utf8') > 64) return {};
+  return { tag: id, collapseId: id };
+}
+
+/** Whether [device] draws this push itself: an order status on an Android phone whose app can show order progress. */
+export function drawsProgress(
+  device: { platform: DevicePlatform; liveProgress: boolean },
+  data: Record<string, string> | undefined,
+): boolean {
+  return device.liveProgress && device.platform === DevicePlatform.ANDROID && data?.type === 'order_status';
+}
+
+/** The data a phone needs to draw an order's progress: the push's own fields plus its words and the step. */
+export function progressData(message: PushMessage): Record<string, string> {
+  const status = message.data?.status as OrderStatus | undefined;
+  const step = status ? liveProgressStep(status) : null;
+  return {
+    ...message.data,
+    title: message.title,
+    body: message.body,
+    ...(step ? { step: String(step), steps: String(LIVE_STEPS) } : {}),
+  };
+}
 
 export interface PushMessage {
   title: string;
@@ -133,57 +167,133 @@ export class PushService {
     if (!messaging || userIds.length === 0) return null;
     const devices = await this.prisma.device.findMany({
       where: { userId: { in: userIds }, ...(app ? { app } : {}) },
-      select: { userId: true, fcmToken: true },
+      select: { userId: true, fcmToken: true, platform: true, liveProgress: true },
     });
     const results = new Map<string, DeviceResult[]>([...new Set(userIds)].map((id) => [id, []]));
-    for (let start = 0; start < devices.length; start += FCM_BATCH) {
-      const batch = devices.slice(start, start + FCM_BATCH);
-      const tokens = batch.map((d) => d.fcmToken);
-      const image = message.imageUrl;
-      try {
-        const res = await messaging.sendEachForMulticast({
-          tokens,
-          notification: { title: message.title, body: message.body, ...(image ? { imageUrl: image } : {}) },
-          data: message.data,
-          android: {
-            priority: 'high',
-            notification: {
-              channelId: 'order_updates',
-              sound: 'default',
-              ...(image ? { imageUrl: image } : {}),
-            },
-          },
-          apns: {
-            headers: { 'apns-priority': '10' },
-            payload: {
-              aps: {
-                sound: 'default',
-                // Lets the app's notification service extension download and attach the image.
-                ...(image ? { 'mutable-content': 1 } : {}),
-              },
-            },
-            ...(image ? { fcmOptions: { imageUrl: image } } : {}),
-          },
-        });
-        batch.forEach((d, i) => {
-          const r = res.responses[i];
-          results.get(d.userId)?.push({ success: r?.success ?? false, errorCode: r?.success === false ? (r.error?.code ?? null) : null });
-        });
-        const dead = res.responses
-          .map((r, i) => (!r.success && r.error && DEAD_TOKEN_CODES.has(r.error.code) ? tokens[i] : null))
-          .filter((t): t is string => t !== null);
-        if (dead.length) {
-          await this.prisma.device.deleteMany({ where: { fcmToken: { in: dead } } }).catch((err: unknown) =>
-            this.logger.error(`Could not remove dead push tokens: ${String(err)}`),
-          );
-        }
-      } catch (err) {
-        this.logger.error(`Push failed: ${String(err)}`);
-        const code = thrownErrorCode(err);
-        for (const d of batch) results.get(d.userId)?.push({ success: false, errorCode: code });
+    // Android phones that draw order progress themselves get status pushes as data; everyone else gets the notification.
+    const drawn = devices.filter((d) => drawsProgress(d, message.data));
+    const shown = devices.filter((d) => !drawsProgress(d, message.data));
+    for (const [group, mode] of [[shown, 'notification'], [drawn, 'data']] as const) {
+      for (let start = 0; start < group.length; start += FCM_BATCH) {
+        await this.sendBatch(group.slice(start, start + FCM_BATCH), message, mode, results);
       }
     }
     return new Map([...results].map(([userId, r]) => [userId, deriveDelivery(r)]));
+  }
+
+  /** One multicast to up to [FCM_BATCH] devices, as a notification or (for phones that draw it) as data only. */
+  private async sendBatch(
+    batch: { userId: string; fcmToken: string }[],
+    message: PushMessage,
+    mode: 'notification' | 'data',
+    results: Map<string, DeviceResult[]>,
+  ): Promise<void> {
+    const messaging = this.firebase.messaging;
+    if (!messaging) return;
+    const tokens = batch.map((d) => d.fcmToken);
+    const image = message.imageUrl;
+    const thread = orderThread(message.data);
+    try {
+      const res = await messaging.sendEachForMulticast(
+        mode === 'data'
+          ? { tokens, data: progressData(message), android: { priority: 'high' } }
+          : {
+              tokens,
+              notification: { title: message.title, body: message.body, ...(image ? { imageUrl: image } : {}) },
+              data: message.data,
+              android: {
+                priority: 'high',
+                notification: {
+                  channelId: 'order_updates',
+                  sound: 'default',
+                  ...(thread.tag ? { tag: thread.tag } : {}),
+                  ...(image ? { imageUrl: image } : {}),
+                },
+              },
+              apns: {
+                headers: { 'apns-priority': '10', ...(thread.collapseId ? { 'apns-collapse-id': thread.collapseId } : {}) },
+                payload: {
+                  aps: {
+                    sound: 'default',
+                    // Lets the app's notification service extension download and attach the image.
+                    ...(image ? { 'mutable-content': 1 } : {}),
+                  },
+                },
+                ...(image ? { fcmOptions: { imageUrl: image } } : {}),
+              },
+            },
+      );
+      batch.forEach((d, i) => {
+        const r = res.responses[i];
+        results.get(d.userId)?.push({ success: r?.success ?? false, errorCode: r?.success === false ? (r.error?.code ?? null) : null });
+      });
+      const dead = res.responses
+        .map((r, i) => (!r.success && r.error && DEAD_TOKEN_CODES.has(r.error.code) ? tokens[i] : null))
+        .filter((t): t is string => t !== null);
+      if (dead.length) {
+        await this.prisma.device.deleteMany({ where: { fcmToken: { in: dead } } }).catch((err: unknown) =>
+          this.logger.error(`Could not remove dead push tokens: ${String(err)}`),
+        );
+      }
+    } catch (err) {
+      this.logger.error(`Push failed: ${String(err)}`);
+      const code = thrownErrorCode(err);
+      for (const d of batch) results.get(d.userId)?.push({ success: false, errorCode: code });
+    }
+  }
+
+  /**
+   * Moves an order's iOS Live Activities to [status] (title and body as the push says them), and ends them when the
+   * order is delivered or cancelled. Never throws: the lock screen is a nicety next to the push itself.
+   */
+  async updateLiveActivities(orderId: string, status: OrderStatus, copy: { title: string; body: string }): Promise<void> {
+    const messaging = this.firebase.messaging;
+    if (!messaging) return;
+    try {
+      const final = isFinalStatus(status);
+      // Only phones still signed in as the order's customer: after a sign-out, or with someone else on the phone,
+      // the order no longer goes to that lock screen.
+      const all = await this.prisma.orderLiveActivity.findMany({ where: { orderId }, include: { order: { select: { customerId: true } } } });
+      if (all.length === 0) return;
+      const owned = new Set(
+        (
+          await this.prisma.device.findMany({
+            where: { fcmToken: { in: all.map((r) => r.fcmToken) }, userId: all[0].order.customerId },
+            select: { fcmToken: true },
+          })
+        ).map((d) => d.fcmToken),
+      );
+      const rows = all.filter((r) => owned.has(r.fcmToken));
+      const stale = all.filter((r) => !owned.has(r.fcmToken)).map((r) => r.fcmToken);
+      if (stale.length > 0) await this.prisma.orderLiveActivity.deleteMany({ where: { orderId, fcmToken: { in: stale } } });
+      const now = Math.floor(Date.now() / 1000);
+      const contentState = { title: copy.title, body: copy.body, step: liveProgressStep(status) ?? 0, steps: LIVE_STEPS };
+      await Promise.all(
+        rows.map((r) =>
+          messaging
+            .send({
+              token: r.fcmToken,
+              apns: {
+                liveActivityToken: r.activityToken,
+                headers: { 'apns-priority': '10' },
+                payload: {
+                  aps: {
+                    timestamp: now,
+                    event: final ? 'end' : 'update',
+                    'content-state': contentState,
+                    // A finished order stays on the lock screen for an hour, then goes.
+                    ...(final ? { 'dismissal-date': now + 3600 } : {}),
+                  },
+                },
+              },
+            })
+            .catch((err: unknown) => this.logger.warn(`Live Activity update failed for order ${orderId}: ${String(err)}`)),
+        ),
+      );
+      if (final) await this.prisma.orderLiveActivity.deleteMany({ where: { orderId } });
+    } catch (err) {
+      this.logger.error(`Live Activity update failed for order ${orderId}: ${String(err)}`);
+    }
   }
 
   private async recordOutcomes(

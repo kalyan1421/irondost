@@ -58,8 +58,9 @@ class FirebasePushSource implements PushSource {
   static PushMessage _from(RemoteMessage m) {
     final image = m.notification?.android?.imageUrl ?? m.notification?.apple?.imageUrl;
     return PushMessage(
-      title: m.notification?.title,
-      body: m.notification?.body,
+      // A push the app draws itself (order progress on Android) carries its words in the data.
+      title: m.notification?.title ?? m.data['title'] as String?,
+      body: m.notification?.body ?? m.data['body'] as String?,
       data: {
         // The notification's own picture stands in when the data leaves it out.
         if (image != null && image.isNotEmpty) 'imageUrl': image,

@@ -46,7 +46,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final list = tester.widget<ListView>(find.byKey(const Key('basket-list')));
-    expect((list.padding! as EdgeInsets).bottom, IdSpace.s5);
+    // The list runs behind the floating total button, so it pads by the button's height as well.
+    expect((list.padding! as EdgeInsets).bottom, greaterThan(IdSpace.s5 + 60));
 
     await tester.drag(
       find.byKey(const Key('basket-list')),

@@ -96,13 +96,17 @@ export class UsersService {
     }
     await this.prisma.device.upsert({
       where: { fcmToken: dto.fcmToken },
-      create: { userId: user.id, fcmToken: dto.fcmToken, platform: dto.platform, app: dto.app },
-      update: { userId: user.id, platform: dto.platform, app: dto.app, lastSeenAt: new Date() },
+      create: { userId: user.id, fcmToken: dto.fcmToken, platform: dto.platform, app: dto.app, liveProgress: dto.liveProgress ?? false },
+      update: { userId: user.id, platform: dto.platform, app: dto.app, liveProgress: dto.liveProgress ?? false, lastSeenAt: new Date() },
     });
   }
 
   async removeDevice(user: User, fcmToken: string): Promise<void> {
-    await this.prisma.device.deleteMany({ where: { userId: user.id, fcmToken } });
+    // Signed out on that phone: its lock screen no longer follows this account's orders.
+    await this.prisma.$transaction([
+      this.prisma.orderLiveActivity.deleteMany({ where: { fcmToken, order: { customerId: user.id } } }),
+      this.prisma.device.deleteMany({ where: { userId: user.id, fcmToken } }),
+    ]);
   }
 
   /**
@@ -167,6 +171,7 @@ export class UsersService {
       // Handover photos show their door.
       this.prisma.orderDeliveryPhoto.deleteMany({ where: { order: { customerId: user.id } } }),
       this.prisma.orderIssue.updateMany({ where: { customerId: user.id }, data: { photoUrls: [] } }),
+      this.prisma.orderLiveActivity.deleteMany({ where: { order: { customerId: user.id } } }),
       this.prisma.device.deleteMany({ where: { userId: user.id } }),
       this.prisma.pushDelivery.deleteMany({ where: { userId: user.id } }),
       // Where they live and how to reach them: nothing to keep once the account is gone.

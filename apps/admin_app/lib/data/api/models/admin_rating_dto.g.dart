@@ -14,6 +14,9 @@ AdminRatingDto _$AdminRatingDtoFromJson(
   orderNumber: json['orderNumber'] as String,
   stars: json['stars'] as num,
   comment: json['comment'] as String?,
+  tags: (json['tags'] as List<dynamic>)
+      .map((e) => RatingTag.fromJson(e as String))
+      .toList(),
   customer: RatingPartyDto.fromJson(json['customer'] as Map<String, dynamic>),
   pickupDriver: json['pickupDriver'] == null
       ? null
@@ -32,6 +35,7 @@ Map<String, dynamic> _$AdminRatingDtoToJson(AdminRatingDto instance) =>
       'orderNumber': instance.orderNumber,
       'stars': instance.stars,
       'comment': ?instance.comment,
+      'tags': instance.tags,
       'customer': instance.customer,
       'pickupDriver': ?instance.pickupDriver,
       'deliveryDriver': ?instance.deliveryDriver,

@@ -11,7 +11,7 @@ import type { OrderRatingDto } from '../orders/order.dto.js';
 import { orderRef } from '../orders/orders.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { AdminRatingDto, AdminRatingPageDto, AdminRatingsQuery, RateOrderDto } from './rating.dto.js';
-import { canRate, RATING_WINDOW_DAYS } from './rating-rules.js';
+import { canRate, RATING_WINDOW_DAYS, ratingTags, ratingTagsForStars } from './rating-rules.js';
 
 const party = (u: { id: string; name: string | null } | null) => (u ? { id: u.id, name: u.name } : null);
 
@@ -33,7 +33,7 @@ export class RatingsService {
     if (!canRate(order.status, order.deliveredAt, this.clock.now())) {
       throw AppError.conflict('RATING_CLOSED', `Orders can be rated for ${RATING_WINDOW_DAYS} days after delivery`);
     }
-    const fields = { stars: dto.stars, comment: dto.comment?.trim() || null };
+    const fields = { stars: dto.stars, comment: dto.comment?.trim() || null, tags: (dto.tags ?? []).filter((t) => ratingTagsForStars(dto.stars).includes(t)) };
     const rating = await this.prisma.orderRating.upsert({
       where: { orderId },
       create: {
@@ -47,7 +47,7 @@ export class RatingsService {
       update: fields,
     });
     this.events.emit(Events.OrderUpdated, { ...orderRef(order), reason: 'details_changed' } satisfies OrderUpdatedEvent);
-    return { stars: rating.stars, comment: rating.comment, createdAt: rating.createdAt, updatedAt: rating.updatedAt };
+    return { stars: rating.stars, comment: rating.comment, tags: ratingTags(rating.tags), createdAt: rating.createdAt, updatedAt: rating.updatedAt };
   }
 
   async list(q: AdminRatingsQuery): Promise<AdminRatingPageDto> {
@@ -84,6 +84,7 @@ export class RatingsService {
       orderNumber: r.order.orderNumber,
       stars: r.stars,
       comment: r.comment,
+      tags: ratingTags(r.tags),
       customer: party(r.customer)!,
       pickupDriver: party(r.pickupDriver),
       deliveryDriver: party(r.deliveryDriver),

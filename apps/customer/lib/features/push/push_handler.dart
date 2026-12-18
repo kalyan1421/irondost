@@ -12,6 +12,7 @@ import '../orders/dues.dart';
 import '../orders/order_repository.dart';
 import '../orders/orders_list.dart';
 import 'device_registrar.dart';
+import 'live_progress.dart';
 import 'push_source.dart';
 
 /// Where tapping a notification should go: the campaign's `link` (an in-app route, or an `https://` page for the
@@ -70,6 +71,7 @@ final launchPushProvider = FutureProvider<PushMessage?>((ref) => ref.watch(pushS
 /// the order it is about and is offered as a banner; a tapped one opens where it points. Watch it from the shell.
 final pushHandlerProvider = Provider<void>((ref) {
   final source = ref.watch(pushSourceProvider);
+  final progress = ref.watch(orderProgressDisplayProvider);
 
   final subs = <StreamSubscription<PushMessage>>[
     source.foreground.listen((m) {
@@ -87,9 +89,16 @@ final pushHandlerProvider = Provider<void>((ref) {
         ref.invalidate(duesProvider);
         ref.invalidate(ordersListProvider(Scope.past));
       }
+      // An order status the app draws itself: keep the one in the shade current too, not just the banner.
+      final drawn = OrderProgress.fromPushData(m.data);
+      if (drawn != null) unawaited(progress.show(drawn));
       ref.read(inAppPushProvider.notifier).show(m);
     }),
     source.opened.listen((m) => ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m))),
+    // Taps on an order's progress notification, which the app drew rather than Firebase.
+    progress.tapped.map(_progressTap).listen(
+          (m) => ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m)),
+        ),
   ];
   ref.onDispose(() {
     for (final s in subs) {
@@ -97,13 +106,18 @@ final pushHandlerProvider = Provider<void>((ref) {
     }
   });
 
-  // The app was started by tapping a notification.
+  // The app was started by tapping a notification: one from Firebase, else an order's progress the app drew.
   unawaited(
-    ref.read(launchPushProvider.future).then((m) {
-      if (m != null && ref.mounted) ref.read(pushTapProvider.notifier).open(_openedRoute(ref, m));
+    ref.read(launchPushProvider.future).then((m) async {
+      final id = m == null ? await progress.launchedBy() : null;
+      final opened = m ?? (id == null ? null : _progressTap(id));
+      if (opened != null && ref.mounted) ref.read(pushTapProvider.notifier).open(_openedRoute(ref, opened));
     }, onError: (_) {}),
   );
 });
+
+/// A tapped progress notification as a push: an in-app path is its link, anything else the order's id.
+PushMessage _progressTap(String target) => PushMessage(data: target.startsWith('/') ? {'link': target} : {'orderId': target});
 
 const _askedKey = 'push.asked.v1';
 

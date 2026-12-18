@@ -24,6 +24,9 @@ class DeviceRegistrar {
   StreamSubscription<String>? _refresh;
   String? _token;
 
+  /// This phone's FCM token once the API has it (registered), else null.
+  String? get token => _token;
+
   DevicePlatform get _platform => Platform.isIOS ? DevicePlatform.ios : DevicePlatform.android;
 
   Future<void> register() async {
@@ -47,7 +50,8 @@ class DeviceRegistrar {
   Future<void> _send(String token) async {
     _token = token;
     await _api.me.usersControllerRegisterDevice(
-      body: RegisterDeviceDto(fcmToken: token, platform: _platform, app: ClientApp.customer),
+      // Android versions from this one draw order progress themselves (an ongoing notification), so status pushes come as data.
+      body: RegisterDeviceDto(fcmToken: token, platform: _platform, app: ClientApp.customer, liveProgress: Platform.isAndroid),
     );
   }
 

@@ -83,6 +83,7 @@ export 'models/staff_ref_dto.dart';
 export 'models/refund_dto.dart';
 export 'models/payment_provider.dart';
 export 'models/order_payment_dto.dart';
+export 'models/rating_tag.dart';
 export 'models/order_rating_dto.dart';
 export 'models/order_intake_dto.dart';
 export 'models/delivery_photo_dto.dart';

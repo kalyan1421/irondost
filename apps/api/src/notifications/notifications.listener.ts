@@ -154,6 +154,9 @@ export class NotificationsListener {
           await this.inboxAndPush([e.customerId], 'order_status', copy.title, copy.body, { orderId: e.orderId, status: e.to, ...link }, ClientApp.CUSTOMER);
         }
       }
+      // The lock screen follows every customer-facing change, the customer's own cancel included.
+      const live = internal ? null : orderStatusCopy(e.to, e.orderNumber, { hasPickupPartner: e.pickupDriverId !== null, hasDeliveryPartner: e.deliveryDriverId !== null });
+      if (live) await this.push.updateLiveActivities(e.orderId, e.to, live);
       // Cancelling does not move money by itself: staff refund from the order page, so tell them it is owed.
       const owed = e.paidPaise - e.refundedPaise - (e.keptPaise ?? 0);
       if (e.to === OrderStatus.CANCELLED && owed > 0) {

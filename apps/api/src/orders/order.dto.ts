@@ -50,6 +50,7 @@ import {
   Role,
   TimeSlot,
 } from '../generated/prisma/enums.js';
+import { ratingTags, RATING_TAGS, type RatingTag } from '../ratings/rating-rules.js';
 import { slotLabel } from '../scheduling/schedule-rules.js';
 import { CARE_NOTE_MAX, CARE_PHOTOS_PER_ORDER, carePhotoUrl } from './care-note.js';
 import { INTAKE_NOTE_MAX, INTAKE_PHOTOS_PER_ORDER, intakePhotoUrl } from './intake.js';
@@ -594,6 +595,7 @@ export class RefundDto {
 export class OrderRatingDto {
   @ApiProperty({ minimum: 1, maximum: 5 }) stars!: number;
   @ApiProperty({ nullable: true, type: String }) comment!: string | null;
+  @ApiProperty({ enum: RATING_TAGS, enumName: 'RatingTag', isArray: true }) tags!: RatingTag[];
   @ApiProperty() createdAt!: Date;
   @ApiProperty() updatedAt!: Date;
 }
@@ -1014,7 +1016,7 @@ export function toOrderDto(o: OrderWithRelations, viewer: ActorKind, now: Date =
     ...(viewer === 'ADMIN' ? { deliveryTooSoon: deliveryTooSoon(o) } : {}),
     rating:
       showRating && o.rating
-        ? { stars: o.rating.stars, comment: o.rating.comment, createdAt: o.rating.createdAt, updatedAt: o.rating.updatedAt }
+        ? { stars: o.rating.stars, comment: o.rating.comment, tags: ratingTags(o.rating.tags), createdAt: o.rating.createdAt, updatedAt: o.rating.updatedAt }
         : null,
     canRate: viewer === 'CUSTOMER' && canRate(o.status, o.deliveredAt, now),
     intake: toIntakeDto(o, viewer),

@@ -11,6 +11,7 @@ RegisterDeviceDto _$RegisterDeviceDtoFromJson(Map<String, dynamic> json) =>
       fcmToken: json['fcmToken'] as String,
       platform: DevicePlatform.fromJson(json['platform'] as String),
       app: ClientApp.fromJson(json['app'] as String),
+      liveProgress: json['liveProgress'] as bool?,
     );
 
 Map<String, dynamic> _$RegisterDeviceDtoToJson(RegisterDeviceDto instance) =>
@@ -18,4 +19,5 @@ Map<String, dynamic> _$RegisterDeviceDtoToJson(RegisterDeviceDto instance) =>
       'fcmToken': instance.fcmToken,
       'platform': instance.platform,
       'app': instance.app,
+      'liveProgress': instance.liveProgress,
     };

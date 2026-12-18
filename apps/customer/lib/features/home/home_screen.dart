@@ -2,11 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/routes.dart';
 import '../../core/money.dart';
+import '../basket/basket.dart';
+import '../catalogue/review_basket.dart';
 import '../../core/order_missed.dart';
 import '../../core/order_status.dart';
 import '../../core/order_text.dart';
@@ -28,7 +31,6 @@ import '../catalogue/catalogue.dart';
 import '../catalogue/booking_entry.dart';
 import '../catalogue/laundry.dart';
 import '../notifications/notifications.dart';
-import '../offers/promo_code.dart';
 import '../offers/promotions.dart';
 import '../orders/delivery_code_card.dart';
 import '../orders/dues.dart';
@@ -184,17 +186,16 @@ class HomeScreen extends ConsumerWidget {
                 ],
                 const _SearchPill(),
                 const FirstPickupCard(),
-                const _PromoBanner(),
+                const _ResumeCard(),
                 HomeSection(
                   title: context.l10n.homeScreenEverythingForClothes,
                   child: const _ServiceTiles(),
                 ),
                 const _ActiveOrder(),
-                const _RepeatLast(),
                 const OfferBanners(),
                 const _PopularPrices(),
                 const _Spaced(_PromiseCard()),
-                const _Spaced(_SignOff()),
+                const _Spaced(_TagLine()),
               ],
             ),
           ),
@@ -440,33 +441,118 @@ class _ActiveOrder extends ConsumerWidget {
   }
 }
 
-class _RepeatLast extends ConsumerWidget {
-  const _RepeatLast();
+/// One card that picks up where the customer left off, for someone who has had a delivery and has nothing on the way
+/// (a new customer sees the first-pickup checklist instead): clothes still in the basket come first, else the last
+/// delivered order to book again.
+class _ResumeCard extends ConsumerWidget {
+  const _ResumeCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(ordersListProvider(Scope.active)).value;
-    if (active == null || active.items.isNotEmpty) {
-      return const SizedBox.shrink();
-    }
-    final past =
-        ref.watch(ordersListProvider(Scope.past)).value?.items ?? const [];
-    final last = past
+    // Past orders are only fetched once nothing is in progress.
+    if (active == null || active.items.isNotEmpty) return const SizedBox.shrink();
+    final past = ref.watch(ordersListProvider(Scope.past)).value;
+    if (past == null) return const SizedBox.shrink();
+    final last = past.items
         .where((o) => o.status == OrderStatus.delivered)
         .firstOrNull;
     if (last == null) return const SizedBox.shrink();
-    // The same items bookAgain would put in the basket: those still in the price list.
-    final pieces = last.items
-        .where((i) => i.catalogItemId != null)
-        .fold<num>(0, (a, i) => a + i.quantity)
-        .toInt();
-    if (pieces == 0) return const SizedBox.shrink();
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: IdButton.text(
-        label: context.l10n.homeScreenRepeatLast(pieces),
-        icon: LucideIcons.repeat,
-        onPressed: () => bookAgain(context, ref, last, toCheckout: true),
+    final l10n = context.l10n;
+    final inBasket = ref.watch(basketCountProvider);
+    if (inBasket > 0) {
+      final estimate = ref.watch(basketEstimateProvider);
+      return _ResumeRow(
+        icon: LucideIcons.shoppingBag,
+        title: l10n.homeScreenBasketWaiting,
+        caption: '${ref.watch(basketQuantityLabelProvider)} · ${rupees(estimate)}',
+        action: l10n.cartBarReviewBasket,
+        onPressed: () => reviewBasket(context, ref),
+      );
+    }
+    // The same items bookAgain puts in the basket: those still in the price list.
+    final items = last.items.where((i) => i.catalogItemId != null).toList();
+    if (items.isEmpty) return const SizedBox.shrink();
+    return _ResumeRow(
+      icon: LucideIcons.repeat,
+      title: l10n.homeScreenBookSameAgain,
+      caption: itemsBrief(last),
+      action: l10n.homeScreenBookAgainAction,
+      onPressed: () => bookAgain(context, ref, last, toCheckout: true),
+    );
+  }
+}
+
+class _ResumeRow extends StatelessWidget {
+  const _ResumeRow({
+    required this.icon,
+    required this.title,
+    required this.caption,
+    required this.action,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String title;
+  final String caption;
+  final String action;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final button = IdButton.text(label: action, onPressed: onPressed);
+    // With large text the button moves under the words instead of squeezing them.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final row = Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: c.primarySoft,
+                borderRadius: BorderRadius.circular(IdRadius.tile),
+              ),
+              child: Icon(icon, size: IdSize.iconMd, color: c.primary),
+            ),
+            const SizedBox(width: IdSpace.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: context.text.title.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.caption.copyWith(color: c.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            if (!stacked) button,
+          ],
+        );
+    return Padding(
+      // Same rhythm as the first-pickup card in this slot: the gap sits above.
+      padding: const EdgeInsets.only(top: homeSectionGap),
+      child: _SoftCard(
+        padding: const EdgeInsets.fromLTRB(
+          IdSpace.s4,
+          IdSpace.s3,
+          IdSpace.s2,
+          IdSpace.s3,
+        ),
+        child: stacked
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [row, Align(alignment: Alignment.centerRight, child: button)],
+              )
+            : row,
       ),
     );
   }
@@ -556,261 +642,6 @@ class _SearchPillState extends ConsumerState<_SearchPill> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The running offer on a deep brand blue panel: the shirt price big on the left, the offer and its code on the right.
-/// Hidden when there is no offer running.
-class _PromoBanner extends ConsumerWidget {
-  const _PromoBanner();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final promo = ref.watch(promotionsProvider).value?.firstOrNull;
-    if (promo == null) return const SizedBox.shrink();
-    final categories =
-        ref.watch(servicesProvider).value ?? const <CatalogCategoryDto>[];
-    final laundryShirt = _shirtIn(laundryCategoryOf(categories));
-    final shirt = laundryShirt ?? _ironingShirt(categories);
-    final l = context.l10n;
-    final priceLabel = laundryShirt != null
-        ? l.homeScreenWashedAndIroned
-        : l.homeScreenPerShirt;
-    final c = context.colors;
-    final t = context.text;
-    const white = Colors.white; // token-ignore: text on the deep royal banner, the same in both themes
-    final banner = Semantics(
-      container: true,
-      label: shirt == null
-          ? l.homeScreenPromoSemantics(
-              promo.title,
-              promoTerms(promo),
-              promo.code,
-            )
-          : l.homeScreenPromoSemanticsShirt(
-              promo.title,
-              promoTerms(promo),
-              promo.code,
-              rupees(shirt.effectivePricePaise),
-            ),
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(IdRadius.banner),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [c.royalDeep, c.royalDeeper],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: c.royalDeeper.withValues(alpha: 0.28),
-              blurRadius: 26,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(IdRadius.full),
-              border: Border.all(
-                color: white.withValues(alpha: 0.85),
-                width: 1.5,
-              ),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 136),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  IdSpace.s4,
-                  IdSpace.s3,
-                  IdSpace.s3,
-                  IdSpace.s3,
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (shirt != null)
-                        Flexible(
-                          flex: 5,
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: IdSpace.s3),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        '${rupees(shirt.effectivePricePaise)}*',
-                                        style: t.display.copyWith(
-                                          color: c.sun,
-                                          fontSize: 50, // token-ignore: the promo's big offer figure
-                                          height: 1.05,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 28),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          priceLabel,
-                                          style: t.titleLg.copyWith(
-                                            color: c.sun,
-                                            fontStyle: FontStyle.italic,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    const ServiceArtImage(
-                                      ServiceArt.ironing,
-                                      size: 36,
-                                    ),
-                                    const SizedBox(width: IdSpace.s2),
-                                    Flexible(
-                                      child: Text(
-                                        l.homeScreenJustForYou,
-                                        style: t.label.copyWith(
-                                          color: white,
-                                          fontStyle: FontStyle.italic,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      Expanded(
-                        flex: 6,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  promo.title,
-                                  textAlign: TextAlign.end,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: t.title.copyWith(
-                                    color: white,
-                                    fontStyle: FontStyle.italic,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: IdSpace.s2),
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(
-                                    IdRadius.sm,
-                                  ),
-                                  onTap: () =>
-                                      copyPromoCode(context, promo.code),
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      minHeight: IdSize.touchTarget,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          l.homeScreenUseCode,
-                                          textAlign: TextAlign.end,
-                                          style: t.labelSm.copyWith(
-                                            color: white,
-                                            fontStyle: FontStyle.italic,
-                                            fontWeight: FontWeight.w700,
-                                            height: 1,
-                                          ),
-                                        ),
-                                        const SizedBox(width: IdSpace.s2),
-                                        Flexible(
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 5,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: c.sun,
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    IdRadius.sm,
-                                                  ),
-                                              boxShadow: const [
-                                                BoxShadow(
-                                                  color: Color(0x40000000), // token-ignore: code chip shadow on the deep royal banner
-                                                  blurRadius: 8,
-                                                  offset: Offset(0, 3),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Text(
-                                              promo.code,
-                                              style: t.title.copyWith(
-                                                color: c.ink,
-                                                fontStyle: FontStyle.italic,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    l.homeScreenTermsApply,
-                                    style: t.caption.copyWith(color: white),
-                                  ),
-                                ),
-                                const SizedBox(width: IdSpace.s2),
-                                const Icon(
-                                  LucideIcons.mapPin,
-                                  size: IdSize.iconMd,
-                                  color: white,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(top: homeSectionGap),
-      child: banner,
     );
   }
 }
@@ -1117,20 +948,6 @@ List<(CatalogItemDto, CatalogCategoryDto)> _popularItems(
     picked.add((match ?? category.items.first, category));
   }
   return picked;
-}
-
-/// The shirt in [category], or null.
-CatalogItemDto? _shirtIn(CatalogCategoryDto? category) => category?.items
-    .where((i) => i.name.toLowerCase().contains('shirt'))
-    .firstOrNull;
-
-/// The cheapest shirt outside laundry (ironing), or null.
-CatalogItemDto? _ironingShirt(List<CatalogCategoryDto> categories) {
-  final shirts = [
-    for (final c in categories.where((c) => !isLaundry(c)))
-      ...c.items.where((i) => i.name.toLowerCase().contains('shirt')),
-  ]..sort((a, b) => a.effectivePricePaise.compareTo(b.effectivePricePaise));
-  return shirts.firstOrNull;
 }
 
 class _PopularPrices extends ConsumerWidget {
@@ -1472,65 +1289,82 @@ class _DashedLinePainter extends CustomPainter {
 }
 
 /// The calm end of Home: the wordmark, where we work, and the brand hashtag.
-class _SignOff extends StatelessWidget {
-  const _SignOff();
+class _TagLine extends StatelessWidget {
+  const _TagLine();
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final l = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(top: IdSpace.s6, bottom: IdSpace.s4),
-      child: Column(
+    final art = _footerArt.replaceAll(
+      '#C9D8F2',
+      '#${(context.isDark ? c.border : const Color(0xFFC9D8F2)).toARGB32().toRadixString(16).substring(2)}', // token-ignore: the footer art's own line colour
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 190),
+      child: Stack(
         children: [
-          ExcludeSemantics(
-            child: Opacity(
-              opacity: 0.6,
-              child: Image.asset(
-                context.isDark
-                    ? 'assets/brand/irondost-wordmark-reverse.png'
-                    : 'assets/brand/irondost-wordmark.png',
-                height: 20,
-                fit: BoxFit.contain,
-              ),
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: SvgPicture.string(art, fit: BoxFit.cover),
             ),
           ),
-          const SizedBox(height: IdSpace.s3),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(LucideIcons.mapPin, size: IdSize.iconSm, color: c.textMuted),
-              const SizedBox(width: IdSpace.s2),
-              Flexible(
-                child: Text(
-                  '${l.homeScreenMadeForHyderabad} · ${l.homeScreenPickupsAroundLbNagar}', // l10n-ignore: joins two translated lines
-                  style: t.body.copyWith(color: c.textMuted),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: IdSpace.s3),
-          ExcludeSemantics(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.primarySoft,
-                borderRadius: BorderRadius.circular(IdRadius.full),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 6,
-                  horizontal: 12,
-                ),
-                child: Text(
-                  '#FreshAtYourDoor', // l10n-ignore: brand hashtag, hidden from screen readers
-                  style: t.labelSm.copyWith(
-                    color: c.primary,
-                    fontWeight: FontWeight.w700,
+          Padding(
+            padding: const EdgeInsets.only(top: 40, bottom: IdSpace.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '#FreshAtYourDoor', // l10n-ignore: brand hashtag, hidden from screen readers
+                      style: t.headline.copyWith(
+                        fontSize: 34, // token-ignore: the footer's watermark line
+                        height: 1.05,
+                        color: c.royal.withValues(alpha: 0.35),
+                        fontStyle: FontStyle.italic,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: IdSpace.s3),
+                Row(
+                  children: [
+                    Icon(
+                      LucideIcons.house,
+                      size: IdSize.iconSm,
+                      color: c.primary,
+                    ),
+                    const SizedBox(width: IdSpace.s2),
+                    Expanded(
+                      child: Text(
+                        context.l10n.homeScreenMadeForHyderabad,
+                        style: t.body.copyWith(color: c.textMuted),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: IdSpace.s1),
+                Row(
+                  children: [
+                    Icon(
+                      LucideIcons.mapPin,
+                      size: IdSize.iconSm,
+                      color: c.primary,
+                    ),
+                    const SizedBox(width: IdSpace.s2),
+                    Expanded(
+                      child: Text(
+                        context.l10n.homeScreenPickupsAroundLbNagar,
+                        style: t.body.copyWith(color: c.textMuted),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
@@ -1538,6 +1372,17 @@ class _SignOff extends StatelessWidget {
     );
   }
 }
+
+/// Faint line drawings behind the footer: a shirt, a washer, a bag and a delivery bike on a dashed route.
+const _footerArt =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 190" fill="none" stroke="#C9D8F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' // l10n-ignore: SVG markup
+    '<path d="M0 170c60-26 120 18 190-8s130-10 200-28" stroke-dasharray="5 6"/>'
+    '<path d="M18 20l-16 10 6 12 10-3v32h26V39l10 3 6-12-16-10a12 12 0 0 1-26 0z"/>'
+    '<rect x="296" y="14" width="54" height="64" rx="10"/><circle cx="323" cy="46" r="18"/><path d="M309 50c6-6 9 5 14 0s9 5 14 0"/>' // l10n-ignore: SVG markup
+    '<path d="M250 60h40l-4-18c-2-7-7-9-15-9h-6c-8 0-13 4-13 11z"/>'
+    '<circle cx="52" cy="150" r="11"/><circle cx="98" cy="150" r="11"/><path d="M52 150l14-26h20l10 26"/>' // l10n-ignore: SVG markup
+    '<path d="M330 120h40v22h-40zM340 120v-10h20v10"/>'
+    '</svg>';
 
 /// The IronDost mark in a surface-coloured circle: the Home header's leading avatar.
 class _BrandAvatar extends StatelessWidget {

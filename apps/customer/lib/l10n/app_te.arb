@@ -1315,5 +1315,20 @@
   },
   "appleSignInUnavailable": "ఈ వెర్షన్‌లో Apple సైన్ ఇన్ ఇంకా లేదు. మీ మొబైల్ నంబర్‌తో సైన్ ఇన్ చేయండి.",
   "appleSignInFailed": "Appleతో సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా మీ మొబైల్ నంబర్ వాడండి.",
-  "appleSignInContinue": "Appleతో సైన్ ఇన్ చేయండి"
+  "appleSignInContinue": "Appleతో సైన్ ఇన్ చేయండి",
+  "cartBarFreePickupShortfall": "ఇంకా {amount} తో ట్రావెల్ ఫ్రీ",
+  "homeScreenBasketWaiting": "మీ బాస్కెట్ సిద్ధంగా ఉంది",
+  "homeScreenBookSameAgain": "అదే మళ్ళీ బుక్ చేయండి",
+  "homeScreenBookAgainAction": "బుక్",
+  "ratingCardPickTags": "వర్తించేవి ఎంచుకోండి",
+  "ratingTagOnTime": "సమయానికి",
+  "ratingTagWellPressed": "బాగా ఇస్త్రీ",
+  "ratingTagClean": "శుభ్రంగా",
+  "ratingTagFriendly": "మర్యాదగా",
+  "ratingTagLate": "ఆలస్యం",
+  "ratingTagStainLeft": "మరక పోలేదు",
+  "ratingTagWrongCount": "లెక్క తప్పు",
+  "ratingTagDamaged": "పాడైంది",
+  "ratingTagCreased": "ఇంకా ముడతలు",
+  "ratingCardWhatsApp": "వాట్సాప్‌లో చెప్పండి"
 }

@@ -403,7 +403,7 @@ void main() {
     expect(router.state.uri.path, Routes.book);
     expect(tester.takeException(), isNull);
   });
-  group('Repeat last order', () {
+  group('Book the same again', () {
     Future<(FakeOrderRepository, ProviderContainer)> open(
       WidgetTester tester,
       List<OrderDto> orders, {
@@ -450,14 +450,15 @@ void main() {
           testOrder(id: 'd0', status: OrderStatus.delivered, pieces: 3),
         ]);
 
+        expect(find.text('Book the same again'), findsOneWidget);
         expect(
-          find.text('Repeat last order · 12 items'),
+          find.text('12 items · Shirt / T-shirt'),
           findsOneWidget,
           reason: 'the newest delivered order, skipping the cancelled one',
         );
         expect(repo.listAsked, contains((Scope.past, 1)));
 
-        await tester.tap(find.text('Repeat last order · 12 items'));
+        await tester.tap(find.widgetWithText(TextButton, 'Book'));
         await tester.pumpAndSettle();
 
         expect(
@@ -493,7 +494,7 @@ void main() {
           schedule: FakeScheduleRepository()
             ..pickupFailure = const ApiFailure(ApiFailureKind.offline),
         );
-        await tester.tap(find.text('Repeat last order · 12 items'));
+        await tester.tap(find.widgetWithText(TextButton, 'Book'));
         await tester.pumpAndSettle();
         expect(find.text('BASKET PAGE'), findsOneWidget);
         expect(container.read(scheduleChoiceProvider).pickup, isNull);
@@ -508,16 +509,26 @@ void main() {
           testOrder(id: 'd1', status: OrderStatus.delivered),
         ]);
 
-        expect(find.textContaining('Repeat last order'), findsNothing);
+        expect(find.text('Book the same again'), findsNothing);
         expect(repo.listAsked, [(Scope.active, 1)]);
       },
     );
+
+    testWidgets('clothes left in the basket come first', (tester) async {
+      final (_, container) = await open(tester, [
+        testOrder(id: 'd1', status: OrderStatus.delivered, pieces: 12),
+      ]);
+      container.read(basketProvider.notifier).add('shirt');
+      await tester.pumpAndSettle();
+      expect(find.text('Your basket is waiting'), findsOneWidget);
+      expect(find.text('Book the same again'), findsNothing);
+    });
 
     testWidgets('is not offered to someone with no delivered order yet', (
       tester,
     ) async {
       await open(tester, [testOrder(id: 'x1', status: OrderStatus.cancelled)]);
-      expect(find.textContaining('Repeat last order'), findsNothing);
+      expect(find.text('Book the same again'), findsNothing);
     });
   });
   testWidgets(

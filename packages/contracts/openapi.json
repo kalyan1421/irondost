@@ -4287,6 +4287,45 @@
         ]
       }
     },
+    "/v1/orders/{id}/live-activity": {
+      "put": {
+        "operationId": "LiveActivitiesController_register",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveActivityTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The iPhone app started a Live Activity for this order (lock screen progress): status changes will update it until\nthe order is delivered or cancelled. Calling again with a new token replaces the old one. 409 ORDER_FINISHED once\nthe order has ended; 404 when the order or the phone is not the caller's.",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
     "/v1/admin/campaigns": {
       "get": {
         "operationId": "AdminCampaignsController_list",
@@ -5935,6 +5974,10 @@
                 "$ref": "#/components/schemas/ClientApp"
               }
             ]
+          },
+          "liveProgress": {
+            "type": "boolean",
+            "description": "The app draws order progress itself (Android ongoing notification), so status pushes come to it as data."
           }
         },
         "required": [
@@ -8158,6 +8201,20 @@
           "capturedAt"
         ]
       },
+      "RatingTag": {
+        "type": "string",
+        "enum": [
+          "ON_TIME",
+          "WELL_PRESSED",
+          "CLEAN",
+          "FRIENDLY",
+          "LATE",
+          "STAIN_LEFT",
+          "WRONG_COUNT",
+          "DAMAGED",
+          "CREASED"
+        ]
+      },
       "OrderRatingDto": {
         "type": "object",
         "properties": {
@@ -8169,6 +8226,12 @@
           "comment": {
             "type": "string",
             "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingTag"
+            }
           },
           "createdAt": {
             "format": "date-time",
@@ -8182,6 +8245,7 @@
         "required": [
           "stars",
           "comment",
+          "tags",
           "createdAt",
           "updatedAt"
         ]
@@ -10193,6 +10257,21 @@
           "total"
         ]
       },
+      "LiveActivityTokenDto": {
+        "type": "object",
+        "properties": {
+          "fcmToken": {
+            "type": "string"
+          },
+          "activityToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fcmToken",
+          "activityToken"
+        ]
+      },
       "CampaignAudience": {
         "type": "string",
         "enum": [
@@ -10500,6 +10579,13 @@
             "type": "string",
             "maxLength": 500,
             "example": "Crisp ironing, on time"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingTag"
+            },
+            "description": "What stood out. Replaces the earlier tags."
           }
         },
         "required": [
@@ -10543,6 +10629,12 @@
             "type": "string",
             "nullable": true
           },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingTag"
+            }
+          },
           "customer": {
             "$ref": "#/components/schemas/RatingPartyDto"
           },
@@ -10579,6 +10671,7 @@
           "orderNumber",
           "stars",
           "comment",
+          "tags",
           "customer",
           "pickupDriver",
           "deliveryDriver",

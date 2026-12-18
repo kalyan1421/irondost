@@ -178,6 +178,22 @@ void main() {
   });
 
   group('Name screen', () {
+    testWidgets('with the keyboard up, the Full name label stays clear of the step bar (W09)', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390 * 3, 844 * 3)
+        ..devicePixelRatio = 3
+        ..viewInsets = const FakeViewPadding(bottom: 336 * 3);
+      addTearDown(tester.view.reset);
+      final session = _Session(const Profile(id: 'n1', isComplete: false));
+      await tester.pumpWidget(themed(_afterSession(const NameScreen()), overrides: [sessionProvider.overrideWith(() => session)]));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      final bar = tester.getRect(find.byType(LinearProgressIndicator));
+      final label = tester.getRect(find.text('Full name').last);
+      expect(label.top, greaterThanOrEqualTo(bar.bottom + 8), reason: 'label $label, bar $bar');
+    });
+
     testWidgets('shows the email a Google customer already has, so saving cannot erase it', (tester) async {
       final session = _Session(const Profile(id: 'g1', email: 'gina@example.com', isComplete: false));
       await tester.pumpWidget(themed(_afterSession(const NameScreen()), overrides: [sessionProvider.overrideWith(() => session)]));

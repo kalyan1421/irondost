@@ -369,7 +369,7 @@ class OrderDetailScreen extends ConsumerWidget {
             ),
             if (order.rating case final rating?) ...[
               const SizedBox(height: 10),
-              RatedLine(rating: rating),
+              RatedLine(rating: rating, orderNumber: order.orderNumber),
             ],
           ],
         ),

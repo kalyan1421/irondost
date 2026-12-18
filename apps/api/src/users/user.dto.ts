@@ -104,6 +104,12 @@ export class RegisterDeviceDto {
   @ApiProperty({ enum: ClientApp, enumName: 'ClientApp' })
   @IsEnum(ClientApp)
   app!: ClientApp;
+
+  /** The app draws order progress itself (Android ongoing notification), so status pushes come to it as data. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  liveProgress?: boolean;
 }
 
 /** Which pushes the customer gets. Order updates (status, payment, problems, referral rewards) cannot be turned off. */
