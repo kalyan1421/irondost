@@ -40,6 +40,31 @@ export type Post = {
   image: { src: string; alt: string };
 };
 
+/** Free pickup and drop from this order total; below it there is a ₹30 pickup charge. */
+const freePickupFrom = 200;
+
+// A week's bundle for the per-kg comparison: 7 shirts, 5 trousers, 2 towels.
+const bundle = { shirts: 7, trousers: 5, towels: 2 };
+const bundleFold =
+  bundle.shirts * p("wash-and-fold", "shirt") + bundle.trousers * p("wash-and-fold", "trousers") + bundle.towels * p("wash-and-fold", "towel");
+const bundleIron =
+  bundle.shirts * p("wash-and-iron", "shirt") + bundle.trousers * p("wash-and-iron", "trousers") + bundle.towels * p("wash-and-iron", "towel");
+/** Our stated guess at the bundle's dry weight, in kg. Said openly in the post as an assumption. */
+const bundleKg = 5;
+/** Per-kg rates seen on other Hyderabad services, November 2026 (02 Research). Not IronDost prices. */
+const kgFold = { low: 65, high: 120 };
+const kgFoldApps = { low: 75, high: 99 };
+const kgIron = { low: 85, high: 160 };
+const smallsCount = 20;
+const smallsNow = smallsCount * p("wash-and-fold", "innerwear");
+/** "₹50 less than", "₹90 more than" or "the same as": how `a` compares with `b`, so the wording follows the rate card. */
+const vs = (a: number, b: number) => (a === b ? "the same as" : a < b ? `₹${b - a} less than` : `₹${a - b} more than`);
+
+// School uniforms.
+const uniformSet = p("wash-and-iron", "school uniform");
+const uniformIronOnly = p("ironing", "shirt") + p("ironing", "trousers");
+const uniformIronOnlyRegular = shirtItem.price + p("ironing", "trousers");
+
 const areas =
   "LB Nagar, Dilsukhnagar, Chaitanyapuri, Saroornagar, Kothapet, HUDA Complex, Mansoorabad, Nagole, Bandlaguda, Vanasthalipuram, Karmanghat, Champapet, Santosh Nagar and Saidabad";
 
@@ -707,6 +732,251 @@ export const posts: Post[] = [
       {
         q: "Can I send blankets with my regular laundry?",
         a: "Yes. Add them to the same order. A mixed order comes back when its slowest piece is ready.",
+      },
+    ],
+  },
+  {
+    slug: "laundry-per-kg-or-per-piece-which-is-cheaper",
+    image: { src: "doorstep-handover", alt: "A tied cloth bag of laundry passed from one person to another at an apartment front door." },
+    related: ["wash-and-fold-or-wash-and-iron", "will-laundry-bill-change-after-pickup", "ironing-price-per-piece-hyderabad"],
+    title: "Laundry per kg or per piece: which is cheaper?",
+    description:
+      "Per kg suits big loads of light clothes; per piece suits shirts and anything pressed. A week's laundry priced both ways, with Hyderabad per-kg rates for 2026.",
+    published: "2026-12-18",
+    updated: "2026-12-18",
+    answer: `Per kg is usually cheaper for a big load of small, light things you do not need pressed: socks, innerwear, kids' clothes, gym wear. Per piece is usually the better deal for shirts, trousers and anything you want pressed, and you know the total before pickup. At IronDost a week of ${bundle.shirts} shirts, ${bundle.trousers} trousers and ${bundle.towels} towels is ₹${bundleFold} for Wash & Fold, or ₹${bundleIron} for Wash & Iron.`,
+    sections: [
+      {
+        heading: "What per kg and per piece mean",
+        paragraphs: [
+          "Per kg: the bag is weighed and you pay a rate for each kilo. You learn the total once the bag is on the scale.",
+          "Per piece: every item has its own price. At IronDost the app shows each price and the total before you confirm. The amount changes only if the number of pieces at pickup is different from what you entered, and then you approve the new total first.",
+        ],
+      },
+      {
+        heading: "Per-kg laundry rates in Hyderabad",
+        bullets: [
+          `Wash & fold: about ₹${kgFold.low}–${kgFold.high} a kg`,
+          `Wash & iron: about ₹${kgIron.low}–${kgIron.high} a kg`,
+          `Local apps mostly lead with ₹${kgFoldApps.low}–${kgFoldApps.high} a kg for wash & fold`,
+        ],
+        paragraphs: [
+          "We looked at other Hyderabad services in November 2026. Their rates differ from one to the next and change often, so read the figures below as a range, not a quote.",
+        ],
+      },
+      {
+        heading: "How many clothes make 1 kg?",
+        paragraphs: [
+          "A common washing-machine rule of thumb is that about 4 to 5 cotton shirts make 1 kg. It is approximate: jeans and towels weigh much more per piece, and T-shirts, socks and innerwear much less. Weigh a full bag on a bathroom scale once and you will know your own number.",
+        ],
+      },
+      {
+        heading: "A week's laundry, priced both ways",
+        paragraphs: [
+          `Take a week's bundle: ${bundle.shirts} shirts, ${bundle.trousers} trousers and ${bundle.towels} towels. At our per-piece prices it is ₹${bundleFold} for Wash & Fold (₹${p("wash-and-fold", "shirt")} a shirt, ₹${p("wash-and-fold", "trousers")} trousers, ₹${p("wash-and-fold", "towel")} a towel) or ₹${bundleIron} for Wash & Iron (₹${p("wash-and-iron", "shirt")} a shirt, ₹${p("wash-and-iron", "trousers")} trousers, ₹${p("wash-and-iron", "towel")} a towel).`,
+          `Per kg needs a weight. We assume about ${bundleKg} kg for this bundle, dry: roughly 1.5 kg of shirts, 2.5 kg of trousers and 1 kg of towels. That is our estimate, not a measurement; jeans or thick bath towels push it up.`,
+          `At ${bundleKg} kg, wash & fold at ₹${kgFold.low}–${kgFold.high} a kg comes to ₹${bundleKg * kgFold.low}–${bundleKg * kgFold.high}, or ₹${bundleKg * kgFoldApps.low}–${bundleKg * kgFoldApps.high} at the rates local apps lead with. Wash & iron at ₹${kgIron.low}–${kgIron.high} a kg comes to ₹${bundleKg * kgIron.low}–${bundleKg * kgIron.high}.`,
+          `So, honestly: at the lowest per-kg rate we saw, wash & fold by weight is ${vs(bundleKg * kgFold.low, bundleFold)} our total, and wash & iron by weight is ${vs(bundleKg * kgIron.low, bundleIron)} ours. Further up the range, per kg costs more, and a heavier bag costs more again.`,
+        ],
+      },
+      {
+        heading: "When per kg wins",
+        bullets: [
+          `Lots of small, light pieces. ${smallsCount} pairs of socks and innerwear are ₹${smallsNow} with us at ₹${p("wash-and-fold", "innerwear")} each, and may weigh only about a kilo.`,
+          "T-shirts, gym wear and kids' clothes that you do not need pressed.",
+          "One big mixed load that you would rather not count piece by piece.",
+        ],
+      },
+      {
+        heading: "When per piece wins",
+        bullets: [
+          "Shirts, trousers and kurtas you want pressed. Many per-kg rates cover washing only, with ironing charged on top.",
+          "Heavy pieces such as jeans and towels, which push the weight up.",
+          "Small orders. Per-kg services often have a minimum weight, so a few pieces can be charged as if there were more.",
+          "Knowing the total before pickup. Our app shows every price and the total before you confirm.",
+        ],
+      },
+      {
+        heading: "Before you book a per-kg service, ask",
+        bullets: [
+          "Is there a minimum weight per order?",
+          "Is ironing included, or charged extra?",
+          "Who weighs the bag, and do you see the weight before washing starts?",
+          "Are pickup and delivery charged separately?",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Does IronDost charge per kg?",
+        a: "No. Everything is priced per piece, and the full rate card is at irondost.in/prices. The app shows every price and the total before you confirm.",
+      },
+      {
+        q: "How many clothes are in 1 kg?",
+        a: "Roughly 4 to 5 cotton shirts, by a common washing-machine rule of thumb. Jeans and towels weigh more, socks and T-shirts less, so treat it as a rough guide.",
+      },
+      {
+        q: "Can I mix Wash & Fold and Wash & Iron in one order?",
+        a: "Yes. Pick the service for each piece in the app: fold the T-shirts and towels, press the office shirts. Both come back in about 2 days.",
+      },
+      {
+        q: "Is pickup free?",
+        a: `Pickup and drop are free on orders of ₹${freePickupFrom} or more; below that there is a ₹30 pickup charge. A week's bundle like the one above clears ₹${freePickupFrom} either way.`,
+      },
+    ],
+  },
+  {
+    slug: "wash-and-fold-or-wash-and-iron",
+    image: { src: "delivery-door", alt: "A suit on a hanger and a stack of folded shirts in a clear bag handed over at an apartment door." },
+    related: ["wash-and-iron-or-dry-clean-which-fabric", "laundry-per-kg-or-per-piece-which-is-cheaper", "how-to-pack-your-laundry-bag-for-pickup"],
+    title: "Wash & Fold or Wash & Iron: which to pick?",
+    description: `Wash & Fold is washed, dried and folded, from ₹${p("wash-and-fold", "shirt")} a piece. Wash & Iron comes back pressed, from ₹${p("wash-and-iron", "shirt")}. Which clothes go where, and the prices side by side.`,
+    published: "2026-12-18",
+    updated: "2026-12-18",
+    answer: `Pick Wash & Fold for clothes you wear without pressing: T-shirts, nightwear, gym wear and towels. They are washed, dried and folded, from ₹${p("wash-and-fold", "shirt")} a piece. Pick Wash & Iron for office shirts, trousers and kurtas: washed, dried and pressed, from ₹${p("wash-and-iron", "shirt")} a piece. You can mix both in one order.`,
+    sections: [
+      {
+        heading: "What each service includes",
+        bullets: [
+          "Wash & Fold: everyday clothes washed in our own machines, dried and folded. No pressing.",
+          "Wash & Iron: washed and dried the same way, then pressed and folded, ready to wear.",
+          "Both come back in about 2 days.",
+        ],
+      },
+      {
+        heading: "Prices side by side",
+        bullets: [
+          `Shirt / T-shirt: ₹${p("wash-and-fold", "shirt")} Wash & Fold, ₹${p("wash-and-iron", "shirt")} Wash & Iron`,
+          `Trousers / jeans: ₹${p("wash-and-fold", "trousers")} Wash & Fold, ₹${p("wash-and-iron", "trousers")} Wash & Iron`,
+          `Kurta: ₹${p("wash-and-fold", "shirt")} Wash & Fold, ₹${p("wash-and-iron", "kurta")} Wash & Iron`,
+          `Towel: ₹${p("wash-and-fold", "towel")} Wash & Fold, ₹${p("wash-and-iron", "towel")} Wash & Iron`,
+          `Bedsheet, single: ₹${p("wash-and-fold", "bedsheet (single)")} Wash & Fold, ₹${p("wash-and-iron", "bedsheet (single)")} Wash & Iron`,
+          `Bedsheet, double: ₹${p("wash-and-fold", "bedsheet (double)")} Wash & Fold, ₹${p("wash-and-iron", "bedsheet (double)")} Wash & Iron`,
+        ],
+        paragraphs: ["These come from our rate card, the same one the app uses. Every price, including dry cleaning and ironing only, is at irondost.in/prices."],
+      },
+      {
+        heading: "Send these to Wash & Fold",
+        bullets: [
+          "T-shirts and casual tops",
+          "Nightwear and shorts",
+          "Gym and sports wear",
+          "Towels",
+          "Innerwear and socks",
+        ],
+        paragraphs: ["Pressing adds little to clothes that crease the moment you wear them, so there is no point paying for it."],
+      },
+      {
+        heading: "Send these to Wash & Iron",
+        bullets: ["Office and school shirts", "Formal trousers", "Kurtas", "Bedsheets, if you like them crisp"],
+        paragraphs: ["These are the clothes you would iron at home anyway. Washed and pressed together, they come back ready to hang."],
+      },
+      {
+        heading: "Mix both in one order",
+        paragraphs: [
+          `Most weekly orders are a mix. Choose the service for each piece in the app: the T-shirts and towels as Wash & Fold, the office shirts as Wash & Iron. The total shows before you confirm, and pickup is free once it reaches ₹${freePickupFrom}.`,
+        ],
+      },
+      {
+        heading: "Neither one?",
+        bullets: [
+          "Clean but creased: choose ironing only. It comes back the next day.",
+          "Silk, wool, suits, or anything with zari or embroidery: these go to dry cleaning. Our fabric guide shows which is which.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Is Wash & Fold cheaper than Wash & Iron?",
+        a: `Yes, for every item. A shirt is ₹${p("wash-and-fold", "shirt")} folded and ₹${p("wash-and-iron", "shirt")} pressed; trousers are ₹${p("wash-and-fold", "trousers")} and ₹${p("wash-and-iron", "trousers")}.`,
+      },
+      {
+        q: "How long does each take?",
+        a: "Both come back in about 2 days. The app shows your delivery slot before you confirm.",
+      },
+      {
+        q: "Where do kids' clothes go?",
+        a: `Everyday kids' clothes, shorts and nightwear can go to Wash & Fold at ₹${p("wash-and-fold", "shorts")} a piece. School uniforms are better as Wash & Iron, at ₹${p("wash-and-iron", "school uniform")} a set.`,
+      },
+    ],
+  },
+  {
+    slug: "school-uniform-washing-ironing-price-lb-nagar",
+    image: { src: "finished-bed", alt: "A stack of pressed shirts on a bed, next to a folded maroon saree and a suit in a clear cover." },
+    related: ["wash-and-fold-or-wash-and-iron", "ironing-price-per-piece-hyderabad", "how-to-pack-your-laundry-bag-for-pickup"],
+    title: "School uniform wash and iron price, LB Nagar",
+    description: `A school uniform set, shirt and trousers, is ₹${uniformSet} washed and ironed or ₹${uniformIronOnly} ironed only. What a week of uniforms costs, with pickup around LB Nagar, Hyderabad.`,
+    published: "2026-12-18",
+    updated: "2026-12-18",
+    answer: `At IronDost, a school uniform set of shirt and trousers is ₹${uniformSet} washed and ironed, and ₹${uniformIronOnly} if it only needs ironing. Five sets for one child come to ₹${5 * uniformSet} a week for Wash & Iron, which gets free pickup, or ₹${5 * uniformIronOnly} for ironing only. We pick up from homes within about 6 km of LB Nagar Circle.`,
+    sections: [
+      {
+        heading: "Uniform prices",
+        bullets: [
+          `Wash & Iron, school uniform set (shirt and trousers): ₹${uniformSet}`,
+          `Ironing only, shirt: ${shirtLine}`,
+          `Ironing only, trousers: ₹${p("ironing", "trousers")}`,
+          shirtItem.offer
+            ? `Ironing only, a full set: ₹${uniformIronOnly} with the shirt offer, ₹${uniformIronOnlyRegular} at the regular shirt price`
+            : `Ironing only, a full set: ₹${uniformIronOnly}`,
+        ],
+        paragraphs: ["These come from our rate card, the same one the app uses. Every price is at irondost.in/prices."],
+      },
+      {
+        heading: "What a week costs",
+        bullets: [
+          `Wash & Iron, 5 sets for one child: ₹${5 * uniformSet}. ${5 * uniformSet >= freePickupFrom ? `That is over ₹${freePickupFrom}, so pickup and drop are free.` : `That is under ₹${freePickupFrom}, so a ₹30 pickup charge applies.`}`,
+          `Ironing only, 5 sets: ₹${5 * uniformIronOnly}. ${5 * uniformIronOnly >= freePickupFrom ? `That is over ₹${freePickupFrom}, so pickup and drop are free.` : `That is under ₹${freePickupFrom}, so a ₹30 pickup charge applies, unless you add other clothes to reach ₹${freePickupFrom}.`}`,
+          `Two children, 10 sets ironed only: ₹${10 * uniformIronOnly}, with free pickup.`,
+        ],
+        paragraphs: [
+          "Wash & Iron comes back in about 2 days and ironing only the next day, so a weekly routine works best with enough sets to cover the days the uniforms are away.",
+        ],
+      },
+      {
+        heading: "Before you hand them over",
+        steps: [
+          {
+            title: "Label every piece",
+            body: "Uniforms look the same from one family to the next. Write your child's name on the inside label with a fabric marker, or sew in a name tag.",
+          },
+          {
+            title: "Keep whites apart",
+            body: "Put white shirts in one bag and coloured trousers and skirts in another, and tell our partner at the door. It helps keep white shirts white.",
+          },
+          {
+            title: "Point out ink and food stains",
+            body: "Show the partner each stain and say what it is. We will try to remove it, but we cannot promise it, especially for ink.",
+          },
+          {
+            title: "Empty the pockets",
+            body: "Pens, coins and erasers in a pocket can mark a whole load.",
+          },
+        ],
+      },
+      {
+        heading: "Ready for school after Sankranti",
+        paragraphs: [
+          "Schools reopen after the Sankranti holidays. Book a pickup in the 4–8 pm window, after school hours. Ironing only comes back the next day, so book it the evening before you need the uniforms; Wash & Iron takes about 2 days, so book it two evenings before. The app shows your delivery slot before you confirm, so you can check it arrives in time.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Can uniforms go in the same order as the family's laundry?",
+        a: "Yes. Add them to the same order and pick the service for each piece. Tell us about whites and anything that may lose colour so we keep them apart.",
+      },
+      {
+        q: "Is there a discount on the first order?",
+        a: `Yes. Use code FIRST50 for ₹50 off your first order of ₹${freePickupFrom} or more. Details are at irondost.in/get.`,
+      },
+      {
+        q: "Can you remove ink stains from a school shirt?",
+        a: "We will try, but we cannot promise it. Point the stain out at pickup and tell us if it has already been washed at home.",
+      },
+      {
+        q: "How do I pay?",
+        a: "By UPI, card or cash. The app shows the total before you confirm.",
       },
     ],
   },
