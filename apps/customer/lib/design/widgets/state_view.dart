@@ -127,6 +127,7 @@ class ListStateView extends StatelessWidget {
   const ListStateView({
     super.key,
     this.icon,
+    this.art,
     required this.title,
     required this.body,
     this.action,
@@ -135,6 +136,10 @@ class ListStateView extends StatelessWidget {
   });
 
   final IconData? icon;
+
+  /// A bundled illustration shown in place of [icon], for empty lists that should feel like the app rather than an
+  /// error: an empty list is a starting point. Decorative.
+  final String? art;
   final String title;
   final String body;
   final Widget? action;
@@ -156,7 +161,10 @@ class ListStateView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[
+                if (art != null) ...[
+                  ExcludeSemantics(child: Image.asset(art!, height: 120, cacheHeight: 360, fit: BoxFit.contain)),
+                  const SizedBox(height: IdSpace.s4),
+                ] else if (icon != null) ...[
                   ExcludeSemantics(
                     child: Icon(
                       icon,

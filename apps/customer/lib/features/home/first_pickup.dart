@@ -81,7 +81,8 @@ class FirstPickupCard extends ConsumerWidget {
       notificationsOn:
           ref.watch(pushPermissionProvider).value == PushPermission.granted,
       basketStarted: ref.watch(basketCountProvider) > 0,
-      slotPicked: ref.watch(scheduleChoiceProvider).pickup != null,
+      // Once there is a basket, checkout already holds the earliest open window: that counts as picked.
+      slotPicked: ref.watch(scheduleChoiceProvider).pickup != null || ref.watch(basketCountProvider) > 0,
       careNote: care.note.trim().isNotEmpty || care.photos.isNotEmpty,
     );
     if (items == null) return const SizedBox.shrink();
@@ -97,7 +98,8 @@ class FirstPickupCard extends ConsumerWidget {
       FirstPickupStep.address => Routes.addresses,
       FirstPickupStep.notifications => Routes.notificationPermission,
       FirstPickupStep.basket => Routes.book,
-      FirstPickupStep.slot => basket ? Routes.basket : Routes.book,
+      // The times are on checkout now (#99): change them there.
+      FirstPickupStep.slot => basket ? Routes.checkout : Routes.book,
       FirstPickupStep.careNote =>
         basket ? (slot ? Routes.checkout : Routes.basket) : Routes.book,
     };

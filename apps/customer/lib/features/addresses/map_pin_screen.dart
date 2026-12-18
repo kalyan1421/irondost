@@ -324,12 +324,39 @@ class _Sheet extends StatelessWidget {
                     ? Duration.zero
                     : const Duration(milliseconds: 160),
                 alignment: Alignment.topCenter,
-                child: _content(context),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // "Use my location" was tapped and could not work: say why, so the tap is not silently ignored.
+                    if (state.place != null && state.locateFailed) ...[
+                      _blockedNotice(context),
+                      const SizedBox(height: IdSpace.s3),
+                    ],
+                    _content(context),
+                  ],
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _blockedNotice(BuildContext context) {
+    final c = context.colors;
+    return _Notice(
+      icon: LucideIcons.mapPinOff,
+      tone: c.warningSoft,
+      iconColor: c.warning,
+      text: switch (state.access) {
+        LocationAccess.serviceOff => context.l10n.mapPinServiceOff,
+        LocationAccess.deniedForever => context.l10n.mapPinBlocked,
+        _ => context.l10n.mapPinLocationOff,
+      },
+      action: state.access == LocationAccess.denied ? context.l10n.commonTryAgain : context.l10n.mapPinTurnOn,
+      onAction: state.access == LocationAccess.denied ? onUseLocation : onOpenSettings,
     );
   }
 

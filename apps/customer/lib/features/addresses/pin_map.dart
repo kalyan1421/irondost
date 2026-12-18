@@ -5,9 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../design/theme.dart';
+import 'map_pin_controller.dart';
 
 /// Hyderabad city centre: where the map opens when we don't know where the customer is.
-const _hyderabad = LatLng(17.385, 78.4867);
+const _hyderabad = LatLng(MapPinController.startLatitude, MapPinController.startLongitude);
 
 /// Lets the screen move the map when a search result or the phone's location is chosen.
 class PinMapController {

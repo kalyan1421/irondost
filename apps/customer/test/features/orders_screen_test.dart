@@ -15,6 +15,7 @@ void main() {
   Future<(GoRouter, FakeOrderRepository)> pump(
     WidgetTester tester, {
     void Function(FakeOrderRepository repo)? seed,
+    Map<String, Object> saved = const {},
   }) async {
     tester.view
       ..physicalSize = const Size(390 * 3, 844 * 3)
@@ -33,7 +34,7 @@ void main() {
       themedRouter(
         router,
         overrides: [
-          ...await basketOverrides(),
+          ...await basketOverrides(saved: saved),
           orderRepositoryProvider.overrideWithValue(repo),
         ],
       ),
@@ -211,7 +212,7 @@ void main() {
         ]),
       );
       expect(
-        find.text('No active orders'),
+        find.text('Nothing on its way right now'),
         findsOneWidget,
         reason: 'nothing active',
       );
@@ -306,7 +307,7 @@ void main() {
     'empty active orders explains how to start a pickup and opens Home',
     (tester) async {
       await pump(tester);
-      expect(find.text('No active orders'), findsOneWidget);
+      expect(find.text('Nothing on its way right now'), findsOneWidget);
       expect(
         find.text(
           'Your ongoing pickups appear here. Start a new pickup from Home.',
@@ -337,6 +338,25 @@ void main() {
         reason: 'with no saved address, booking asks for one first',
       );
       expect(find.text('ADD ADDRESS'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'with items already in the basket, both empty tabs offer Review basket',
+    (tester) async {
+      final (router, _) = await pump(
+        tester,
+        saved: {'basket.v1': '{"lines":{"shirt":3},"promoCode":null}'},
+      );
+      expect(find.text('Review basket'), findsOneWidget);
+      expect(find.text('Go to Home'), findsNothing);
+      await tester.tap(find.text('Past'));
+      await tester.pumpAndSettle();
+      expect(find.text('Review basket'), findsOneWidget);
+      expect(find.text('Book a pickup'), findsNothing);
+      await tester.tap(find.text('Review basket'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.basket);
     },
   );
 

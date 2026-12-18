@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
 import '../../l10n/l10n.dart';
+import '../haptics.dart';
 
 /// Neutral quantity control; all actions have a full 48 dp touch target.
 class ItemStepper extends StatelessWidget {
@@ -40,7 +41,12 @@ class ItemStepper extends StatelessWidget {
           shape: StadiumBorder(side: BorderSide(color: c.primary, width: 1.5)),
           child: InkWell(
             customBorder: const StadiumBorder(),
-            onTap: canAdd ? onAdd : null,
+            onTap: canAdd
+                ? () {
+                    IdHaptics.tap();
+                    onAdd();
+                  }
+                : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: IdSpace.s4,
@@ -70,17 +76,42 @@ class ItemStepper extends StatelessWidget {
             _StepButton(
               icon: LucideIcons.minus,
               label: l10n.itemStepperRemoveOne(name),
-              onTap: quantity > 0 ? onRemove : null,
+              onTap: quantity > 0
+                  ? () {
+                      IdHaptics.select();
+                      onRemove();
+                    }
+                  : null,
             ),
             Flexible(child: ExcludeSemantics(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: IdSpace.s5),
-                child: Text(
-                  '$quantity',
-                  textAlign: TextAlign.center,
-                  style: context.text.label.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                // The count slides in, so a tap visibly lands on the number it changed.
+                child: AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutQuart,
+                  switchOutCurve: Curves.easeInQuart,
+                  // Passes the box's minimum width through, so the digit centres exactly as a plain Text did.
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.center,
+                    fit: StackFit.passthrough,
+                    children: [...previous, ?current],
+                  ),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween(begin: const Offset(0, 0.45), end: Offset.zero).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: Text(
+                    '$quantity',
+                    key: ValueKey(quantity),
+                    textAlign: TextAlign.center,
+                    style: context.text.label.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
@@ -88,7 +119,12 @@ class ItemStepper extends StatelessWidget {
             _StepButton(
               icon: LucideIcons.plus,
               label: l10n.itemStepperAddOne(name),
-              onTap: canAdd ? onAdd : null,
+              onTap: canAdd
+                  ? () {
+                      IdHaptics.tap();
+                      onAdd();
+                    }
+                  : null,
               filled: true,
             ),
           ],

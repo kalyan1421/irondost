@@ -99,7 +99,9 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
                   QuoteFailureCard(onRetry: () => ref.invalidate(quoteProvider))
                 else ...[
                   QuoteBill(quote: q, loading: loading, pieces: basket.count, referralCode: ref.watch(referralCodeProvider), referralRejection: ref.watch(referralRejectionProvider)),
-                  if (q?.freeTravelShortfallPaise case final more?) ...[
+                  // Under the minimum the basket cannot be booked yet: the minimum-order notice is the one thing to act on, so
+                  // "add more and travel is free" would only repeat it as if a smaller order could go with a travel charge.
+                  if (q?.freeTravelShortfallPaise case final more? when q?.minOrderShortfallPaise == null) ...[
                     const SizedBox(height: IdSpace.s3),
                     _FreeTravelHint(shortfallPaise: more, loading: loading),
                   ],

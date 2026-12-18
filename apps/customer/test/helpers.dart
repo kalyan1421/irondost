@@ -437,6 +437,7 @@ PromotionDto testPromo(
   num value = 20,
   int? limit,
   String? description,
+  DateTime? validTo,
 }) =>
     PromotionDto(
       id: 'p-$code',
@@ -452,7 +453,7 @@ PromotionDto testPromo(
       redemptions: 0,
       remainingRedemptions: null,
       validFrom: DateTime(2026, 1, 1),
-      validTo: DateTime(2026, 12, 31),
+      validTo: validTo ?? DateTime(DateTime.now().year, 12, 31), // this year's, so the year is never shown
       imageUrl: null,
       isActive: true,
       kind: PromotionKind.public,

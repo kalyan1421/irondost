@@ -79,4 +79,39 @@ void main() {
       expect(find.ancestor(of: fade, matching: find.byType(IgnorePointer)), findsWidgets, reason: 'taps go through to the content');
     });
   }
+
+  testWidgets('how it works shows in three steps before signing in, read as one line', (tester) async {
+    await tester.pumpWidget(themed(const WelcomeScreen()));
+    final steps = find.byKey(const ValueKey('welcome-steps'));
+    await tester.scrollUntilVisible(steps, 200, scrollable: find.byType(Scrollable).first);
+    expect(steps, findsOneWidget);
+    for (final t in ['Pickup at your door', 'We do the work', 'Back to you']) {
+      expect(find.descendant(of: steps, matching: find.text(t)), findsOneWidget);
+    }
+    expect(find.descendant(of: steps, matching: find.byType(MergeSemantics)), findsNothing);
+    expect(tester.widget(steps), isA<MergeSemantics>());
+  });
+
+  testWidgets('the screen rises in once, then everything is fully shown', (tester) async {
+    await tester.pumpWidget(themed(const WelcomeScreen()));
+    double opacityOf(String text) => tester.widget<FadeTransition>(find.ancestor(of: find.text(text), matching: find.byType(FadeTransition)).first).opacity.value;
+    expect(opacityOf('Get started'), lessThan(1), reason: 'starts on its way in');
+    await tester.pumpAndSettle();
+    expect(opacityOf('Get started'), 1);
+    expect(opacityOf('Dry cleaning and Wash & Fold, at your door.'), 1);
+    for (var i = 0; i < 3; i++) {
+      final dot = find.byKey(ValueKey('welcome-step-$i'));
+      await tester.scrollUntilVisible(dot, 200, scrollable: find.byType(Scrollable).first);
+      final lit = (tester.widget(dot) as dynamic).lit as double;
+      expect(lit, 1, reason: 'step $i is lit once the line has filled');
+    }
+  });
+
+  testWidgets('with reduce motion on, nothing animates', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(themed(const WelcomeScreen()));
+    final fade = tester.widget<FadeTransition>(find.ancestor(of: find.text('Get started'), matching: find.byType(FadeTransition)).first);
+    expect(fade.opacity.value, 1);
+  });
 }

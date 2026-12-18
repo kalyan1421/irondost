@@ -216,7 +216,7 @@
     "description": "Stands in for a place name when none is known: \"We're not in this area yet\"."
   },
   "addressFormHouseNo": "Flat or house number",
-  "addressFormBuilding": "Building or apartment",
+  "addressFormBuilding": "Building or apartment (optional)",
   "addressFormLandmark": "Landmark (optional)",
   "addressFormLandmarkHelp": "Helps us find you faster.",
   "addressFormIncomplete": "We couldn't read the full address. Fill in what's missing.",
@@ -673,7 +673,7 @@
       }
     }
   },
-  "careNoteSectionLabel": "Care note",
+  "careNoteSectionLabel": "Care note (optional)",
   "careNoteSectionHint": "e.g. Red silk saree, stain on the sleeve",
   "careNoteSectionPhotosHeader": "Photos (optional, up to {max})",
   "@careNoteSectionPhotosHeader": {
@@ -2838,7 +2838,7 @@
   "ordersScreenLoadError": "Couldn't load your orders",
   "ordersScreenOffline": "You're offline. Check your connection and try again.",
   "ordersScreenTryLater": "Please try again in a moment.",
-  "ordersScreenNoActiveTitle": "No active orders",
+  "ordersScreenNoActiveTitle": "Nothing on its way right now",
   "ordersScreenNoActiveBody": "Your ongoing pickups appear here. Start a new pickup from Home.",
   "ordersScreenGoHome": "Go to Home",
   "ordersScreenNoPastTitle": "No past orders yet",
@@ -3995,7 +3995,7 @@
       }
     }
   },
-  "scheduleExpressTitle": "Express · back tomorrow · +{percent}%",
+  "scheduleExpressTitle": "Express · back the next day · +{percent}%",
   "@scheduleExpressTitle": {
     "description": "Switch on the schedule step: book the order as Express (next day) for an extra charge.",
     "placeholders": {

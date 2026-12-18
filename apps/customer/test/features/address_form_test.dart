@@ -7,6 +7,7 @@ import 'package:irondost_customer/features/addresses/address_args.dart';
 import 'package:irondost_customer/features/addresses/address_form_screen.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/addresses/addresses_controller.dart';
+import 'package:irondost_customer/features/auth/name_screen.dart' show NameStepDone, nameStepDoneProvider;
 import 'package:irondost_customer/features/auth/session.dart';
 
 import '../helpers.dart';
@@ -28,6 +29,7 @@ void main() {
     WidgetTester tester,
     FormArgs args, {
     List<AddressDto> existing = const [],
+    bool nameStepDone = false,
   }) async {
     tester.view.physicalSize = const Size(1200, 3200);
     tester.view.devicePixelRatio = 3;
@@ -39,6 +41,7 @@ void main() {
         overrides: [
           addressRepositoryProvider.overrideWithValue(repo),
           sessionProvider.overrideWith(SignedInSession.new),
+          if (nameStepDone) nameStepDoneProvider.overrideWith(_NameDone.new),
         ],
       ),
     );
@@ -171,6 +174,48 @@ void main() {
     expect(repo.created.single.label, 'Parents');
   });
 
+  testWidgets('the first address has no default switch: it is the default', (
+    tester,
+  ) async {
+    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    expect(find.byType(Switch), findsNothing);
+    expect(find.text('Use as my default address'), findsNothing);
+  });
+
+  testWidgets('in onboarding the details are still step 2 of 2, not a surprise third step', (tester) async {
+    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true), nameStepDone: true);
+    expect(find.text('Step 2 of 2 · Pickup address'), findsOneWidget);
+  });
+
+  testWidgets('no step label outside onboarding', (tester) async {
+    await pumpForm(tester, const FormArgs(draft: _complete), nameStepDone: true);
+    expect(find.text('Step 2 of 2 · Pickup address'), findsNothing);
+  });
+
+  testWidgets('a second address offers the default switch', (tester) async {
+    await pumpForm(
+      tester,
+      const FormArgs(draft: _complete, onboarding: true),
+      existing: [testAddress()],
+    );
+    expect(find.byType(Switch), findsOneWidget);
+  });
+
+  testWidgets('building is marked optional and every label has an icon', (
+    tester,
+  ) async {
+    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    expect(find.text('Building or apartment (optional)'), findsOneWidget);
+    for (final label in ['Home', 'Work', 'Other']) {
+      final chip = find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first;
+      expect(
+        find.descendant(of: chip, matching: find.byType(Icon)),
+        findsOneWidget,
+        reason: '$label chip has an icon',
+      );
+    }
+  });
+
   testWidgets('a second address is not the default unless chosen', (
     tester,
   ) async {
@@ -261,4 +306,9 @@ void main() {
       reason: 'falls back to the default',
     );
   });
+}
+
+class _NameDone extends NameStepDone {
+  @override
+  bool build() => true;
 }

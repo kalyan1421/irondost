@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/links.dart';
 import '../../app/routes.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
@@ -60,12 +61,8 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
         );
         return;
       }
-      if ({
-        Routes.home,
-        Routes.orders,
-        Routes.offers,
-        Routes.account,
-      }.contains(Uri.parse(route).path)) {
+      // Offers is not a tab: it opens on top so Back comes back here.
+      if (isTabRoute(route)) {
         context.go(route);
       } else {
         await context.push(route);
@@ -112,7 +109,10 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
     // A Home section like the others: its own gap above, the shared title style, nothing at all when there is no offer.
     return HomeSection(
       title: context.l10n.offerBannersOffers,
-      trailing: IdButton.text(label: context.l10n.offerBannersViewAll, onPressed: () => context.go(Routes.offers)),
+      trailing: IdButton.text(
+        label: context.l10n.offerBannersViewAll,
+        onPressed: () => context.push(Routes.offers),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -162,7 +162,10 @@ class _OfferBannersState extends ConsumerState<_BannerCarousel> {
           if (linked)
             Align(
               alignment: Alignment.centerLeft,
-              child: IdButton.text(label: context.l10n.offerBannersViewOffer, onPressed: () => _open(current)),
+              child: IdButton.text(
+                label: context.l10n.offerBannersViewOffer,
+                onPressed: () => _open(current),
+              ),
             ),
           if (banners.length > 1)
             Row(

@@ -312,4 +312,25 @@ void main() {
       expect(find.text('Ironing'), findsOneWidget);
     },
   );
+
+  testWidgets('switching service starts the new price list at the top, not where the last one was scrolled to', (tester) async {
+    List<CatalogItemDto> many(String category, String prefix) => [
+          for (var i = 0; i < 20; i++) testItem('$category-$i', '$prefix item $i', 1000 + i, sortOrder: i, categoryId: category),
+        ];
+    final catalog = [
+      testCategory('wash-and-fold', 'Wash & Fold', many('wash-and-fold', 'Fold')),
+      testCategory('ironing', 'Ironing', many('ironing', 'Iron'), sortOrder: 1),
+    ];
+    await pump(tester, const CatalogueScreen(), load: () async => catalog);
+
+    final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    await tester.drag(list.first, const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(tester.state<ScrollableState>(list.first).position.pixels, greaterThan(0));
+
+    await tester.tap(find.text('Ironing'));
+    await tester.pumpAndSettle();
+    expect(tester.state<ScrollableState>(list.first).position.pixels, 0);
+    expect(find.text('Iron item 0'), findsOneWidget, reason: 'the first item of the new service is in view');
+  });
 }

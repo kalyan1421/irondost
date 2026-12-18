@@ -1,3 +1,5 @@
+import 'package:irondost_customer/app/routes.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondost_customer/data/api_client.dart';
@@ -39,14 +41,26 @@ void main() {
         'Up to ₹100 · Min. order ₹299 · Once per customer',
       );
       expect(
-        promoTerms(flat, withLimit: true, withValidity: true),
-        'Min. order ₹400 · Twice per customer · Valid till 31 Dec',
+        promoTerms(flat, withLimit: true, withValidity: true, now: DateTime(2026, 12, 1)),
+        'Twice per customer · Valid till 31 Dec', // the title already says above ₹400
       );
       expect(
         promoTerms(testPromo('X', 'x', limit: 5), withLimit: true),
         '5 times per customer',
       );
       expect(promoTerms(testPromo('FREE', 'x')), '');
+    });
+
+    test('the minimum is not repeated when the title already names it', () {
+      final save10 = testPromo('SAVE10', 'Your ₹500+ order is 10% off', value: 10, minOrderPaise: 50000, maxDiscountPaise: 5000);
+      expect(promoTerms(save10), 'Up to ₹50');
+      expect(promoTerms(fresh), 'Up to ₹150', reason: '"above ₹500" already says the minimum');
+    });
+
+    test('an end date next year says the year', () {
+      final save10 = testPromo('SAVE10', '10% off', value: 10, validTo: DateTime(2027, 1, 16));
+      expect(promoTerms(save10, withValidity: true, now: DateTime(2026, 12, 17)), 'Valid till 16 Jan 2027');
+      expect(promoTerms(save10, withValidity: true, now: DateTime(2027, 1, 2)), 'Valid till 16 Jan');
     });
 
     test('the badge reads as a percentage or rupees off', () {
@@ -145,6 +159,20 @@ void main() {
         find.text('Code FRESH15 copied. Apply it in your basket.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('opened with nothing behind it, Offers still has Back, to Home', (tester) async {
+      final router = testRouter({
+        Routes.home: () => const Text('HOME PAGE'),
+        Routes.offers: () => const OffersScreen(),
+      }, initial: Routes.offers);
+      await tester.pumpWidget(
+        themedRouter(router, overrides: [promotionsProvider.overrideWith((ref) async => [welcome])]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('HOME PAGE'), findsOneWidget);
     });
 
     testWidgets('no offers says so kindly', (tester) async {

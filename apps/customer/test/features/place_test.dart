@@ -47,4 +47,49 @@ void main() {
     expect(place.title, 'Selected location');
     expect(place.subtitle, '');
   });
+
+  test('an Android full address line becomes just the street part', () {
+    final place = Place.fromPlacemark(
+      const Placemark(
+        name: 'LB Nagar',
+        street: 'LB Nagar, Snehapuri Colony, L. B. Nagar, Hyderabad, Telangana 500074, India',
+        subLocality: 'L. B. Nagar',
+        locality: 'Hyderabad',
+        administrativeArea: 'Telangana',
+        postalCode: '500074',
+        country: 'India',
+      ),
+      latitude: 17.35,
+      longitude: 78.55,
+    );
+    expect(place.street, 'Snehapuri Colony');
+    expect(place.title, 'Snehapuri Colony, L. B. Nagar');
+  });
+
+  test('never shows a Plus Code as the street', () {
+    final place = Place.fromPlacemark(
+      const Placemark(
+        name: '9FPP+2M5',
+        street: '9FPP+2M5, Snehapuri Colony, L. B. Nagar, Hyderabad, Telangana 500074, India',
+        subLocality: 'L. B. Nagar',
+        locality: 'Hyderabad',
+        administrativeArea: 'Telangana',
+        postalCode: '500074',
+        country: 'India',
+      ),
+      latitude: 17.35,
+      longitude: 78.55,
+    );
+    expect(place.title, 'Snehapuri Colony, L. B. Nagar');
+  });
+
+  test('a bare Plus Code leaves the street for the customer to fill in', () {
+    final place = Place.fromPlacemark(
+      const Placemark(name: '9FPP+2M5', subLocality: 'L. B. Nagar', locality: 'Hyderabad', administrativeArea: 'Telangana', postalCode: '500074'),
+      latitude: 17.35,
+      longitude: 78.55,
+    );
+    expect(place.street, isNull);
+    expect(place.title, 'L. B. Nagar');
+  });
 }

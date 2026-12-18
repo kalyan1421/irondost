@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -131,7 +132,7 @@ void main() {
     expect(bannerAppRoute('/unknown'), isNull);
   });
 
-  Future<void> open(WidgetTester tester, List<BannerDto> list) async {
+  Future<GoRouter> open(WidgetTester tester, List<BannerDto> list) async {
     await tester.pumpWidget(const SizedBox());
     tester.view
       ..physicalSize = const Size(390 * 2, 844 * 2)
@@ -156,6 +157,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return router;
+  }
+
+  for (final how in ['View all', 'View offer']) {
+    testWidgets('$how opens Offers on top of Home, so Back returns', (tester) async {
+      final router = await open(tester, [banner('a', 'First campaign', link: '/offers')]);
+      await tester.tap(find.text(how));
+      await tester.pumpAndSettle();
+      expect(find.text('ALL OFFERS'), findsOneWidget);
+      expect(router.canPop(), isTrue, reason: 'Offers is not a tab: it must not replace Home');
+    });
   }
 
   testWidgets(

@@ -305,6 +305,22 @@ void main() {
     expect(find.text('Continue to checkout'), findsNothing);
   });
 
+  testWidgets('below the minimum order it says one thing: no "travel is free" line next to "add more to book"', (tester) async {
+    // QA 17 Dec 2026: at ₹75 the basket said "Add ₹125 more to book" at the top and "Add ₹125 more of clothes and travel
+    // is free" at the bottom, as if a ₹75 order could be booked with a travel charge.
+    final quotes = FakeQuoteRepository()
+      ..minOrderPaise = 20000
+      ..deliveryFeePaise = 4000
+      ..freeTravelFromPaise = 20000;
+    await pump(tester, saved: {'basket.v1': '{"lines":{"shirt":4},"promoCode":null}'}, quotes: quotes);
+    await tester.scrollUntilVisible(find.text('To pay'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('more to book. The minimum order is ₹200.'), findsOneWidget);
+    expect(find.text('Travel charge'), findsOneWidget, reason: 'the quote does charge travel, so the hint would show');
+    expect(find.text(keepLastWordsTogether('Add ₹140 more of clothes and travel is free.')), findsNothing);
+  });
+
   testWidgets('when the total cannot be worked out it says so and Try again recovers', (tester) async {
     final quotes = FakeQuoteRepository()..failure = const ApiFailure(ApiFailureKind.offline);
     await pump(tester, saved: {'basket.v1': tenShirtsAndASaree}, quotes: quotes);

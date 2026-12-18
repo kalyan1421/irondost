@@ -234,8 +234,16 @@ class _OutOfArea extends StatelessWidget {
     final t = context.text;
     final place = address.area ?? address.city;
     return Container(
-      padding: const EdgeInsets.fromLTRB(IdSpace.s4, IdSpace.s3, IdSpace.s2, IdSpace.s1),
-      decoration: BoxDecoration(color: c.warningSoft, borderRadius: BorderRadius.circular(IdRadius.md)),
+      padding: const EdgeInsets.fromLTRB(
+        IdSpace.s4,
+        IdSpace.s3,
+        IdSpace.s2,
+        IdSpace.s1,
+      ),
+      decoration: BoxDecoration(
+        color: c.warningSoft,
+        borderRadius: BorderRadius.circular(IdRadius.md),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -244,11 +252,18 @@ class _OutOfArea extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(LucideIcons.mapPinOff, size: IdSize.iconMd, color: c.warning),
+                child: Icon(
+                  LucideIcons.mapPinOff,
+                  size: IdSize.iconMd,
+                  color: c.warning,
+                ),
               ),
               const SizedBox(width: IdSpace.s3),
               Expanded(
-                child: Text(context.l10n.homeScreenNotInAreaYet(place), style: t.body.copyWith(fontWeight: FontWeight.w600)),
+                child: Text(
+                  context.l10n.homeScreenNotInAreaYet(place),
+                  style: t.body.copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -268,7 +283,10 @@ class _OutOfArea extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(context.l10n.homeScreenNotInAreaYet(place), style: t.title),
+                      Text(
+                        context.l10n.homeScreenNotInAreaYet(place),
+                        style: t.title,
+                      ),
                       const SizedBox(height: IdSpace.s4),
                       TellMeWhenHere(addressId: address.id, place: place),
                     ],
@@ -626,7 +644,11 @@ class _SearchPillState extends ConsumerState<_SearchPill> {
               padding: const EdgeInsets.symmetric(horizontal: IdSpace.s4),
               child: Row(
                 children: [
-                  Icon(LucideIcons.search, size: IdSize.iconMd, color: c.textMuted),
+                  Icon(
+                    LucideIcons.search,
+                    size: IdSize.iconMd,
+                    color: c.textMuted,
+                  ),
                   const SizedBox(width: IdSpace.s3),
                   Expanded(
                     child: Text(
@@ -992,79 +1014,91 @@ class _PopularPrices extends ConsumerWidget {
           ),
         ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (n, (item, service)) in items.indexed) ...[
-            if (n > 0) const SizedBox(width: IdSpace.s2),
-            Expanded(
-              child: Semantics(
-                container: true,
-                button: true,
-                label:
-                    '${item.name}, ${rupees(item.effectivePricePaise)}, ${service.name}', // l10n-ignore: comma list of server item name, price and service
-                excludeSemantics: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(IdRadius.sm),
-                  onTap: () =>
-                      startBooking(context, ref, service: service.slug),
-                  child: Column(
-                    children: [
-                      _SoftCard(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: IdSpace.s3,
-                        ),
-                        child: Center(
-                          child: ItemPhoto(
-                            name: item.name,
-                            url: item.imageUrl,
-                            size: 52,
+      // One height for every card, so a name that wraps to two lines does not push its price below the others.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (n, (item, service)) in items.indexed) ...[
+              if (n > 0) const SizedBox(width: IdSpace.s2),
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label:
+                      '${item.name}, ${rupees(item.effectivePricePaise)}, ${service.name}', // l10n-ignore: comma list of server item name, price and service
+                  excludeSemantics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(IdRadius.sm),
+                    onTap: () =>
+                        startBooking(context, ref, service: service.slug),
+                    child: Column(
+                      children: [
+                        _SoftCard(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: IdSpace.s3,
+                          ),
+                          child: Center(
+                            child: ItemPhoto(
+                              name: item.name,
+                              url: item.imageUrl,
+                              size: 52,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: IdSpace.s2),
-                      Text(
-                        // "Shirt / T-shirt / Kurta" → "Shirt": a short name never breaks mid-word.
-                        item.name.split(' / ').first.trim(),
-                        style: t.labelSm.copyWith(fontWeight: FontWeight.w700),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: rupees(item.effectivePricePaise)),
-                            if (item.offerPricePaise != null &&
-                                item.offerPricePaise! < item.pricePaise)
-                              TextSpan(
-                                text: ' ${rupees(item.pricePaise)}',
-                                style: const TextStyle(
-                                  decoration: TextDecoration.lineThrough,
+                        const SizedBox(height: IdSpace.s2),
+                        Text(
+                          // "Shirt / T-shirt / Kurta" → "Shirt": a short name never breaks mid-word.
+                          item.name.split(' / ').first.trim(),
+                          style: t.labelSm.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const Spacer(),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: rupees(item.effectivePricePaise)),
+                              if (item.offerPricePaise != null &&
+                                  item.offerPricePaise! < item.pricePaise)
+                                TextSpan(
+                                  text: ' ${rupees(item.pricePaise)}',
+                                  style: TextStyle(
+                                    decoration: TextDecoration.lineThrough,
+                                    color: c.textMuted,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
+                          // The price is what this row is for: it reads first, darker and heavier than the service under it.
+                          style: t.labelSm.copyWith(
+                            color: c.text,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        style: t.caption.copyWith(color: c.textMuted),
-                        textAlign: TextAlign.center,
-                      ),
-                      Text(
-                        service.name,
-                        style: t.caption.copyWith(
-                          color: c.textMuted,
-                          fontWeight: FontWeight.w600,
+                        Text(
+                          service.name,
+                          style: t.caption.copyWith(
+                            color: c.textMuted,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -1094,7 +1128,10 @@ class _PromiseCard extends ConsumerWidget {
             decoration: BoxDecoration(
               color: c.royalDeeper,
               shape: BoxShape.circle,
-              border: Border.all(color: onDark.withValues(alpha: 0.6), width: 2),
+              border: Border.all(
+                color: onDark.withValues(alpha: 0.6),
+                width: 2,
+              ),
             ),
             child: Text(
               '$n',
@@ -1222,30 +1259,32 @@ class _PromiseCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-                if (canBook) Semantics(
-                  button: true,
-                  child: Material(
-                    // White on the deep royal card, so yellow stays for warnings and nothing else.
-                    color: onDark,
-                    borderRadius: BorderRadius.circular(IdRadius.full),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => startBooking(context, ref),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: IdSize.touchTarget,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: IdSpace.s5,
+                if (canBook)
+                  Semantics(
+                    button: true,
+                    child: Material(
+                      // White on the deep royal card, so yellow stays for warnings and nothing else.
+                      color: onDark,
+                      borderRadius: BorderRadius.circular(IdRadius.full),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => startBooking(context, ref),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: IdSize.touchTarget,
                           ),
-                          child: Center(
-                            widthFactor: 1,
-                            child: Text(
-                              l.homeScreenBookPickup,
-                              style: t.label.copyWith(
-                                color: c.royalDeeper,
-                                fontWeight: FontWeight.w700,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: IdSpace.s5,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              child: Text(
+                                l.homeScreenBookPickup,
+                                style: t.label.copyWith(
+                                  color: c.royalDeeper,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -1253,7 +1292,6 @@ class _PromiseCard extends ConsumerWidget {
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ],

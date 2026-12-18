@@ -323,7 +323,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get addressFormHouseNo => 'ఫ్లాట్ లేదా ఇంటి నంబర్';
 
   @override
-  String get addressFormBuilding => 'బిల్డింగ్ లేదా అపార్ట్‌మెంట్';
+  String get addressFormBuilding => 'బిల్డింగ్ లేదా అపార్ట్‌మెంట్ (ఇష్టమైతే)';
 
   @override
   String get addressFormLandmark => 'ల్యాండ్‌మార్క్ (ఇష్టమైతే)';
@@ -939,7 +939,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get careNoteSectionLabel => 'కేర్ నోట్';
+  String get careNoteSectionLabel => 'కేర్ నోట్ (ఆప్షనల్)';
 
   @override
   String get careNoteSectionHint => 'ఉదా: ఎరుపు పట్టు చీర, చేతి మీద మరక';

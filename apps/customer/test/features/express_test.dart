@@ -209,7 +209,8 @@ void main() {
 
     testWidgets('offers Express for a laundry basket, and turning it on brings the delivery forward', (tester) async {
       await pump(tester);
-      expect(find.text('Express · back tomorrow · +50%'), findsOneWidget);
+      // "tomorrow" was wrong for any pickup after today (QA 17 Dec 2026: Sunday pickup, Monday back).
+      expect(find.text('Express · back the next day · +50%'), findsOneWidget);
       expect(find.text('Delivery from 24 hours after pickup. The Express charge is 50% of your items, at least ₹30.'), findsOneWidget);
       final before = find.textContaining(', 7 – 11 AM').evaluate().length + find.textContaining(', 4 – 8 PM').evaluate().length;
       expect(before, greaterThan(0));

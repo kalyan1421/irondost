@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/slots.dart';
 import '../theme.dart';
 import '../../l10n/l10n.dart';
+import '../haptics.dart';
 
 /// A row of date chips: "TODAY 3", "SAT 4". Scrolls sideways when the days don't fit.
 class DateStrip extends StatelessWidget {
@@ -53,7 +54,10 @@ class DateStrip extends StatelessWidget {
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(IdRadius.sm),
-                    onTap: () => onSelect(date),
+                    onTap: () {
+                      IdHaptics.select();
+                      onSelect(date);
+                    },
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
                         minWidth: 64,
@@ -150,7 +154,12 @@ class SlotTile extends StatelessWidget {
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(IdRadius.md),
-            onTap: enabled ? onTap : null,
+            onTap: enabled
+                ? () {
+                    IdHaptics.select();
+                    onTap();
+                  }
+                : null,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 64),
               child: Padding(
@@ -230,7 +239,12 @@ class ReasonTile extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(IdRadius.md),
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  IdHaptics.select();
+                  onTap!();
+                },
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: IdSize.touchTarget),
             child: Padding(

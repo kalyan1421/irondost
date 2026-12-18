@@ -62,6 +62,38 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('a running offer adds no blue code panel at the top of Home', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390 * 2, 1800 * 2)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final router = testRouter({
+      Routes.home: () => const HomeScreen(),
+    }, initial: Routes.home);
+    await tester.pumpWidget(
+      themedRouter(
+        router,
+        overrides: [
+          ...await basketOverrides(
+            promotions: [testPromo('SAVE10', 'Your ₹500+ order is 10% off', value: 10, minOrderPaise: 50000, maxDiscountPaise: 5000)],
+          ),
+          addressRepositoryProvider.overrideWithValue(
+            FakeAddressRepository([testAddress()]),
+          ),
+          orderRepositoryProvider.overrideWithValue(FakeOrderRepository()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Everything for your clothes'), findsOneWidget);
+    expect(find.text('USE\nCODE'), findsNothing);
+    expect(find.text('just for you'), findsNothing);
+    expect(find.text('Your ₹500+ order is 10% off'), findsNothing);
+  });
+
   testWidgets('Home lists the services before the offers carousel', (
     tester,
   ) async {
@@ -349,6 +381,47 @@ void main() {
       // The tile shows the short name, so no "T-" / "shirt" break; the full name stays in the label.
       expect(find.text('Shirt / T-shirt / Kurta'), findsNothing);
       expect(find.text('Saree, silk'), findsOneWidget);
+
+      // QA 17 Dec 2026: prices sat on uneven lines (a two-line name pushed its price down) and were the faintest text
+      // on the card, the same grey as the service name under them.
+      Finder price(String amount) => find.byWidgetPredicate(
+        (w) => w is RichText && w.text.toPlainText() == amount,
+      );
+      final tops = {
+        for (final a in ['₹25', '₹250', '₹55', '₹280'])
+          a: tester.getTopLeft(price(a)).dy,
+      };
+      expect(
+        tester.getSize(find.text('Bedsheet (single)')).height,
+        greaterThan(tester.getSize(find.text('Shirt')).height),
+        reason: 'the test needs one name that wraps',
+      );
+      expect(
+        tops.values.toSet(),
+        hasLength(1),
+        reason: 'every price on one line: $tops',
+      );
+      TextStyle styleOf(Finder f) =>
+          (tester.widget<RichText>(f).text as TextSpan).style!;
+      final priceStyle = styleOf(price('₹55'));
+      final serviceStyle = styleOf(
+        find.descendant(
+          of: find.bySemanticsLabel('Bedsheet (single), ₹55, Wash & Iron'),
+          matching: find.byWidgetPredicate(
+            (w) => w is RichText && w.text.toPlainText() == 'Wash & Iron',
+          ),
+        ),
+      );
+      expect(
+        priceStyle.fontWeight!.value,
+        greaterThan(serviceStyle.fontWeight!.value),
+        reason: 'the price outweighs the service name',
+      );
+      expect(
+        priceStyle.color,
+        isNot(serviceStyle.color),
+        reason: 'the price is not the muted service grey',
+      );
 
       await tester.ensureVisible(
         find.bySemanticsLabel('Saree, silk / pattu, ₹250, Dry Cleaning'),

@@ -17,6 +17,7 @@ import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/review_row.dart';
 import '../../l10n/l10n.dart';
 import '../area_interest/area_interest.dart';
+import '../auth/name_screen.dart' show nameStepDoneProvider;
 import '../auth/session.dart';
 import 'address_args.dart';
 import 'addresses_controller.dart';
@@ -27,10 +28,10 @@ const _labels = ['Home', 'Work', 'Other']; // l10n-ignore: stored label values
 const _other = 'Other'; // l10n-ignore: stored label value
 
 String _labelText(BuildContext context, String label) => switch (label) {
-      'Home' => context.l10n.addressFormHome, // l10n-ignore: stored label value
-      'Work' => context.l10n.addressFormWork, // l10n-ignore: stored label value
-      _ => context.l10n.addressFormOther,
-    };
+  'Home' => context.l10n.addressFormHome, // l10n-ignore: stored label value
+  'Work' => context.l10n.addressFormWork, // l10n-ignore: stored label value
+  _ => context.l10n.addressFormOther,
+};
 
 /// Details for one address: flat/house, building, landmark, a label and whether it's the default.
 /// Used for new addresses (after the pin) and for editing saved ones.
@@ -223,7 +224,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                 content: Text(
                   asked
                       ? l10n.addressFormSavedTellMe(place)
-                      : l10n.addressFormSavedTellMeFailed(tellMeProblemText(problem ?? TellMeProblem.failed)),
+                      : l10n.addressFormSavedTellMeFailed(
+                          tellMeProblemText(problem ?? TellMeProblem.failed),
+                        ),
                 ),
               ),
             );
@@ -294,9 +297,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.addressFormDeleteFailed),
-        ),
+        SnackBar(content: Text(context.l10n.addressFormDeleteFailed)),
       );
     }
   }
@@ -315,7 +316,11 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       appBar: AppBar(
         backgroundColor: appBarFill(c.bg),
         leading: BackButton(onPressed: context.pop),
-        title: Text(_editing ? context.l10n.addressFormEditTitle : context.l10n.addressFormDetailsTitle),
+        title: Text(
+          _editing
+              ? context.l10n.addressFormEditTitle
+              : context.l10n.addressFormDetailsTitle,
+        ),
       ),
       body: Column(
         children: [
@@ -328,10 +333,23 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                 IdSpace.s6,
               ),
               children: [
+                // Pin and details are one step in first-run setup: say so, as the map did.
+                if (widget.args.onboarding && ref.watch(nameStepDoneProvider)) ...[
+                  Text(
+                    context.l10n.mapPinStepOnboarding,
+                    style: t.caption.copyWith(color: c.textMuted),
+                  ),
+                  const SizedBox(height: IdSpace.s3),
+                ],
                 _Summary(draft: _draft, onChange: _changeLocation),
                 if (widget.args.tellMe && !_editing) ...[
                   const SizedBox(height: IdSpace.s4),
-                  _TellMeNote(place: _draft.area ?? _draft.city ?? context.l10n.addressFormThisArea),
+                  _TellMeNote(
+                    place:
+                        _draft.area ??
+                        _draft.city ??
+                        context.l10n.addressFormThisArea,
+                  ),
                 ],
                 const SizedBox(height: IdSpace.s5),
                 IdTextField(
@@ -414,7 +432,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                     for (final label in _labels)
                       _LabelChip(
                         label: _labelText(context, label),
-                        icon: label == _other ? null : addressIcon(label),
+                        icon: addressIcon(label),
                         selected: _choice == label,
                         onTap: () => setState(() {
                           _choice = label;
@@ -434,31 +452,34 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                     inputFormatters: [LengthLimitingTextInputFormatter(30)],
                   ),
                 ],
-                const SizedBox(height: IdSpace.s6),
-                MergeSemantics(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.l10n.addressFormDefault,
-                          style: t.bodyLg,
+                // A first address is the default anyway: no switch to explain.
+                if (!(noAddressesYet && !_editing)) ...[
+                  const SizedBox(height: IdSpace.s6),
+                  MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.l10n.addressFormDefault,
+                            style: t.bodyLg,
+                          ),
                         ),
-                      ),
-                      Switch(
-                        value: _primary || lockedPrimary,
-                        onChanged: lockedPrimary
-                            ? null
-                            : (v) => setState(() => _primary = v),
-                      ),
-                    ],
+                        Switch(
+                          value: _primary || lockedPrimary,
+                          onChanged: lockedPrimary
+                              ? null
+                              : (v) => setState(() => _primary = v),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                if (lockedPrimary) ...[
-                  const SizedBox(height: IdSpace.s2),
-                  Text(
-                    context.l10n.addressFormDefaultLocked,
-                    style: t.caption.copyWith(color: c.textMuted),
-                  ),
+                  if (lockedPrimary) ...[
+                    const SizedBox(height: IdSpace.s2),
+                    Text(
+                      context.l10n.addressFormDefaultLocked,
+                      style: t.caption.copyWith(color: c.textMuted),
+                    ),
+                  ],
                 ],
                 if (_editing) ...[
                   const SizedBox(height: IdSpace.s6),
@@ -487,7 +508,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   IdSpace.s4,
                 ),
                 child: IdButton(
-                  label: _editing ? context.l10n.editProfileSaveChanges : context.l10n.addressFormSaveAddress,
+                  label: _editing
+                      ? context.l10n.editProfileSaveChanges
+                      : context.l10n.addressFormSaveAddress,
                   expand: true,
                   loading: _saving,
                   onPressed: _save,
@@ -511,7 +534,9 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.text;
-    final title = draft.title.isEmpty ? context.l10n.addressFormPickupLocation : draft.title;
+    final title = draft.title.isEmpty
+        ? context.l10n.addressFormPickupLocation
+        : draft.title;
     return ReviewRow(
       label: context.l10n.addressFormPickupLocation,
       value: Column(
@@ -522,7 +547,10 @@ class _Summary extends StatelessWidget {
             Text(draft.subtitle, style: t.body.copyWith(color: c.textMuted)),
         ],
       ),
-      action: IdButton.text(label: context.l10n.addressFormChange, onPressed: onChange),
+      action: IdButton.text(
+        label: context.l10n.addressFormChange,
+        onPressed: onChange,
+      ),
     );
   }
 }
@@ -536,18 +564,30 @@ class _TellMeNote extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final session = ref.watch(sessionProvider).value;
-    final phone = session is SignedIn && session.profile.phone != null ? IndianPhone.display(session.profile.phone!) : null;
+    final phone = session is SignedIn && session.profile.phone != null
+        ? IndianPhone.display(session.profile.phone!)
+        : null;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(IdRadius.md)),
+      decoration: BoxDecoration(
+        color: c.primarySoft,
+        borderRadius: BorderRadius.circular(IdRadius.md),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.bellRing, size: IdSize.iconMd, color: c.onPrimarySoft),
+          Icon(
+            LucideIcons.bellRing,
+            size: IdSize.iconMd,
+            color: c.onPrimarySoft,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              context.l10n.addressFormNotHereYet(place, tellMeConsent(place: place, phone: phone)),
+              context.l10n.addressFormNotHereYet(
+                place,
+                tellMeConsent(place: place, phone: phone),
+              ),
               style: context.text.body,
             ),
           ),
