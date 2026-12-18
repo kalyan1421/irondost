@@ -47,9 +47,9 @@ const scenes: Scene[] = [
     pan: [1.5, 0],
     copy: (
       <>
-        <p className="journey-kicker">Dry cleaning · Wash &amp; Fold · LB Nagar, Hyderabad</p>
+        <p className="journey-kicker">Ironing · Wash &amp; Fold · Dry cleaning · Hyderabad</p>
         <h1 className="journey-title">
-          Dry cleaning and Wash &amp; Fold, <span className="text-royal">picked up from your door.</span>
+          Laundry, ironing and dry cleaning, <span className="text-royal">picked up from your door in LB Nagar.</span>
         </h1>
         <p className="journey-body">
           Sarees, suits and blankets dry cleaned. Everyday clothes washed and folded from ₹10 a piece. Wash &amp; Iron and ironing too. You

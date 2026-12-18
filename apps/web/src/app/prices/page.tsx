@@ -45,6 +45,28 @@ export default function PricesPage() {
         { "@type": "ListItem", position: 2, name: "Prices", item: `${site.url}/prices` },
       ],
     },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "Will the price change after pickup?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Only if we find a different number of pieces at the workshop than you entered. The app shows you the change and asks you to approve it before anything is washed or pressed.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Which areas do you serve?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Within 6 km of LB Nagar Circle, in PIN codes 500074, 500060, 500035, 500068, 500070, 500079 and 500059.",
+          },
+        },
+      ],
+    },
   ];
 
   return (

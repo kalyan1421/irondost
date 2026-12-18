@@ -27,10 +27,24 @@ const features = [
   { icon: ShieldCheck, title: "Approve any price change first", body: "If the workshop finds a different number of pieces, you approve the new total in the app first." },
 ];
 
+const appJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  name: "IronDost: Laundry & Ironing",
+  operatingSystem: "Android, iOS",
+  applicationCategory: "LifestyleApplication",
+  description: "Book laundry, ironing and dry cleaning pickup from your door around LB Nagar, Hyderabad.",
+  url: `${site.url}/get`,
+  installUrl: [site.playStoreUrl, site.appStoreUrl].filter(Boolean),
+  offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
+  publisher: { "@type": "Organization", name: site.name, url: site.url },
+};
+
 export default function GetPage() {
   const terms = [launchOffer.cap, launchOffer.endsOn ? `until ${formatDate(launchOffer.endsOn)}` : null].filter(Boolean).join(", ");
   return (
     <div className="mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd).replace(/</g, "\\u003c") }} />
       <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Laundry picked up from your door, back fresh</h1>
       <p className="mt-3 text-lg text-muted">Wash &amp; iron, ironing and dry cleaning around LB Nagar, Hyderabad.</p>
 
