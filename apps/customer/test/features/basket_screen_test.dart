@@ -203,7 +203,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Free'), findsOneWidget);
       expect(find.textContaining('and travel is free'), findsNothing);
-      expect(find.bySemanticsLabel('Total ₹210'), findsOneWidget, reason: 'the footer total is the clothes alone: nothing added for travel');
+      expect(find.bySemanticsLabel(RegExp('Total ₹210')), findsOneWidget, reason: 'the footer total is the clothes alone: nothing added for travel');
 
       await tester.ensureVisible(find.bySemanticsLabel('Remove one Shirt / T-shirt'));
       await tester.pump();

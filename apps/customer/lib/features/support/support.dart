@@ -47,8 +47,9 @@ class Support {
   /// What the chat starts with: the order number to quote, or nothing in particular.
   static String whatsappMessage({String? orderNumber}) => orderNumber == null ? 'Hi IronDost, ' : 'Order $orderNumber: '; // l10n-ignore: read by the support team
 
-  static Future<void> whatsapp(String phone, {required BuildContext context, Support? fallback, String? orderNumber}) =>
-      _open(whatsappUri(phone, message: whatsappMessage(orderNumber: orderNumber)), context, fallback);
+  /// [message], when given, replaces the usual opening (the order number).
+  static Future<void> whatsapp(String phone, {required BuildContext context, Support? fallback, String? orderNumber, String? message}) =>
+      _open(whatsappUri(phone, message: message ?? whatsappMessage(orderNumber: orderNumber)), context, fallback);
 
   static Future<void> _open(Uri uri, BuildContext context, Support? fallback) async {
     var opened = false;

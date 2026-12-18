@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show PlatformDispatcher, kDebugMode, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'app/env.dart';
 import 'app/provider_retry.dart';
 import 'core/crash_log.dart';
 import 'features/basket/basket.dart';
+import 'features/push/live_progress.dart';
 import 'features/push/notification_channels.dart';
 import 'firebase_options.dart';
 
@@ -23,6 +25,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await _setUpCrashReporting();
+  // Order progress pushes that arrive while the app is closed are drawn by the app itself (Android).
+  FirebaseMessaging.onBackgroundMessage(onBackgroundPush);
   if (kReleaseMode) {
     final problem = AppEnv.releaseProblem;
     if (problem != null) {

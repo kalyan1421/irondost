@@ -1,9 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, IsUUID, Matches, Max, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, Min } from 'class-validator';
 import { PageQueryDto } from '../common/pagination.js';
 import { MaxCodePoints } from '../common/validators.js';
-import { RATING_COMMENT_MAX } from './rating-rules.js';
+import { RATING_COMMENT_MAX, RATING_TAGS, type RatingTag } from './rating-rules.js';
 
 export class RateOrderDto {
   @ApiProperty({ minimum: 1, maximum: 5, example: 5 })
@@ -18,6 +18,14 @@ export class RateOrderDto {
   @IsString()
   @MaxCodePoints(RATING_COMMENT_MAX)
   comment?: string;
+
+  @ApiPropertyOptional({ enum: RATING_TAGS, enumName: 'RatingTag', isArray: true, description: 'What stood out. Replaces the earlier tags.' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(RATING_TAGS.length)
+  @ArrayUnique()
+  @IsIn(RATING_TAGS, { each: true })
+  tags?: RatingTag[];
 }
 
 export class AdminRatingsQuery extends PageQueryDto {
@@ -56,6 +64,7 @@ export class AdminRatingDto {
   @ApiProperty() orderNumber!: string;
   @ApiProperty({ minimum: 1, maximum: 5 }) stars!: number;
   @ApiProperty({ nullable: true, type: String }) comment!: string | null;
+  @ApiProperty({ enum: RATING_TAGS, enumName: 'RatingTag', isArray: true }) tags!: RatingTag[];
   @ApiProperty({ type: RatingPartyDto }) customer!: RatingPartyDto;
   @ApiProperty({ type: RatingPartyDto, nullable: true }) pickupDriver!: RatingPartyDto | null;
   @ApiProperty({ type: RatingPartyDto, nullable: true }) deliveryDriver!: RatingPartyDto | null;

@@ -52,10 +52,10 @@ class _FakePush implements PushSource {
 }
 
 class _FakeRegistrar implements DeviceRegistrar {
-  int registered = 0;
+  int registerCalls = 0;
 
   @override
-  Future<void> register() async => registered++;
+  Future<void> register() async => registerCalls++;
 
   @override
   Future<void> unregister() async {}
@@ -200,7 +200,7 @@ void main() {
       expect(await c.read(pushOfferProvider).turnOn(), PushPermission.granted);
       await Future<void>.delayed(Duration.zero);
       expect(push.asked, 1);
-      expect(registrar.registered, 1);
+      expect(registrar.registerCalls, 1);
       expect(await c.read(pushOfferProvider).shouldOffer(), isFalse);
     });
 
@@ -208,7 +208,7 @@ void main() {
       final (c, push, registrar) = await open();
       push.answer = PushPermission.denied;
       expect(await c.read(pushOfferProvider).turnOn(), PushPermission.denied);
-      expect(registrar.registered, 0);
+      expect(registrar.registerCalls, 0);
       expect(await c.read(pushOfferProvider).shouldOffer(), isFalse);
     });
 
@@ -252,7 +252,7 @@ void main() {
       await tester.tap(find.text('Turn on notifications'));
       await tester.pumpAndSettle();
       expect(push.asked, 1);
-      expect(registrar.registered, 1);
+      expect(registrar.registerCalls, 1);
       expect(router.state.matchedLocation, '/after');
     });
 
@@ -261,7 +261,7 @@ void main() {
       await tester.tap(find.text('Not now'));
       await tester.pumpAndSettle();
       expect(push.asked, 0);
-      expect(registrar.registered, 0);
+      expect(registrar.registerCalls, 0);
       expect(prefs.getBool('push.asked.v1'), isTrue);
       expect(router.state.matchedLocation, '/after');
     });

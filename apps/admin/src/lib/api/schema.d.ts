@@ -1448,6 +1448,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{id}/live-activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * The iPhone app started a Live Activity for this order (lock screen progress): status changes will update it until
+         *     the order is delivered or cancelled. Calling again with a new token replaces the old one. 409 ORDER_FINISHED once
+         *     the order has ended; 404 when the order or the phone is not the caller's.
+         */
+        put: operations["LiveActivitiesController_register"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/campaigns": {
         parameters: {
             query?: never;
@@ -1924,6 +1945,8 @@ export interface components {
             fcmToken: string;
             platform: components["schemas"]["DevicePlatform"];
             app: components["schemas"]["ClientApp"];
+            /** @description The app draws order progress itself (Android ongoing notification), so status pushes come to it as data. */
+            liveProgress?: boolean;
         };
         RemoveDeviceDto: {
             fcmToken: string;
@@ -2643,9 +2666,12 @@ export interface components {
             /** Format: date-time */
             capturedAt: string;
         };
+        /** @enum {string} */
+        RatingTag: "ON_TIME" | "WELL_PRESSED" | "CLEAN" | "FRIENDLY" | "LATE" | "STAIN_LEFT" | "WRONG_COUNT" | "DAMAGED" | "CREASED";
         OrderRatingDto: {
             stars: number;
             comment: string | null;
+            tags: components["schemas"]["RatingTag"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -3279,6 +3305,10 @@ export interface components {
             pageSize: number;
             total: number;
         };
+        LiveActivityTokenDto: {
+            fcmToken: string;
+            activityToken: string;
+        };
         /** @enum {string} */
         CampaignAudience: "ALL" | "AREA" | "INACTIVE" | "NEVER_ORDERED";
         /** @enum {string} */
@@ -3375,6 +3405,8 @@ export interface components {
             stars: number;
             /** @example Crisp ironing, on time */
             comment?: string;
+            /** @description What stood out. Replaces the earlier tags. */
+            tags?: components["schemas"]["RatingTag"][];
         };
         RatingPartyDto: {
             id: string;
@@ -3386,6 +3418,7 @@ export interface components {
             orderNumber: string;
             stars: number;
             comment: string | null;
+            tags: components["schemas"]["RatingTag"][];
             customer: components["schemas"]["RatingPartyDto"];
             pickupDriver: components["schemas"]["RatingPartyDto"] | null;
             deliveryDriver: components["schemas"]["RatingPartyDto"] | null;
@@ -6038,6 +6071,29 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DeliveryDto"];
                 };
+            };
+        };
+    };
+    LiveActivitiesController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveActivityTokenDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

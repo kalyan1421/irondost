@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/money.dart';
-import '../theme.dart';
-import 'id_button.dart';
+import '../../features/startup/startup.dart';
 import '../../l10n/l10n.dart';
+import 'total_action_bar.dart';
 
-/// Pinned above the bottom edge once the basket has something in it: item count, running total
-/// and the button to the basket. Rises into place; nothing is reserved for it when the basket is empty.
-class CartBar extends StatelessWidget {
+/// Pinned above the bottom edge once the basket has something in it: running total, a line under it and the button to
+/// the basket. Rises into place; nothing is reserved for it when the basket is empty.
+///
+/// Below the free-pickup amount the line under the total says how much more makes pickup free, with a progress line
+/// along the button, so the customer sees it while still choosing clothes rather than only on the basket.
+class CartBar extends ConsumerWidget {
   const CartBar({
     super.key,
     required this.count,
@@ -24,10 +27,15 @@ class CartBar extends StatelessWidget {
   final VoidCallback onReview;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.text;
+  Widget build(BuildContext context, WidgetRef ref) {
     final countText = quantityLabel ?? context.l10n.cartBarItemCount(count);
+    final config = ref.watch(startupProvider).value?.config;
+    final freeAbove = config?.freeDeliveryAbovePaise;
+    // As the basket's quote does: no hint when there is no travel charge to save.
+    final short = config == null || config.deliveryFeePaise <= 0 || freeAbove == null || freeAbove <= 0
+        ? 0
+        : freeAbove - totalPaise;
+    final caption = short > 0 ? context.l10n.cartBarFreePickupShortfall(rupees(short)) : countText;
     return AnimatedSize(
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -36,69 +44,14 @@ class CartBar extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: count == 0
           ? const SizedBox(width: double.infinity)
-          : DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.surface,
-                border: Border(top: BorderSide(color: c.border)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    IdSpace.s5,
-                    IdSpace.s3,
-                    IdSpace.s5,
-                    IdSpace.s3,
-                  ),
-                  child: Builder(
-                    builder: (context) {
-                      final summary = Semantics(
-                        liveRegion: true,
-                        label:
-                            '$countText, ${rupees(totalPaise)}',
-                        excludeSemantics: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              countText,
-                              style: t.label.copyWith(color: c.textMuted),
-                            ),
-                            Text(rupees(totalPaise), style: t.titleLg),
-                          ],
-                        ),
-                      );
-                      // With large text the summary and the button no longer fit side by side, so the button goes below, full width.
-                      final stacked =
-                          MediaQuery.textScalerOf(context).scale(1) > 1.3;
-                      final button = IdButton(
-                        label: context.l10n.cartBarReviewBasket,
-                        icon: LucideIcons.chevronRight,
-                        iconAtEnd: true,
-                        expand: stacked,
-                        onPressed: onReview,
-                      );
-                      return stacked
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                summary,
-                                const SizedBox(height: IdSpace.s2),
-                                button,
-                              ],
-                            )
-                          : Row(
-                              children: [
-                                Expanded(child: summary),
-                                button,
-                              ],
-                            );
-                    },
-                  ),
-                ),
-              ),
+          : TotalActionBar(
+              total: rupees(totalPaise),
+              caption: caption,
+              label: context.l10n.cartBarReviewBasket,
+              onPressed: onReview,
+              semanticsLabel: [countText, rupees(totalPaise), if (short > 0) caption].join(', '),
+              progress: short > 0 ? totalPaise / freeAbove! : null,
+              liveRegion: true,
             ),
     );
   }

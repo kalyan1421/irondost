@@ -7079,6 +7079,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in with Apple'**
   String get appleSignInContinue;
+
+  /// On the cart bar under the total while the basket is below the free-travel amount. amount = rupees, e.g. ₹40.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more for free travel'**
+  String cartBarFreePickupShortfall(String amount);
+
+  /// Home card title when clothes are still in the basket.
+  ///
+  /// In en, this message translates to:
+  /// **'Your basket is waiting'**
+  String get homeScreenBasketWaiting;
+
+  /// Home card title offering the last delivered order again.
+  ///
+  /// In en, this message translates to:
+  /// **'Book the same again'**
+  String get homeScreenBookSameAgain;
+
+  /// Button on the Book the same again card.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get homeScreenBookAgainAction;
+
+  /// Above the quick-pick chips under the stars (praise or problems).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any that apply'**
+  String get ratingCardPickTags;
+
+  /// Rating chip.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get ratingTagOnTime;
+
+  /// Rating chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Well pressed'**
+  String get ratingTagWellPressed;
+
+  /// Rating chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get ratingTagClean;
+
+  /// Rating chip: the partner was friendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly'**
+  String get ratingTagFriendly;
+
+  /// Rating chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get ratingTagLate;
+
+  /// Rating chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stain left'**
+  String get ratingTagStainLeft;
+
+  /// Rating chip: number of pieces was wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong count'**
+  String get ratingTagWrongCount;
+
+  /// Rating chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get ratingTagDamaged;
+
+  /// Rating chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Still creased'**
+  String get ratingTagCreased;
+
+  /// Button under a low rating: opens WhatsApp with the order and rating typed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us on WhatsApp'**
+  String get ratingCardWhatsApp;
 }
 
 class _AppLocalizationsDelegate

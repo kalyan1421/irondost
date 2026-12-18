@@ -130,6 +130,8 @@ export interface FakePush {
  */
 export class FakeMessaging {
   readonly sent: FakePush[] = [];
+  /** Single sends: iOS Live Activity updates (the phone's token, the activity's token, and the aps payload). */
+  readonly single: { token: string; liveActivityToken?: string; aps?: Record<string, unknown> }[] = [];
   readonly refusals = new Map<string, string>();
   private readonly thrown: Error[] = [];
 
@@ -159,7 +161,13 @@ export class FakeMessaging {
     return { successCount: responses.length - failureCount, failureCount, responses };
   }
 
+  async send(message: { token: string; apns?: { liveActivityToken?: string; payload?: { aps?: Record<string, unknown> } } }) {
+    this.single.push({ token: message.token, liveActivityToken: message.apns?.liveActivityToken, aps: message.apns?.payload?.aps });
+    return `fake-single-${this.single.length}`;
+  }
+
   reset(): void {
+    this.single.length = 0;
     this.sent.length = 0;
     this.refusals.clear();
     this.thrown.length = 0;

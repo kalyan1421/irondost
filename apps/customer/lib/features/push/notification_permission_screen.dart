@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../design/theme.dart';
@@ -21,16 +20,38 @@ class NotificationPermissionScreen extends ConsumerStatefulWidget {
 class _NotificationPermissionScreenState
     extends ConsumerState<NotificationPermissionScreen> {
   bool _asking = false;
+  bool _leaving = false;
+  bool _closed = false;
 
   Future<void> _turnOn() async {
+    if (_asking || _leaving) return;
     setState(() => _asking = true);
-    await ref.read(pushOfferProvider).turnOn();
-    if (mounted) context.pop();
+    try {
+      await ref.read(pushOfferProvider).turnOn();
+    } finally {
+      // Even if the system prompt or registering the phone fails, the customer must never be stuck here.
+      _close();
+    }
   }
 
   Future<void> _notNow() async {
-    await ref.read(pushOfferProvider).markOffered();
-    if (mounted) context.pop();
+    if (_asking || _leaving) return;
+    _leaving = true;
+    try {
+      await ref.read(pushOfferProvider).markOffered();
+    } finally {
+      _close();
+    }
+  }
+
+  /// Closes this screen's own navigator. context.pop closes the first navigator that can go back, which under the
+  /// bottom-nav shell is the tab's navigator, so the prompt stayed on screen after "Not now" (found 18 Dec 2026).
+  void _close() {
+    if (_closed || !mounted) return;
+    _closed = true;
+    _leaving = true;
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) navigator.pop();
   }
 
   @override
@@ -40,7 +61,7 @@ class _NotificationPermissionScreenState
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_asking) _notNow();
+        if (!didPop && !_asking && !_leaving) _notNow();
       },
       child: Scaffold(
         backgroundColor: context.plainPage,

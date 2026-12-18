@@ -103,6 +103,9 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Order progress on the lock screen and in the Dynamic Island (Runner/LiveActivityChannel.swift, ios/OrderLiveActivity). -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

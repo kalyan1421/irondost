@@ -4317,4 +4317,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appleSignInContinue => 'Sign in with Apple';
+
+  @override
+  String cartBarFreePickupShortfall(String amount) {
+    return '$amount more for free travel';
+  }
+
+  @override
+  String get homeScreenBasketWaiting => 'Your basket is waiting';
+
+  @override
+  String get homeScreenBookSameAgain => 'Book the same again';
+
+  @override
+  String get homeScreenBookAgainAction => 'Book';
+
+  @override
+  String get ratingCardPickTags => 'Tap any that apply';
+
+  @override
+  String get ratingTagOnTime => 'On time';
+
+  @override
+  String get ratingTagWellPressed => 'Well pressed';
+
+  @override
+  String get ratingTagClean => 'Clean';
+
+  @override
+  String get ratingTagFriendly => 'Friendly';
+
+  @override
+  String get ratingTagLate => 'Late';
+
+  @override
+  String get ratingTagStainLeft => 'Stain left';
+
+  @override
+  String get ratingTagWrongCount => 'Wrong count';
+
+  @override
+  String get ratingTagDamaged => 'Damaged';
+
+  @override
+  String get ratingTagCreased => 'Still creased';
+
+  @override
+  String get ratingCardWhatsApp => 'Tell us on WhatsApp';
 }

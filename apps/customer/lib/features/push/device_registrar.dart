@@ -23,6 +23,14 @@ class DeviceRegistrar {
   final IronDostApi _api;
   StreamSubscription<String>? _refresh;
   String? _token;
+  String? _registered;
+  final _registeredEvents = StreamController<String>.broadcast();
+
+  /// This phone's FCM token once the API has accepted it, else null.
+  String? get token => _registered;
+
+  /// The token, each time the API accepts it: what waits on the device being known (Live Activity tokens) goes then.
+  Stream<String> get registered => _registeredEvents.stream;
 
   DevicePlatform get _platform => Platform.isIOS ? DevicePlatform.ios : DevicePlatform.android;
 
@@ -47,8 +55,11 @@ class DeviceRegistrar {
   Future<void> _send(String token) async {
     _token = token;
     await _api.me.usersControllerRegisterDevice(
-      body: RegisterDeviceDto(fcmToken: token, platform: _platform, app: ClientApp.customer),
+      // Android versions from this one draw order progress themselves (an ongoing notification), so status pushes come as data.
+      body: RegisterDeviceDto(fcmToken: token, platform: _platform, app: ClientApp.customer, liveProgress: Platform.isAndroid),
     );
+    _registered = token;
+    _registeredEvents.add(token);
   }
 
   /// Stops pushes to this phone. Call before signing out, while the token is still valid.
@@ -57,6 +68,7 @@ class DeviceRegistrar {
     _refresh = null;
     final token = _token;
     _token = null;
+    _registered = null;
     if (token == null) return;
     try {
       await _api.me.usersControllerRemoveDevice(body: RemoveDeviceDto(fcmToken: token));
@@ -65,5 +77,8 @@ class DeviceRegistrar {
     }
   }
 
-  void dispose() => _refresh?.cancel();
+  void dispose() {
+    _refresh?.cancel();
+    _registeredEvents.close();
+  }
 }

@@ -12,6 +12,7 @@ import '../../core/text_wrap.dart';
 import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/footer_inset.dart';
+import '../../design/widgets/total_action_bar.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/item_photo.dart';
 import '../../design/widgets/item_stepper.dart';
@@ -58,6 +59,8 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
     return ScreenBackdrop(
       child: Scaffold(
       backgroundColor: Colors.transparent,
+      // The list runs on behind the floating total button instead of stopping at a band across the screen.
+      extendBody: true,
       appBar: AppBar(
         backgroundColor: backdropAppBarFill(context),
         automaticallyImplyLeading: false,
@@ -76,7 +79,8 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
       ),
       body: basket.isEmpty
           ? const _EmptyBasket()
-          : ListView(
+          // Built under the Scaffold, so the padding below includes the floating button's height.
+          : Builder(builder: (context) => ListView(
               key: const Key('basket-list'),
               padding: FooterInset.padding(context),
               children: [
@@ -110,7 +114,7 @@ class _BasketScreenState extends ConsumerState<BasketScreen> {
                   ),
                 ],
               ],
-            ),
+            )),
       bottomNavigationBar: basket.isEmpty
           ? null
           : _Footer(quote: q, loading: loading),
@@ -672,105 +676,59 @@ class _Footer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final t = context.text;
+    final l = context.l10n;
     final q = quote;
     final short = q?.minOrderShortfallPaise;
-    // With large text the total and the button no longer fit side by side: the button goes below,
-    // full width (the same rule as the catalogue's cart bar).
-    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final block = ref.watch(bookingBlockProvider);
-    final IdButton button;
+    final String label;
+    final VoidCallback? onPressed;
     if (short != null && !loading) {
-      button = IdButton(
-        label: context.l10n.basketScreenAddMore(rupees(short)),
-        expand: stacked,
-        onPressed: () =>
-            context.canPop() ? context.pop() : context.push(Routes.book),
-      );
+      label = l.basketScreenAddMore(rupees(short));
+      onPressed = () => context.canPop() ? context.pop() : context.push(Routes.book);
     } else {
       final ready = block == null && q != null && q.canPlaceOrder && !loading;
-      button = IdButton(
-        label: context.l10n.basketScreenContinueCheckout,
-        expand: stacked,
-        onPressed: ready ? () => context.push(Routes.checkout) : null,
-      );
+      label = l.basketScreenContinueCheckout;
+      onPressed = ready ? () => context.push(Routes.checkout) : null;
     }
-    final tappable = button;
-    // Always shown, so the button does not change width while a new price is on its way: the last
-    // total stays, muted, until the server answers.
+    // Always shown, so the button does not jump while a new price is on its way: the last total stays, muted,
+    // until the server answers.
     final total = q == null ? '—' : rupees(q.totalPaise);
-    final summary = Semantics(
-      label: q == null ? context.l10n.basketScreenTotalUnknown : context.l10n.basketScreenTotalSemantics(total),
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(context.l10n.basketScreenTotal, style: t.label.copyWith(color: c.textMuted)),
-          Text(
-            total,
-            style: t.titleLg.copyWith(
-              color: loading ? c.textMuted : null,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            IdSpace.s5,
-            IdSpace.s3,
-            IdSpace.s5,
-            IdSpace.s3,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (block != null) ...[
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    context.l10n.duesBlockBody(rupees(block.duePaise), block.orderNumber),
-                    key: const Key('basket-dues-block'),
-                    style: t.caption.copyWith(color: c.warning),
-                  ),
-                ),
-                IdButton.text(label: context.l10n.duesBannerPayNow, onPressed: () => payDueOrder(context, block.orderId)),
-                const SizedBox(height: IdSpace.s2),
-              ],
-              if (stacked)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    return TotalActionBar(
+      // Basket is a tab: the tab bar is always just below.
+      overTabBar: true,
+      total: total,
+      caption: l.basketScreenTotal,
+      label: label,
+      onPressed: onPressed,
+      muted: loading,
+      semanticsLabel: q == null ? l.basketScreenTotalUnknown : l.basketScreenTotalSemantics(total),
+      above: block == null
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(IdRadius.md),
+                border: Border.all(color: c.border),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(IdSpace.s4, IdSpace.s3, IdSpace.s4, IdSpace.s1),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
-                  children: [summary, const SizedBox(height: IdSpace.s2), tappable],
-                )
-              else
-                Row(
-                  // The button may shrink and wrap its label (long in Telugu); otherwise it keeps its own width,
-                  // at the right.
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(child: summary),
-                    Flexible(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: IdSpace.s3),
-                        child: tappable,
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l.duesBlockBody(rupees(block.duePaise), block.orderNumber),
+                        key: const Key('basket-dues-block'),
+                        style: t.caption.copyWith(color: c.warning),
                       ),
                     ),
+                    IdButton.text(label: l.duesBannerPayNow, onPressed: () => payDueOrder(context, block.orderId)),
                   ],
                 ),
-            ],
-          ),
-        ),
-      ),
+              ),
+            ),
     );
   }
 }

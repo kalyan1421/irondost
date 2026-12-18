@@ -15,6 +15,7 @@ class RegisterDeviceDto {
     required this.fcmToken,
     required this.platform,
     required this.app,
+    this.liveProgress,
   });
   
   factory RegisterDeviceDto.fromJson(Map<String, Object?> json) => _$RegisterDeviceDtoFromJson(json);
@@ -22,6 +23,9 @@ class RegisterDeviceDto {
   final String fcmToken;
   final DevicePlatform platform;
   final ClientApp app;
+
+  /// The app draws order progress itself (Android ongoing notification), so status pushes come to it as data.
+  final bool? liveProgress;
 
   Map<String, Object?> toJson() => _$RegisterDeviceDtoToJson(this);
 }

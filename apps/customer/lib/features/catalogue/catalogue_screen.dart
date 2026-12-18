@@ -50,6 +50,8 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
           );
 
     return Scaffold(
+      // Lists run on behind the floating cart button.
+      extendBody: true,
       appBar: AppBar(
         leading: BackButton(
           onPressed: () =>

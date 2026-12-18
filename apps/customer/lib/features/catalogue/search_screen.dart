@@ -52,6 +52,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final estimate = ref.watch(basketEstimateProvider);
 
     return Scaffold(
+      // Lists run on behind the floating cart button.
+      extendBody: true,
       backgroundColor: context.plainPage,
       appBar: AppBar(
         backgroundColor: appBarFill(context.plainPage),
@@ -117,9 +119,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             )
           // Plain rows on the page, so the list simply grows with the results and scrolls under the header and
           // above the cart bar, instead of one card cut off mid-row.
-          : ListView.separated(
+          : Builder(builder: (bodyContext) => ListView.separated(
               key: const Key('search-results'),
-              padding: FooterInset.padding(context, top: 0),
+              padding: FooterInset.padding(bodyContext, top: 0),
               itemCount: hits.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (_, i) {
@@ -130,7 +132,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   categoryName: category.name,
                 );
               },
-            ),
+            )),
       bottomNavigationBar: CartBar(
         quantityLabel: ref.watch(basketQuantityLabelProvider),
         count: count,

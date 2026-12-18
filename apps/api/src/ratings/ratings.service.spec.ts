@@ -63,16 +63,30 @@ describe('RatingsService.rate', () => {
     const dto = await service.rate(customer, 'o1', { stars: 2, comment: '  Shirt still creased ' });
     expect(upsert).toHaveBeenCalledWith({
       where: { orderId: 'o1' },
-      create: { orderId: 'o1', customerId: 'c1', stars: 2, comment: 'Shirt still creased', pickupDriverId: 'd1', deliveryDriverId: 'd2' },
-      update: { stars: 2, comment: 'Shirt still creased' },
+      create: { orderId: 'o1', customerId: 'c1', stars: 2, comment: 'Shirt still creased', tags: [], pickupDriverId: 'd1', deliveryDriverId: 'd2' },
+      update: { stars: 2, comment: 'Shirt still creased', tags: [] },
     });
-    expect(dto).toEqual({ stars: 2, comment: 'Shirt still creased', createdAt: NOW, updatedAt: NOW });
+    expect(dto).toEqual({ stars: 2, comment: 'Shirt still creased', tags: [], createdAt: NOW, updatedAt: NOW });
     expect(emit).toHaveBeenCalledWith('order.updated', expect.objectContaining({ orderId: 'o1', reason: 'details_changed' }));
   });
 
   it('stores an empty comment as none', async () => {
     const { service, upsert } = setup(delivered());
     await service.rate(customer, 'o1', { stars: 5, comment: '   ' });
-    expect(upsert.mock.calls[0][0].update).toEqual({ stars: 5, comment: null });
+    expect(upsert.mock.calls[0][0].update).toEqual({ stars: 5, comment: null, tags: [] });
+  });
+
+  it('saves the picked tags and returns only ones it knows', async () => {
+    const { service, upsert } = setup(delivered());
+    upsert.mockImplementationOnce(async ({ create }) => ({ ...create, tags: ['STAIN_LEFT', 'RETIRED_TAG'], createdAt: NOW, updatedAt: NOW }));
+    const dto = await service.rate(customer, 'o1', { stars: 2, tags: ['STAIN_LEFT'] });
+    expect(upsert.mock.calls[0][0].update).toEqual({ stars: 2, comment: null, tags: ['STAIN_LEFT'] });
+    expect(dto.tags).toEqual(['STAIN_LEFT']);
+  });
+
+  it('drops tags that do not fit the stars, such as praise on a 2★ rating', async () => {
+    const { service, upsert } = setup(delivered());
+    await service.rate(customer, 'o1', { stars: 2, tags: ['ON_TIME', 'LATE'] });
+    expect(upsert.mock.calls[0][0].update.tags).toEqual(['LATE']);
   });
 });

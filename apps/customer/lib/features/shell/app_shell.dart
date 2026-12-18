@@ -8,6 +8,7 @@ import '../../data/reachability.dart';
 import '../basket/basket.dart';
 import '../issues/issues.dart';
 import '../../design/theme.dart';
+import '../push/live_activities.dart';
 import '../push/push_handler.dart';
 import '../push/push_source.dart';
 import '../orders/order_milestones.dart';
@@ -36,6 +37,7 @@ class AppShell extends ConsumerWidget {
     // Pushes while the tabs are on screen: a banner for one arriving, navigation for one tapped.
     ref
       ..watch(pushHandlerProvider)
+      ..watch(liveOrderSyncProvider)
       ..listen(inAppPushProvider, (_, message) {
         if (message != null) _showBanner(context, ref, message);
       })

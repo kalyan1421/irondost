@@ -4209,5 +4209,70 @@
   "appleSignInContinue": "Sign in with Apple",
   "@appleSignInContinue": {
     "description": "Sign in with Apple button on Welcome and the mobile number screen (iPhone)."
+  },
+  "cartBarFreePickupShortfall": "{amount} more for free travel",
+  "@cartBarFreePickupShortfall": {
+    "description": "On the cart bar under the total while the basket is below the free-travel amount. amount = rupees, e.g. ₹40.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScreenBasketWaiting": "Your basket is waiting",
+  "@homeScreenBasketWaiting": {
+    "description": "Home card title when clothes are still in the basket."
+  },
+  "homeScreenBookSameAgain": "Book the same again",
+  "@homeScreenBookSameAgain": {
+    "description": "Home card title offering the last delivered order again."
+  },
+  "homeScreenBookAgainAction": "Book",
+  "@homeScreenBookAgainAction": {
+    "description": "Button on the Book the same again card."
+  },
+  "ratingCardPickTags": "Tap any that apply",
+  "@ratingCardPickTags": {
+    "description": "Above the quick-pick chips under the stars (praise or problems)."
+  },
+  "ratingTagOnTime": "On time",
+  "@ratingTagOnTime": {
+    "description": "Rating chip."
+  },
+  "ratingTagWellPressed": "Well pressed",
+  "@ratingTagWellPressed": {
+    "description": "Rating chip."
+  },
+  "ratingTagClean": "Clean",
+  "@ratingTagClean": {
+    "description": "Rating chip."
+  },
+  "ratingTagFriendly": "Friendly",
+  "@ratingTagFriendly": {
+    "description": "Rating chip: the partner was friendly."
+  },
+  "ratingTagLate": "Late",
+  "@ratingTagLate": {
+    "description": "Rating chip."
+  },
+  "ratingTagStainLeft": "Stain left",
+  "@ratingTagStainLeft": {
+    "description": "Rating chip."
+  },
+  "ratingTagWrongCount": "Wrong count",
+  "@ratingTagWrongCount": {
+    "description": "Rating chip: number of pieces was wrong."
+  },
+  "ratingTagDamaged": "Damaged",
+  "@ratingTagDamaged": {
+    "description": "Rating chip."
+  },
+  "ratingTagCreased": "Still creased",
+  "@ratingTagCreased": {
+    "description": "Rating chip."
+  },
+  "ratingCardWhatsApp": "Tell us on WhatsApp",
+  "@ratingCardWhatsApp": {
+    "description": "Button under a low rating: opens WhatsApp with the order and rating typed in."
   }
 }

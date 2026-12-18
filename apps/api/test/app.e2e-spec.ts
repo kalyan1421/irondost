@@ -4405,6 +4405,64 @@ describe('Laundry API (e2e)', () => {
       });
     });
 
+    describe('live order progress', () => {
+      it('sends status to an Android phone that draws progress as data, and to others as a notification', async () => {
+        const c = await customer('Live Android', { device: 'tok-plain-android' });
+        await http.post('/v1/me/devices').set(c.auth).send({ fcmToken: 'tok-live-android', platform: 'ANDROID', app: 'CUSTOMER', liveProgress: true }).expect(204);
+        const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(ironItem, 4))).expect(201);
+        await deliver(placed.body.id);
+        await waitFor(() => fcm.sent.some((p) => p.tokens.includes('tok-live-android') && p.data?.status === 'DELIVERED'));
+        const drawn = fcm.sent.find((p) => p.tokens.includes('tok-live-android') && p.data?.status === 'DELIVERED')!;
+        expect(drawn.title).toBe(''); // no notification block: the app draws it
+        expect(drawn.tokens).not.toContain('tok-plain-android');
+        expect(drawn.data).toMatchObject({ type: 'order_status', orderId: placed.body.id, title: 'Delivered', step: '5', steps: '5' });
+        const shown = fcm.sent.find((p) => p.tokens.includes('tok-plain-android') && p.data?.status === 'DELIVERED')!;
+        expect(shown.title).toBe('Delivered');
+      });
+
+      it('updates and then ends an iPhone Live Activity, for the owner only', async () => {
+        const c = await customer('Live iPhone');
+        await http.post('/v1/me/devices').set(c.auth).send({ fcmToken: 'tok-live-iphone', platform: 'IOS', app: 'CUSTOMER' }).expect(204);
+        const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(ironItem, 4))).expect(201);
+        const url = `/v1/orders/${placed.body.id}/live-activity`;
+        await http.put(url).set(c.auth).send({ fcmToken: 'tok-not-mine-0001', activityToken: 'act-0000000001' }).expect(404);
+        const other = await customer('Not the owner either', { device: 'tok-other-live' });
+        await http.put(url).set(other.auth).send({ fcmToken: 'tok-other-live', activityToken: 'act-0000000001' }).expect(404);
+        await http.put(url).set(c.auth).send({ fcmToken: 'tok-live-iphone', activityToken: 'act-0000000001' }).expect(204);
+        await http.put(url).set(c.auth).send({ fcmToken: 'tok-live-iphone', activityToken: 'act-0000000002' }).expect(204);
+
+        await prisma.order.update({ where: { id: placed.body.id }, data: { status: 'PICKUP_ASSIGNED', pickupDriverId: driver1Id } });
+        const moved = await http.post(`/v1/admin/orders/${placed.body.id}/status`).set(admin).send({ status: 'PICKED_UP' });
+        expect(moved.status, JSON.stringify(moved.body)).toBe(200);
+        await waitFor(() => fcm.single.some((s) => s.liveActivityToken === 'act-0000000002'));
+        expect(fcm.single.find((s) => s.liveActivityToken === 'act-0000000002')).toMatchObject({
+          token: 'tok-live-iphone',
+          aps: { event: 'update', 'content-state': { title: 'Clothes picked up', step: 2, steps: 5 } },
+        });
+
+        await deliver(placed.body.id);
+        await waitFor(() => fcm.single.some((s) => s.liveActivityToken === 'act-0000000002' && s.aps?.event === 'end'));
+        await waitFor(async () => (await prisma.orderLiveActivity.count({ where: { orderId: placed.body.id } })) === 0);
+        expect((await http.put(url).set(c.auth).send({ fcmToken: 'tok-live-iphone', activityToken: 'act-0000000003' }).expect(409)).body.code).toBe('ORDER_FINISHED');
+      });
+
+      it('stops following an order on a phone that signed out', async () => {
+        const c = await customer('Live sign-out');
+        await http.post('/v1/me/devices').set(c.auth).send({ fcmToken: 'tok-live-signout', platform: 'IOS', app: 'CUSTOMER' }).expect(204);
+        const placed = await http.post('/v1/orders').set(c.auth).send(booking(c.addressId, basket(ironItem, 4))).expect(201);
+        await http.put(`/v1/orders/${placed.body.id}/live-activity`).set(c.auth).send({ fcmToken: 'tok-live-signout', activityToken: 'act-signout-0001' }).expect(204);
+        await http.post('/v1/me/devices/remove').set(c.auth).send({ fcmToken: 'tok-live-signout' }).expect(204);
+        expect(await prisma.orderLiveActivity.count({ where: { orderId: placed.body.id } })).toBe(0);
+
+        // A row left by an older server: someone else now signed in on that phone does not get the update either.
+        await prisma.orderLiveActivity.create({ data: { orderId: placed.body.id, fcmToken: 'tok-other-live', activityToken: 'act-signout-0002' } });
+        await prisma.order.update({ where: { id: placed.body.id }, data: { status: 'PICKUP_ASSIGNED', pickupDriverId: driver1Id } });
+        await http.post(`/v1/admin/orders/${placed.body.id}/status`).set(admin).send({ status: 'PICKED_UP' }).expect(200);
+        await waitFor(async () => (await prisma.orderLiveActivity.count({ where: { orderId: placed.body.id } })) === 0);
+        expect(fcm.single.some((s) => s.liveActivityToken === 'act-signout-0002')).toBe(false);
+      });
+    });
+
     describe('intake receipt', () => {
       it('records the pickup count with photos and tells the customer once', async () => {
         const c = await customer('Counted', { device: 'tok-counted' });
