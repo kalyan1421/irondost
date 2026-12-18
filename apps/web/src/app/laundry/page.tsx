@@ -14,7 +14,7 @@ const now = (i: PriceItem) => i.offer ?? i.price;
 const shirt = priceItem("wash-and-iron", "shirt");
 const rupees = (n: number) => `₹${n}`;
 
-const title = "Laundry pickup in LB Nagar, Hyderabad: wash and iron, priced per piece";
+const title = "Laundry pickup in LB Nagar: wash & iron per piece";
 const description = `Laundry picked up from your door around LB Nagar${shirt ? `, wash and iron from ${rupees(now(shirt))} a shirt` : ""}. Washed in IronDost's own machines and checked by hand before it comes back.`;
 
 export const metadata: Metadata = {
