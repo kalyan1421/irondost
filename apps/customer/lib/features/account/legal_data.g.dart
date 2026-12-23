@@ -3,7 +3,7 @@
 import 'legal_content.dart';
 
 const legalCompany = 'IRON DOST';
-const legalUpdated = '28 November 2026';
+const legalUpdated = '23 December 2026';
 
 const legalTerms = LegalPage(
   title: 'Terms of service',
@@ -75,13 +75,14 @@ const legalPrivacy = LegalPage(
         'If you join through a friend\'s invite code: which code you used, a one-way scrambled form of your phone number (so one number gets one welcome discount, even after an account is deleted), and whether your first order was delivered. Your friend sees only how many people joined and were rewarded, not who they are.',
         'A notification token for your phone, so we can send order updates if you allow notifications.',
         'How the app is used: screens opened, booking steps, and where the app was installed from (for example an invite link). This is tied to a random ID for the app on your phone, not to your name or number.',
+        'How our website is used: the pages you open, whether you tap through to the Play Store, the App Store or WhatsApp, the site or link you came from, your type of device and browser, and roughly where you are (such as your city). This is tied to a random ID kept in a cookie in your browser, not to your name or number.',
         'Crash reports: when the app crashes or hits an error, the device model, operating system and app version, and technical details of the error. They are not tied to your account.',
       ],
     ),
     LegalSection(
       '2. How we use it',
       paragraphs: [
-        'To place and deliver your orders, send you updates, take payments, give you support, find and fix problems in the app, and keep our service safe. We use app usage figures to see which parts of the app work and which don\'t. We do not sell your data and we do not use advertising trackers.',
+        'To place and deliver your orders, send you updates, take payments, give you support, find and fix problems in the app, and keep our service safe. We use app and website usage figures to see which parts work and which don\'t, and how people find us. We do not sell your data and we do not use advertising trackers.',
         'Your pickup and delivery partners see your name, phone number and address for the orders they handle, and nothing else.',
       ],
     ),
@@ -93,6 +94,7 @@ const legalPrivacy = LegalPage(
       bullets: [
         'Google Firebase sends your sign-in code by SMS, signs you in if you choose Continue with Google, and delivers notifications.',
         'Google Firebase Analytics counts how the app is used, and Firebase Crashlytics collects crash reports.',
+        'Google Analytics counts visits to our website. Google explains how it uses this information at www.google.com/policies/privacy/partners.',
         'Razorpay processes online payments. Your card or UPI details go to Razorpay, not to us.',
         'Google Maps shows the map when you choose an address.',
       ],
@@ -107,6 +109,7 @@ const legalPrivacy = LegalPage(
       '5. Your choices',
       paragraphs: [
         'You can change your name and email in Account, and your addresses under Saved addresses. You can turn off offer notifications in Account, or all notifications in your phone\'s settings.',
+        'Our website uses Google Analytics cookies (their names start with _ga), which last up to two years. You can delete or block them in your browser\'s settings, and the website will work just the same.',
         'To delete your account, go to Account and tap Delete account (you need to have no orders in progress). We then remove your name, number, email and addresses. Past orders stay in our records without your details, because we must keep them for accounts and tax. If you cannot open the app, call or email us and we will delete it for you once we have checked it is you.',
       ],
     ),
