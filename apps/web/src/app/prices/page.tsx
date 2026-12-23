@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StoreButtons } from "@/components/store-buttons";
+import { areaLine } from "@/lib/areas";
 import { formatDate } from "@/lib/posts";
 import { currentPrice as now, priceItem, priceList, pricesUpdated } from "@/lib/prices";
 import { site } from "@/lib/site";
@@ -62,7 +63,7 @@ export default function PricesPage() {
           name: "Which areas do you serve?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Within 6 km of LB Nagar Circle, in PIN codes 500074, 500060, 500035, 500068, 500070, 500079 and 500059.",
+            text: areaLine,
           },
         },
       ],
@@ -143,9 +144,9 @@ export default function PricesPage() {
         <div>
           <h2 className="font-display text-2xl font-semibold">Which areas do you serve?</h2>
           <p className="mt-3 text-lg leading-relaxed">
-            Within 6 km of LB Nagar Circle, in PIN codes 500074, 500060, 500035, 500068, 500070, 500079 and 500059.{" "}
+            {areaLine}{" "}
             <Link href="/blog/areas-we-serve-around-lb-nagar" className="font-semibold text-royal underline-offset-4 hover:underline">
-              See all 14 localities
+              See the map
             </Link>
           </p>
         </div>

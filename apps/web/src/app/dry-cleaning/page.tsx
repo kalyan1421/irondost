@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ServicePage } from "@/components/service-page";
+import { areaLine } from "@/lib/areas";
 import { priceCategory, priceNow } from "@/lib/prices";
 import { site } from "@/lib/site";
 
@@ -85,7 +86,7 @@ export default function DryCleaningPage() {
         },
         {
           q: "Do you pick up in my area?",
-          a: "We pick up within 6 km of LB Nagar Circle, in PIN codes 500074, 500060, 500035, 500068, 500070, 500079 and 500059. The app checks your address when you add it.",
+          a: areaLine,
         },
       ]}
       cta="Book a dry cleaning pickup"

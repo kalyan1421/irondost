@@ -2,7 +2,7 @@ import { CalendarClock, MessageSquareText, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SmartStoreButtons } from "@/components/smart-store-buttons";
-import { areaPages, localities } from "@/lib/areas";
+import { areaLine } from "@/lib/areas";
 import { launchOffer } from "@/lib/offer";
 import { formatDate } from "@/lib/posts";
 import { site } from "@/lib/site";
@@ -81,17 +81,12 @@ export default function GetPage() {
         <h2 id="areas" className="font-display text-xl font-semibold">
           Where we pick up
         </h2>
-        <p className="mt-2 text-muted">Within 6 km of LB Nagar Circle. The app checks your address when you add it.</p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {areaPages.map((a) => (
-            <li key={a.slug}>
-              <Link href={`/laundry/${a.slug}`} className="inline-block rounded-full border border-ring px-3.5 py-1.5 hover:border-royal hover:text-royal">
-                {a.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-sm text-muted">PIN codes {localities.map((l) => l.pin).join(", ")}</p>
+        <p className="mt-2 text-muted">
+          {areaLine}{" "}
+          <Link href="/blog/areas-we-serve-around-lb-nagar" className="font-semibold text-royal underline-offset-4 hover:underline">
+            See the map
+          </Link>
+        </p>
       </section>
 
       <p className="mt-10 text-muted">

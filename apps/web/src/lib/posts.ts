@@ -6,6 +6,7 @@
  * and change; a wrong price on a page is worse than none. Update `updated` whenever a post changes.
  */
 
+import { areaLine } from "@/lib/areas";
 import { currentPrice, priceItem, priceNow as priceOf } from "@/lib/prices";
 
 // priceItem / priceOf throw at build time when the rate card lacks the item, rather than quoting ₹0.
@@ -64,9 +65,6 @@ const vs = (a: number, b: number) => (a === b ? "the same as" : a < b ? `₹${b 
 const uniformSet = p("wash-and-iron", "school uniform");
 const uniformIronOnly = p("ironing", "shirt") + p("ironing", "trousers");
 const uniformIronOnlyRegular = shirtItem.price + p("ironing", "trousers");
-
-const areas =
-  "LB Nagar, Dilsukhnagar, Chaitanyapuri, Saroornagar, Kothapet, HUDA Complex, Mansoorabad, Nagole, Bandlaguda, Vanasthalipuram, Karmanghat, Champapet, Santosh Nagar and Saidabad";
 
 export const posts: Post[] = [
   {
@@ -253,7 +251,7 @@ export const posts: Post[] = [
     description:
       "What happens after you book an IronDost pickup around LB Nagar: choosing items, the three pickup windows, the handover at your door, delivery and payment.",
     published: "2026-11-19",
-    updated: "2026-11-30",
+    updated: "2026-12-23",
     answer:
       "You choose your clothes and a pickup window in the IronDost app, a partner collects them from your door, and they come back ready to wear: laundry in 2 days, dry cleaning in 4 days, ironing the next day. You see every price and the total before you confirm, and you can pay online or in cash at delivery.",
     sections: [
@@ -262,7 +260,7 @@ export const posts: Post[] = [
         steps: [
           {
             title: "Add your address",
-            body: "The app checks whether your address is inside our area when you save it. We currently pick up within 6 km of LB Nagar Circle.",
+            body: "The app checks whether your address is inside our area when you save it. We pick up around LB Nagar.",
           },
           {
             title: "Choose your items",
@@ -319,36 +317,31 @@ export const posts: Post[] = [
     slug: "areas-we-serve-around-lb-nagar",
     image: { src: "delivery-door", alt: "A suit in a clear cover and a bundle of pressed clothes handed back at a customer's door." },
     related: ["how-doorstep-ironing-pickup-works", "ironing-for-pg-and-hostel-residents-dilsukhnagar"],
-    title: "Areas we serve around LB Nagar, with PIN codes",
+    title: "Where IronDost picks up around LB Nagar",
     description:
-      "IronDost picks up within 6 km of LB Nagar Circle, Hyderabad. See the 14 localities and 7 PIN codes we serve, and what to do if you live just outside.",
+      "IronDost picks up laundry, ironing and dry cleaning from homes around LB Nagar, Hyderabad. See the map and how the app checks your address before you book.",
     published: "2026-11-19",
-    updated: "2026-11-19",
-    answer: `IronDost picks up and delivers within 6 km of LB Nagar Circle in Hyderabad, in seven PIN codes: 500074, 500060, 500035, 500068, 500070, 500079 and 500059. That covers ${areas}.`,
+    updated: "2026-12-23",
+    answer:
+      "IronDost runs from LB Nagar, Hyderabad, and picks up from homes around it. The quickest way to know if we come to you is to add your address in the IronDost app: it checks the address and tells you straight away, before you book anything.",
     sections: [
       {
-        heading: "Localities by PIN code",
-        bullets: [
-          "500074: LB Nagar",
-          "500060: Dilsukhnagar, Chaitanyapuri",
-          "500035: Saroornagar, Kothapet, HUDA Complex",
-          "500068: Mansoorabad, Nagole, Bandlaguda",
-          "500070: Vanasthalipuram",
-          "500079: Karmanghat, Champapet",
-          "500059: Santosh Nagar, Saidabad",
+        heading: "How do I read the map?",
+        paragraphs: [
+          "The solid circle is LB Nagar, where we work from. The dashed circles are areas nearby where we may be able to pick up. They are a guide, not a promise: the app decides by your exact address.",
         ],
       },
       {
-        heading: "How do I know my address is covered?",
-        paragraphs: [
-          "Add your address in the app. It checks the distance from LB Nagar Circle and the PIN code together, and tells you straight away. Both have to match: an address in a listed PIN code but more than 6 km away is outside, and so is an address within 6 km in a PIN code we do not list.",
+        heading: "How do I check my address?",
+        steps: [
+          { title: "Get the IronDost app", body: "It is on Google Play and the App Store." },
+          { title: "Add your address", body: "Drop the pin on your building and check the PIN code." },
+          { title: "See the answer", body: "The app says whether we pick up there. If we do, you can book a pickup window right away." },
         ],
       },
       {
-        heading: "I live just outside. Can you still come?",
-        paragraphs: [
-          "Not yet. Malakpet, Uppal and Balapur are just beyond the line today. You can still create an account and save your address; booking opens in more areas as we expand.",
-        ],
+        heading: "The app says I am outside. Can you still come?",
+        paragraphs: ["Not yet. Tap “Tell me when you're here” in the app, and we will let you know when booking opens at your address."],
       },
     ],
     faq: [
@@ -420,7 +413,7 @@ export const posts: Post[] = [
     description:
       `No iron in your PG? IronDost irons shirts from ₹${shirtNow} a piece, picked up from PGs and hostels around Dilsukhnagar and LB Nagar, with free pickup and drop on orders of ₹200 or more.`,
     published: "2026-11-19",
-    updated: "2026-11-19",
+    updated: "2026-12-23",
     answer:
       "If you live in a PG or hostel around Dilsukhnagar or LB Nagar, you can book ironing pickup from your door in the IronDost app, pay per piece, and get your clothes back pressed the next day. There is no minimum number of clothes. Pickup and drop is free on orders of ₹200 or more; below ₹200 there is a ₹30 pickup charge.",
     sections: [
@@ -448,7 +441,7 @@ export const posts: Post[] = [
       {
         heading: "Is my PG inside the area?",
         paragraphs: [
-          "We pick up within 6 km of LB Nagar Circle, in PIN codes 500074, 500060, 500035, 500068, 500070, 500079 and 500059. The app checks your address when you add it.",
+          areaLine,
         ],
       },
     ],
@@ -510,7 +503,7 @@ export const posts: Post[] = [
     title: "Ironing price per piece in Hyderabad (2026)",
     description: `Shirt ironing ₹${p("ironing", "shirt")}, trousers ₹${p("ironing", "trousers")}, saree ₹${p("ironing", "saree")}: IronDost's per-piece ironing prices around LB Nagar, what a typical week costs, and free pickup on ₹200+.`,
     published: "2026-12-17",
-    updated: "2026-12-17",
+    updated: "2026-12-23",
     answer: `At IronDost, ironing is priced per piece: a shirt or T-shirt is ${shirtLine}, trousers or jeans ₹${p("ironing", "trousers")}, a kurta ₹${p("ironing", "kurta")} and a saree ₹${p("ironing", "saree")}. Pickup and drop are free on orders of ₹200 or more around LB Nagar, Hyderabad, and ironed clothes come back the next day.`,
     sections: [
       {
@@ -551,7 +544,7 @@ export const posts: Post[] = [
         heading: "How pickup works",
         steps: [
           { title: "Book a window", body: "Pick 7–11 am, 11 am–4 pm or 4–8 pm in the app, or call or WhatsApp us." },
-          { title: "Hand over the bag", body: "Our partner collects from your door anywhere within about 6 km of LB Nagar Circle." },
+          { title: "Hand over the bag", body: "Our partner collects from your door around LB Nagar." },
           { title: "Get it back pressed", body: "Ironing comes back the next day. Pay by UPI, card or cash at delivery." },
         ],
       },
@@ -567,7 +560,7 @@ export const posts: Post[] = [
       },
       {
         q: "Which areas do you pick up from?",
-        a: `Homes, PGs and offices within about 6 km of LB Nagar Circle, including ${areas}.`,
+        a: "Homes, PGs and offices around LB Nagar. Add your address in the app and it tells you straight away if we come to you.",
       },
     ],
   },
@@ -628,7 +621,7 @@ export const posts: Post[] = [
     title: "Dry cleaning prices for wedding wear, Hyderabad",
     description: `Sherwani ₹${p("dry-cleaning", "sherwani")}, lehenga from ₹${p("dry-cleaning", "lehenga, plain")}, 2-piece suit ₹${suitNow}, silk saree ₹${p("dry-cleaning", "saree, silk")}. Per-piece dry cleaning prices and how many days to allow before the function.`,
     published: "2026-12-17",
-    updated: "2026-12-17",
+    updated: "2026-12-23",
     answer: `At IronDost, dry cleaning a sherwani is ₹${p("dry-cleaning", "sherwani")}, a 2-piece suit ₹${suitNow}, a 3-piece suit ₹${p("dry-cleaning", "suit (3")}, a plain lehenga ₹${p("dry-cleaning", "lehenga, plain")} and a heavy-work lehenga ₹${p("dry-cleaning", "lehenga, heavy")}. Dry cleaning takes 4 days, so book at least a week before the function.`,
     sections: [
       {
@@ -671,7 +664,7 @@ export const posts: Post[] = [
       },
       {
         q: "Do you pick up wedding wear from home?",
-        a: `Yes, from anywhere within about 6 km of LB Nagar Circle, including ${areas}. Pickup is free on orders of ₹200 or more.`,
+        a: "Yes, from homes around LB Nagar. The app checks your address when you add it. Pickup is free on orders of ₹200 or more.",
       },
     ],
   },
@@ -682,7 +675,7 @@ export const posts: Post[] = [
     title: "Blanket and quilt cleaning price before Sankranti",
     description: `Blanket cleaning from ₹${p("home-and-bulky", "blanket (single)")}, quilt from ₹${p("home-and-bulky", "quilt / comforter (single)")}, curtains from ₹${p("home-and-bulky", "curtain (window")}. Per-piece prices, about 3 days, and the date to book by before Sankranti.`,
     published: "2026-12-17",
-    updated: "2026-12-17",
+    updated: "2026-12-23",
     answer: `At IronDost, cleaning a single blanket is ₹${p("home-and-bulky", "blanket (single)")} and a double ₹${p("home-and-bulky", "blanket (double)")}; a quilt or comforter is ₹${p("home-and-bulky", "quilt / comforter (single)")} single and ₹${p("home-and-bulky", "quilt / comforter (double)")} double. Blankets and quilts take about 3 days, so for Bhogi and Sankranti book a pickup by Friday 8 January.`,
     sections: [
       {
@@ -727,7 +720,7 @@ export const posts: Post[] = [
       },
       {
         q: "Is pickup free for blankets?",
-        a: "Yes, on orders of ₹200 or more, which one blanket already crosses. Pickup is from homes within about 6 km of LB Nagar Circle.",
+        a: "Yes, on orders of ₹200 or more, which one blanket already crosses. We pick up from homes around LB Nagar.",
       },
       {
         q: "Can I send blankets with my regular laundry?",
@@ -907,8 +900,8 @@ export const posts: Post[] = [
     title: "School uniform wash and iron price, LB Nagar",
     description: `A school uniform set, shirt and trousers, is ₹${uniformSet} washed and ironed or ₹${uniformIronOnly} ironed only. What a week of uniforms costs, with pickup around LB Nagar, Hyderabad.`,
     published: "2026-12-18",
-    updated: "2026-12-18",
-    answer: `At IronDost, a school uniform set of shirt and trousers is ₹${uniformSet} washed and ironed, and ₹${uniformIronOnly} if it only needs ironing. Five sets for one child come to ₹${5 * uniformSet} a week for Wash & Iron, which gets free pickup, or ₹${5 * uniformIronOnly} for ironing only. We pick up from homes within about 6 km of LB Nagar Circle.`,
+    updated: "2026-12-23",
+    answer: `At IronDost, a school uniform set of shirt and trousers is ₹${uniformSet} washed and ironed, and ₹${uniformIronOnly} if it only needs ironing. Five sets for one child come to ₹${5 * uniformSet} a week for Wash & Iron, which gets free pickup, or ₹${5 * uniformIronOnly} for ironing only. We pick up from homes around LB Nagar; book in the IronDost app.`,
     sections: [
       {
         heading: "Uniform prices",
