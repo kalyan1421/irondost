@@ -16,19 +16,21 @@ ignoredBuiltDependencies:
   - "@firebase/util"
   - unrs-resolver
 
-# Security advisories in nested dependencies (pnpm audit, 4 Dec 2026): force the patched version within the same major.
+# Security advisories in nested dependencies (pnpm audit, 4 Dec 2026, last updated 23 Dec 2026): force the patched version within the same major.
 # Remove an entry once the package that pulls it in ships the fix itself.
 overrides:
   "cross-spawn@>=7.0.0 <7.1.0": ^7.1.2
   "websocket-driver@<0.8.2": ^0.8.3
   "@grpc/grpc-js@<1.13.6": ^1.14.7
   "@modelcontextprotocol/sdk@<1.32.0": ^1.32.2
+  "axios@>=1.7.6 <1.21.0": ^1.22.0
   "body-parser@>=2.0.0 <2.4.0": ^2.4.0
   "effect@<3.22.1": ^3.22.6
   "engine.io@<6.6.12": ^6.6.13
+  "es-toolkit@>=1.26.0 <1.53.1": ^1.53.2
   "follow-redirects@<1.16.2": ^1.16.3
   "multer@>=2.0.0 <2.5.0": ^2.5.0
-  "mysql2@<3.22.0": ^3.26.1
+  "mysql2@<3.25.0": ^3.26.1
   "re2js@<2.8.7": ^2.10.0
   "systeminformation@<5.33.16": ^5.33.31
   "undici@>=7.0.0 <7.30.1": ^7.30.3
