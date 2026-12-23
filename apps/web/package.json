@@ -8,6 +8,7 @@
     "start": "next start --port 3002",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"src/**/*.test.mjs\"",
     "deploy": "NEXT_PUBLIC_SITE_URL=\"${SITE_URL:-https://irondost.in}\" next build && firebase deploy --only hosting --project irondost-app"
   },
   "dependencies": {

@@ -43,4 +43,9 @@ export const site = {
   /** Set to "" to show "coming soon" instead of the App Store button. */
   appStoreUrl:
     process.env.NEXT_PUBLIC_APP_STORE_URL ?? "https://apps.apple.com/in/app/irondost-laundry-ironing/id6819166862",
+  /**
+   * Google Analytics measurement ID (G-…) of the website's stream in the apps' property (Firebase project irondost-app).
+   * Only production builds count visits. Set it to "" to load no analytics.
+   */
+  gaId: process.env.NEXT_PUBLIC_GA_ID ?? (process.env.NODE_ENV === "production" ? "G-X6TM4CTCX8" : ""),
 } as const;

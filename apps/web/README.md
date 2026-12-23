@@ -2,12 +2,13 @@
 
 The public site for IronDost: what the service is, how it works, support, and the pages the app stores require
 (privacy policy, terms, cancellation and refunds, how to delete your account). Next.js App Router, Tailwind 4, no database and no
-client-side JavaScript beyond what Next ships: every page is built once and served as static files.
+client-side JavaScript beyond what Next ships and the Google tag (see Analytics): every page is built once and served as static files.
 
 ```bash
 pnpm --filter @laundry/web dev      # http://localhost:3002
 pnpm --filter @laundry/web build    # production build
 pnpm --filter @laundry/web lint
+pnpm --filter @laundry/web test
 pnpm --filter @laundry/web typecheck
 ```
 
@@ -32,8 +33,29 @@ Copy `.env.example` to `.env.local`.
 | `NEXT_PUBLIC_SITE_URL` | The public address. Used for link previews, canonical links and the sitemap. Set it in production. |
 | `NEXT_PUBLIC_PLAY_STORE_URL` | Defaults to the live `com.irondost.customer` Play listing. |
 | `NEXT_PUBLIC_APP_STORE_URL` | Defaults to the live App Store listing (id 6819166862). Set it to an empty value to show "iPhone: coming soon". |
+| `NEXT_PUBLIC_GA_ID` | Google Analytics measurement ID. Production builds default to the website's stream (`G-X6TM4CTCX8`), `next dev` to none. Set it to an empty value to load no analytics. |
 
 The phone number, email and company name are in `src/lib/site.ts`.
+
+## Analytics
+
+`src/components/site-analytics.tsx` loads the Google tag and reports to the same Google Analytics property as the apps
+(Firebase project `irondost-app`, web app "IronDost Website"). It sends:
+
+| Event | When | Extra |
+|---|---|---|
+| `page_view` | Every page, including moves between pages without a reload | |
+| `play_store_tap` | A Google Play link is tapped | `install_source` and `install_campaign`, from the link's install referrer |
+| `app_store_tap` | An App Store link is tapped | |
+| `whatsapp_tap` | A `wa.me` link is tapped | |
+
+- Any new store or WhatsApp link is counted by its address (`src/lib/analytics.ts`); nothing to add on the page.
+- The site sends page views for moves between pages itself, so the stream does not need Enhanced measurement → Page views →
+  **Page changes based on browser history events**. With it on, nothing was counted twice in testing (December 2026).
+- The tag is never loaded on `/r/<code>` and `/o/<id>`: those addresses hold an invite code (part of a friend's name) and an
+  order number. `/app` (the QR code page) sends phones straight to the store and is not counted either.
+- Advertising features are off, and visitors in the EEA, the UK and Switzerland get no analytics cookies. The privacy policy
+  says how this works: change it in the same release as the tag.
 
 ## Content you will change
 

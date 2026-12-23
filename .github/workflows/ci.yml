@@ -243,6 +243,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @laundry/web typecheck
       - run: pnpm --filter @laundry/web lint
+      - run: pnpm --filter @laundry/web test
       - run: pnpm --filter @laundry/web build
         env:
           NEXT_PUBLIC_SITE_URL: https://irondost.in
