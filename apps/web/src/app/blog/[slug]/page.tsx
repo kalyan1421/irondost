@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AreaMap } from "@/components/area-map";
 import { StoreButtons } from "@/components/store-buttons";
+import { areaPages } from "@/lib/areas";
 import { formatDate, getPost, posts } from "@/lib/posts";
 import { site } from "@/lib/site";
 
@@ -59,6 +61,8 @@ export default async function BlogPost(props: PageProps<"/blog/[slug]">) {
       { "@type": "ListItem", position: 3, name: post.title, item: `${site.url}/blog/${post.slug}` },
     ],
   });
+  // The area guide shows the map instead of a photo, and links the neighbourhood pages so they stay reachable.
+  const isAreaGuide = post.slug === "areas-we-serve-around-lb-nagar";
   const others = post.related.map(getPost).filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
@@ -77,10 +81,14 @@ export default async function BlogPost(props: PageProps<"/blog/[slug]">) {
       <article className="mt-8 space-y-10">
         <p className="text-xl leading-relaxed">{post.answer}</p>
 
-        <figure className="overflow-hidden rounded-3xl bg-mist">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static export, images are pre-sized WebP */}
-          <img src={`/redesign/${post.image.src}.webp`} alt={post.image.alt} className="aspect-[16/9] w-full object-cover" />
-        </figure>
+        {isAreaGuide ? (
+          <AreaMap />
+        ) : (
+          <figure className="overflow-hidden rounded-3xl bg-mist">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, images are pre-sized WebP */}
+            <img src={`/redesign/${post.image.src}.webp`} alt={post.image.alt} className="aspect-[16/9] w-full object-cover" />
+          </figure>
+        )}
 
         {post.sections.map((s) => (
           <section key={s.heading}>
@@ -125,6 +133,21 @@ export default async function BlogPost(props: PageProps<"/blog/[slug]">) {
               ))}
             </dl>
           </section>
+        ) : null}
+
+        {isAreaGuide ? (
+          <nav aria-label="Neighbourhood pages">
+            <h2 className="font-display text-2xl font-semibold">Pages for each neighbourhood</h2>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-lg">
+              {areaPages.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/laundry/${a.slug}`} className="text-royal underline-offset-4 hover:underline">
+                    {a.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         ) : null}
       </article>
 

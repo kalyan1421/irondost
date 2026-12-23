@@ -1,6 +1,5 @@
 import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
-import { areaPages } from "@/lib/areas";
 import { legalPages } from "@/lib/legal";
 import { site } from "@/lib/site";
 import { BrandLogo } from "./brand-logo";
@@ -16,18 +15,22 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <nav aria-label="Areas we serve">
-          <h2 className="font-display text-lg font-semibold">Areas we serve</h2>
-          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5">
-            {areaPages.map((a) => (
-              <li key={a.slug}>
-                <Link href={`/laundry/${a.slug}`} className="text-white/80 hover:text-white">
-                  {a.name}
-                </Link>
-              </li>
-            ))}
+        <div>
+          <h2 className="font-display text-lg font-semibold">Where we pick up</h2>
+          <p className="mt-4 max-w-xs text-white/80">Around LB Nagar, Hyderabad. The app checks your address.</p>
+          <ul className="mt-4 space-y-2.5">
+            <li>
+              <Link href="/blog/areas-we-serve-around-lb-nagar" className="text-white/80 hover:text-white">
+                See the map
+              </Link>
+            </li>
+            <li>
+              <Link href="/get" className="text-white/80 hover:text-white">
+                Get the app
+              </Link>
+            </li>
           </ul>
-        </nav>
+        </div>
 
         <nav aria-label="Policies and help">
           <h2 className="font-display text-lg font-semibold">Help and policies</h2>

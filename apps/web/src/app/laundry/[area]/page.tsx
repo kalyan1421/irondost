@@ -45,7 +45,7 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
   const faq = [
     {
       q: `Do you pick up laundry in ${a.name}?`,
-      a: `Yes. ${a.name} is in PIN ${a.pin}${a.samePin.length ? `, with ${a.samePin.join(" and ")}` : ""}, inside our 6 km area around LB Nagar Circle. Pickup is free on orders of ₹200 or more, otherwise ₹30.`,
+      a: `Yes. ${a.name} is in PIN ${a.pin}${a.samePin.length ? `, with ${a.samePin.join(" and ")}` : ""}, inside our pickup area. Pickup is free on orders of ₹200 or more, otherwise ₹30.`,
     },
     ...(ironShirt && ironSaree
       ? [
@@ -138,8 +138,8 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
         </h2>
         <p className="mt-3 text-lg leading-relaxed">
           We pick up in PIN code <strong>{a.pin}</strong>
-          {a.samePin.length ? `, which also covers ${a.samePin.join(" and ")}` : ""}, within 6 km of LB Nagar Circle. Add your address in the
-          app and it tells you straight away.
+          {a.samePin.length ? `, which also covers ${a.samePin.join(" and ")}` : ""}. Add your address in the app and it tells you
+          straight away.
         </p>
         <p className="mt-3 text-lg leading-relaxed">Pickup windows every day: 7 am to 11 am, 11 am to 4 pm and 4 pm to 8 pm.</p>
         {pinNote ? <p className="mt-3 text-lg leading-relaxed">{pinNote}</p> : null}
@@ -228,7 +228,7 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
           </Link>{" "}
           ·{" "}
           <Link href="/blog/areas-we-serve-around-lb-nagar" className="font-semibold text-royal underline-offset-4 hover:underline">
-            All areas and PIN codes
+            See the pickup map
           </Link>
         </p>
       </section>

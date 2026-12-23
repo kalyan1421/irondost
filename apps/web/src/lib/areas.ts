@@ -1,5 +1,11 @@
-/** The service area: within 6 km of LB Nagar Circle, in these PIN codes. Used by the home page, /laundry, /get and /laundry/<area>. */
-export const localities = [
+/**
+ * What every page says about where we pick up. The served PIN codes and distance live in the admin (Business settings, Service area)
+ * and change there, so pages name LB Nagar and send people to the app instead of listing places or kilometres.
+ */
+export const areaLine = "We pick up around LB Nagar, Hyderabad. Add your address in the IronDost app and it tells you straight away if we come to you.";
+
+/** Neighbourhoods with their own landing page at /laundry/<area>. Not the full service area: see areaLine. */
+const localities = [
   { pin: "500074", names: ["LB Nagar"] },
   { pin: "500060", names: ["Dilsukhnagar", "Chaitanyapuri"] },
   { pin: "500035", names: ["Saroornagar", "Kothapet", "HUDA Complex"] },
@@ -24,22 +30,11 @@ export const areaPages: AreaPage[] = localities.flatMap((l) =>
 
 export const getAreaPage = (slug: string) => areaPages.find((a) => a.slug === slug);
 
-/** Every locality name, in order, for sentences like "LB Nagar, Dilsukhnagar, …". */
-export const localityNames = areaPages.map((a) => a.name);
-export const pinCodes = localities.map((l) => l.pin);
-
-/** schema.org areaServed: every locality as a Place, plus the 6 km circle around LB Nagar Circle. */
+/** schema.org areaServed: the neighbourhoods with a landing page, as Places. */
 export const placeFor = (name: string, pin: string) => ({
   "@type": "Place",
   name: `${name}, Hyderabad`,
   address: { "@type": "PostalAddress", postalCode: pin, addressLocality: "Hyderabad", addressRegion: "Telangana", addressCountry: "IN" },
 });
 
-export const areaServed = [
-  ...areaPages.map((a) => placeFor(a.name, a.pin)),
-  {
-    "@type": "GeoCircle",
-    geoMidpoint: { "@type": "GeoCoordinates", latitude: 17.3457, longitude: 78.5522 },
-    geoRadius: "6000",
-  },
-];
+export const areaServed = areaPages.map((a) => placeFor(a.name, a.pin));

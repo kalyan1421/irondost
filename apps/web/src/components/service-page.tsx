@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StoreButtons } from "@/components/store-buttons";
-import { areaServed, localities } from "@/lib/areas";
+import { AreaMap } from "@/components/area-map";
+import { areaLine, areaServed } from "@/lib/areas";
 import { formatDate } from "@/lib/posts";
 import { pricesUpdated, type PriceItem } from "@/lib/prices";
 import { site } from "@/lib/site";
@@ -195,22 +196,15 @@ export function ServicePage(p: ServicePageProps) {
 
       <section className="mt-12" aria-labelledby="service-areas">
         <h2 id="service-areas" className="font-display text-2xl font-semibold">
-          Areas we serve
+          Where we pick up
         </h2>
         <p className="mt-3 text-lg leading-relaxed">
-          Within 6 km of LB Nagar Circle, in seven PIN codes. The app checks your address when you add it.{" "}
+          {areaLine}{" "}
           <Link href="/blog/areas-we-serve-around-lb-nagar" className={linkClass}>
             More about our area
           </Link>
         </p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {localities.map((l) => (
-            <li key={l.pin} className="rounded-2xl border border-ring p-5">
-              <p className="font-display text-xl font-bold text-royal">{l.pin}</p>
-              <p className="mt-1 text-lg">{l.names.join(", ")}</p>
-            </li>
-          ))}
-        </ul>
+        <AreaMap className="mt-5" />
       </section>
 
       <section className="mt-12" aria-labelledby="service-faq">

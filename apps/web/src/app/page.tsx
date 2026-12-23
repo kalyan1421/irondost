@@ -4,7 +4,8 @@ import Link from "next/link";
 import { GuideCards } from "@/components/guide-cards";
 import { Journey } from "@/components/journey/journey";
 import { StoreButtons } from "@/components/store-buttons";
-import { areaServed, localities } from "@/lib/areas";
+import { AreaMap } from "@/components/area-map";
+import { areaLine, areaServed } from "@/lib/areas";
 import { priceCategory } from "@/lib/prices";
 import { site } from "@/lib/site";
 
@@ -244,23 +245,16 @@ export default function HomePage() {
             <MapPin aria-hidden className="size-7" />
           </span>
           <div>
-            <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Areas we serve around LB Nagar</h2>
+            <h2 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Pickup around LB Nagar</h2>
             <p className="mt-4 max-w-3xl text-xl text-muted">
-              Within 6 km of LB Nagar Circle, in seven PIN codes. The app checks your address when you add it.{" "}
+              {areaLine}{" "}
               <Link href="/blog/areas-we-serve-around-lb-nagar" className="font-semibold text-royal underline-offset-4 hover:underline">
                 More about our area
               </Link>
             </p>
           </div>
         </div>
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {localities.map((l) => (
-            <li key={l.pin} className="rounded-2xl border border-ring p-5">
-              <p className="font-display text-xl font-bold text-royal">{l.pin}</p>
-              <p className="mt-1 text-lg">{l.names.join(", ")}</p>
-            </li>
-          ))}
-        </ul>
+        <AreaMap className="mt-10" />
       </section>
 
       {/* FAQ */}
