@@ -800,12 +800,6 @@ abstract class AppLocalizations {
   /// **'Search area, street or building'**
   String get mapPinSearchHint;
 
-  /// No description provided for @mapPinStepOnboarding.
-  ///
-  /// In en, this message translates to:
-  /// **'Step 2 of 2 · Pickup address'**
-  String get mapPinStepOnboarding;
-
   /// No description provided for @mapPinFinding.
   ///
   /// In en, this message translates to:
@@ -836,6 +830,18 @@ abstract class AppLocalizations {
   /// **'Location is off, so search for your address instead.'**
   String get mapPinLocationOff;
 
+  /// The customer said no to sharing their location this time. Followed by a Try again button.
+  ///
+  /// In en, this message translates to:
+  /// **'IronDost can\'t see where you are.'**
+  String get mapPinDenied;
+
+  /// Location is allowed but the phone gave no position in time. Followed by a Try again button.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find where you are.'**
+  String get mapPinNotFound;
+
   /// Button that opens the phone's location settings.
   ///
   /// In en, this message translates to:
@@ -847,6 +853,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search for your address or use your current location.'**
   String get mapPinIntro;
+
+  /// Under 'Where should we pick up?' while no place is chosen yet, with the map showing.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map until the pin sits on your building, or search for your address.'**
+  String get mapPinIntroMap;
 
   /// No description provided for @mapPinSearchAddress.
   ///
@@ -925,6 +937,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matches. Try the nearest street or landmark, then move the pin.'**
   String get placeSearchNoMatches;
+
+  /// Button when a search finds nothing: goes back to the map to place the pin by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on the map'**
+  String get placeSearchUseMap;
 
   /// Title of a picked map spot when no street or area name is known.
   ///
@@ -1159,12 +1177,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save number'**
   String get addPhoneSave;
-
-  /// No description provided for @nameScreenStep.
-  ///
-  /// In en, this message translates to:
-  /// **'Step 1 of 2'**
-  String get nameScreenStep;
 
   /// No description provided for @nameScreenTitle.
   ///
@@ -7001,6 +7013,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue to checkout'**
   String get basketScreenContinueCheckout;
+
+  /// Muted line above the checkout button while no address is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your pickup address to continue'**
+  String get checkoutScreenAddAddressHint;
 
   /// Muted line above the basket button until a pickup time is chosen.
   ///

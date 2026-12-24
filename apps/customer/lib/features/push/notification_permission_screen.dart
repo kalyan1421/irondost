@@ -7,10 +7,12 @@ import '../../design/widgets/id_button.dart';
 import 'push_handler.dart';
 import '../../l10n/l10n.dart';
 
-/// "Know when we're at your door": the reason to allow notifications, shown once after the first
-/// booking and before the system prompt, so the prompt is not the first the customer hears of it.
+/// "Know when we're at your door": the reason to allow notifications, shown after the first address or
+/// the first booking and before the system prompt, so the prompt is not the first the customer hears of it.
 class NotificationPermissionScreen extends ConsumerStatefulWidget {
-  const NotificationPermissionScreen({super.key});
+  const NotificationPermissionScreen({super.key, this.moment = PushMoment.booking});
+
+  final PushMoment moment;
 
   @override
   ConsumerState<NotificationPermissionScreen> createState() =>
@@ -38,7 +40,7 @@ class _NotificationPermissionScreenState
     if (_asking || _leaving) return;
     _leaving = true;
     try {
-      await ref.read(pushOfferProvider).markOffered();
+      await ref.read(pushOfferProvider).markOffered(widget.moment);
     } finally {
       _close();
     }

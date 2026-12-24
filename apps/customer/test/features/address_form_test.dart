@@ -1,13 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:irondost_customer/app/routes.dart';
 import 'package:irondost_customer/data/api_client.dart';
 import 'package:irondost_customer/design/widgets/address_card.dart';
 import 'package:irondost_customer/features/addresses/address_args.dart';
 import 'package:irondost_customer/features/addresses/address_form_screen.dart';
 import 'package:irondost_customer/features/addresses/address_repository.dart';
 import 'package:irondost_customer/features/addresses/addresses_controller.dart';
-import 'package:irondost_customer/features/auth/name_screen.dart' show NameStepDone, nameStepDoneProvider;
 import 'package:irondost_customer/features/auth/session.dart';
 
 import '../helpers.dart';
@@ -24,29 +26,52 @@ const _complete = AddressDraft(
 
 void main() {
   late FakeAddressRepository repo;
+  AddressDto? popped;
 
   Future<void> pumpForm(
     WidgetTester tester,
     FormArgs args, {
     List<AddressDto> existing = const [],
-    bool nameStepDone = false,
   }) async {
     tester.view.physicalSize = const Size(1200, 3200);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     repo = FakeAddressRepository(existing);
+    popped = null;
+    final router = testRouter({
+      '/from': () => const Scaffold(body: Text('WHERE THEY CAME FROM')),
+      Routes.addressDetails: () => AddressFormScreen(args: args),
+      Routes.addresses: () => const Scaffold(body: Text('SAVED ADDRESSES')),
+    }, initial: '/from');
     await tester.pumpWidget(
-      themed(
-        AddressFormScreen(args: args),
+      themedRouter(
+        router,
         overrides: [
           addressRepositoryProvider.overrideWithValue(repo),
           sessionProvider.overrideWith(SignedInSession.new),
-          if (nameStepDone) nameStepDoneProvider.overrideWith(_NameDone.new),
         ],
       ),
     );
+    unawaited(router.push<AddressDto>(Routes.addressDetails).then((saved) => popped = saved));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a saved address goes back to the screen that asked for it, with the address', (tester) async {
+    await pumpForm(tester, const FormArgs(draft: _complete));
+    await tester.enterText(find.byType(TextField).at(0), '302');
+    await tester.tap(find.text('Save address'));
+    await tester.pumpAndSettle();
+    expect(find.text('WHERE THEY CAME FROM'), findsOneWidget);
+    expect(popped?.id, 'new-1');
+  });
+
+  testWidgets('from the saved addresses it goes back to the list', (tester) async {
+    await pumpForm(tester, const FormArgs(draft: _complete, returnTo: Routes.addresses));
+    await tester.enterText(find.byType(TextField).at(0), '302');
+    await tester.tap(find.text('Save address'));
+    await tester.pumpAndSettle();
+    expect(find.text('SAVED ADDRESSES'), findsOneWidget);
+  });
 
   testWidgets(
     'long pickup location has full width and Change below it at 200% text',
@@ -59,7 +84,7 @@ void main() {
       await tester.pumpWidget(
         themed(
           const AddressFormScreen(
-            args: FormArgs(draft: _complete, onboarding: true),
+            args: FormArgs(draft: _complete),
           ),
           textScale: 2,
           overrides: [
@@ -80,7 +105,7 @@ void main() {
   );
 
   testWidgets('asks for the flat number before saving', (tester) async {
-    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    await pumpForm(tester, const FormArgs(draft: _complete));
     await tester.tap(find.text('Save address'));
     await tester.pump();
     expect(find.text('Enter your flat or house number.'), findsOneWidget);
@@ -90,7 +115,7 @@ void main() {
   testWidgets('saves the first address as the default, with trimmed details', (
     tester,
   ) async {
-    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    await pumpForm(tester, const FormArgs(draft: _complete));
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), ' 302 ');
     await tester.enterText(fields.at(1), 'Sai Residency');
@@ -110,7 +135,7 @@ void main() {
   });
 
   testWidgets('keeps every character of a flat number typed one key at a time (W05)', (tester) async {
-    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    await pumpForm(tester, const FormArgs(draft: _complete));
     final flat = find.byType(TextField).at(0);
     await tester.tap(flat);
     await tester.pump();
@@ -134,7 +159,6 @@ void main() {
           city: 'Hyderabad',
           state: 'Telangana',
         ),
-        onboarding: true,
       ),
     );
     expect(
@@ -154,7 +178,7 @@ void main() {
   });
 
   testWidgets('"Other" needs a name', (tester) async {
-    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    await pumpForm(tester, const FormArgs(draft: _complete));
     await tester.enterText(find.byType(TextField).at(0), '12');
     await tester.tap(find.text('Other'));
     await tester.pump();
@@ -177,25 +201,15 @@ void main() {
   testWidgets('the first address has no default switch: it is the default', (
     tester,
   ) async {
-    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    await pumpForm(tester, const FormArgs(draft: _complete));
     expect(find.byType(Switch), findsNothing);
     expect(find.text('Use as my default address'), findsNothing);
-  });
-
-  testWidgets('in onboarding the details are still step 2 of 2, not a surprise third step', (tester) async {
-    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true), nameStepDone: true);
-    expect(find.text('Step 2 of 2 · Pickup address'), findsOneWidget);
-  });
-
-  testWidgets('no step label outside onboarding', (tester) async {
-    await pumpForm(tester, const FormArgs(draft: _complete), nameStepDone: true);
-    expect(find.text('Step 2 of 2 · Pickup address'), findsNothing);
   });
 
   testWidgets('a second address offers the default switch', (tester) async {
     await pumpForm(
       tester,
-      const FormArgs(draft: _complete, onboarding: true),
+      const FormArgs(draft: _complete),
       existing: [testAddress()],
     );
     expect(find.byType(Switch), findsOneWidget);
@@ -204,7 +218,7 @@ void main() {
   testWidgets('building is marked optional and every label has an icon', (
     tester,
   ) async {
-    await pumpForm(tester, const FormArgs(draft: _complete, onboarding: true));
+    await pumpForm(tester, const FormArgs(draft: _complete));
     expect(find.text('Building or apartment (optional)'), findsOneWidget);
     for (final label in ['Home', 'Work', 'Other']) {
       final chip = find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first;
@@ -221,7 +235,7 @@ void main() {
   ) async {
     await pumpForm(
       tester,
-      const FormArgs(draft: _complete, onboarding: true),
+      const FormArgs(draft: _complete),
       existing: [testAddress()],
     );
     await tester.enterText(find.byType(TextField).at(0), '12');
@@ -239,7 +253,6 @@ void main() {
       FormArgs(
         draft: AddressDraft.fromAddress(saved),
         existingId: saved.id,
-        onboarding: true,
       ),
       existing: [
         testAddress(id: 'a0'),
@@ -306,9 +319,4 @@ void main() {
       reason: 'falls back to the default',
     );
   });
-}
-
-class _NameDone extends NameStepDone {
-  @override
-  bool build() => true;
 }

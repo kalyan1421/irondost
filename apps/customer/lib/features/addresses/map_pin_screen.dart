@@ -8,12 +8,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/env.dart';
 import '../../app/routes.dart';
 import '../../core/phone.dart';
+import '../../data/api_client.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_notice.dart';
 import '../../design/widgets/id_button.dart';
 import '../../l10n/l10n.dart';
 import '../area_interest/area_interest.dart';
-import '../auth/name_screen.dart' show nameStepDoneProvider;
 import '../auth/session.dart';
 import 'address_args.dart';
 import 'location_service.dart';
@@ -21,7 +21,7 @@ import 'map_pin_controller.dart';
 import 'pin_map.dart';
 import 'place.dart';
 
-/// Step 2 of setup, and "Add new address" later: put the pin on the pickup spot.
+/// Adding an address: put the pin on the pickup spot, then fill in the details.
 ///
 /// With a Maps key the customer moves a map under a fixed pin. Without one (or with location off)
 /// they search for the address or use their current location; the rest of the flow is the same.
@@ -37,11 +37,25 @@ class MapPinScreen extends ConsumerStatefulWidget {
 class _MapPinScreenState extends ConsumerState<MapPinScreen> {
   final _map = PinMapController();
 
-  bool get _onboarding => widget.args.onboarding;
+  /// Back from the phone's settings, where the customer went to turn location on, or from Google's "Location Accuracy" pop-up
+  /// after we stopped waiting: try again without another tap. After the pop-up it is quiet, so it cannot bring it back.
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () {
+      final state = ref.read(mapPinProvider);
+      if (_wentToSettings) {
+        _wentToSettings = false;
+        unawaited(_useMyLocation());
+      } else if (state.place == null && state.locateFailed && state.access == LocationAccess.unknown) {
+        unawaited(_useMyLocation(quiet: true));
+      }
+    },
+  );
+  var _wentToSettings = false;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle; // starts listening
     unawaited(
       Future.microtask(() async {
         final controller = ref.read(mapPinProvider.notifier);
@@ -55,8 +69,19 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
     );
   }
 
-  Future<void> _useMyLocation() async {
-    final place = await ref.read(mapPinProvider.notifier).useCurrentLocation();
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _openSettings() {
+    _wentToSettings = true;
+    unawaited(ref.read(locationServiceProvider).openSettings(ref.read(mapPinProvider).access));
+  }
+
+  Future<void> _useMyLocation({bool quiet = false}) async {
+    final place = await ref.read(mapPinProvider.notifier).useCurrentLocation(quiet: quiet);
     if (place != null && mounted) {
       await _map.moveTo(place.latitude, place.longitude);
     }
@@ -69,27 +94,19 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
     await _map.moveTo(place.latitude, place.longitude);
   }
 
-  /// Setup has no back button, so this is the way out for someone who signed in with the wrong account or number.
-  VoidCallback? get _signOut =>
-      _onboarding ? () => ref.read(sessionProvider.notifier).signOut() : null;
-
-  void _confirm(Place place, {bool tellMe = false}) {
+  Future<void> _confirm(Place place, {bool tellMe = false}) async {
     if (widget.args.mode == PinMode.changeLocation) {
       context.pop(place);
       return;
     }
     final args = FormArgs(
       draft: AddressDraft.fromPlace(place),
-      onboarding: _onboarding,
       returnTo: widget.args.returnTo,
       tellMe: tellMe,
     );
-    unawaited(
-      context.push(
-        _onboarding ? Routes.setupDetails : Routes.addressDetails,
-        extra: args,
-      ),
-    );
+    // Saved: this screen is done too, and the customer is back where they were (Home, or checkout with their basket).
+    final saved = await context.push<AddressDto>(Routes.addressDetails, extra: args);
+    if (saved != null && mounted) context.pop();
   }
 
   @override
@@ -106,22 +123,17 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
         appBar: AppBar(
           backgroundColor: appBarFill(context.plainPage),
           title: Text(context.l10n.mapPinTitle),
-          automaticallyImplyLeading: !_onboarding,
         ),
         body: ListView(
           padding: const EdgeInsets.only(top: IdSpace.s4),
           children: [
             _Sheet(
               state: state,
-              onboarding: _onboarding,
-              showStep: _onboarding && ref.watch(nameStepDoneProvider),
               onUseLocation: _useMyLocation,
               onSearch: _search,
               onConfirm: _confirm,
               signedInPhone: phone,
-              onSignOut: _signOut,
-              onOpenSettings: () =>
-                  ref.read(locationServiceProvider).openSettings(state.access),
+              onOpenSettings: _openSettings,
             ),
           ],
         ),
@@ -154,15 +166,12 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
                     ),
                     child: Row(
                       children: [
-                        if (!_onboarding)
-                          Material(
-                            color: c.surface,
-                            shape: const CircleBorder(),
-                            elevation: 3,
-                            child: BackButton(onPressed: context.pop),
-                          )
-                        else
-                          const SizedBox(width: IdSpace.s2),
+                        Material(
+                          color: c.surface,
+                          shape: const CircleBorder(),
+                          elevation: 3,
+                          child: BackButton(onPressed: context.pop),
+                        ),
                         const SizedBox(width: IdSpace.s2),
                         Expanded(child: _SearchField(onTap: _search)),
                       ],
@@ -201,16 +210,11 @@ class _MapPinScreenState extends ConsumerState<MapPinScreen> {
             child: SingleChildScrollView(
               child: _Sheet(
                 state: state,
-                onboarding: _onboarding,
-                showStep: _onboarding && ref.watch(nameStepDoneProvider),
                 onUseLocation: _useMyLocation,
                 onSearch: _search,
                 onConfirm: _confirm,
                 signedInPhone: phone,
-                onSignOut: _signOut,
-                onOpenSettings: () => ref
-                    .read(locationServiceProvider)
-                    .openSettings(state.access),
+                onOpenSettings: _openSettings,
               ),
             ),
           ),
@@ -271,21 +275,14 @@ class _SearchField extends StatelessWidget {
 class _Sheet extends StatelessWidget {
   const _Sheet({
     required this.state,
-    required this.onboarding,
-    required this.showStep,
     required this.onUseLocation,
     required this.onSearch,
     required this.onConfirm,
     required this.onOpenSettings,
     this.signedInPhone,
-    this.onSignOut,
   });
 
   final MapPinState state;
-  final bool onboarding;
-
-  /// "Step 2 of 2": only when the name step came first (Apple and Google sign-in skip it).
-  final bool showStep;
   final VoidCallback onUseLocation;
   final VoidCallback onSearch;
   final void Function(Place, {bool tellMe}) onConfirm;
@@ -293,7 +290,6 @@ class _Sheet extends StatelessWidget {
 
   /// "+91 98765 43210": the number the customer signed in with, named in the "Tell me when you're here" consent line.
   final String? signedInPhone;
-  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -328,9 +324,9 @@ class _Sheet extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // "Use my location" was tapped and could not work: say why, so the tap is not silently ignored.
+                    // The phone's location could not be used: say why, so the tap is not silently ignored.
                     if (state.place != null && state.locateFailed) ...[
-                      _blockedNotice(context),
+                      _locateNotice(context),
                       const SizedBox(height: IdSpace.s3),
                     ],
                     _content(context),
@@ -344,19 +340,23 @@ class _Sheet extends StatelessWidget {
     );
   }
 
-  Widget _blockedNotice(BuildContext context) {
+  /// Why the phone's location could not be used, and the one thing to do about it. What to do instead is said below it.
+  Widget _locateNotice(BuildContext context) {
     final c = context.colors;
+    final l = context.l10n;
+    final needsSettings = state.access == LocationAccess.serviceOff || state.access == LocationAccess.deniedForever;
     return _Notice(
       icon: LucideIcons.mapPinOff,
       tone: c.warningSoft,
       iconColor: c.warning,
       text: switch (state.access) {
-        LocationAccess.serviceOff => context.l10n.mapPinServiceOff,
-        LocationAccess.deniedForever => context.l10n.mapPinBlocked,
-        _ => context.l10n.mapPinLocationOff,
+        LocationAccess.serviceOff => l.mapPinServiceOff,
+        LocationAccess.deniedForever => l.mapPinBlocked,
+        LocationAccess.denied => l.mapPinDenied,
+        _ => l.mapPinNotFound,
       },
-      action: state.access == LocationAccess.denied ? context.l10n.commonTryAgain : context.l10n.mapPinTurnOn,
-      onAction: state.access == LocationAccess.denied ? onUseLocation : onOpenSettings,
+      action: needsSettings ? l.mapPinTurnOn : l.commonTryAgain,
+      onAction: needsSettings ? onOpenSettings : onUseLocation,
     );
   }
 
@@ -364,17 +364,11 @@ class _Sheet extends StatelessWidget {
     final t = context.text;
     final c = context.colors;
     final place = state.place;
-    // The app bar already says "Pickup address": only onboarding adds a step label above the heading.
-    final step = showStep ? context.l10n.mapPinStepOnboarding : null;
 
     if (place == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (step != null) ...[
-            Text(step, style: t.caption.copyWith(color: c.textMuted)),
-            const SizedBox(height: IdSpace.s1),
-          ],
           Semantics(
             header: true,
             child: Text(
@@ -385,28 +379,15 @@ class _Sheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: IdSpace.s2),
-          if (state.locationBlocked)
-            _Notice(
-              icon: LucideIcons.mapPinOff,
-              tone: c.warningSoft,
-              iconColor: c.warning,
-              text: switch (state.access) {
-                LocationAccess.serviceOff => context.l10n.mapPinServiceOff,
-                LocationAccess.deniedForever => context.l10n.mapPinBlocked,
-                _ => context.l10n.mapPinLocationOff,
-              },
-              action: state.access == LocationAccess.denied
-                  ? context.l10n.commonTryAgain
-                  : context.l10n.mapPinTurnOn,
-              onAction: state.access == LocationAccess.denied
-                  ? onUseLocation
-                  : onOpenSettings,
-            )
-          else
-            Text(
-              context.l10n.mapPinIntro,
-              style: t.body.copyWith(color: c.textMuted),
-            ),
+          if (state.locateFailed) ...[
+            _locateNotice(context),
+            const SizedBox(height: IdSpace.s3),
+          ],
+          // The map works on its own, with no location and no search: say so, or people wait for something to happen.
+          Text(
+            AppEnv.mapsEnabled ? context.l10n.mapPinIntroMap : context.l10n.mapPinIntro,
+            style: t.body.copyWith(color: c.textMuted),
+          ),
           const SizedBox(height: IdSpace.s4),
           IdButton(
             label: context.l10n.mapPinSearchAddress,
@@ -414,7 +395,8 @@ class _Sheet extends StatelessWidget {
             expand: true,
             onPressed: onSearch,
           ),
-          if (!state.locationBlocked) ...[
+          // After a failure the notice above holds "Try again" or "Turn on".
+          if (!state.locateFailed) ...[
             const SizedBox(height: IdSpace.s2),
             IdButton.outline(
               label: context.l10n.mapPinUseLocation,
@@ -422,14 +404,6 @@ class _Sheet extends StatelessWidget {
               expand: true,
               loading: state.locating,
               onPressed: onUseLocation,
-            ),
-          ],
-          if (onSignOut != null) ...[
-            const SizedBox(height: IdSpace.s2),
-            IdButton.text(
-              label: context.l10n.nameScreenDifferentAccount,
-              expand: true,
-              onPressed: onSignOut,
             ),
           ],
         ],
@@ -508,10 +482,6 @@ class _Sheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (step != null) ...[
-          Text(step, style: t.caption.copyWith(color: c.textMuted)),
-          const SizedBox(height: IdSpace.s1),
-        ],
         Semantics(header: true, child: Text(place.title, style: t.titleLg)),
         if (place.subtitle.isNotEmpty)
           Text(place.subtitle, style: t.body.copyWith(color: c.textMuted)),

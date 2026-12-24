@@ -100,7 +100,7 @@ class AndroidOrderProgress implements OrderProgressDisplay {
 
   bool get _supported => !kIsWeb && Platform.isAndroid;
 
-  /// Sets the plugin up once per isolate. Never asks for permission (Firebase does that, after the first booking).
+  /// Sets the plugin up once per isolate. Never asks for permission (Firebase does that, from the notifications screen).
   Future<bool> _init() => _ready ??= () async {
         try {
           await _plugin.initialize(

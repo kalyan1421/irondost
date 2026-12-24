@@ -17,7 +17,6 @@ import '../../design/widgets/id_text_field.dart';
 import '../../design/widgets/review_row.dart';
 import '../../l10n/l10n.dart';
 import '../area_interest/area_interest.dart';
-import '../auth/name_screen.dart' show nameStepDoneProvider;
 import '../auth/session.dart';
 import 'address_args.dart';
 import 'addresses_controller.dart';
@@ -166,7 +165,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         c.text.trim().isEmpty ? null : c.text.trim();
 
     setState(() => _saving = true);
-    // Kept for after the save: with first-run setup the router can leave this screen before the request below is answered.
+    // Kept for after the save: the customer can leave this screen before the request below is answered.
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
@@ -233,9 +232,10 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         }
       }
       if (!mounted) return;
-      // First-run setup finishes by itself: with an address saved the router moves on to Home.
-      if (!widget.args.onboarding) {
-        context.go(widget.args.returnTo ?? Routes.home);
+      if (widget.args.returnTo case final to?) {
+        context.go(to);
+      } else {
+        context.pop(saved);
       }
     } catch (e) {
       if (!mounted) return;
@@ -333,14 +333,6 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                 IdSpace.s6,
               ),
               children: [
-                // Pin and details are one step in first-run setup: say so, as the map did.
-                if (widget.args.onboarding && ref.watch(nameStepDoneProvider)) ...[
-                  Text(
-                    context.l10n.mapPinStepOnboarding,
-                    style: t.caption.copyWith(color: c.textMuted),
-                  ),
-                  const SizedBox(height: IdSpace.s3),
-                ],
                 _Summary(draft: _draft, onChange: _changeLocation),
                 if (widget.args.tellMe && !_editing) ...[
                   const SizedBox(height: IdSpace.s4),

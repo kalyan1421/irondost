@@ -32,8 +32,8 @@ class MapPinState {
   final LocationAccess access;
   final bool locating;
 
-  /// The customer tapped "use my location" and it could not be used (permission or location off). The chosen place
-  /// stays; the screen says why nothing moved. Cleared when another place is chosen.
+  /// The phone's location could not be used: no permission, location off, or no fix in time. The chosen place stays; the
+  /// screen says why nothing moved. Cleared when another place is chosen.
   final bool locateFailed;
 
   bool get outsideArea => area != null && !area!.serviceable;
@@ -63,9 +63,12 @@ final mapPinProvider = NotifierProvider.autoDispose<MapPinController, MapPinStat
 
 /// Which place the pin is on, whether IronDost serves it, and whether the phone's location is usable.
 class MapPinController extends Notifier<MapPinState> {
-  /// Where the map opens when there is no saved place or location: central Hyderabad. Resting there is not a choice.
-  static const startLatitude = 17.385;
-  static const startLongitude = 78.4867;
+  /// Where the map opens when there is no saved place or location: LB Nagar, where we pick up. Resting there is not a choice.
+  static const startLatitude = 17.3467;
+  static const startLongitude = 78.5504;
+
+  /// How long the service-area check may hold up Confirm. After that the customer goes on; the API checks again when booking.
+  static const areaCheckLimit = Duration(seconds: 8);
 
   int _request = 0;
 
@@ -81,39 +84,54 @@ class MapPinController extends Notifier<MapPinState> {
     if (place != null) await choose(place);
   }
 
-  /// Asks for permission if needed, then moves to where the customer is. Returns that place.
-  Future<Place?> useCurrentLocation() async {
-    state = state.copyWith(locating: true);
-    final access = await _location.requestAccess();
-    // The customer may have left the screen while the permission prompt or GPS fix was pending.
-    if (!ref.mounted) return null;
-    if (access != LocationAccess.granted) {
-      state = state.copyWith(access: access, locating: false, locateFailed: true);
-      return null;
+  /// Asks for permission if needed, then moves to where the customer is. Returns that place, or null when it wasn't found or
+  /// the customer chose another place meanwhile. [quiet]: without any pop-up of the phone's own.
+  Future<Place?> useCurrentLocation({bool quiet = false}) async {
+    final asked = _request;
+    state = state.copyWith(locating: true, locateFailed: false);
+    var access = LocationAccess.unknown;
+    Place? place;
+    try {
+      access = await _location.requestAccess();
+      // The customer may have left the screen while the permission prompt or GPS fix was pending.
+      if (!ref.mounted) return null;
+      if (access == LocationAccess.granted) {
+        place = await _location.currentPlace(quiet: quiet);
+        // Allowed, but no fix: that is not "blocked", so the screen offers to try again.
+        if (place == null) access = LocationAccess.unknown;
+      }
+    } catch (_) {
+      access = LocationAccess.unknown; // the phone's location service failed: same as no fix
     }
-    final place = await _location.currentPlace();
     if (!ref.mounted) return null;
-    state = state.copyWith(access: place == null ? LocationAccess.unknown : LocationAccess.granted, locating: false);
+    // They moved the pin or picked a search result while we looked: that is where they want the pickup.
+    if (_request != asked) return null;
+    state = state.copyWith(access: access, locating: false, locateFailed: place == null);
     if (place != null) await choose(place);
     return place;
   }
 
   /// The map stopped moving: describe the spot under the pin.
   Future<void> pinMoved(double latitude, double longitude) async {
-    // Android reports the map settling on its opening view before anyone touches it: that is not the customer
-    // choosing central Hyderabad (which then showed "We're not in Kachiguda yet" to people who had picked nothing).
+    // Android reports the map settling on its opening view before anyone touches it: that is not the customer choosing that
+    // spot (it once showed "We're not in Kachiguda yet" to people who had picked nothing).
     if (state.place == null && _atStart(latitude, longitude)) return;
     final request = ++_request;
-    state = state.copyWith(resolving: true);
-    final place = await _location.reverse(latitude, longitude);
-    if (!ref.mounted || request != _request || place == null) return;
-    await _resolved(place, request);
+    state = state.copyWith(resolving: true, locating: false);
+    Place? place;
+    try {
+      place = await _location.reverse(latitude, longitude);
+    } catch (_) {
+      // The pin itself is enough to go on: the details form asks for the rest.
+    }
+    if (!ref.mounted || request != _request) return;
+    await _resolved(place ?? Place(latitude: latitude, longitude: longitude), request);
   }
 
   /// A search result, a saved address, or the customer's location.
   Future<void> choose(Place place) async {
     final request = ++_request;
-    state = state.copyWith(place: place, resolving: true, area: null, areaCheckFailed: false, locateFailed: false);
+    state = state.copyWith(place: place, resolving: true, area: null, areaCheckFailed: false, locating: false, locateFailed: false);
     await _resolved(place, request);
   }
 
@@ -122,7 +140,7 @@ class MapPinController extends Notifier<MapPinState> {
     ServiceAreaCheckDto? area;
     var failed = false;
     try {
-      area = await _addresses.checkArea(place);
+      area = await _addresses.checkArea(place).timeout(areaCheckLimit);
     } catch (_) {
       failed = true;
     }

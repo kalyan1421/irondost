@@ -178,7 +178,7 @@ void main() {
   });
 
   group('Name screen', () {
-    testWidgets('with the keyboard up, the Full name label stays clear of the step bar (W09)', (tester) async {
+    testWidgets('with the keyboard up, the Full name label stays on screen, below the title (W09)', (tester) async {
       tester.view
         ..physicalSize = const Size(390 * 3, 844 * 3)
         ..devicePixelRatio = 3
@@ -189,9 +189,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(TextField).first);
       await tester.pumpAndSettle();
-      final bar = tester.getRect(find.byType(LinearProgressIndicator));
-      final label = tester.getRect(find.text('Full name').last);
-      expect(label.top, greaterThanOrEqualTo(bar.bottom + 8), reason: 'label $label, bar $bar');
+      expect(tester.getRect(find.text('Full name').last).top, greaterThanOrEqualTo(0));
+      expect(find.textContaining('Step 1'), findsNothing, reason: 'the address is no longer a second step');
     });
 
     testWidgets('shows the email a Google customer already has, so saving cannot erase it', (tester) async {
@@ -225,6 +224,7 @@ void main() {
           )),
           session: const AsyncData(SignedIn(appleNoName)),
           addresses: const AsyncData([]),
+          phoneAsked: false,
           location: Routes.welcome,
         ),
         Routes.setupName,

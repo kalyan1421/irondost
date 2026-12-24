@@ -407,9 +407,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get mapPinSearchHint => 'ఏరియా, వీధి లేదా బిల్డింగ్ వెతకండి';
 
   @override
-  String get mapPinStepOnboarding => 'స్టెప్ 2 / 2 · పికప్ అడ్రస్';
-
-  @override
   String get mapPinFinding => 'మీ లొకేషన్ చూస్తున్నాం…';
 
   @override
@@ -427,11 +424,21 @@ class AppLocalizationsTe extends AppLocalizations {
       'లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి మీ అడ్రస్ వెతకండి.';
 
   @override
+  String get mapPinDenied => 'మీరు ఎక్కడ ఉన్నారో IronDostకి కనిపించట్లేదు.';
+
+  @override
+  String get mapPinNotFound => 'మీరు ఎక్కడ ఉన్నారో కనుక్కోలేకపోయాం.';
+
+  @override
   String get mapPinTurnOn => 'ఆన్ చేయండి';
 
   @override
   String get mapPinIntro =>
       'మీ అడ్రస్ వెతకండి లేదా మీ ప్రస్తుత లొకేషన్ వాడండి.';
+
+  @override
+  String get mapPinIntroMap =>
+      'పిన్ మీ బిల్డింగ్ మీదకి వచ్చేలా మ్యాప్ జరపండి, లేదా మీ అడ్రస్ వెతకండి.';
 
   @override
   String get mapPinSearchAddress => 'అడ్రస్ వెతకండి';
@@ -478,6 +485,9 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get placeSearchNoMatches =>
       'ఏమీ దొరకలేదు. దగ్గర్లోని వీధి లేదా ల్యాండ్‌మార్క్ వెతికి, తర్వాత పిన్ జరపండి.';
+
+  @override
+  String get placeSearchUseMap => 'మ్యాప్‌లో ఎంచుకోండి';
 
   @override
   String get placeSelectedLocation => 'ఎంచుకున్న లొకేషన్';
@@ -613,9 +623,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get addPhoneSave => 'నంబర్ సేవ్ చేయండి';
-
-  @override
-  String get nameScreenStep => 'స్టెప్ 1 / 2';
 
   @override
   String get nameScreenTitle => 'మిమ్మల్ని ఏమని పిలవాలి?';
@@ -4292,6 +4299,10 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get basketScreenContinueCheckout => 'చెక్అవుట్‌కి కొనసాగండి';
+
+  @override
+  String get checkoutScreenAddAddressHint =>
+      'కొనసాగడానికి మీ పికప్ అడ్రస్ యాడ్ చేయండి';
 
   @override
   String get basketScreenPickTimeHint => 'కొనసాగడానికి పికప్ సమయం ఎంచుకోండి';

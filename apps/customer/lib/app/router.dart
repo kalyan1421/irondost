@@ -20,6 +20,7 @@ import '../features/addresses/place_search_screen.dart';
 import '../features/auth/add_phone_screen.dart';
 import '../features/auth/name_screen.dart';
 import '../features/auth/otp_screen.dart';
+import '../features/auth/phone_asked.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/catalogue/review_basket.dart' show fromBasketSignIn;
 import '../features/auth/session.dart';
@@ -31,6 +32,7 @@ import '../features/checkout/checkout_screen.dart';
 import '../features/orders/order_bill_screen.dart';
 import '../features/orders/order_confirmed_screen.dart';
 import '../features/push/notification_permission_screen.dart';
+import '../features/push/push_handler.dart' show PushMoment;
 import '../features/orders/order_detail_screen.dart';
 import '../features/payment/payment_receipt_screen.dart';
 import '../features/payment/payment_screen.dart';
@@ -56,7 +58,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..listen(sessionProvider, (previous, next) {
       if (previous == null || sessionRouteKey(previous) != sessionRouteKey(next)) refresh.value++;
     })
-    ..listen(addressesProvider, (_, _) => refresh.value++)
+    ..listen(addressesProvider, (previous, next) {
+      if (previous == null || addressesRouteKey(previous) != addressesRouteKey(next)) refresh.value++;
+    })
+    ..listen(phoneAskedProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -67,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       startup: ref.read(startupProvider),
       session: ref.read(sessionProvider),
       addresses: ref.read(addressesProvider),
+      phoneAsked: ref.read(phoneAskedProvider),
       location: state.matchedLocation,
     ),
     routes: [
@@ -82,11 +88,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.addPhone, builder: (_, _) => const AddPhoneScreen()),
       GoRoute(path: Routes.setupName, builder: (_, _) => const NameScreen()),
-      GoRoute(
-        path: Routes.setupPin,
-        builder: (_, state) => MapPinScreen(args: (state.extra as PinArgs?) ?? const PinArgs(onboarding: true)),
-      ),
-      GoRoute(path: Routes.setupDetails, builder: (_, state) => AddressFormScreen(args: state.extra! as FormArgs)),
+      GoRoute(path: Routes.setupPhone, builder: (_, _) => const AddPhoneScreen(setup: true)),
       GoRoute(path: Routes.addressSearch, builder: (_, _) => const PlaceSearchScreen()),
       GoRoute(path: Routes.addressPin, builder: (_, state) => MapPinScreen(args: (state.extra as PinArgs?) ?? const PinArgs())),
       GoRoute(path: Routes.addressDetails, builder: (_, state) => AddressFormScreen(args: state.extra! as FormArgs)),
@@ -134,7 +136,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (_, state) => LegalDoc.fromSlug(state.pathParameters['doc']) == null ? Routes.help : null,
         builder: (_, state) => LegalScreen(doc: LegalDoc.fromSlug(state.pathParameters['doc'])!),
       ),
-      GoRoute(path: Routes.notificationPermission, builder: (_, _) => const NotificationPermissionScreen()),
+      GoRoute(path: Routes.notificationPermission, builder: (_, state) => NotificationPermissionScreen(moment: state.extra as PushMoment? ?? PushMoment.booking)),
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: Routes.notificationSettings, builder: (_, _) => const NotificationSettingsScreen()),
       GoRoute(path: Routes.invite, builder: (_, _) => const InviteScreen()),

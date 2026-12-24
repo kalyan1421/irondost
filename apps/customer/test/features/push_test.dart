@@ -185,14 +185,14 @@ void main() {
 
     test('offered while the system prompt can still be shown, and only until the customer has answered', () async {
       var (c, _, _) = await open();
-      expect(await c.read(pushOfferProvider).shouldOffer(), isTrue);
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.booking), isTrue);
 
       (c, _, _) = await open(permission: PushPermission.granted);
-      expect(await c.read(pushOfferProvider).shouldOffer(), isFalse);
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.booking), isFalse);
       (c, _, _) = await open(permission: PushPermission.denied);
-      expect(await c.read(pushOfferProvider).shouldOffer(), isFalse);
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.booking), isFalse);
       (c, _, _) = await open(saved: {'push.asked.v1': true});
-      expect(await c.read(pushOfferProvider).shouldOffer(), isFalse, reason: 'already said Not now');
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.booking), isFalse, reason: 'already said Not now');
     });
 
     test('turning on asks the system and registers this phone, once', () async {
@@ -201,7 +201,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(push.asked, 1);
       expect(registrar.registerCalls, 1);
-      expect(await c.read(pushOfferProvider).shouldOffer(), isFalse);
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.booking), isFalse);
     });
 
     test('a refusal registers nothing and is not asked again', () async {
@@ -209,7 +209,24 @@ void main() {
       push.answer = PushPermission.denied;
       expect(await c.read(pushOfferProvider).turnOn(), PushPermission.denied);
       expect(registrar.registerCalls, 0);
-      expect(await c.read(pushOfferProvider).shouldOffer(), isFalse);
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.booking), isFalse);
+    });
+
+    test('"Not now" after the address leaves one more chance after the first booking; "Not now" there is final', () async {
+      final (c, _, _) = await open();
+      final offer = c.read(pushOfferProvider);
+      expect(await offer.shouldOffer(PushMoment.address), isTrue);
+      await offer.markOffered(PushMoment.address);
+      expect(await offer.shouldOffer(PushMoment.address), isFalse);
+      expect(await offer.shouldOffer(PushMoment.booking), isTrue);
+      await offer.markOffered(PushMoment.booking);
+      expect(await offer.shouldOffer(PushMoment.booking), isFalse);
+    });
+
+    test('answering after a booking also settles the address moment, so nobody is asked twice in a row', () async {
+      final (c, _, _) = await open();
+      await c.read(pushOfferProvider).markOffered(PushMoment.booking);
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.address), isFalse);
     });
 
     test('a phone without push is simply not offered it', () async {
@@ -217,7 +234,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final c = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs), pushSourceProvider.overrideWithValue(_Broken())]);
       addTearDown(c.dispose);
-      expect(await c.read(pushOfferProvider).shouldOffer(), isFalse);
+      expect(await c.read(pushOfferProvider).shouldOffer(PushMoment.booking), isFalse);
     });
   });
 

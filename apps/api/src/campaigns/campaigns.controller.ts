@@ -14,6 +14,7 @@ import {
   toCampaignDto,
 } from './campaigns.dto.js';
 import { CampaignsService } from './campaigns.service.js';
+import { FirstOrderService } from './first-order.service.js';
 
 @ApiTags('admin · campaigns')
 @ApiBearerAuth()
@@ -59,6 +60,6 @@ export class AdminCampaignsController {
 @Module({
   imports: [NotificationsModule],
   controllers: [AdminCampaignsController],
-  providers: [CampaignsService],
+  providers: [CampaignsService, FirstOrderService],
 })
 export class CampaignsModule {}

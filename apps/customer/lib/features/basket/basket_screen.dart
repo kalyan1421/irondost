@@ -171,7 +171,7 @@ class PickupAddressSection extends StatelessWidget {
         child: IdButton.outline(
           label: context.l10n.homeScreenAddAddress,
           icon: LucideIcons.plus,
-          onPressed: () => context.push(Routes.addresses),
+          onPressed: () => context.push(Routes.addressPin),
         ),
       );
     } else {

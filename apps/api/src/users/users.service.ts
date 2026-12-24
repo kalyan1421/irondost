@@ -47,11 +47,15 @@ export class UsersService {
 
   async update(user: User, dto: UpdateMeDto): Promise<MeDto> {
     const contactPhone = this.contactPhoneFor(user, dto.phone);
+    // The customer app's generated client writes every field, so saving only a number also sends `"email": null`. That used
+    // to delete the email a Google customer signed in with (found 24 Dec 2026). A save with a number never clears the email;
+    // the profile form, which can, sends no number.
+    const keepEmail = dto.email === null && !!dto.phone;
     const updated = await this.prisma.user.update({
       where: { id: user.id },
       data: {
         name: dto.name?.trim(),
-        email: dto.email === null ? null : dto.email?.trim().toLowerCase(),
+        email: keepEmail ? undefined : dto.email === null ? null : dto.email?.trim().toLowerCase(),
         ...(contactPhone ? { contactPhone } : {}),
       },
     });

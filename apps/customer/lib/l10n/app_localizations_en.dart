@@ -403,9 +403,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPinSearchHint => 'Search area, street or building';
 
   @override
-  String get mapPinStepOnboarding => 'Step 2 of 2 · Pickup address';
-
-  @override
   String get mapPinFinding => 'Finding you…';
 
   @override
@@ -422,11 +419,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location is off, so search for your address instead.';
 
   @override
+  String get mapPinDenied => 'IronDost can\'t see where you are.';
+
+  @override
+  String get mapPinNotFound => 'We couldn\'t find where you are.';
+
+  @override
   String get mapPinTurnOn => 'Turn on';
 
   @override
   String get mapPinIntro =>
       'Search for your address or use your current location.';
+
+  @override
+  String get mapPinIntroMap =>
+      'Move the map until the pin sits on your building, or search for your address.';
 
   @override
   String get mapPinSearchAddress => 'Search address';
@@ -473,6 +480,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placeSearchNoMatches =>
       'No matches. Try the nearest street or landmark, then move the pin.';
+
+  @override
+  String get placeSearchUseMap => 'Choose on the map';
 
   @override
   String get placeSelectedLocation => 'Selected location';
@@ -606,9 +616,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPhoneSave => 'Save number';
-
-  @override
-  String get nameScreenStep => 'Step 1 of 2';
 
   @override
   String get nameScreenTitle => 'What should we call you?';
@@ -4268,6 +4275,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get basketScreenContinueCheckout => 'Continue to checkout';
+
+  @override
+  String get checkoutScreenAddAddressHint =>
+      'Add your pickup address to continue';
 
   @override
   String get basketScreenPickTimeHint => 'Choose a pickup time to continue';

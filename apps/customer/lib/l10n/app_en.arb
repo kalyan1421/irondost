@@ -265,17 +265,28 @@
     "description": "Screen-reader label of the search box on the map."
   },
   "mapPinSearchHint": "Search area, street or building",
-  "mapPinStepOnboarding": "Step 2 of 2 · Pickup address",
   "mapPinFinding": "Finding you…",
   "mapPinWhere": "Where should we pick up?",
   "mapPinServiceOff": "Location services are off on this phone.",
   "mapPinBlocked": "Location is blocked for IronDost in Settings.",
   "mapPinLocationOff": "Location is off, so search for your address instead.",
+  "mapPinDenied": "IronDost can't see where you are.",
+  "@mapPinDenied": {
+    "description": "The customer said no to sharing their location this time. Followed by a Try again button."
+  },
+  "mapPinNotFound": "We couldn't find where you are.",
+  "@mapPinNotFound": {
+    "description": "Location is allowed but the phone gave no position in time. Followed by a Try again button."
+  },
   "mapPinTurnOn": "Turn on",
   "@mapPinTurnOn": {
     "description": "Button that opens the phone's location settings."
   },
   "mapPinIntro": "Search for your address or use your current location.",
+  "mapPinIntroMap": "Move the map until the pin sits on your building, or search for your address.",
+  "@mapPinIntroMap": {
+    "description": "Under 'Where should we pick up?' while no place is chosen yet, with the map showing."
+  },
   "mapPinSearchAddress": "Search address",
   "mapPinNotHereTitle": "We're not in {place} yet",
   "@mapPinNotHereTitle": {
@@ -303,6 +314,10 @@
   "placeSearchIdle": "Type at least 3 letters of your area, street or building.",
   "placeSearchFailed": "Couldn’t search. Check your connection and try again.",
   "placeSearchNoMatches": "No matches. Try the nearest street or landmark, then move the pin.",
+  "placeSearchUseMap": "Choose on the map",
+  "@placeSearchUseMap": {
+    "description": "Button when a search finds nothing: goes back to the map to place the pin by hand."
+  },
   "placeSelectedLocation": "Selected location",
   "@placeSelectedLocation": {
     "description": "Title of a picked map spot when no street or area name is known."
@@ -378,7 +393,6 @@
   "addPhoneAddTitle": "Add your mobile number",
   "addPhoneSubtitle": "We call this number if needed.",
   "addPhoneSave": "Save number",
-  "nameScreenStep": "Step 1 of 2",
   "nameScreenTitle": "What should we call you?",
   "nameScreenSubtitle": "We use your name at pickup.",
   "nameScreenEmailHelp": "For receipts. We never send marketing without asking.",
@@ -4123,6 +4137,10 @@
   "basketScreenContinueCheckout": "Continue to checkout",
   "@basketScreenContinueCheckout": {
     "description": "Basket footer button, step 1 of 2."
+  },
+  "checkoutScreenAddAddressHint": "Add your pickup address to continue",
+  "@checkoutScreenAddAddressHint": {
+    "description": "Muted line above the checkout button while no address is saved."
   },
   "basketScreenPickTimeHint": "Choose a pickup time to continue",
   "@basketScreenPickTimeHint": {

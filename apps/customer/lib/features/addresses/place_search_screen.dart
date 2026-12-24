@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../app/env.dart';
 import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/state_view.dart';
@@ -144,6 +145,10 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
     );
   }
 
+  /// The way on when search finds nothing: back to the map, where moving the pin always works.
+  Widget? _onMap(BuildContext context) =>
+      AppEnv.mapsEnabled ? IdButton.outline(label: context.l10n.placeSearchUseMap, icon: LucideIcons.mapPin, expand: true, onPressed: context.pop) : null;
+
   Widget _body(BuildContext context) {
     final c = context.colors;
     final t = context.text;
@@ -164,10 +169,12 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
       _Phase.failed => ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
         message(context.l10n.placeSearchFailed),
         IdButton.text(label: context.l10n.commonTryAgain, onPressed: _search),
+        ?_onMap(context),
       ]),
-      _Phase.done when _results.isEmpty => message(
-        context.l10n.placeSearchNoMatches,
-      ),
+      _Phase.done when _results.isEmpty => ListView(padding: const EdgeInsets.all(IdSpace.s5), children: [
+        message(context.l10n.placeSearchNoMatches),
+        ?_onMap(context),
+      ]),
       _Phase.done => ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: IdSpace.s5),
         itemCount: _results.length,

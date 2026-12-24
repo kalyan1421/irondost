@@ -117,14 +117,16 @@
   "mapPinUseLocation": "నా ప్రస్తుత లొకేషన్ వాడండి",
   "mapPinSearchPlace": "ప్లేస్ వెతకండి",
   "mapPinSearchHint": "ఏరియా, వీధి లేదా బిల్డింగ్ వెతకండి",
-  "mapPinStepOnboarding": "స్టెప్ 2 / 2 · పికప్ అడ్రస్",
   "mapPinFinding": "మీ లొకేషన్ చూస్తున్నాం…",
   "mapPinWhere": "ఎక్కడ పికప్ చేయాలి?",
   "mapPinServiceOff": "ఈ ఫోన్‌లో లొకేషన్ ఆఫ్‌లో ఉంది.",
   "mapPinBlocked": "సెట్టింగ్స్‌లో IronDostకి లొకేషన్ బ్లాక్ అయింది.",
   "mapPinLocationOff": "లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి మీ అడ్రస్ వెతకండి.",
+  "mapPinDenied": "మీరు ఎక్కడ ఉన్నారో IronDostకి కనిపించట్లేదు.",
+  "mapPinNotFound": "మీరు ఎక్కడ ఉన్నారో కనుక్కోలేకపోయాం.",
   "mapPinTurnOn": "ఆన్ చేయండి",
   "mapPinIntro": "మీ అడ్రస్ వెతకండి లేదా మీ ప్రస్తుత లొకేషన్ వాడండి.",
+  "mapPinIntroMap": "పిన్ మీ బిల్డింగ్ మీదకి వచ్చేలా మ్యాప్ జరపండి, లేదా మీ అడ్రస్ వెతకండి.",
   "mapPinSearchAddress": "అడ్రస్ వెతకండి",
   "mapPinNotHereTitle": "మేము ఇంకా {place}కి రాలేదు",
   "mapPinNotHereBody": "ఇక్కడి నుండి ఇంకా పికప్ చేయట్లేదు. పికప్ బుక్ చేయడానికి వేరే లొకేషన్ ఎంచుకోండి. ఈ అడ్రస్‌ని తర్వాత కోసం సేవ్ చేసుకోవచ్చు.",
@@ -138,6 +140,7 @@
   "placeSearchIdle": "మీ ఏరియా, వీధి లేదా బిల్డింగ్ పేరులో కనీసం 3 అక్షరాలు టైప్ చేయండి.",
   "placeSearchFailed": "వెతకలేకపోయాం. ఇంటర్నెట్ చెక్ చేసి మళ్ళీ ప్రయత్నించండి.",
   "placeSearchNoMatches": "ఏమీ దొరకలేదు. దగ్గర్లోని వీధి లేదా ల్యాండ్‌మార్క్ వెతికి, తర్వాత పిన్ జరపండి.",
+  "placeSearchUseMap": "మ్యాప్‌లో ఎంచుకోండి",
   "placeSelectedLocation": "ఎంచుకున్న లొకేషన్",
   "welcomeHeadline": "డ్రై క్లీనింగ్, ఉతికి మడత, మీ ఇంటి వద్దకే.",
   "welcomeBody": "చీరలు, సూట్లు, దుప్పట్లు డ్రై క్లీనింగ్. రోజువారీ బట్టలు ఉతికి మడత. ఇస్త్రీ కూడా. ఇంటి నుంచి తీసుకెళ్లి, తిరిగి ఇస్తాం.",
@@ -177,7 +180,6 @@
   "addPhoneAddTitle": "మీ మొబైల్ నంబర్ ఇవ్వండి",
   "addPhoneSubtitle": "అవసరమైతే మేము ఈ నంబర్‌కి కాల్ చేస్తాం.",
   "addPhoneSave": "నంబర్ సేవ్ చేయండి",
-  "nameScreenStep": "స్టెప్ 1 / 2",
   "nameScreenTitle": "మిమ్మల్ని ఏమని పిలవాలి?",
   "nameScreenSubtitle": "పికప్ సమయంలో మేము ఈ పేరు వాడతాం.",
   "nameScreenEmailHelp": "రసీదుల కోసం. మిమ్మల్ని అడగకుండా ప్రకటనలు పంపం.",
@@ -1182,6 +1184,7 @@
   "@basketScreenContinueCheckout": {
     "description": "TODO te review"
   },
+  "checkoutScreenAddAddressHint": "కొనసాగడానికి మీ పికప్ అడ్రస్ యాడ్ చేయండి",
   "basketScreenPickTimeHint": "కొనసాగడానికి పికప్ సమయం ఎంచుకోండి",
   "@basketScreenPickTimeHint": {
     "description": "TODO te review"
