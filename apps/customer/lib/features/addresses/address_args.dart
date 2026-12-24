@@ -10,15 +10,12 @@ enum PinMode {
 }
 
 class PinArgs {
-  const PinArgs({this.initial, this.mode = PinMode.newAddress, this.onboarding = false, this.returnTo});
+  const PinArgs({this.initial, this.mode = PinMode.newAddress, this.returnTo});
 
   final Place? initial;
   final PinMode mode;
 
-  /// First-run setup: step 2 of 2, no back button.
-  final bool onboarding;
-
-  /// Where to go after saving (defaults to Home).
+  /// Where to go after saving. Null: back to the screen that asked for the address (Home, checkout).
   final String? returnTo;
 }
 
@@ -103,13 +100,14 @@ class AddressDraft {
 }
 
 class FormArgs {
-  const FormArgs({required this.draft, this.existingId, this.onboarding = false, this.returnTo, this.tellMe = false});
+  const FormArgs({required this.draft, this.existingId, this.returnTo, this.tellMe = false});
 
   final AddressDraft draft;
 
   /// Set when editing a saved address.
   final String? existingId;
-  final bool onboarding;
+
+  /// See [PinArgs.returnTo]. Without one, a saved address is popped to the map, which closes with it.
   final String? returnTo;
 
   /// The customer chose "Tell me when you're here" for a place outside the service area: once the address is saved, ask to be

@@ -97,16 +97,19 @@ class HomeScreen extends ConsumerWidget {
             ],
             title: Semantics(
               button: true,
-              label: context.l10n.homeScreenAddressSemantics(
-                address == null
-                    ? ''
-                    : addressLabelText(context.l10n, address.label),
-              ),
+              label: address == null
+                  ? context.l10n.homeScreenAddAddress
+                  : context.l10n.homeScreenAddressSemantics(
+                      addressLabelText(context.l10n, address.label),
+                    ),
               excludeSemantics: true,
               child: InkWell(
-                onTap: addresses.hasValue
-                    ? () => showAddressPicker(context)
-                    : null,
+                // Nothing to pick from yet: straight to adding the first one.
+                onTap: !addresses.hasValue
+                    ? null
+                    : address == null
+                    ? () => context.push(Routes.addressPin)
+                    : () => showAddressPicker(context),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: IdSize.touchTarget,

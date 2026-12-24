@@ -741,7 +741,6 @@ void main() {
               state: 'Telangana',
               pincode: '500032',
             ),
-            onboarding: true,
             tellMe: true,
           ),
         ),
@@ -827,7 +826,7 @@ void main() {
       textScale: s,
     ),
     'Map pin (fallback)': (b, s) async => auditRouter(
-      at('/pin', const MapPinScreen(args: PinArgs(onboarding: true))),
+      at('/pin', const MapPinScreen()),
       overrides: [
         locationServiceProvider.overrideWithValue(FakeLocation()),
         addressRepositoryProvider.overrideWithValue(FakeAddressRepository()),
@@ -837,7 +836,7 @@ void main() {
       textScale: s,
     ),
     'Map outside area': (b, s) async => auditRouter(
-      at('/pin', const MapPinScreen(args: PinArgs(onboarding: true))),
+      at('/pin', const MapPinScreen()),
       overrides: [
         locationServiceProvider.overrideWithValue(FakeLocation()),
         addressRepositoryProvider.overrideWithValue(

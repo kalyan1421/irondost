@@ -210,7 +210,6 @@ Overflow watch (1.3×): order-detail footer buttons "{amount} ఆన్‌లై
 | otpScreenSentTo / otpScreenLockedBody | Sent by SMS to {phone}. | {phone}కి SMS పంపాం. | Case suffix (కి) attached directly to a +91 number |
 | otpScreenVerify | Verify | వెరిఫై చేయండి | Kept as English loanword; could be నిర్ధారించండి (too formal?) |
 | phoneScreenSubtitle | We'll send a 6-digit code to verify it. | దాన్ని చెక్ చేయడానికి 6 అంకెల కోడ్ పంపుతాం. | "verify" rendered as "check" |
-| nameScreenStep / mapPinStepOnboarding | Step 1 of 2 | స్టెప్ 1 / 2 | Slash form chosen over "2లో 1వ స్టెప్" |
 | nameScreenEmailHelp | …We never send marketing without asking. | …మిమ్మల్ని అడగకుండా ప్రకటనలు పంపం. | "marketing" as ప్రకటనలు (ads) |
 | editProfileNameError | Enter your name, as your partner should call you. | మీ పేరు ఇవ్వండి, పార్ట్‌నర్ మిమ్మల్ని ఎలా పిలవాలో అలా. | Awkward clause order |
 | notificationsEmptyTitle | You're all caught up | కొత్తవి ఏమీ లేవు | Means "nothing new". Idiom not carried over |
@@ -222,6 +221,11 @@ Overflow watch (1.3×): order-detail footer buttons "{amount} ఆన్‌లై
 | addressesPickUpFrom | Pick up from | ఎక్కడి నుండి పికప్ | Sheet title; terse |
 | mapPinTellMe | Tell me when you're here | మీరు ఇక్కడికి వచ్చాక నాకు చెప్పండి | Should match the area_interest group's wording |
 | mapPinFinding | Finding you… | మీ లొకేషన్ చూస్తున్నాం… | "Looking at your location" |
+| mapPinDenied | IronDost can't see where you are. | మీరు ఎక్కడ ఉన్నారో IronDostకి కనిపించట్లేదు. | New in December 2026, not yet read by a native speaker |
+| mapPinNotFound | We couldn't find where you are. | మీరు ఎక్కడ ఉన్నారో కనుక్కోలేకపోయాం. | New in December 2026, not yet read by a native speaker |
+| mapPinIntroMap | Move the map until the pin sits on your building, or search for your address. | పిన్ మీ బిల్డింగ్ మీదకి వచ్చేలా మ్యాప్ జరపండి, లేదా మీ అడ్రస్ వెతకండి. | New in December 2026, not yet read by a native speaker |
+| placeSearchUseMap | Choose on the map | మ్యాప్‌లో ఎంచుకోండి | New in December 2026, not yet read by a native speaker |
+| checkoutScreenAddAddressHint | Add your pickup address to continue | కొనసాగడానికి మీ పికప్ అడ్రస్ యాడ్ చేయండి | New in December 2026, not yet read by a native speaker |
 | helpFaqRefundA | …usually within 7–14 business days. | …సాధారణంగా 7–14 పని దినాల్లో. | "business days" phrasing |
 | deleteAccountEverywhere | You'll be signed out on every device. This can't be undone. | అన్ని ఫోన్‌లలో మీరు సైన్ అవుట్ అవుతారు. దీన్ని మళ్ళీ వెనక్కి తీసుకోలేం. | "device" rendered as ఫోన్ |
 | legalContentTerms | Terms of service | సర్వీస్ నిబంధనలు | Menu label for a policy that opens in English |

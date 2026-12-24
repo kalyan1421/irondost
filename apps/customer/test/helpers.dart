@@ -65,14 +65,17 @@ GoRouter testRouter(Map<String, Widget Function()> screens, {required String ini
 Widget themedRouter(GoRouter router, {List<Override> overrides = const [], Brightness brightness = Brightness.light, double textScale = 1, Locale locale = english}) => ProviderScope(
       retry: noAutomaticRetry,
       overrides: overrides,
-      child: MaterialApp.router(
-        theme: buildTheme(brightness, font: plainFont),
-        builder: _scaled(textScale),
-        routerConfig: router,
-        locale: locale,
-        supportedLocales: supportedAppLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-      ),
+      child: routedApp(router, brightness: brightness, textScale: textScale, locale: locale),
+    );
+
+/// The app around [router] without a ProviderScope, for a test whose router comes from a provider.
+Widget routedApp(GoRouter router, {Brightness brightness = Brightness.light, double textScale = 1, Locale locale = english}) => MaterialApp.router(
+      theme: buildTheme(brightness, font: plainFont),
+      builder: _scaled(textScale),
+      routerConfig: router,
+      locale: locale,
+      supportedLocales: supportedAppLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     );
 
 /// An [AuthRepository] whose answers the test controls.
@@ -176,6 +179,9 @@ class FakeAddressRepository implements AddressRepository {
   final removed = <String>[];
   bool areaServiceable = true;
   bool areaFails = false;
+
+  /// Keeps [checkArea] waiting while set.
+  Completer<void>? holdArea;
   final checked = <Place>[];
 
   /// Thrown by [list] while set.
@@ -210,6 +216,7 @@ class FakeAddressRepository implements AddressRepository {
   @override
   Future<ServiceAreaCheckDto> checkArea(Place place) async {
     checked.add(place);
+    if (holdArea != null) await holdArea!.future;
     if (areaFails) throw const ApiFailure(ApiFailureKind.offline);
     return ServiceAreaCheckDto(
       serviceable: areaServiceable,
@@ -228,15 +235,29 @@ class FakeLocation implements LocationService {
   Completer<Place?>? holdReverse;
   Completer<LocationAccess>? holdAccess;
 
-  @override
-  Future<LocationAccess> requestAccess() async => holdAccess != null ? holdAccess!.future : access;
+  /// Whether each [currentPlace] call was quiet (no pop-up of the phone's own).
+  final quietly = <bool>[];
+  Completer<Place?>? holdHere;
+
+  /// Thrown by every call while set, as when the phone's location service is broken.
+  Exception? failure;
 
   @override
-  Future<Place?> currentPlace() async => here;
+  Future<LocationAccess> requestAccess() async {
+    if (failure != null) throw failure!;
+    return holdAccess != null ? holdAccess!.future : access;
+  }
+
+  @override
+  Future<Place?> currentPlace({bool quiet = false}) async {
+    quietly.add(quiet);
+    return holdHere != null ? holdHere!.future : here;
+  }
 
   @override
   Future<Place?> reverse(double latitude, double longitude) async {
     reversed.add((latitude, longitude));
+    if (failure != null) throw failure!;
     if (holdReverse != null) return holdReverse!.future;
     return Place(latitude: latitude, longitude: longitude, street: 'Street at $latitude', city: 'Hyderabad', state: 'Telangana', pincode: '500034');
   }

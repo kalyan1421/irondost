@@ -7,13 +7,18 @@ import 'routes.dart';
 
 /// Where the app should be, given startup and session state. Pure, so it is unit-tested.
 ///
-/// Order: API reachable → build still supported → signed in → profile complete → has an address → tabs.
+/// Order: API reachable → build still supported → signed in → profile complete → asked for a number once → tabs.
 ///
-/// [addresses] is only consulted once the customer is signed in with a complete profile.
+/// A pickup address is not needed to look around: until 24 Dec 2026 it was, and most people who joined never got past that
+/// screen. It is asked for when the customer books (checkout).
+///
+/// [addresses] is only consulted once the customer is signed in with a complete profile. [phoneAsked] is whether this
+/// customer has already been asked for a mobile number after signing in (added it, or said "Not now").
 String? redirectFor({
   required AsyncValue<Startup> startup,
   required AsyncValue<Session> session,
   required AsyncValue<List<AddressDto>> addresses,
+  required bool phoneAsked,
   required String location,
 }) {
   // Policies remain readable before sign-in, including during an API outage.
@@ -47,7 +52,7 @@ String? redirectFor({
       Routes.signedOutRoutes.contains(location) || Routes.guestRoutes.contains(location) ? null : Routes.welcome,
     AccountPaused() => to(Routes.paused),
     SignedIn(:final profile) when !profile.isComplete => to(Routes.setupName),
-    SignedIn() => _signedIn(addresses, location),
+    SignedIn(:final profile) => _signedIn(addresses, location, askPhone: !profile.hasPhone && !phoneAsked),
   };
 }
 
@@ -65,7 +70,11 @@ Object sessionRouteKey(AsyncValue<Session> session) => (
       },
     );
 
-String? _signedIn(AsyncValue<List<AddressDto>> addresses, String location) {
+/// The same for the saved addresses: only whether they have loaded matters here. Saving an address must not re-run the
+/// redirect, which would lose the way back to the screen that asked for it (checkout).
+Object addressesRouteKey(AsyncValue<List<AddressDto>> addresses) => (addresses.isLoading, addresses.hasError, addresses.hasValue);
+
+String? _signedIn(AsyncValue<List<AddressDto>> addresses, String location, {required bool askPhone}) {
   if (addresses.hasError) {
     // A retry from the error screen keeps it up (its button shows the spinner) until the list arrives or fails again.
     if (!addresses.isLoading || location == Routes.unavailable) {
@@ -73,19 +82,14 @@ String? _signedIn(AsyncValue<List<AddressDto>> addresses, String location) {
     }
   }
   // Right after sign-in the list is still the empty one from when nobody was signed in, while the real one loads.
-  // Treat that as not loaded yet: otherwise a returning customer is sent to address setup (and asked for location) first.
+  // Treat that as not loaded yet: otherwise a returning customer looks new, and Home says "Add an address".
   final list = addresses.isLoading && (addresses.value?.isEmpty ?? true)
       ? null
       : addresses.value;
   if (list == null) return location == Routes.launch ? null : Routes.launch;
-  // Everyone needs a pickup address before the tabs; saving one ends setup by itself.
-  if (list.isEmpty) {
-    return Routes.setupRoutes.contains(location) ? null : Routes.setupPin;
-  }
-  final leaving =
-      Routes.signedOutRoutes.contains(location) ||
-      Routes.gateRoutes.contains(location) ||
-      location == Routes.setupPin ||
-      location == Routes.setupDetails;
+  // Google and Apple give no number, and the pickup partner needs one. Asked once, of new customers only: someone with a
+  // saved address already uses the app, and checkout asks them.
+  if (askPhone && list.isEmpty) return location == Routes.setupPhone ? null : Routes.setupPhone;
+  final leaving = Routes.signedOutRoutes.contains(location) || Routes.gateRoutes.contains(location);
   return leaving ? Routes.home : null;
 }

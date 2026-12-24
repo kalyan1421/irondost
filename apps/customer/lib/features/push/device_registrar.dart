@@ -16,7 +16,7 @@ final deviceRegistrarProvider = Provider<DeviceRegistrar>((ref) {
 /// Tells the API where to send this customer's push notifications.
 ///
 /// Registers only when notifications are already allowed; asking for permission is a
-/// separate screen (shown after the first booking), so sign-in never triggers a system prompt.
+/// separate screen (shown after the first address, or the first booking), so sign-in never triggers a system prompt.
 class DeviceRegistrar {
   DeviceRegistrar(this._api);
 

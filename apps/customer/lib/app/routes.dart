@@ -35,10 +35,11 @@ abstract final class Routes {
   /// Typing the mobile number the pickup partner calls, at checkout or from the account (pops `true` when saved).
   static const addPhone = '/phone/add';
   static const setupName = '/setup/name';
-  static const setupPin = '/setup/pin';
-  static const setupDetails = '/setup/pin/details';
 
-  /// Adding or editing an address after setup.
+  /// Right after the first sign-in, for a customer whose account came without a number (Google, Apple). Can be skipped.
+  static const setupPhone = '/setup/phone';
+
+  /// Adding or editing an address: from Home, checkout or the saved addresses, never a condition for opening Home.
   static const addressPin = '/address/pin';
   static const addressDetails = '/address/details';
   static const addressSearch = '/address/search';
@@ -86,7 +87,8 @@ abstract final class Routes {
   static const orderBill = '/order/:id/bill';
   static String bill(String orderId) => '/order/${_seg(orderId)}/bill';
 
-  /// The reason to allow notifications, offered once after the first booking.
+  /// The reason to allow notifications, offered after the first address and again after the first booking. `extra` may
+  /// carry which of the two (a `PushMoment`).
   static const notificationPermission = '/notifications/allow';
 
   /// The inbox, opened from the bell on Home.
@@ -126,8 +128,5 @@ abstract final class Routes {
   /// Screens anyone can open without an account: the price list and its search (App Review guideline 5.1.1(v)).
   /// Booking (basket, schedule, checkout) still needs one.
   static const guestRoutes = {book, bookSearch};
-  static const gateRoutes = {launch, unavailable, update, paused, setupName};
-
-  /// First-run address setup, shown until the customer has an address.
-  static const setupRoutes = {setupPin, setupDetails, addressSearch};
+  static const gateRoutes = {launch, unavailable, update, paused, setupName, setupPhone};
 }

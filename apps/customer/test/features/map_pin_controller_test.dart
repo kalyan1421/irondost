@@ -86,6 +86,41 @@ void main() {
     location.here = null;
     expect(await pin().useCurrentLocation(), isNull);
     expect(state().locationBlocked, isFalse);
+    expect(state().locating, isFalse);
+    expect(state().locateFailed, isTrue, reason: 'the screen says so and offers to try again');
+  });
+
+  test('a pin the customer moved while we looked for them stays where they put it', () async {
+    location.holdHere = Completer<Place?>();
+    final finding = pin().useCurrentLocation();
+    await pin().pinMoved(17.36, 78.56);
+    expect(state().locating, isFalse, reason: 'Confirm must not wait for a location nobody needs any more');
+    location.holdHere!.complete(const Place(latitude: 17.40, longitude: 78.40));
+    expect(await finding, isNull, reason: 'so the map does not jump');
+    expect(state().place?.latitude, 17.36);
+    expect(state().locateFailed, isFalse);
+  });
+
+  test('a phone whose location service breaks never leaves the customer on "Finding you…"', () async {
+    location.failure = Exception('no Play services');
+    expect(await pin().useCurrentLocation(), isNull);
+    expect(state().locating, isFalse);
+    expect(state().locateFailed, isTrue);
+    // The map still works: the pin alone is enough to go on, and the form asks for the rest.
+    await pin().pinMoved(17.35, 78.55);
+    expect(state().place?.latitude, 17.35);
+    expect(state().resolving, isFalse);
+  });
+
+  testWidgets('a service-area check that never answers stops holding up Confirm', (tester) async {
+    addresses.holdArea = Completer<void>();
+    unawaited(pin().choose(const Place(latitude: 17.35, longitude: 78.55, street: 'LB Nagar', pincode: '500074')));
+    await tester.pump();
+    expect(state().resolving, isTrue);
+    await tester.pump(MapPinController.areaCheckLimit);
+    expect(state().resolving, isFalse);
+    expect(state().areaCheckFailed, isTrue);
+    expect(state().outsideArea, isFalse);
   });
 
   test('describes the spot when the map stops moving', () async {

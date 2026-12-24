@@ -305,9 +305,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         offline: checkout.problem == CheckoutProblem.offline,
         failed: checkout.problem == CheckoutProblem.failed,
         onChooseMethod: ref.read(checkoutProvider.notifier).chooseMethod,
-        // Dimmed until a time is chosen; a tap on it then brings the times into view.
-        needsTime: !timeChosen,
-        onNeedTime: _showTimes,
+        // Dimmed until there is an address and a time; a tap on it then goes to what is missing, the address first.
+        missing: address == null
+            ? (hint: context.l10n.checkoutScreenAddAddressHint, onTap: () => context.push(Routes.addressPin))
+            : !timeChosen
+            ? (hint: context.l10n.basketScreenPickTimeHint, onTap: _showTimes)
+            : null,
         onPlace: () {
           if (schedule != null && address != null) _place(context, ref, schedule, address);
         },
@@ -522,8 +525,7 @@ class _Footer extends StatelessWidget {
     required this.failed,
     required this.onChooseMethod,
     required this.onPlace,
-    this.needsTime = false,
-    this.onNeedTime,
+    this.missing,
   });
 
   final bool online;
@@ -535,9 +537,9 @@ class _Footer extends StatelessWidget {
   final ValueChanged<PaymentMethod> onChooseMethod;
   final VoidCallback onPlace;
 
-  /// No pickup time is chosen yet: the button is dimmed, a hint says why, and a tap brings the times into view.
-  final bool needsTime;
-  final VoidCallback? onNeedTime;
+  /// What the customer still has to give (an address, a pickup time): the button is dimmed, the hint says why, and a tap
+  /// goes there.
+  final ({String hint, VoidCallback onTap})? missing;
 
   @override
   Widget build(BuildContext context) {
@@ -612,10 +614,10 @@ class _Footer extends StatelessWidget {
                   ),
                 const SizedBox(height: IdSpace.s3),
               ],
-              if (needsTime) ...[
+              if (missing case final step?) ...[
                 Text(
-                  context.l10n.basketScreenPickTimeHint,
-                  key: const Key('checkout-pick-time-hint'),
+                  step.hint,
+                  key: const Key('checkout-missing-hint'),
                   style: t.caption.copyWith(color: c.textMuted),
                   textAlign: TextAlign.center,
                 ),
@@ -623,7 +625,7 @@ class _Footer extends StatelessWidget {
               ],
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: needsTime ? onNeedTime : null,
+                onTap: missing?.onTap,
                 child: IdButton(
                   label: label,
                   expand: true,

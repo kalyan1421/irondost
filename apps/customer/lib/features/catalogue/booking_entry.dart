@@ -7,8 +7,8 @@ import '../../l10n/l10n.dart';
 import '../addresses/addresses_controller.dart';
 import '../addresses/addresses_screen.dart';
 
-/// Retains the serviceability gate and the selected service tab. With no service named, the price list opens on its
-/// first tab, dry cleaning.
+/// Opens the price list on the chosen service. No address is needed to choose items: checkout asks for it. Only a chosen
+/// address outside our area stops here, as that order could not be placed.
 void startBooking(
   BuildContext context,
   WidgetRef ref, {
@@ -16,11 +16,7 @@ void startBooking(
   bool search = false,
 }) {
   final address = ref.read(selectedAddressProvider);
-  if (address == null) {
-    context.push(Routes.addressPin);
-    return;
-  }
-  if (!address.serviceable) {
+  if (address != null && !address.serviceable) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(

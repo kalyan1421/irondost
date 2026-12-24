@@ -204,11 +204,10 @@ void main() {
 
   for (final hasAddress in [false, true]) {
     testWidgets(
-      'booking campaign keeps the address gate, address present: $hasAddress',
+      'booking campaign opens the price list, address present: $hasAddress',
       (tester) async {
         final router = testRouter({
           Routes.home: () => const Scaffold(body: OfferBanners()),
-          Routes.addressPin: () => const Scaffold(body: Text('ADD ADDRESS')),
           Routes.book: () => const Scaffold(body: Text('BOOK')),
         }, initial: Routes.home);
         await tester.pumpWidget(
@@ -245,13 +244,8 @@ void main() {
         await tester.pump();
         await tester.tap(find.text('View offer'));
         await tester.pumpAndSettle();
-        expect(
-          router.state.matchedLocation,
-          hasAddress ? Routes.book : Routes.addressPin,
-        );
-        if (hasAddress) {
-          expect(router.state.uri.queryParameters['service'], 'wash-and-iron');
-        }
+        expect(router.state.matchedLocation, Routes.book, reason: 'the address is asked for at checkout');
+        expect(router.state.uri.queryParameters['service'], 'wash-and-iron');
       },
     );
   }

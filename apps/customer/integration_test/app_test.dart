@@ -46,7 +46,7 @@ void main() {
     await pumpFor(tester);
   }
 
-  testWidgets('1. sign up and onboarding: name, address, Home', (tester) async {
+  testWidgets('1. sign up: name, Home, then the first address', (tester) async {
     final semantics = tester.ensureSemantics();
     await resetAppData();
     await bootApp(tester);
@@ -59,6 +59,9 @@ void main() {
     await hideKeyboard(tester);
     await tapWhenShown(tester, find.text(en.commonContinue));
 
+    // Straight to Home, with no address yet. (A phone sign-in brings its number, so the number step is skipped.)
+    await tapWhenShown(tester, find.bySemanticsLabel(en.homeScreenAddAddress), timeout: const Duration(seconds: 30));
+
     // The pin step: the location answers at the hub, the API says it is served, confirm the pin.
     await tapWhenShown(tester, find.text(en.mapPinConfirm), timeout: const Duration(seconds: 30));
 
@@ -68,6 +71,15 @@ void main() {
     await fillField(tester, en.addressFormPincode, '500074');
     await hideKeyboard(tester);
     await tapWhenShown(tester, find.text(en.addressFormSaveAddress));
+
+    // Back on Home, the first address offers notifications; the system prompt behind "Turn on" is native UI.
+    await pumpUntil(
+      tester,
+      find.byWidgetPredicate((w) => w is Text && w.data == en.notificationPermissionNotNow),
+      timeout: const Duration(seconds: 30),
+      reason: 'the notifications offer after the first address',
+    );
+    await tapWhenShown(tester, find.text(en.notificationPermissionNotNow));
 
     await pumpUntil(tester, homeAddress(), timeout: const Duration(seconds: 30), reason: 'Home with the saved address');
     semantics.dispose();

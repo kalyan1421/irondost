@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/links.dart';
 import '../../app/routes.dart';
 import '../../data/api_client.dart';
+import '../auth/session.dart';
 import '../basket/basket.dart';
 import '../issues/issues.dart';
 import '../notifications/notifications.dart';
@@ -119,19 +120,29 @@ final pushHandlerProvider = Provider<void>((ref) {
 /// A tapped progress notification as a push: an in-app path is its link, anything else the order's id.
 PushMessage _progressTap(String target) => PushMessage(data: target.startsWith('/') ? {'link': target} : {'orderId': target});
 
-const _askedKey = 'push.asked.v1';
+/// When the app offers notifications: once the first pickup address is saved, and after the first booking.
+enum PushMoment {
+  address('push.asked.address.v1'),
+  booking('push.asked.v1');
+
+  const PushMoment(this._askedKey);
+
+  /// Set on the phone once the customer has answered at this moment.
+  final String _askedKey;
+}
 
 final pushOfferProvider = Provider<PushOffer>(PushOffer.new);
 
-/// Offering notifications at the right moment (after the first booking), at most once.
+/// Offering notifications at the right moments. "Not now" after the address leaves one more chance after the first booking,
+/// when there is an order to hear about; "Not now" there, or "Turn on" at either, is final.
 class PushOffer {
   PushOffer(this._ref);
   final Ref _ref;
 
   /// Whether it is time to offer them: the system prompt can still be shown and the customer has not
   /// already said "Not now" to ours.
-  Future<bool> shouldOffer() async {
-    if (_ref.read(sharedPreferencesProvider).getBool(_askedKey) ?? false) return false;
+  Future<bool> shouldOffer(PushMoment moment) async {
+    if (_ref.read(sharedPreferencesProvider).getBool(moment._askedKey) ?? false) return false;
     try {
       return await _ref.read(pushSourceProvider).permission() == PushPermission.notDetermined;
     } catch (_) {
@@ -139,14 +150,35 @@ class PushOffer {
     }
   }
 
-  /// Never offer again.
-  Future<void> markOffered() => _ref.read(sharedPreferencesProvider).setBool(_askedKey, true);
+  /// The customer answered at [moment]: not offered at that moment again, nor at an earlier one.
+  Future<void> markOffered(PushMoment moment) async {
+    final prefs = _ref.read(sharedPreferencesProvider);
+    for (final m in PushMoment.values.take(moment.index + 1)) {
+      await prefs.setBool(m._askedKey, true);
+    }
+  }
 
   /// "Turn on notifications": the system prompt and, if allowed, registering this phone with the API.
   Future<PushPermission> turnOn() async {
-    await markOffered();
+    await markOffered(PushMoment.values.last);
     final result = await _ref.read(pushSourceProvider).request();
     if (result == PushPermission.granted) unawaited(_ref.read(deviceRegistrarProvider).register());
     return result;
   }
+}
+
+/// Set when the customer saves their first address in our area: the tabs then offer notifications the next time they are on
+/// screen (never over checkout, where the address may have been added on the way to an order).
+final pushOfferDueProvider = NotifierProvider<PushOfferDue, bool>(PushOfferDue.new);
+
+class PushOfferDue extends Notifier<bool> {
+  @override
+  bool build() {
+    ref.watch(signedInUserIdProvider); // someone else signing in starts over
+    return false;
+  }
+
+  void markDue() => state = true;
+
+  void done() => state = false;
 }

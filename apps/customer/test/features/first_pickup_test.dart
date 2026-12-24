@@ -65,6 +65,7 @@ void main() {
       PushPermission push = PushPermission.notDetermined,
       Map<String, Object> saved = const {},
       bool serviceable = true,
+      bool hasAddress = true,
     }) async {
       tester.view
         ..physicalSize = const Size(390 * 3, 1000 * 3)
@@ -77,6 +78,7 @@ void main() {
         Routes.checkout: () => const Text('CHECKOUT PAGE'),
         Routes.notificationPermission: () => const Text('PERMISSION PAGE'),
         Routes.addresses: () => const Text('ADDRESSES PAGE'),
+        Routes.addressPin: () => const Text('ADD ADDRESS PAGE'),
       }, initial: Routes.home);
       await tester.pumpWidget(
         themedRouter(
@@ -84,7 +86,7 @@ void main() {
           overrides: [
             ...await basketOverrides(saved: saved),
             orderRepositoryProvider.overrideWithValue(FakeOrderRepository()..listed.addAll(orders)),
-            addressRepositoryProvider.overrideWithValue(FakeAddressRepository([testAddress(serviceable: serviceable)])),
+            addressRepositoryProvider.overrideWithValue(FakeAddressRepository([if (hasAddress) testAddress(serviceable: serviceable)])),
             pushSourceProvider.overrideWithValue(_Push(push)),
           ],
         ),
@@ -137,6 +139,14 @@ void main() {
       await tester.tap(find.text('Address saved'));
       await tester.pumpAndSettle();
       expect(router.state.matchedLocation, Routes.addresses);
+    });
+
+    testWidgets('with no address yet, its row goes straight to adding one', (tester) async {
+      final router = await pump(tester, hasAddress: false);
+      expect(ticked(tester, 'Address saved'), isFalse);
+      await tester.tap(find.text('Address saved'));
+      await tester.pumpAndSettle();
+      expect(router.state.matchedLocation, Routes.addressPin);
     });
 
     testWidgets('done rows get a green tick and quieter text, never a strike-through', (tester) async {

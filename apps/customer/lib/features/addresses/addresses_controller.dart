@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/api_client.dart';
 import '../../data/wake_retry.dart';
 import '../auth/session.dart';
+import '../push/push_handler.dart' show pushOfferDueProvider;
 import 'address_repository.dart';
 
 /// The signed-in customer's saved addresses, primary first. Empty while signed out.
@@ -29,8 +30,10 @@ class AddressesController extends AsyncNotifier<List<AddressDto>> {
   }
 
   Future<AddressDto> add(CreateAddressDto dto) async {
+    final firstServed = !(state.value ?? const <AddressDto>[]).any((a) => a.serviceable);
     final created = await _repo.create(dto);
     ref.read(analyticsProvider).log(Funnel.addressSaved, {'serviceable': created.serviceable ? 1 : 0});
+    if (firstServed && created.serviceable) ref.read(pushOfferDueProvider.notifier).markDue();
     await _reload();
     return created;
   }

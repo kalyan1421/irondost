@@ -62,8 +62,9 @@ void main() {
     AsyncValue<Startup> startup = ok,
     required AsyncValue<Session> session,
     AsyncValue<List<AddressDto>> addresses = withAddress,
+    bool phoneAsked = false,
   }) =>
-      redirectFor(startup: startup, session: session, addresses: addresses, location: location);
+      redirectFor(startup: startup, session: session, addresses: addresses, phoneAsked: phoneAsked, location: location);
 
   test('policies stay public without weakening other route protection', () {
     for(final policy in Routes.publicLegalRoutes) {
@@ -165,19 +166,40 @@ void main() {
     expect(go(Routes.orders, session: const AsyncData(SignedIn(complete))), isNull);
   });
 
-  test('sends customers without an address to setup, and lets them in once they save one', () {
+  test('customers without an address go straight to Home, and can browse, fill a basket and open checkout', () {
     const none = AsyncData<List<AddressDto>>([]);
     const signedIn = AsyncData<Session>(SignedIn(complete));
-    expect(go(Routes.home, session: signedIn, addresses: none), Routes.setupPin);
-    expect(go(Routes.setupPin, session: signedIn, addresses: none), isNull);
-    expect(go(Routes.setupDetails, session: signedIn, addresses: none), isNull);
-    expect(go(Routes.addressSearch, session: signedIn, addresses: none), isNull);
-    // Saved: setup ends by itself.
-    expect(go(Routes.setupDetails, session: signedIn), Routes.home);
-    expect(go(Routes.setupPin, session: signedIn), Routes.home);
-    // Adding another address later is not setup.
-    expect(go(Routes.addressPin, session: signedIn), isNull);
-    expect(go(Routes.addresses, session: signedIn), isNull);
+    for (final from in [Routes.launch, Routes.welcome, Routes.loginCode, Routes.setupName]) {
+      expect(go(from, session: signedIn, addresses: none), Routes.home, reason: from);
+    }
+    for (final open in [Routes.home, Routes.orders, Routes.book, Routes.basket, Routes.checkout, Routes.addressPin, Routes.addressDetails, Routes.addressSearch]) {
+      expect(go(open, session: signedIn, addresses: none), isNull, reason: open);
+    }
+  });
+
+  group('the mobile number step after a sign-in without one (Google, Apple)', () {
+    const none = AsyncData<List<AddressDto>>([]);
+    const google = AsyncData<Session>(SignedIn(Profile(id: 'g1', name: 'Gina', isComplete: true)));
+
+    test('comes before Home, once', () {
+      expect(go(Routes.loginCode, session: google, addresses: none), Routes.setupPhone);
+      expect(go(Routes.home, session: google, addresses: none), Routes.setupPhone);
+      expect(go(Routes.setupPhone, session: google, addresses: none), isNull);
+      // Saved or "Not now": on to Home, and never back.
+      expect(go(Routes.setupPhone, session: google, addresses: none, phoneAsked: true), Routes.home);
+      expect(go(Routes.home, session: google, addresses: none, phoneAsked: true), isNull);
+    });
+
+    test('is skipped by customers who have a number, and by those already using the app', () {
+      expect(go(Routes.loginCode, session: const AsyncData(SignedIn(complete)), addresses: none), Routes.home);
+      expect(go(Routes.setupPhone, session: const AsyncData(SignedIn(complete)), addresses: none), Routes.home);
+      expect(go(Routes.home, session: google), isNull, reason: 'a saved address: checkout asks for the number');
+    });
+
+    test('comes after the name', () {
+      const noName = AsyncData<Session>(SignedIn(Profile(id: 'a1', isComplete: false)));
+      expect(go(Routes.home, session: noName, addresses: none), Routes.setupName);
+    });
   });
 
   test('waits for addresses before showing the tabs, and reports a failure', () {
@@ -186,7 +208,7 @@ void main() {
     expect(go(Routes.home, session: signedIn, addresses: const AsyncError(ApiFailure(ApiFailureKind.offline), StackTrace.empty)), Routes.unavailable);
   });
 
-  test('a failed address list can be retried from the error screen, then onboarding goes on', () async {
+  test('a failed address list can be retried from the error screen, then the customer moves on', () async {
     const signedIn = AsyncData<Session>(SignedIn(complete));
     // The list failed while the name screen was up; Retry reloads it.
     var first = true;
@@ -206,7 +228,7 @@ void main() {
     expect(retrying.isLoading && retrying.hasError, isTrue);
     // While it retries the error screen stays up, then the customer moves on.
     expect(go(Routes.unavailable, session: signedIn, addresses: retrying), isNull);
-    expect(go(Routes.unavailable, session: signedIn, addresses: const AsyncData([])), Routes.setupPin);
+    expect(go(Routes.unavailable, session: signedIn, addresses: const AsyncData([])), Routes.home);
     expect(go(Routes.unavailable, session: signedIn), Routes.home);
   });
 
@@ -223,20 +245,32 @@ void main() {
     return container.read(provider);
   }
 
-  test('does not send a returning customer to setup while their addresses reload after sign-in', () async {
+  test('a returning customer does not look new while their addresses reload after sign-in', () async {
     const signedIn = AsyncData<Session>(SignedIn(complete));
     // The list is still the empty one from before sign-in, and the real one is on its way.
     final reloading = await reloadingFrom(const []);
     expect(reloading.isLoading, isTrue);
     expect(reloading.value, isEmpty);
     expect(go(Routes.loginCode, session: signedIn, addresses: reloading), Routes.launch);
-    expect(go(Routes.setupPin, session: signedIn, addresses: reloading), Routes.launch);
+    const google = AsyncData<Session>(SignedIn(Profile(id: 'g1', name: 'Gina', isComplete: true)));
+    expect(go(Routes.loginCode, session: google, addresses: reloading), Routes.launch, reason: 'not asked for a number yet');
     expect(go(Routes.launch, session: signedIn, addresses: reloading), isNull);
     // Once it arrives, they go straight to the tabs.
     expect(go(Routes.launch, session: signedIn), Routes.home);
     // A refresh that keeps showing saved addresses does not flash the launch screen.
     final refreshing = await reloadingFrom(const [home]);
     expect(go(Routes.home, session: signedIn, addresses: refreshing), isNull);
+  });
+
+  test('addressesRouteKey: loading and failing re-run the redirect, saving an address does not', () async {
+    expect(addressesRouteKey(const AsyncData([])), addressesRouteKey(const AsyncData([home])));
+    final keys = {
+      addressesRouteKey(const AsyncData([])),
+      addressesRouteKey(const AsyncLoading()),
+      addressesRouteKey(const AsyncError(ApiFailure(ApiFailureKind.offline), StackTrace.empty)),
+      addressesRouteKey(await reloadingFrom(const [])),
+    };
+    expect(keys, hasLength(4));
   });
 
   test('shows the paused screen for disabled accounts', () {

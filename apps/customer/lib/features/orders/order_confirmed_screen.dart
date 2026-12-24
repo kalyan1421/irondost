@@ -163,7 +163,7 @@ class OrderConfirmedScreen extends ConsumerWidget {
     WidgetRef ref,
     VoidCallback go,
   ) async {
-    if (await ref.read(pushOfferProvider).shouldOffer() && context.mounted) {
+    if (await ref.read(pushOfferProvider).shouldOffer(PushMoment.booking) && context.mounted) {
       await context.push(Routes.notificationPermission);
     }
     if (context.mounted) go();

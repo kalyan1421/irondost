@@ -243,7 +243,7 @@ class HubLocation implements LocationService {
   /// As slow as a quick GPS fix. Answering at once would beat the map's creation, so the map would not move to the
   /// hub and its first camera rest (on Hyderabad's centre, outside the area) would replace the place.
   @override
-  Future<Place?> currentPlace() async {
+  Future<Place?> currentPlace({bool quiet = false}) async {
     await Future<void>.delayed(const Duration(seconds: 3));
     return _at(hubLatitude, hubLongitude);
   }

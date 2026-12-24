@@ -8,12 +8,18 @@ import '../../design/theme.dart';
 import '../../design/widgets/id_button.dart';
 import '../../design/widgets/id_text_field.dart';
 import '../../l10n/l10n.dart';
+import 'phone_asked.dart';
 import 'session.dart';
 
 /// Where a customer types the mobile number the pickup partner calls: from checkout the first time they book (a Google
 /// customer has none), or from their account to correct it. There is no SMS code. Pops `true` once the number is saved.
+///
+/// With [setup] it is the step right after a first sign-in without a number: "Not now" skips it, and either way the router
+/// moves on to Home.
 class AddPhoneScreen extends ConsumerStatefulWidget {
-  const AddPhoneScreen({super.key});
+  const AddPhoneScreen({super.key, this.setup = false});
+
+  final bool setup;
 
   @override
   ConsumerState<AddPhoneScreen> createState() => _AddPhoneScreenState();
@@ -48,7 +54,12 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
     });
     try {
       await ref.read(sessionProvider.notifier).savePhone(phone);
-      if (mounted) context.pop(true);
+      if (!mounted) return;
+      if (widget.setup) {
+        ref.read(phoneAskedProvider.notifier).markAsked();
+      } else {
+        context.pop(true);
+      }
     } catch (e) {
       if (!mounted) return;
       final failure = ApiFailure.from(e);
@@ -71,7 +82,7 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
 
     return Scaffold(
       backgroundColor: context.plainPage,
-      appBar: AppBar(backgroundColor: appBarFill(context.plainPage)),
+      appBar: AppBar(backgroundColor: appBarFill(context.plainPage), automaticallyImplyLeading: !widget.setup),
       body: SafeArea(
         top: false,
         child: AutofillGroup(
@@ -112,7 +123,19 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(IdSpace.s5, IdSpace.s3, IdSpace.s5, IdSpace.s4),
-                child: IdButton(label: context.l10n.addPhoneSave, expand: true, loading: _saving, onPressed: _save),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    IdButton(label: context.l10n.addPhoneSave, expand: true, loading: _saving, onPressed: _save),
+                    if (widget.setup) ...[
+                      const SizedBox(height: IdSpace.s1),
+                      IdButton.text(
+                        label: context.l10n.notificationPermissionNotNow,
+                        onPressed: _saving ? null : ref.read(phoneAskedProvider.notifier).markAsked,
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
           ),

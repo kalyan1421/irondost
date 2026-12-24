@@ -69,7 +69,7 @@ void main() {
         Routes.orderPay: () => const Text('PAY PAGE'),
         Routes.home: () => const Text('HOME PAGE'),
         Routes.book: () => const Text('CATALOGUE PAGE'),
-        Routes.addresses: () => const Text('ADDRESSES PAGE'),
+        Routes.addressPin: () => const Text('ADD ADDRESS PAGE'),
         Routes.addPhone: () => Scaffold(
           body: Center(
             child: Builder(
@@ -466,7 +466,7 @@ void main() {
     await tester.tap(find.text('Today'));
     await settle(tester);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Pay ₹80')).onPressed, isNull);
-    expect(find.byKey(const Key('checkout-pick-time-hint')), findsOneWidget);
+    expect(find.byKey(const Key('checkout-missing-hint')), findsOneWidget);
 
     await tester.tap(find.text('Pay ₹80'));
     await settle(tester);
@@ -476,16 +476,25 @@ void main() {
     await tester.tap(find.text('Pick Sun, 7 – 11 AM'));
     await settle(tester);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Pay ₹80')).onPressed, isNotNull);
-    expect(find.byKey(const Key('checkout-pick-time-hint')), findsNothing);
+    expect(find.byKey(const Key('checkout-missing-hint')), findsNothing);
   });
 
   testWidgets('without an address it offers to add one and cannot place', (tester) async {
     final (router, _, _) = await pump(tester, addresses: const []);
     expect(find.text('Add an address'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Pay ₹80')).onPressed, isNull);
+    expect(find.text('Add your pickup address to continue'), findsOneWidget);
     await tester.tap(find.text('Add an address'));
     await tester.pumpAndSettle();
-    expect(router.state.matchedLocation, Routes.addresses);
+    expect(router.state.matchedLocation, Routes.addressPin);
+  });
+
+  testWidgets('without an address, a tap on the waiting button goes to adding one', (tester) async {
+    final (router, orders, _) = await pump(tester, addresses: const []);
+    await tester.tap(find.text('Pay ₹80'));
+    await tester.pumpAndSettle();
+    expect(router.state.matchedLocation, Routes.addressPin);
+    expect(orders.placed, isEmpty);
   });
 
   testWidgets('shows "Step 2 of 2" under the title', (tester) async {

@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/links.dart';
+import '../../app/routes.dart';
 import '../../data/reachability.dart';
 import '../basket/basket.dart';
+import '../home/first_pickup.dart' show pushPermissionProvider;
 import '../issues/issues.dart';
 import '../../design/theme.dart';
 import '../push/live_activities.dart';
@@ -59,6 +61,10 @@ class AppShell extends ConsumerWidget {
         openTarget(context, ref, link);
       });
     }
+    // The first address was just saved: offer notifications, once the tabs are the screen the customer is looking at.
+    if (ref.watch(pushOfferDueProvider) && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerNotifications(context, ref));
+    }
     final basketCount = ref.watch(basketProvider.select((b) => b.count));
     return ResumePendingPayment(
       child: Scaffold(
@@ -78,6 +84,15 @@ class AppShell extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _offerNotifications(BuildContext context, WidgetRef ref) async {
+  if (!context.mounted || !ref.read(pushOfferDueProvider)) return;
+  ref.read(pushOfferDueProvider.notifier).done();
+  if (!await ref.read(pushOfferProvider).shouldOffer(PushMoment.address) || !context.mounted) return;
+  await context.push<void>(Routes.notificationPermission, extra: PushMoment.address);
+  // The first-pickup list on Home shows whether they are on.
+  if (context.mounted) ref.invalidate(pushPermissionProvider);
 }
 
 /// The floating rounded tab bar: the selected tab sits in a soft blue pill with its label.

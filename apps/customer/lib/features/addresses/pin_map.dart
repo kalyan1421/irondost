@@ -7,8 +7,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../design/theme.dart';
 import 'map_pin_controller.dart';
 
-/// Hyderabad city centre: where the map opens when we don't know where the customer is.
-const _hyderabad = LatLng(MapPinController.startLatitude, MapPinController.startLongitude);
+/// LB Nagar: where the map opens when we don't know where the customer is.
+const _start = LatLng(MapPinController.startLatitude, MapPinController.startLongitude);
 
 /// Lets the screen move the map when a search result or the phone's location is chosen.
 class PinMapController {
@@ -54,12 +54,12 @@ class _PinMapState extends State<PinMap> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final start = widget.initialLatitude == null ? _hyderabad : LatLng(widget.initialLatitude!, widget.initialLongitude!);
+    final start = widget.initialLatitude == null ? _start : LatLng(widget.initialLatitude!, widget.initialLongitude!);
     return Stack(
       alignment: Alignment.center,
       children: [
         GoogleMap(
-          initialCameraPosition: CameraPosition(target: start, zoom: widget.initialLatitude == null ? 12 : 17),
+          initialCameraPosition: CameraPosition(target: start, zoom: widget.initialLatitude == null ? 13 : 17),
           onMapCreated: (m) => widget.controller._map = m,
           onCameraMove: (p) => _center = p.target,
           onCameraIdle: () {

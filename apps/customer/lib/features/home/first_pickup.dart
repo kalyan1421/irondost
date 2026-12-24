@@ -95,7 +95,7 @@ class FirstPickupCard extends ConsumerWidget {
     final slot = done(FirstPickupStep.slot);
 
     String routeFor(FirstPickupStep step) => switch (step) {
-      FirstPickupStep.address => Routes.addresses,
+      FirstPickupStep.address => done(step) ? Routes.addresses : Routes.addressPin,
       FirstPickupStep.notifications => Routes.notificationPermission,
       FirstPickupStep.basket => Routes.book,
       // The times are on checkout now (#99): change them there.

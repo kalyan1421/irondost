@@ -334,10 +334,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         router.state.matchedLocation,
-        Routes.addressPin,
-        reason: 'with no saved address, booking asks for one first',
+        Routes.book,
+        reason: 'no saved address is needed to choose items: checkout asks for it',
       );
-      expect(find.text('ADD ADDRESS'), findsOneWidget);
     },
   );
 
