@@ -14,7 +14,8 @@ import { configureApp } from '../src/app.setup.js';
 import { AuthService } from '../src/auth/auth.service.js';
 import { FirebaseService } from '../src/auth/firebase.service.js';
 import { TokenVerifier } from '../src/auth/token-verifier.js';
-import { addDays, istDate, slotEnd, toDbDate } from '../src/common/time.js';
+import { Clock } from '../src/common/clock.js';
+import { addDays, istDate, istInstant, slotEnd, toDbDate } from '../src/common/time.js';
 import { TimeSlot } from '../src/generated/prisma/enums.js';
 import { configurePhotoLinks, photoUrl } from '../src/uploads/photo-links.js';
 import { JobScheduler } from '../src/jobs/job-scheduler.js';
@@ -2970,7 +2971,9 @@ describe('Laundry API (e2e)', () => {
       const bad = await http.patch('/v1/me').set(google).send({ phone: '12345' }).expect(400);
       expect(bad.body.code).toBe('INVALID_PHONE');
 
-      const saved = await http.patch('/v1/me').set(google).send({ phone: '97777 77777' }).expect(200);
+      // As the app sends it: its generated client writes every field, and that must not delete the email they signed in with.
+      const saved = await http.patch('/v1/me').set(google).send({ name: null, email: null, phone: '97777 77777' }).expect(200);
+      expect(saved.body).toMatchObject({ name: 'Gina', email: 'gina@example.com' });
       expect(saved.body).toMatchObject({ phone: '+919777777777', phoneVerified: false });
       // Kept apart from the unique sign-in number, so a mistyped number cannot take over someone else's account.
       expect(await prisma.user.findUnique({ where: { phone: '+919777777777' } })).toBeNull();
@@ -4006,6 +4009,61 @@ describe('Laundry API (e2e)', () => {
       const busy = await prisma.user.findFirstOrThrow({ where: { phone: `+91${PHONES.customer}` } });
       await campaigns.reorderNudge({ orderId: order1Id, customerId: busy.id, deliveredAt: new Date('2000-01-01').toISOString() });
       expect(await prisma.notification.count({ where: { userId: busy.id, type: 'reorder' } })).toBe(0);
+    });
+
+    it('reminds people who joined but never ordered, the next day and three days after joining, once each', async () => {
+      const today = istDate(new Date());
+      const now = vi.spyOn(app.get(Clock), 'now');
+      const at = (hour: number) => now.mockReturnValue(istInstant(today, hour));
+      const joined = async (name: string, daysAgo: number, opts: { pincode?: string } = {}) => {
+        const c = await customer(name, { ...opts, device: `tok-first-${name}` });
+        await prisma.user.update({ where: { id: c.id }, data: { createdAt: istInstant(addDays(today, -daysAgo), 23) } });
+        return c.id;
+      };
+      const reminders = (userId: string) => prisma.notification.findMany({ where: { userId, type: 'first_order' }, orderBy: { createdAt: 'asc' } });
+      const next = await joined('next', 1);
+      const second = await joined('second', 2);
+      const third = await joined('third', 3);
+      const fresh = await joined('fresh', 0);
+      const outside = await joined('outside', 1, { pincode: '600001' });
+      const optedOut = await joined('optedout', 1);
+      await prisma.user.update({ where: { id: optedOut }, data: { offersPush: false } });
+      const ordered = await joined('ordered', 1);
+      const { customerId } = await prisma.order.findUniqueOrThrow({ where: { id: order1Id }, select: { customerId: true } });
+      await prisma.order.update({ where: { id: order1Id }, data: { customerId: ordered } });
+      const settings = await app.get(SettingsService).getFresh();
+      await prisma.businessSettings.update({ where: { id: 1 }, data: { servicePincodes: ['500074'] } });
+      await app.get(SettingsService).getFresh();
+      const promo = await prisma.promotion.create({
+        data: { code: 'FIRST50', title: 'First order', discountType: 'FLAT', discountValue: 5000, minOrderPaise: 20000, validFrom: new Date(Date.now() - 172_800_000), validTo: new Date(Date.now() + 172_800_000) },
+      });
+      expect(jobs.crons.get('first-order-reminders')).toBe('30 5-13 * * *');
+
+      try {
+        // A run that comes late at night, after a restart, waits for the morning.
+        at(22);
+        await jobs.tick('first-order-reminders');
+        expect(await reminders(next)).toHaveLength(0);
+
+        at(11);
+        await jobs.tick('first-order-reminders');
+        expect(await reminders(next)).toMatchObject([{ title: '₹50 off your first order', data: { type: 'first_order', link: '/catalogue' } }]);
+        expect((await reminders(third))[0]?.body).toContain('FIRST50 takes ₹50 off your first order of ₹200 or more');
+        expect(fcm.sent.filter((p) => p.data?.type === 'first_order' && p.tokens.includes('tok-first-next'))).toHaveLength(1);
+        for (const id of [second, fresh, outside, optedOut, ordered]) expect(await reminders(id)).toHaveLength(0);
+
+        // The next hourly run repeats nothing.
+        at(12);
+        await jobs.tick('first-order-reminders');
+        expect(await reminders(next)).toHaveLength(1);
+        expect(await reminders(third)).toHaveLength(1);
+      } finally {
+        now.mockRestore();
+        await prisma.order.update({ where: { id: order1Id }, data: { customerId } });
+        await prisma.promotion.delete({ where: { id: promo.id } });
+        await prisma.businessSettings.update({ where: { id: 1 }, data: { servicePincodes: settings.servicePincodes } });
+        await app.get(SettingsService).getFresh();
+      }
     });
   });
 

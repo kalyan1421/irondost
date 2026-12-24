@@ -52,6 +52,20 @@ describe('UsersService.update — mobile number', () => {
     expect(data).not.toHaveProperty('phone');
   });
 
+  it('keeps the Google email when the app sends "email": null along with the number', async () => {
+    const { service, update } = setup();
+    await service.update(user(), { email: null, phone: '9876543210' });
+    const { data } = update.mock.calls[0][0] as { data: Record<string, unknown> };
+    expect(data.email).toBeUndefined();
+  });
+
+  it('still removes the email when the customer clears it in their profile', async () => {
+    const { service, update } = setup();
+    await service.update(user(), { name: 'Priya', email: null, phone: null });
+    const { data } = update.mock.calls[0][0] as { data: Record<string, unknown> };
+    expect(data.email).toBeNull();
+  });
+
   it('leaves the number alone when the request is only about the name', async () => {
     const { service, update } = setup();
     await service.update(user({ contactPhone: '+919876543210' }), { name: 'Priya S' });
