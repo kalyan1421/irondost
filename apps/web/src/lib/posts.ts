@@ -127,7 +127,7 @@ export const posts: Post[] = [
   {
     slug: "wash-and-iron-or-dry-clean-which-fabric",
     image: { src: "saree-zari", alt: "Hands folding a maroon silk saree with a gold zari border, the kind of piece that goes to dry cleaning." },
-    related: ["how-to-pack-your-laundry-bag-for-pickup", "silk-saree-dry-cleaning-what-to-tell-us"],
+    related: ["how-to-pack-your-laundry-bag-for-pickup", "silk-saree-dry-cleaning-what-to-tell-us", "laundry-per-kg-or-per-piece-which-is-cheaper"],
     title: "Wash or dry clean? A fabric-by-fabric guide",
     description:
       "Cotton, denim and everyday synthetics usually go in the wash. Silk, wool suits and anything with zari or embroidery go to dry cleaning. Check the care label first.",
@@ -195,7 +195,7 @@ export const posts: Post[] = [
   {
     slug: "monsoon-laundry-why-clothes-wont-dry",
     image: { src: "finished-bed", alt: "Pressed shirts and folded clothes laid out on a bed, dry and ready to wear." },
-    related: ["how-to-pack-your-laundry-bag-for-pickup", "wash-and-iron-or-dry-clean-which-fabric"],
+    related: ["how-to-pack-your-laundry-bag-for-pickup", "wash-and-iron-or-dry-clean-which-fabric", "laundry-per-kg-or-per-piece-which-is-cheaper"],
     title: "Monsoon laundry: why clothes won't dry, and what we do",
     description:
       "In the monsoon, damp air and little airflow keep clothes wet for hours and leave a musty smell. Why it happens, what helps at home, and how IronDost handles laundry.",
@@ -568,10 +568,10 @@ export const posts: Post[] = [
     slug: "saree-ironing-roll-press-dry-cleaning-price",
     image: { src: "saree-zari", alt: "A maroon silk saree with a gold zari border being folded by hand." },
     related: ["silk-saree-dry-cleaning-what-to-tell-us", "wash-and-iron-or-dry-clean-which-fabric", "ironing-price-per-piece-hyderabad"],
-    title: "Saree ironing, roll press and dry cleaning prices",
+    title: `Saree roll press price ₹${p("ironing", "silk")}, ironing ₹${p("ironing", "saree")} in LB Nagar`,
     description: `Saree ironing ₹${p("ironing", "saree")}, silk roll press ₹${p("ironing", "silk")}, cotton starch ₹${p("wash-and-iron", "cotton saree")}, silk dry cleaning ₹${p("dry-cleaning", "saree, silk")}. Which one your saree needs, and how long it takes.`,
     published: "2026-12-17",
-    updated: "2026-12-17",
+    updated: "2026-12-31",
     answer: `A clean saree that only needs pressing is ₹${p("ironing", "saree")} to iron, or ₹${p("ironing", "silk")} for a silk or zari saree on the roll press. A cotton saree washed, starched and roll pressed is ₹${p("wash-and-iron", "cotton saree")}. Dry cleaning is ₹${p("dry-cleaning", "saree, plain")} for a plain or cotton saree, ₹${p("dry-cleaning", "saree, silk")} for silk or pattu and ₹${p("dry-cleaning", "saree, heavy")} for heavy work.`,
     sections: [
       {
@@ -673,10 +673,10 @@ export const posts: Post[] = [
     image: { src: "finished-bed", alt: "A made bed with clean folded bedding, ready for guests." },
     related: ["how-to-pack-your-laundry-bag-for-pickup", "wash-and-iron-or-dry-clean-which-fabric", "ironing-price-per-piece-hyderabad"],
     title: "Blanket and quilt cleaning price before Sankranti",
-    description: `Blanket cleaning from ₹${p("home-and-bulky", "blanket (single)")}, quilt from ₹${p("home-and-bulky", "quilt / comforter (single)")}, curtains from ₹${p("home-and-bulky", "curtain (window")}. Per-piece prices, about 3 days, and the date to book by before Sankranti.`,
+    description: `Blanket cleaning from ₹${p("home-and-bulky", "blanket (single)")}, quilt from ₹${p("home-and-bulky", "quilt / comforter (single)")}, curtains from ₹${p("home-and-bulky", "curtain (window")}. Per-piece prices, about 4 days, and the date to book by before Sankranti.`,
     published: "2026-12-17",
-    updated: "2026-12-23",
-    answer: `At IronDost, cleaning a single blanket is ₹${p("home-and-bulky", "blanket (single)")} and a double ₹${p("home-and-bulky", "blanket (double)")}; a quilt or comforter is ₹${p("home-and-bulky", "quilt / comforter (single)")} single and ₹${p("home-and-bulky", "quilt / comforter (double)")} double. Blankets and quilts take about 3 days, so for Bhogi and Sankranti book a pickup by Friday 8 January.`,
+    updated: "2026-12-31",
+    answer: `At IronDost, cleaning a single blanket is ₹${p("home-and-bulky", "blanket (single)")} and a double ₹${p("home-and-bulky", "blanket (double)")}; a quilt or comforter is ₹${p("home-and-bulky", "quilt / comforter (single)")} single and ₹${p("home-and-bulky", "quilt / comforter (double)")} double. Blankets and quilts take about 4 days, so for Bhogi and Sankranti book a pickup by Friday 8 January.`,
     sections: [
       {
         heading: "Blanket, quilt and curtain prices",
@@ -692,7 +692,7 @@ export const posts: Post[] = [
       {
         heading: "When to book before Sankranti",
         paragraphs: [
-          "Blankets and quilts take about 3 days. Book a pickup by Friday 8 January and they are back before Bhogi, with a day to spare. The app shows your exact delivery slot before you confirm, so you can check it fits.",
+          "Blankets and quilts take about 4 days. Book a pickup by Friday 8 January to have them back before Bhogi. The app shows your exact delivery slot before you confirm, so you can check it fits.",
           "The week before the festival is when everyone cleans out cupboards and gets ready for guests, so pickup windows fill up. Booking a week or two earlier is easier.",
         ],
       },
@@ -716,7 +716,7 @@ export const posts: Post[] = [
     faq: [
       {
         q: "How long does blanket cleaning take?",
-        a: "About 3 days. The app shows the delivery slot for your order before you confirm.",
+        a: "About 4 days. The app shows the delivery slot for your order before you confirm.",
       },
       {
         q: "Is pickup free for blankets?",

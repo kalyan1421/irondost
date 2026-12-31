@@ -57,7 +57,7 @@ export default async function AreaPage(props: PageProps<"/laundry/[area]">) {
       : []),
     {
       q: `When will my clothes come back to ${a.name}?`,
-      a: "Ironing the next day, Wash & Iron and Wash & Fold in about 2 days, dry cleaning in about 4 days, and blankets and curtains in about 3 days.",
+      a: "Ironing the next day, Wash & Iron and Wash & Fold in about 2 days, and dry cleaning, blankets and curtains in about 4 days.",
     },
     {
       q: "Which pickup times can I choose?",
